@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "A01", "type": "audio", "title": "Сховок Дорбого сталкера", "sub": "Аудіозапис", "file": "audio/a01.m4a", "text": "" }
+  ]
+}

@@ -270,6 +270,8 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;color:var(--dim
 .camtx{position:relative;color:#fff;font:500 15px Oswald,sans-serif;text-align:center;text-shadow:0 1px 4px #000}
 #camX{position:relative;width:100%;max-width:320px}
 button.bigscan{font:inherit;color:inherit}
+.packbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:#0004;font-size:13px;color:var(--dim)}.packbar span{flex:1}.packbar .btn{min-height:36px;padding:4px 12px}.packbar.ok{color:var(--ok)}
+.note-body audio{width:100%;margin:6px 0}.note-body img.pimg{width:100%;height:auto;display:block;margin:6px 0;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -457,6 +459,7 @@ button.bigscan{font:inherit;color:inherit}
   <section class="view" id="v-notes">
    <div id="nList">
     <div class="hero"><h2>Архів</h2><div class="sub">Листи, документи, аудіо, відео</div></div>
+    <div class="packbar" id="packBar"><span id="packTx">Матеріали гри не завантажено</span><button class="btn am" id="packBtn" type="button">Завантажити</button></div>
     <div class="seg" id="nCat"><button class="on" data-n="all">Усі</button><button data-n="msg">Листи</button><button data-n="doc">Документи</button><button data-n="audio">Аудіо</button></div>
     <div class="pad" id="nItems"></div>
    </div>
@@ -792,6 +795,8 @@ const GOODS = {
 };
 const TRADERS = { T1: "Торговець на Маяку", T2: "Торговець на базі Волі" };
 const NOTE_T = { msg: "!", doc: "≡", audio: "♪" };
+const PACK_DIR = "pack/", PACK_CACHE = "kpk-pack";
+let packLoaded = false;
 const QUESTS = {
  Q1: { n: "Посилка", who: "Торговець · Маяк", to: "T2", d: "Торговцю потрібно, щоб хтось забрав посилку на старому посту й доніс до бази Волі. Що всередині — не питай.", steps: ["Забрати посилку на старому посту", "Пройти через міст до бази Волі", "Здати посилку торговцю на базі Волі"], reward: 1500, items: [] },
  Q3: { n: "Борг", who: "Торговець · база Волі", to: "T1", d: "Один сталкер винен торговцю на Маяку. Віднеси йому розписку — хай знає, що про борг не забули.", steps: ["Отримати розписку", "Віднести розписку торговцю на Маяку"], reward: 600, items: [] },
@@ -972,7 +977,7 @@ function useCode(raw) {
   const key = p[1] + ":" + p[2], name = KINDS[p[1]];
   const k = p[1], id = p[2];
   // записи й завдання — не одноразові для гравця, а «відкриваються»
-  if (k === "NOTE") { const n = NOTES[id]; if (!n) return { e: "Запис пошкоджено" };
+  if (k === "NOTE") { const n = NOTES[id]; if (!n) return { e: packLoaded ? "Запис пошкоджено" : "Матеріали гри не завантажено. Відкрий Архів і натисни «Завантажити» (потрібен інтернет)." };
     const had = S.notes[id]; if (!had) { S.notes[id] = { at: hhmm(), read: false }; log("Новий запис: " + n.n); mark("notes"); }
     nSel = id; save(); draw(); tab("notes"); return { ok: had ? `«${n.n}» вже є в нотатках` : `Новий запис: «${n.n}»` }; }
   if (S.dead && !(k === "MED75" && canReanim())) return { e: canReanim() ? "Підняти тебе можна лише армійською аптечкою" : "Мертвий датчик не приймає кодів. Спершу відродись на базі." };
@@ -1162,8 +1167,9 @@ $("nItems").onclick = e => { const b = e.target.closest("[data-nid]"); if (b) { 
 $("nDet").onclick = e => { if (e.target.closest(".back")) { nOpen = false; drawN(); return; }
   const pb = e.target.closest("[data-play]"); if (pb) { const n = S.notes[pb.dataset.play]; pb.textContent = "На грі тут грає запис";
     if (!n.heard) { n.heard = true; S.st.audio++; save(); draw(); } } };
+$("nDet").addEventListener("play", e => { const id = e.target.dataset && e.target.dataset.aid, n = id && S.notes[id]; if (n && !n.heard) { n.heard = true; S.st.audio++; save(); draw(); } }, true);
 function drawN() {
-  const ids = Object.keys(S.notes).filter(id => nCat === "all" || NOTES[id].t === nCat);
+  const ids = Object.keys(S.notes).filter(id => NOTES[id] && (nCat === "all" || NOTES[id].t === nCat));
   $("nItems").innerHTML = ids.map(id => { const n = NOTES[id];
     return `<button class="item ${id === nSel ? "sel" : ""} ${S.notes[id].read ? "" : "unread"}" data-nid="${id}"><span class="ic"><b>${NOTE_T[n.t]}</b></span><span><div class="tt">${n.n}</div><div class="ss">${n.s}</div></span></button>`; }).join("")
     || `<div class="note">Порожньо. Записи знаходять на полігоні: QR на КПК загиблих, документах, касетах.</div>`;
@@ -1171,9 +1177,26 @@ function drawN() {
   const key = [nOpen, nSel].join("|"); if (key === nKey && nOpen) return; nKey = key;
   $("nList").hidden = nOpen && !!n; $("nDet").hidden = !(nOpen && n);
   if (nOpen && n) $("nDet").innerHTML = `<div class="hero"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">
-    ${n.t === "audio" ? `<div class="audio"><button class="btn am" style="min-height:36px;padding:6px 12px" data-play="${nSel}">▶</button><div class="wave"></div></div><div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
+    ${n.file ? (n.t === "audio" ? `<audio controls preload="none" id="pAud" data-aid="${nSel}"></audio>` : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `<div class="audio"><button class="btn am" style="min-height:36px;padding:6px 12px" data-play="${nSel}">▶</button><div class="wave"></div></div><div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
     ${n.b.map(([w, t]) => `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`).join("")}</div><div class="backbar"><button class="btn back">← До нотаток</button></div>`;
+  if (nOpen && n && n.file) packFile(n.file).then(u => { const a = $("pAud"), im = $("pImg"); if (a) a.src = u || ""; if (im) im.src = u || ""; if (!u) $("nDet").querySelector(".note-body").insertAdjacentHTML("afterbegin", `<p class="err">Файл не знайдено. Завантаж матеріали гри в Архіві.</p>`); });
 }
+// ---------- матеріали гри (пакет) ----------
+const packUrl = f => new URL(PACK_DIR + f, location.href).href;
+async function packFile(f) { try { const c = await caches.open(PACK_CACHE), r = await c.match(packUrl(f)); return r ? URL.createObjectURL(await r.blob()) : null; } catch { return null; } }
+function packApply(m) { (m.items || []).forEach(it => { NOTES[it.id] = { t: it.type === "audio" ? "audio" : it.type === "msg" ? "msg" : "doc", n: it.title, s: it.sub || "", b: (it.text || "").split(/\n+/).filter(Boolean).map(t => ["", t]), file: it.file || "" }; }); packLoaded = !!(m.items && m.items.length); }
+function packUi(txt, ok) { $("packTx").textContent = txt; $("packBar").classList.toggle("ok", !!ok); }
+async function packRestore() { try { const c = await caches.open(PACK_CACHE), r = await c.match(packUrl("manifest.json")); if (r) { const m = await r.json(); packApply(m); packUi(`Матеріали гри збережено (${(m.items || []).length})`, true); nKey = ""; drawN(); } } catch {} }
+$("packBtn").onclick = async () => {
+  const b = $("packBtn"); b.disabled = true; packUi("Завантаження…");
+  try {
+    const c = await caches.open(PACK_CACHE), mr = await fetch(packUrl("manifest.json") + "?t=" + Date.now(), { cache: "no-store" }); if (!mr.ok) throw 0;
+    const m = await mr.clone().json(), items = m.items || []; let n = 0;
+    for (const it of items) { if (it.file) { const r = await fetch(packUrl(it.file), { cache: "no-store" }); if (!r.ok) throw 0; await c.put(packUrl(it.file), r); } packUi(`Завантаження ${++n}/${items.length}…`); }
+    await c.put(packUrl("manifest.json"), mr); packApply(m); packUi(`Матеріали гри збережено (${items.length})`, true); nKey = ""; drawN();
+  } catch { packUi("Не вдалося завантажити. Перевір інтернет і спробуй ще раз."); }
+  b.disabled = false; };
+packRestore();
 // ---------- переказ ----------
 $("payMk").onclick = () => { const a = Math.floor(+$("payAmt").value); $("payErr").textContent = "";
   if (S.dead) return $("payErr").textContent = "Мертві не переказують";

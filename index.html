@@ -1015,7 +1015,7 @@ function step() {
   if (rBase) { const dr = rBase * (1 - rTot / 100); S.rad += dr; acc("rad", "Радіоактивна пляма", dr); WEARC = "Знос від радіації"; wear(rBase * sp.r / 100 * .5); }
   // викид просто неба: +50 %/хв — з нуля смерть за 2 хв
   let emiHit = false;
-  if (e && e.on && !safe) { if (S.anabio === S.emiStart) st.khimOut = 1; else { emiHit = true; const de = 50 / 60 * (1 - eTot / 100); S.rad += de; acc("rad", "Викид просто неба", de); WEARC = "Знос від викиду"; wear(50 / 60 * sp.e / 100 * .5); } }
+  if (e && e.on && !safe) { if (S.anabio === S.emiStart) st.khimOut = 1; else { emiHit = true; const de = 100 / 60 * (1 - eTot / 100); S.rad += de; acc("rad", "Викид просто неба", de); WEARC = "Знос від викиду"; wear(50 / 60 * sp.e / 100 * .5); } }
   if (S.vodkaUntil > S.t) { const d = Math.min(S.rad, 5 / 60 * pk.vodka); S.rad -= d; st.vodkaRm += d; acc("rad", "Горілка", -d); }
   S.rad = Math.max(0, S.rad);
   if (S.rad >= pk.thr) { const dh = .1 * (1 - pk.dmg / 100); S.hp -= dh; acc("hp", "Висока доза радіації", -dh); }

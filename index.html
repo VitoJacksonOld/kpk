@@ -365,9 +365,10 @@ button.bigscan{font:inherit;color:inherit}
     <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss" id="trSs">Виплати, продаж, ремонт</div></span><span class="ar">›</span></button>
     <details class="more" id="svcBox"><summary>Службове</summary>
      <div class="note" id="svcSt"></div>
-     <div class="grp">Ключ організатора</div>
-     <textarea class="f" id="svcKey" rows="3" placeholder="Встав ключ, який видав організатор"></textarea>
-     <div class="row" style="margin-top:6px"><button class="btn am" id="svcImp" style="flex:1">Імпортувати ключ</button><button class="btn" id="svcDel" style="flex:1">Видалити ключ</button></div>
+     <div class="grp">Пароль організатора</div>
+     <input class="f" id="svcPass" type="password" autocomplete="off" placeholder="Пароль" autocapitalize="off">
+     <div class="row" style="margin-top:6px"><button class="btn am" id="svcLogin" style="flex:1">Увійти</button><button class="btn" id="svcDel" style="flex:1">Вийти</button></div>
+     <details class="more"><summary>Або вставити ключ файлом</summary><textarea class="f" id="svcKey" rows="3" placeholder="Ключ організатора"></textarea><button class="btn" id="svcImp" style="width:100%;margin-top:6px">Імпортувати ключ</button></details>
     </details>
    </div>
   </section>
@@ -1289,6 +1290,7 @@ $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
 const ORG_PUB = {"kty":"EC","crv":"P-256","x":"hON_2zYLT-mZ9qdQZ3wjHyVJY07Wm2vMDCdMNFhFWss","y":"ZvTNmhJB4suKCw8_EGw4gTciqbaSoNK5fGwpNHdcxbE"};
 const B64 = { e: u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), d: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)) };
 const ORGK = "kpk-org-key", ECP = { name: "ECDSA", namedCurve: "P-256" }, ECS = { name: "ECDSA", hash: "SHA-256" };
+const ORG_ENC = {"s":"nBsQijjqiEWOD7JKAe005g","v":"kGZGlLsDExr2vkas","i":600000,"c":"77fLn_6_j1ZBzyRGndgs9LNNCwSzoLgIDnza8pQmCuk-WY83oSUYPchEVYGVlyI_ioh6c2b9wSscjDHuyR-EjWi-Cf1PK9pMBugEGJrHFmH5DaCDiBibqHbalQJsWxmWL9ZA-R3E4AWyChEMm6pZov3ft_bXa1xotxopy1pFDEFnYMfRyTpQkC2Hf9Ezq4Pl2oQF6RSVWbi-v2cu6XdX7PY2fShOJ3VQjF04VotTtiwoC9OygZZ4Yrnzk_JfS6E7"};
 const orgKeyJwk = () => { try { return JSON.parse(localStorage.getItem(ORGK)); } catch { return null; } };
 const isOrg = () => !!orgKeyJwk();
 async function cmdMake(obj) { const k = await crypto.subtle.importKey("jwk", orgKeyJwk(), ECP, false, ["sign"]), p = B64.e(new TextEncoder().encode(JSON.stringify(obj)));
@@ -1296,6 +1298,9 @@ async function cmdMake(obj) { const k = await crypto.subtle.importKey("jwk", org
 async function cmdOpen(raw) { const p = raw.split("|"); if (p.length !== 4 || p[1] !== "CMD") return null;
   try { const k = await crypto.subtle.importKey("jwk", ORG_PUB, ECP, false, ["verify"]);
     return (await crypto.subtle.verify(ECS, k, B64.d(p[3]), new TextEncoder().encode(p[2]))) ? JSON.parse(new TextDecoder().decode(B64.d(p[2]))) : false; } catch { return null; } }
+async function orgLogin(pw) { try { const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw.trim()), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: B64.d(ORG_ENC.s), iterations: ORG_ENC.i, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const txt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: B64.d(ORG_ENC.v) }, k, B64.d(ORG_ENC.c))); return await orgKeyImport(txt); } catch { return "Неправильний пароль"; } }
 async function orgKeyImport(txt) { let j; try { j = JSON.parse(txt.trim()); } catch { return "Це не ключ: має бути текст у фігурних дужках"; }
   try { const sk = await crypto.subtle.importKey("jwk", j, ECP, false, ["sign"]), vk = await crypto.subtle.importKey("jwk", ORG_PUB, ECP, false, ["verify"]), d = new TextEncoder().encode("test");
     if (!(await crypto.subtle.verify(ECS, vk, await crypto.subtle.sign(ECS, sk, d), d))) return "Ключ не підходить до цієї гри"; } catch { return "Ключ пошкоджено або не підходить"; }
@@ -1398,6 +1403,7 @@ $("gAchGo").onclick = () => { const x = $("gAch").value; if (!x) return alert("�
 const ROLES = [{ n: "Торговець", c: { t: "R", r: "trader", n: "R-trader" } }, { n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } }].concat(FACS.slice(1).map((f, i) => ({ n: "Лідер: " + f, c: { t: "R", r: "lead", f: i + 1, n: "R-lead-" + (i + 1) } })));
 $("gRoles").onclick = async e => { const c = e.target.closest("[data-rcopy],[data-rqr]"); if (!c) return; const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)], raw = await cmdMake(r.c);
   if (c.dataset.rqr !== undefined) { $("gOutBox").hidden = false; $("gOutT").textContent = "Роль: " + r.n; qrInto($("gOut"), raw); } else { try { await navigator.clipboard.writeText(raw); c.textContent = "Скопійовано"; setTimeout(() => c.textContent = "Копіювати", 1500); } catch { prompt("Скопіюй код:", raw); } } };
+$("svcLogin").onclick = async () => { $("svcSt").textContent = "Перевіряю пароль…"; const e = await orgLogin($("svcPass").value); $("svcSt").textContent = e || "Вхід виконано"; if (!e) { $("svcPass").value = ""; draw(); } };
 $("svcImp").onclick = async () => { const e = await orgKeyImport($("svcKey").value); $("svcSt").textContent = e || "Ключ встановлено"; if (!e) { $("svcKey").value = ""; draw(); } };
 $("svcDel").onclick = () => { if (confirm("Видалити ключ організатора з цього КПК?")) { localStorage.removeItem(ORGK); draw(); } };
 // ---------- у правильному браузері? ----------

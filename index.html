@@ -37,6 +37,8 @@ h1,h2,h3{font-family:Oswald,"Roboto Condensed",sans-serif;font-weight:500;margin
 .scr.th{background:linear-gradient(#0b0a09a6,#0a0908c0 55%,#0a0908dc),var(--thimg) center/cover}
 .ph{background:linear-gradient(90deg,#0b0a09e6,#0b0a0960),var(--p) center/cover!important}
 .hero.ph{background:linear-gradient(#0b0a0955,#0b0a09e8),var(--p) center/cover!important}
+.rbar{height:8px;background:#0c0b0a;border:1px solid var(--line2);margin-top:8px}.rbar i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+.slog{margin:0;padding:8px;background:#0c0b0a;border:1px solid var(--line);font:12px/1.5 ui-monospace,monospace;color:var(--dim);min-height:90px;white-space:pre-wrap}
 .thg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .thg button{aspect-ratio:16/10;background:#0c0b0a center/cover no-repeat;border:1px solid var(--line2);cursor:pointer;padding:0;position:relative;text-align:left}
 .thg button.on{border-color:var(--or);box-shadow:inset 0 0 0 2px var(--or)}
@@ -345,6 +347,7 @@ button.bigscan{font:inherit;color:inherit}
     <button class="mrow" data-go="journal"><span class="ic"><b>!</b></span><span><div class="tt">Журнал</div><div class="ss" id="mJrn"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="rate"><span class="ic"><b>#</b></span><span><div class="tt">Рейтинг сталкерів</div><div class="ss" id="mRate"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="ach"><span class="ic"><b>★</b></span><span><div class="tt">Досягнення</div><div class="ss" id="mAch"></div></span><span class="ar">›</span><i class="dot"></i></button>
+    <button class="mrow" data-go="sensor"><span class="ic"><b>⌁</b></span><span><div class="tt">Датчик (Bluetooth)</div><div class="ss" id="mSens">Не підключено</div></span><span class="ar">›</span></button>
     <button class="mrow" data-go="themes"><span class="ic"><b>Ф</b></span><span><div class="tt">Оформлення КПК</div><div class="ss" id="mTheme"></div></span><span class="ar">›</span></button>
     <button class="mrow" data-go="profedit"><span class="ic"><b>✎</b></span><span><div class="tt">Редагувати профіль</div><div class="ss" id="mProf"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="lead" id="leadRow" hidden><span class="ic"><b>♛</b></span><span><div class="tt">Лідер фракції</div><div class="ss" id="mLead"></div></span><span class="ar">›</span><i class="dot"></i></button>
@@ -353,6 +356,16 @@ button.bigscan{font:inherit;color:inherit}
     <button class="mrow" data-go="sync" id="syncRow" hidden><span class="ic"><b>⇅</b></span><span><div class="tt">Google-таблиця</div><div class="ss" id="mSync"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="trade" style="opacity:.75"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss">Лише в прототипі — на грі окремий застосунок</div></span><span class="ar">›</span></button>
    </div>
+  </section>
+  <section class="view" id="v-sensor">
+   <div class="hero"><h2>Датчик</h2><div class="sub">Зв'язок із модулем по Bluetooth</div></div>
+   <div class="pad">
+    <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Стан</div><div id="sStat" style="font:500 18px Oswald,sans-serif;margin-top:2px">Не підключено</div><div class="note" id="sHint"></div></div>
+    <div class="card"><div class="lbl" style="margin:0">Найближче джерело</div><div id="sMain" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="rbar"><i id="sBar"></i></div><div class="note" id="sRssi"></div></div>
+    <button class="btn am" id="sConn" style="width:100%">Підключити датчик</button>
+    <div class="grp">Останні дані</div><pre id="sLog" class="slog"></pre>
+   </div>
+   <div class="backbar"><button class="btn" data-go="more">← Назад</button></div>
   </section>
   <section class="view" id="v-themes">
    <div class="hero"><h2>Оформлення КПК</h2><div class="sub">Фон і колір акценту — лише для тебе</div></div>
@@ -1174,8 +1187,35 @@ $("speeds").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { S.
 $("emiBtn").onclick = () => { unlock(); S.emiStart = S.t || 1; log("Оголошено викид"); draw(); };
 $("reset").onclick = () => { toastQ.length = 0; jSel = nSel = null; jOpen = nOpen = false; $("joinCard").hidden = $("joinBox").hidden = true; $("payBox").hidden = true; $("orgTbl").innerHTML = ""; $("handCard").hidden = $("rwBox").hidden = $("suitBox").hidden = true; const keep = S.prof, ks = S.sync, kq = S.syncQ, ko = S.org, kp = S.orgPlayers; S = fresh(); S.prof = keep; S.sync = ks; S.syncQ = kq; S.org = ko; S.orgPlayers = kp; lastPour = null; $("vq").innerHTML = ""; $("drink").disabled = true; draw(); save(); };
 $("simBtn").onclick = () => { const a = $("simAside"); a.hidden = !a.hidden; $("simBtn").textContent = a.hidden ? "Симулятор полігону (для перевірки)" : "Сховати симулятор"; if (!a.hidden) a.scrollIntoView({ behavior: "smooth" }); };
+// ---------- датчик по Bluetooth ----------
+const SENS_SVC = "4d415253-0001-4000-8000-00805f9b34fb", SENS_CH = "4d415253-0002-4000-8000-00805f9b34fb";
+const BKIND = { A: "Аномалія", R: "Радіація", B: "База", S: "Укриття" };
+let sensDev = null, sensCh = null, sensLog = [], sensLast = "", sensWant = false, sensTry = 0;
+function sensUi(st, hint) { $("sStat").textContent = st; $("mSens").textContent = st; if (hint !== undefined) $("sHint").textContent = hint; $("sConn").textContent = sensWant ? "Відключити датчик" : "Підключити датчик"; }
+function sensMsg(txt) {
+  sensLast = txt; sensLog.unshift(hhmm() + "  " + txt); sensLog.length = Math.min(sensLog.length, 8); $("sLog").textContent = sensLog.join("\n");
+  const p = txt.split("|");
+  if (p.length === 4 && BKIND[p[0]]) { const r = +p[3], pc = Math.max(0, Math.min(100, Math.round((r + 90) / 50 * 100)));
+    $("sMain").textContent = BKIND[p[0]] + " · рівень " + p[1] + " · №" + p[2]; $("sBar").style.width = pc + "%"; $("sRssi").textContent = "Сигнал " + r + " дБм · " + (pc > 80 ? "дуже близько" : pc > 45 ? "поруч" : "далеко"); }
+  else { $("sMain").textContent = "—"; $("sBar").style.width = "0"; $("sRssi").textContent = "Поруч нічого немає"; }
+}
+async function sensConnect() {
+  if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
+  sensWant = true; sensUi("Пошук датчика…", "Увімкни Bluetooth і геолокацію на телефоні.");
+  try {
+    if (!sensDev) { sensDev = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "MARS-" }], optionalServices: [SENS_SVC] }); sensDev.addEventListener("gattserverdisconnected", sensDrop); }
+    sensUi("Підключення…");
+    const srv = await sensDev.gatt.connect(), svc = await srv.getPrimaryService(SENS_SVC); sensCh = await svc.getCharacteristic(SENS_CH);
+    sensCh.addEventListener("characteristicvaluechanged", e => sensMsg(new TextDecoder().decode(e.target.value)));
+    await sensCh.startNotifications(); sensMsg(new TextDecoder().decode(await sensCh.readValue())); sensTry = 0;
+    sensUi("На зв'язку: " + sensDev.name, "");
+  } catch (e) { sensWant = false; sensDev = null; sensUi("Не вдалося підключитись", e && e.name === "NotFoundError" ? "Датчик не обрано або не знайдено." : String(e && e.message || e)); }
+}
+function sensDrop() { if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
+function sensOff() { sensWant = false; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
+$("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
 const TABS = ["state", "scan", "notes", "map", "more"];
-const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", events: "more", trade: "more", hist: "state", card: "state" };
+const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", sensor: "more", events: "more", trade: "more", hist: "state", card: "state" };
 ["rate", "ach", "profedit", "lead", "events", "org", "sync", "trade"].forEach(v => document.querySelector(`#v-${v} .backbar [data-go="state"]`)?.setAttribute("data-go", "more"));
 let cur = "state";
 function tab(v, dir) { camStop(); const prev = cur; cur = v; const top = PARENT[v] || v; document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));

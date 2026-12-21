@@ -1073,8 +1073,8 @@ function useCode(raw) {
 let fxT = 0;
 function useFx(ic, tx, sub) { if (!MED_IMG[ic]) return; $("useImg").src = MED_IMG[ic]; $("useTx").textContent = tx; $("useSub").textContent = sub; $("useFx").hidden = false; clearTimeout(fxT); fxT = setTimeout(() => $("useFx").hidden = true, 1800); }
 function showRes(r) { $("deadRes").textContent = S.dead ? (r.e || "") : ""; const b = $("res"); b.hidden = false; b.style.borderLeftColor = r.e ? "var(--red)" : "var(--ok)"; b.style.color = r.e ? "#ff8a76" : "var(--fg)"; b.textContent = r.e || r.ok;  if (r.ic && MED_IMG[r.ic]) { const im = new Image(); im.src = MED_IMG[r.ic]; im.style.cssText = "height:56px;float:left;margin:0 12px 4px 0"; b.prepend(im); } }
-const DEMO = [["MED50", "0001"], ["MED50", "0002"], ["MED75", "0101"], ["SCI", "0201"], ["ANTI", "0301"], ["ANABIO", "0401"]];
-$("codes").innerHTML = DEMO.map(([k, id]) => `<button class="btn" data-c="${mk(k, id)}">${KINDS[k]}<br><small>№${id}</small></button>`).join("");
+const DEMO = [["MED50", "0001"], ["MED50", "0002"], ["MED75", "0101"], ["SCI", "0201"], ["ANTI", "0301"], ["ANABIO", "0401"], ["NOTE", "A01"]];
+$("codes").innerHTML = DEMO.map(([k, id]) => `<button class="btn" data-c="${mk(k, id)}">${KINDS[k] || (k === "NOTE" ? "Касета (аудіо)" : k)}<br><small>№${id}</small></button>`).join("");
 $("codes").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { unlock(); showRes(useCode(b.dataset.c)); } };
 $("go").onclick = () => showRes(useCode($("manual").value));
 // ---- живий сканер камерою (фото з галереї не приймається) ----
@@ -1538,7 +1538,7 @@ $("night").onclick = () => { S.night = !S.night; save(); draw(); };
 // ---------- демо-QR ----------
 const nextStep = q => { const st = S.quests[q]; return mk("QSTEP", `${q}.${st && !st.done ? st.step : 0}`); };
 const DEMO_QR = [
- ["Записка інженера", () => mk("NOTE", "N02")], ["КПК загиблого", () => mk("NOTE", "N01")], ["Касета №7", () => mk("NOTE", "N03")], ["Перехоплене повідомлення", () => mk("NOTE", "N04")], ["Схема обходу поля", () => mk("NOTE", "N05")], ["Касета без підпису", () => mk("NOTE", "N06")],
+ ["Касета A01 (аудіо з пакета)", () => mk("NOTE", "A01")], ["Записка інженера", () => mk("NOTE", "N02")], ["КПК загиблого", () => mk("NOTE", "N01")], ["Касета №7", () => mk("NOTE", "N03")], ["Перехоплене повідомлення", () => mk("NOTE", "N04")], ["Схема обходу поля", () => mk("NOTE", "N05")], ["Касета без підпису", () => mk("NOTE", "N06")],
  ["Взяти «Борг»", () => mk("QST", "Q3")], ["Точка «Боргу» (наступна)", () => nextStep("Q3")],
  ["Лідер Долгу прийняв тебе", () => mk("JOIN", `4.${MY_ID}.${++S.demoN}`)], ["Лідер Волі прийняв тебе", () => mk("JOIN", `5.${MY_ID}.${++S.demoN}`)],
  ["Організатор: ти лідер МСОП", () => mk("LEAD", "6")],

@@ -1263,7 +1263,7 @@ function sensPlace(p) {
   if (p[0] === "A") return r >= T.aN ? "anomNear" : r >= T.aM ? "anomMid" : r >= T.aW ? "anomWeak" : "clear";
   if (p[0] === "R") return r >= T.rS ? "radStrong" : r >= T.rM ? "radMid" : r >= T.rW ? "radWeak" : "clear";
   if (p[0] === "B") return r >= T.bs && SENS_FAC[l - 1] ? "base:" + SENS_FAC[l - 1] : "clear";
-  if (p[0] === "S") return r >= T.sh ? "shelter" : "clear";
+  if (p[0] === "S") return r >= T.bs ? "shelter" : "clear";
   return "clear";
 }
 function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.place.startsWith("anom")) S.st.anomIn++; S.place = k; draw(); save(); }
@@ -1343,8 +1343,8 @@ function useCmd(c) {
   return { e: "Невідома команда" }; }
 
 // ---------- налаштування гри (розклад викидів, пороги датчика) ----------
-const TH_DEF = { aW: -72, aM: -55, aN: -42, rW: -72, rM: -60, rS: -48, bs: -65, sh: -65 };
-const TH_LBL = { aW: "Аномалія слабка", aM: "Аномалія середня", aN: "Аномалія впритул", rW: "Радіація слабка", rM: "Радіація середня", rS: "Радіація потужна", bs: "База", sh: "Укриття" };
+const TH_DEF = { aW: -72, aM: -55, aN: -42, rW: -72, rM: -60, rS: -48, bs: -65 };
+const TH_LBL = { aW: "Аномалія слабка", aM: "Аномалія середня", aN: "Аномалія впритул", rW: "Радіація слабка", rM: "Радіація середня", rS: "Радіація потужна", bs: "База й укриття" };
 const TH = () => Object.assign({}, TH_DEF, S.cfg && S.cfg.th || {});
 const gameName = () => S.sync.game || "МАРС-5";
 async function cfgFetch() { if (!navigator.onLine || !S.sync.url) return;

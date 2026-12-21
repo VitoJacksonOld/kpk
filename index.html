@@ -389,9 +389,9 @@ button.bigscan{font:inherit;color:inherit}
    <div class="pad">
     <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Стан гри</div><div id="gSt" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="note" id="gTm"></div></div>
     <div class="gbtns"><button class="btn am" id="gStart">Старт</button><button class="btn" id="gPause">Пауза</button><button class="btn" id="gCont">Продовжити</button><button class="btn rd" id="gStop">Стоп</button></div>
-    <div class="card" id="gQrBox" hidden><div class="lbl" id="gQrT" style="margin:0 0 8px"></div><div id="gQr" class="qrbig"></div><div class="note">Гравці скануюють цей QR у «Сканері». Достатньо останнього: він містить весь стан гри.</div></div>
+    <div class="card" id="gQrBox" hidden><div class="lbl" id="gQrT" style="margin:0 0 8px"></div><div id="gQr" class="qrbig"></div><div class="note">Це команда для телефонів гравців. Поки гравець не відсканує її, у нього гра не почалась, не стала на паузу чи не закінчилась. Покажи цей QR гравцям, вони скануюють його у «Сканері». Якщо хтось пропустив попередню команду, достатньо відсканувати останню.</div></div>
     <div class="grp">Викиди за розкладом</div>
-    <div class="note" style="margin-top:0">Час викиду — у хвилинах від старту гри (паузи не рахуються). Попередження гравцям за 5,5 хв до цього часу.</div>
+    <div class="note" style="margin-top:0">Вкажи час викиду годинником (наприклад 14:30) і скільки хвилин він триває. Попередження гравцям завжди за 5 хв до цього часу. Якщо гру ставили на паузу, викиди зсуваються на час паузи.</div>
     <div id="gEm"></div>
     <button class="btn" id="gEmAdd" style="width:100%;margin-top:6px">+ Додати викид</button>
     <div class="grp">Пороги датчика, дБм</div>
@@ -984,7 +984,7 @@ function die(why) { S.dead = true; S.why = why; S.revive = 0; S.reviveStart = 0;
   if (S.suit) { if (S.suit.dur <= 0) breakSuit(); else { S.suit.dur = Math.max(0, S.suit.dur - DEATH_WEAR); log(`Костюм пошкоджено: −${DEATH_WEAR} %`); evt("suit", "Смерть: костюм пошкоджено", -DEATH_WEAR); } } flushAcc(); evt("hp", "☠ " + why, 0); deathTone(); }
 function step() {
   S.t++;
-  if (S.game && S.cfg && S.cfg.emis) { S.emiDone = S.emiDone || {}; S.cfg.emis.forEach((m, i) => { if (S.emiDone[i]) return; const s0 = m.at - EMI_PRE - EMI_WARN; if (S.t >= s0) { S.emiDone[i] = 1; if (S.t < m.at + m.on && !S.emiStart) { S.emiStart = s0; S.emiOn = m.on; log("Викид за розкладом"); } } }); }
+  if (S.game && S.cfg && S.cfg.emis) { S.emiDone = S.emiDone || {}; S.cfg.emis.forEach((m, i) => { if (S.emiDone[i]) return; const at = emAt(m), s0 = at - EMI_PRE - EMI_WARN; if (S.t >= s0) { S.emiDone[i] = 1; if (S.t < at + m.on && !S.emiStart) { S.emiStart = s0; S.emiOn = m.on; log("Викид за розкладом"); } } }); }
   const e = emiPhase(), st = S.st, pk = P();
   const safe = S.place === "shelter" || isBase(S.place);
   // кінець викиду
@@ -1313,6 +1313,9 @@ async function scanIn(raw) { raw = String(raw).trim();
 
 // ---------- стан гри ----------
 const GST = { wait: "Очікування старту", run: "Гра йде", pause: "Пауза", end: "Гру завершено" }, GCMD = { run: "Старт / продовження", pause: "Пауза", end: "Стоп" };
+// час викиду задається годинником доби (14:30), зараховується від старту гри; на паузі годинник стоїть
+const emAt = m => { if (m.c === undefined) return m.at; const g = S.game; if (!g || !g.a) return m.c * 60; const d = new Date(g.a * 1000); let s = m.c * 60 - (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()); if (s < 0) s += 86400; return s; };
+const clk = c => String(Math.floor(c / 60)).padStart(2, "0") + ":" + String(c % 60).padStart(2, "0");
 const nowS = () => Math.floor(Date.now() / 1000);
 const gtime = () => { const g = S.game; if (!g || g.st === "wait" || !g.a) return 0; return Math.max(0, (g.st === "run" ? nowS() : g.q) - g.a - g.p); };
 const hms = s => Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
@@ -1351,17 +1354,17 @@ setTimeout(cfgFetch, 2500); setInterval(cfgFetch, 300000);
 
 let gCfg = null;
 function gRender() { gCfg = JSON.parse(JSON.stringify(S.cfg || { emis: [], th: {} })); gCfg.emis = gCfg.emis || []; gCfg.th = gCfg.th || {};
-  $("gEm").innerHTML = gCfg.emis.length ? gCfg.emis.map((m, i) => `<div class="emr"><div><label>Викид о хв</label><input class="f" type="number" min="6" step="1" data-ei="${i}" data-ef="at" value="${Math.round(m.at / 60)}"></div><div><label>Триває, хв</label><input class="f" type="number" min="1" step="1" data-ei="${i}" data-ef="on" value="${Math.round(m.on / 60)}"></div><button class="btn" data-edel="${i}" style="min-height:44px">×</button></div>`).join("") : '<div class="note">Викидів поки немає.</div>';
+  $("gEm").innerHTML = gCfg.emis.length ? gCfg.emis.map((m, i) => `<div class="emr"><div><label>Викид о (година:хвилина)</label><input class="f" type="time" data-ei="${i}" data-ef="c" value="${clk(m.c !== undefined ? m.c : 720 + Math.round(m.at / 60))}"></div><div><label>Триває, хв</label><input class="f" type="number" min="1" step="1" data-ei="${i}" data-ef="on" value="${Math.round(m.on / 60)}"></div><button class="btn" data-edel="${i}" style="min-height:44px">×</button></div>`).join("") : '<div class="note">Викидів поки немає.</div>';
   const th = Object.assign({}, TH_DEF, gCfg.th); $("gTh").innerHTML = Object.keys(TH_DEF).map(k => `<div><label>${TH_LBL[k]}</label><input class="f" type="number" step="1" data-th="${k}" value="${th[k]}"></div>`).join("");
   $("gAch").innerHTML = '<option value="">Досягнення…</option>' + ACH.map(a => `<option value="${a.id}">${a.n}</option>`).join("");
   $("gRoles").innerHTML = ROLES.map((r, i) => `<div class="emr" style="grid-template-columns:1fr auto auto"><div style="align-self:center">${r.n}</div><button class="btn" data-rcopy="${i}" style="min-height:40px">Копіювати</button><button class="btn" data-rqr="${i}" style="min-height:40px">QR</button></div>`).join("");
   drawGame(); }
-function gRead() { document.querySelectorAll("[data-ei]").forEach(i => { const m = gCfg.emis[+i.dataset.ei]; if (m) m[i.dataset.ef] = Math.max(i.dataset.ef === "at" ? 6 : 1, Math.round(+i.value || 0)) * 60; });
+function gRead() { document.querySelectorAll("[data-ei]").forEach(i => { const m = gCfg.emis[+i.dataset.ei]; if (!m) return; if (i.dataset.ef === "c") { const [hh, mm] = (i.value || "12:00").split(":"); m.c = +hh * 60 + +mm; delete m.at; } else m.on = Math.max(1, Math.round(+i.value || 1)) * 60; });
   document.querySelectorAll("[data-th]").forEach(i => { gCfg.th[i.dataset.th] = Math.round(+i.value); }); }
 $("gEm").onclick = e => { const b = e.target.closest("[data-edel]"); if (!b) return; gRead(); gCfg.emis.splice(+b.dataset.edel, 1); const keep = gCfg; gRenderKeep(keep); };
 function gRenderKeep(c) { const s = S.cfg; S.cfg = c; gRender(); S.cfg = s; }
-$("gEmAdd").onclick = () => { gRead(); const last = gCfg.emis.length ? Math.max(...gCfg.emis.map(m => m.at)) : 1200; gCfg.emis.push({ at: last + 1800, on: 600 }); gRenderKeep(gCfg); };
-function gSaveCfg() { gRead(); gCfg.emis.sort((a, b) => a.at - b.at); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); if (!S.game) S.game = { st: "wait", seq: 0, id: "", a: 0, p: 0, q: 0 }; S.emiDone = {}; save(); draw(); gRender(); }
+$("gEmAdd").onclick = () => { gRead(); const last = gCfg.emis.length ? Math.max(...gCfg.emis.map(m => m.c || 0)) : 690; gCfg.emis.push({ c: Math.min(1439, last + 30), on: 600 }); gRenderKeep(gCfg); };
+function gSaveCfg() { gRead(); gCfg.emis.sort((a, b) => (a.c || 0) - (b.c || 0)); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); if (!S.game) S.game = { st: "wait", seq: 0, id: "", a: 0, p: 0, q: 0 }; S.emiDone = {}; save(); draw(); gRender(); }
 $("gSave").onclick = () => { gSaveCfg(); $("gPubMsg").textContent = "Збережено на цьому КПК. Щоб гравці отримали розклад і пороги, натисни «Опублікувати гравцям»."; };
 $("gPub").onclick = async () => { gSaveCfg(); const m = $("gPubMsg"), key = S.sync.key || GAME_KEY;
   if (!navigator.onLine) return m.textContent = "Немає інтернету. Збережено лише тут, опублікуй, коли з'явиться зв'язок.";
@@ -1392,8 +1395,8 @@ function drawGame() {
   const sv = $("svcSt"); if (sv) sv.textContent = org ? "Ключ організатора встановлено. З'явилась вкладка «Гра»." : "Ключ не встановлено. Потрібен лише організаторам.";
   if (cur !== "game" || !org) return;
   const st = g ? g.st : "wait"; $("gSt").textContent = GST[st];
-  const nx = S.cfg && S.cfg.emis && S.game ? S.cfg.emis.find(m => m.at + m.on > gtime()) : null;
-  $("gTm").textContent = (g && g.a ? "Ігровий час " + hms(gtime()) : "Гру ще не запущено") + (g ? " · команда №" + g.seq : "") + (nx && st === "run" ? " · наступний викид через " + Math.max(0, Math.round((nx.at - gtime()) / 60)) + " хв" : "");
+  const nx = S.cfg && S.cfg.emis && S.game ? S.cfg.emis.map(m => ({ at: emAt(m), on: m.on, c: m.c })).sort((a, b) => a.at - b.at).find(m => m.at + m.on > gtime()) : null;
+  $("gTm").textContent = (g && g.a ? "Ігровий час " + hms(gtime()) : "Гру ще не запущено") + (g ? " · команда №" + g.seq : "") + (nx && st === "run" ? " · наступний викид " + (nx.c !== undefined ? "о " + clk(nx.c) + " " : "") + "(через " + Math.max(0, Math.round((nx.at - gtime()) / 60)) + " хв)" : "");
   $("gStart").disabled = !(st === "wait" || st === "end"); $("gPause").disabled = st !== "run"; $("gCont").disabled = st !== "pause"; $("gStop").disabled = !(st === "run" || st === "pause"); }
 // ---------- інструменти для гравця ----------
 async function gGive(w, extra, title) { const pid = ($("gPid").value || "").trim().toUpperCase(); if (!pid) return alert("Вкажи ID гравця: скануй його QR або введи вручну.");

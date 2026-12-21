@@ -1361,9 +1361,11 @@ function gRender() { gCfg = JSON.parse(JSON.stringify(S.cfg || { emis: [], th: {
   drawGame(); }
 function gRead() { document.querySelectorAll("[data-ei]").forEach(i => { const m = gCfg.emis[+i.dataset.ei]; if (!m) return; if (i.dataset.ef === "c") { const [hh, mm] = (i.value || "12:00").split(":"); m.c = +hh * 60 + +mm; delete m.at; } else m.on = Math.max(1, Math.round(+i.value || 1)) * 60; });
   document.querySelectorAll("[data-th]").forEach(i => { gCfg.th[i.dataset.th] = Math.round(+i.value); }); }
-$("gEm").onclick = e => { const b = e.target.closest("[data-edel]"); if (!b) return; gRead(); gCfg.emis.splice(+b.dataset.edel, 1); const keep = gCfg; gRenderKeep(keep); };
+$("gEm").onclick = e => { const b = e.target.closest("[data-edel]"); if (!b) return; gRead(); gCfg.emis.splice(+b.dataset.edel, 1); const keep = gCfg; gRenderKeep(keep); gAuto(); };
 function gRenderKeep(c) { const s = S.cfg; S.cfg = c; gRender(); S.cfg = s; }
-$("gEmAdd").onclick = () => { gRead(); const last = gCfg.emis.length ? Math.max(...gCfg.emis.map(m => m.c || 0)) : 690; gCfg.emis.push({ c: Math.min(1439, last + 30), on: 600 }); gRenderKeep(gCfg); };
+$("gEmAdd").onclick = () => { gRead(); const last = gCfg.emis.length ? Math.max(...gCfg.emis.map(m => m.c || 0)) : 690; gCfg.emis.push({ c: Math.min(1439, last + 30), on: 600 }); gRenderKeep(gCfg); gAuto(); };
+function gAuto() { gRead(); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); S.emiDone = {}; save(); drawGame(); $("gPubMsg").textContent = "Збережено на цьому КПК. Не забудь «Опублікувати гравцям»."; }
+$("gEm").onchange = gAuto; $("gTh").onchange = gAuto;
 function gSaveCfg() { gRead(); gCfg.emis.sort((a, b) => (a.c || 0) - (b.c || 0)); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); S.emiDone = {}; save(); draw(); gRender(); }
 $("gSave").onclick = () => { gSaveCfg(); $("gPubMsg").textContent = "Збережено на цьому КПК. Щоб гравці отримали розклад і пороги, натисни «Опублікувати гравцям»."; };
 $("gPub").onclick = async () => { gSaveCfg(); const m = $("gPubMsg"), key = S.sync.key || GAME_KEY;
@@ -1373,7 +1375,7 @@ $("gPub").onclick = async () => { gSaveCfg(); const m = $("gPubMsg"), key = S.sy
   try { const cfg = S.cfg, game = gameName(), sig = await hmac16(key, "cfg:" + game + "|" + JSON.stringify(cfg));
     await fetch(S.sync.url, { method: "POST", body: JSON.stringify({ cfg, game, sig }) });
     const r = await (await fetch(`${S.sync.url}?cfg=1&game=${encodeURIComponent(game)}&t=${Date.now()}`)).json();
-    m.textContent = r.ok && r.cfg && r.cfg.v === cfg.v ? "Опубліковано. Гравці отримають при наступному завантаженні матеріалів або коли відкриють КПК з інтернетом." : "Не підтвердилось: у таблиці стара версія. Перевір, що скрипт Google оновлено (див. інструкцію) і ключ гри правильний.";
+    m.textContent = r.ok && r.cfg && r.cfg.v === cfg.v ? (S.pubV = cfg.v, save(), drawGame(), "Опубліковано. Гравці отримають при наступному завантаженні матеріалів або коли відкриють КПК з інтернетом.") : "Не підтвердилось: у таблиці стара версія. Перевір, що скрипт Google оновлено (див. інструкцію) і ключ гри правильний.";
   } catch { m.textContent = "Не вдалося зв'язатися зі скриптом Google."; } };
 
 function drawGame() {
@@ -1385,7 +1387,7 @@ function drawGame() {
   const d = new Date(), ns = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(), em = (S.cfg && S.cfg.emis || []).filter(m => m.c !== undefined).map(m => ({ s: m.c * 60, on: m.on })).sort((a, b) => a.s - b.s);
   const nx = em.find(m => m.s + m.on > ns);
   $("gSt").textContent = nx ? (nx.s <= ns ? "Викид іде (до " + clk(Math.round((nx.s + nx.on) / 60)) + ")" : "о " + clk(nx.s / 60) + ", триває " + Math.round(nx.on / 60) + " хв") : em.length ? "Сьогодні викидів більше немає" : "Викидів не задано";
-  $("gTm").textContent = "Зараз " + d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) + " · збережено викидів: " + em.length; }
+  $("gTm").textContent = "Зараз " + d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) + " · викидів: " + em.length + (S.cfg ? (S.pubV === S.cfg.v ? " · опубліковано гравцям ✓" : " · ще НЕ опубліковано") : ""); }
 // ---------- інструменти для гравця ----------
 async function gGive(w, extra, title) { const pid = ($("gPid").value || "").trim().toUpperCase(); if (!pid) return alert("Вкажи ID гравця: скануй його QR або введи вручну.");
   const c = Object.assign({ t: "H", w, i: pid, n: Math.random().toString(36).slice(2, 8) }, extra || {}); $("gOutBox").hidden = false; $("gOutT").textContent = title + " · гравцю " + pid; qrInto($("gOut"), await cmdMake(c)); }

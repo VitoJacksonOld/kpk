@@ -39,6 +39,7 @@ h1,h2,h3{font-family:Oswald,"Roboto Condensed",sans-serif;font-weight:500;margin
 .hero.ph{background:linear-gradient(#0b0a0955,#0b0a09e8),var(--p) center/cover!important}
 .rbar{height:8px;background:#0c0b0a;border:1px solid var(--line2);margin-top:8px}.rbar i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
 .slog{margin:0;padding:8px;background:#0c0b0a;border:1px solid var(--line);font:12px/1.5 ui-monospace,monospace;color:var(--dim);min-height:90px;white-space:pre-wrap}
+.plat{border:1px solid var(--line2);padding:10px;margin:10px 0}.plok{color:var(--ok);font:500 14px Oswald,sans-serif}.btn.pl{display:block;width:100%;margin-top:8px;text-align:center;text-decoration:none;box-sizing:border-box;line-height:50px;padding:0}
 .gbar{padding:7px 12px;font:500 13px Oswald,sans-serif;text-align:center;letter-spacing:.6px;text-transform:uppercase}.gbar.wait{background:#2a2418;color:var(--or2)}.gbar.pause{background:#3b2c10;color:#ffd27a}.gbar.end{background:#3a1814;color:#ff8a76}
 .mrow.lock{filter:grayscale(1);opacity:.45;cursor:not-allowed}
 .gbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.gbtns .btn{min-height:52px;font-size:16px}.gbtns .btn:disabled{opacity:.35}
@@ -416,6 +417,16 @@ button.bigscan{font:inherit;color:inherit}
   <section class="view" id="v-reg">
    <div class="hero"><h2>Реєстрація сталкера</h2><div class="sub">Один раз, перед входом у Зону</div></div>
    <div class="pad">
+    <div class="plat" id="plat">
+     <div class="plok" id="platOk" hidden>Браузер підходить для датчика ✓</div>
+     <div id="platAsk">
+      <div class="lbl" style="margin:0 0 6px">Відкрий КПК у правильному браузері</div>
+      <div class="note" style="margin:0 0 8px">Для зв'язку з датчиком потрібен браузер із Bluetooth: на iPhone це Bluefy, на Android — Chrome.</div>
+      <div class="gbtns" style="margin-top:0"><button class="btn" id="platIos" type="button">iPhone</button><button class="btn" id="platAnd" type="button">Android</button></div>
+      <div id="platIosBox" hidden><a class="btn am pl" href="https://apps.apple.com/app/id1492822055" target="_blank" rel="noopener">1. Завантажити Bluefy</a><a class="btn am pl" id="platBf" href="#">2. Відкрити КПК у Bluefy</a><button class="btn pl" id="platCp1" type="button">Скопіювати посилання</button><div class="note">Якщо кнопка 2 не відкриває Bluefy: відкрий Bluefy, встав посилання в адресний рядок.</div></div>
+      <div id="platAndBox" hidden><a class="btn am pl" id="platCr" href="#">Відкрити КПК у Chrome</a><button class="btn pl" id="platCp2" type="button">Скопіювати посилання</button></div>
+     </div>
+    </div>
     <p class="intro">Ця інформація збережеться в КПК. Її побачить кожен, кому ти покажеш особову справу — наприклад, патруль.</p>
     <div class="grp" style="margin-top:0">Аватар</div>
     <div class="avs" id="regAvs"></div>
@@ -1389,6 +1400,14 @@ $("gRoles").onclick = async e => { const c = e.target.closest("[data-rcopy],[dat
   if (c.dataset.rqr !== undefined) { $("gOutBox").hidden = false; $("gOutT").textContent = "Роль: " + r.n; qrInto($("gOut"), raw); } else { try { await navigator.clipboard.writeText(raw); c.textContent = "Скопійовано"; setTimeout(() => c.textContent = "Копіювати", 1500); } catch { prompt("Скопіюй код:", raw); } } };
 $("svcImp").onclick = async () => { const e = await orgKeyImport($("svcKey").value); $("svcSt").textContent = e || "Ключ встановлено"; if (!e) { $("svcKey").value = ""; draw(); } };
 $("svcDel").onclick = () => { if (confirm("Видалити ключ організатора з цього КПК?")) { localStorage.removeItem(ORGK); draw(); } };
+// ---------- у правильному браузері? ----------
+(function () { const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), and = /Android/.test(ua), url = location.href.split("#")[0];
+  const ok = !!navigator.bluetooth; $("platOk").hidden = !ok; $("platAsk").hidden = ok;
+  $("platBf").href = "bluefy://open?url=" + encodeURIComponent(url);
+  $("platCr").href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=" + (location.protocol === "http:" ? "http" : "https") + ";package=com.android.chrome;end";
+  const show = w => { $("platIosBox").hidden = w !== "ios"; $("platAndBox").hidden = w !== "and"; $("platIos").classList.toggle("am", w === "ios"); $("platAnd").classList.toggle("am", w === "and"); };
+  $("platIos").onclick = () => show("ios"); $("platAnd").onclick = () => show("and"); if (!ok) show(ios ? "ios" : and ? "and" : "");
+  const cp = async () => { try { await navigator.clipboard.writeText(url); alert("Посилання скопійовано"); } catch { prompt("Скопіюй посилання:", url); } }; $("platCp1").onclick = $("platCp2").onclick = cp; })();
 const TABS = ["state", "scan", "notes", "map", "more"];
 const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", sensor: "more", events: "more", trade: "more", hist: "state", card: "state" };
 ["rate", "ach", "profedit", "lead", "events", "org", "sync", "trade"].forEach(v => document.querySelector(`#v-${v} .backbar [data-go="state"]`)?.setAttribute("data-go", "more"));

@@ -362,7 +362,7 @@ button.bigscan{font:inherit;color:inherit}
    <div class="pad">
     <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Стан</div><div id="sStat" style="font:500 18px Oswald,sans-serif;margin-top:2px">Не підключено</div><div class="note" id="sHint"></div></div>
     <div class="card"><div class="lbl" style="margin:0">Найближче джерело</div><div id="sMain" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="rbar"><i id="sBar"></i></div><div class="note" id="sRssi"></div></div>
-    <div class="card"><div class="lbl" style="margin:0">Стан у грі</div><div id="sPlace" style="font:500 18px Oswald,sans-serif;margin-top:2px">—</div><div class="note">Поки датчик на зв'язку, зону (аномалія, радіація, база, укриття) визначає він. Час іде в реальному темпі.</div></div>
+    <div class="card"><div class="lbl" style="margin:0">Стан у грі</div><div id="sPlace" style="font:500 18px Oswald,sans-serif;margin-top:2px">—</div><div class="lbl" style="margin-top:10px">Чутливість: <b id="sOffV">0</b> дБм</div><input type="range" id="sOff" min="-35" max="10" step="1" value="0" style="width:100%"><div class="note">Лівіше — зони починаються далі від маяка. Правіше — ближче.</div><div class="note">Поки датчик на зв'язку, зону (аномалія, радіація, база, укриття) визначає він. Час іде в реальному темпі.</div></div>
     <button class="btn am" id="sConn" style="width:100%">Підключити датчик</button>
     <div class="grp">Останні дані</div><pre id="sLog" class="slog"></pre>
    </div>
@@ -1203,7 +1203,7 @@ function sensMsg(txt) {
 const SENS_FAC = ["Вільні", "Бандити", "Долг", "Воля", "МСОП"];
 let sensSeen = 0;
 function sensPlace(p) {
-  if (p.length !== 4 || !BKIND[p[0]]) return "clear"; const r = +p[3], l = +p[1];
+  if (p.length !== 4 || !BKIND[p[0]]) return "clear"; const r = +p[3] - (+S.sensOff || 0), l = +p[1];
   if (p[0] === "A") return r >= -55 ? "anomMid" : r >= -72 ? "anomWeak" : "clear";
   if (p[0] === "R") return r >= -48 ? "radStrong" : r >= -60 ? "radMid" : r >= -72 ? "radWeak" : "clear";
   if (p[0] === "B") return r >= -65 && SENS_FAC[l - 1] ? "base:" + SENS_FAC[l - 1] : "clear";
@@ -1227,6 +1227,8 @@ async function sensConnect() {
 }
 function sensDrop() { if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
 function sensOff() { sensWant = false; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
+$("sOff").value = S.sensOff || 0; $("sOffV").textContent = S.sensOff || 0;
+$("sOff").oninput = () => { S.sensOff = +$("sOff").value; $("sOffV").textContent = S.sensOff; save(); if (sensLast) sensApply(sensLast.split("|")); };
 $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
 const TABS = ["state", "scan", "notes", "map", "more"];
 const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", sensor: "more", events: "more", trade: "more", hist: "state", card: "state" };

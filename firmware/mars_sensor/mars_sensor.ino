@@ -35,6 +35,7 @@ class SrvCb : public BLEServerCallbacks {
 void beep(int ms, int hz = 2400) { if (BUZZER_PIN >= 0) tone(BUZZER_PIN, hz, ms); }
 void led(bool on) { digitalWrite(LED_PIN, on ? LOW : HIGH); }
 
+const bool    SIGNAL = false;   // true = блимати/пищати біля маяка
 void setup() {
   Serial.begin(115200);
   pinMode(LED_PIN, OUTPUT); led(false);
@@ -65,7 +66,7 @@ void setup() {
   BLEDevice::startAdvertising();
 
   Serial.printf("\nМ.А.Р.С. датчик %s, запуск №%u\n", name.c_str(), boots);
-  beep(80, 1800); delay(120); beep(80, 2400);
+  if (SIGNAL) { beep(80, 1800); delay(120); beep(80, 2400); }
 }
 
 // маяки сидять на каналі 1 (див. CHANNEL у mars_anomaly) — скануємо лише його: ~0,15 с замість ~1,2 с
@@ -100,10 +101,12 @@ void loop() {
   if (conn) chSt->notify();
   if (msg != lastMsg) { lastMsg = msg; Serial.println(cnt ? "маяк: " + msg : String("маяків не чути")); }
 
-  // сигналізація (без блокування): чим ближче маяк, тим частіші спалахи/писки
-  unsigned long now = millis();
-  if (cnt && avg >= RSSI_IN) {
-    int period = avg >= RSSI_NEAR ? 150 : map(avg, RSSI_IN, RSSI_NEAR, 700, 150);
-    if (now >= nextBlink) { led(true); beep(20); delay(25); led(false); nextBlink = now + period; }
-  } else if (now >= nextBlink) { led(true); delay(15); led(false); nextBlink = now + 1500; }
+  // сигналізація світлодіодом/пищалкою вимкнена (КПК сигналізує сам). Увімкнути: SIGNAL = true
+  if (SIGNAL) {
+    unsigned long now = millis();
+    if (cnt && avg >= RSSI_IN) {
+      int period = avg >= RSSI_NEAR ? 150 : map(avg, RSSI_IN, RSSI_NEAR, 700, 150);
+      if (now >= nextBlink) { led(true); beep(20); delay(25); led(false); nextBlink = now + period; }
+    } else if (now >= nextBlink) { led(true); delay(15); led(false); nextBlink = now + 1500; }
+  }
 }

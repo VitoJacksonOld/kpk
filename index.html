@@ -272,6 +272,12 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;color:var(--dim
 button.bigscan{font:inherit;color:inherit}
 .packbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:#0004;font-size:13px;color:var(--dim)}.packbar span{flex:1}.packbar .btn{min-height:36px;padding:4px 12px}.packbar.ok{color:var(--ok)}
 .note-body audio{width:100%;margin:6px 0}.note-body img.pimg{width:100%;height:auto;display:block;margin:6px 0;border:1px solid var(--line)}
+.req{color:var(--or);font-size:11px;letter-spacing:.6px;margin-left:6px;text-transform:uppercase}
+.packbar.reg{flex-wrap:wrap;border:1px solid var(--or);border-radius:6px;background:#ef8f2210;animation:packGlow 1.6s ease-in-out infinite}
+.packbar.reg.ok{border-color:var(--ok);animation:none;background:#4caf5014}
+.packbar.reg .btn{width:100%;min-height:46px}
+#regGo:disabled{opacity:.45}
+@keyframes packGlow{0%,100%{box-shadow:0 0 0 0 #ef8f2200}50%{box-shadow:0 0 14px 2px #ef8f2290}}
 </style>
 </head>
 <body>
@@ -350,8 +356,10 @@ button.bigscan{font:inherit;color:inherit}
     <select class="f" id="regSpec"></select>
     <div class="grp">Історія <small style="color:var(--dim)">(необов'язково)</small></div>
     <textarea class="f" id="regBio" maxlength="300" placeholder="Коротко: хто ти, навіщо прийшов, кого шукаєш."></textarea><div class="cnt" id="regCnt">0/300</div>
+    <div class="grp">Матеріали гри <span class="req">обов'язково</span></div>
+    <div class="packbar reg" id="regPack"><span id="regPackTx">Не завантажено</span><button class="btn am" id="regPackBtn" type="button">Завантажити матеріали гри</button></div>
     <div class="err" id="regErr"></div>
-    <div class="row" style="margin-top:8px"><button class="btn am" id="regGo" style="flex:1;min-height:54px">Увійти в Зону</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn am" id="regGo" disabled style="flex:1;min-height:54px">Увійти в Зону</button></div>
    </div>
   </section>
   <section class="view" id="v-card">
@@ -1185,18 +1193,19 @@ function drawN() {
 const packUrl = f => new URL(PACK_DIR + f, location.href).href;
 async function packFile(f) { try { const c = await caches.open(PACK_CACHE), r = await c.match(packUrl(f)); return r ? URL.createObjectURL(await r.blob()) : null; } catch { return null; } }
 function packApply(m) { (m.items || []).forEach(it => { NOTES[it.id] = { t: it.type === "audio" ? "audio" : it.type === "msg" ? "msg" : "doc", n: it.title, s: it.sub || "", b: (it.text || "").split(/\n+/).filter(Boolean).map(t => ["", t]), file: it.file || "" }; }); packLoaded = !!(m.items && m.items.length); }
-function packUi(txt, ok) { $("packTx").textContent = txt; $("packBar").classList.toggle("ok", !!ok); }
+function packUi(txt, ok) { $("packTx").textContent = $("regPackTx").textContent = txt; $("packBar").classList.toggle("ok", !!ok); $("regPack").classList.toggle("ok", !!ok); $("regPackBtn").hidden = !!ok; $("regGo").disabled = !packLoaded; }
 async function packRestore() { try { const c = await caches.open(PACK_CACHE), r = await c.match(packUrl("manifest.json")); if (r) { const m = await r.json(); packApply(m); packUi(`Матеріали гри збережено (${(m.items || []).length})`, true); nKey = ""; drawN(); } } catch {} }
-$("packBtn").onclick = async () => {
-  const b = $("packBtn"); b.disabled = true; packUi("Завантаження…");
+async function packDownload() {
+  const b = $("packBtn"), b2 = $("regPackBtn"); b.disabled = b2.disabled = true; packUi("Завантаження…");
   try {
     const c = await caches.open(PACK_CACHE), mr = await fetch(packUrl("manifest.json") + "?t=" + Date.now(), { cache: "no-store" }); if (!mr.ok) throw 0;
     const m = await mr.clone().json(), items = m.items || []; let n = 0;
     for (const it of items) { if (it.file) { const r = await fetch(packUrl(it.file), { cache: "no-store" }); if (!r.ok) throw 0; await c.put(packUrl(it.file), r); } packUi(`Завантаження ${++n}/${items.length}…`); }
     await c.put(packUrl("manifest.json"), mr); packApply(m); packUi(`Матеріали гри збережено (${items.length})`, true); nKey = ""; drawN();
   } catch { packUi("Не вдалося завантажити. Перевір інтернет і спробуй ще раз."); }
-  b.disabled = false; };
-packRestore();
+  b.disabled = b2.disabled = false; }
+$("packBtn").onclick = $("regPackBtn").onclick = packDownload;
+packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Не завантажено", packLoaded));
 // ---------- переказ ----------
 $("payMk").onclick = () => { const a = Math.floor(+$("payAmt").value); $("payErr").textContent = "";
   if (S.dead) return $("payErr").textContent = "Мертві не переказують";
@@ -1282,6 +1291,7 @@ const regDraw = () => avGrid($("regAvs"), () => regAv, id => { regAv = id; });
 regDraw();
 $("regBio").oninput = () => $("regCnt").textContent = $("regBio").value.length + "/300";
 $("regGo").onclick = () => { const cs = $("regCs").value.trim().replace(/[|.]/g, ""), from = $("regFrom").value.trim();
+  if (!packLoaded) return $("regErr").textContent = "Спершу завантаж матеріали гри (потрібен інтернет)";
   if (cs.length < 2) return $("regErr").textContent = "Вкажи позивний (від 2 символів)";
   if (from.length < 2) return $("regErr").textContent = "Вкажи, звідки ти прийшов";
   const p = S.prof; p.cs = cs; p.from = from; p.spec = $("regSpec").value; p.weapon = $("regWeapon").value; p.bio = $("regBio").value.trim(); p.avatar = regAv; p.photo = ""; p.locked = true; p.reg = true;

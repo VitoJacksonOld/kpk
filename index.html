@@ -1204,14 +1204,15 @@ const SENS_FAC = ["Вільні", "Бандити", "Долг", "Воля", "М�
 let sensSeen = 0;
 function sensPlace(p) {
   if (p.length !== 4 || !BKIND[p[0]]) return "clear"; const r = +p[3] - (+S.sensOff || 0), l = +p[1];
-  if (p[0] === "A") return r >= -55 ? "anomMid" : r >= -72 ? "anomWeak" : "clear";
+  if (p[0] === "A") return r >= -42 ? "anomNear" : r >= -55 ? "anomMid" : r >= -72 ? "anomWeak" : "clear";
   if (p[0] === "R") return r >= -48 ? "radStrong" : r >= -60 ? "radMid" : r >= -72 ? "radWeak" : "clear";
   if (p[0] === "B") return r >= -65 && SENS_FAC[l - 1] ? "base:" + SENS_FAC[l - 1] : "clear";
   if (p[0] === "S") return r >= -65 ? "shelter" : "clear";
   return "clear";
 }
 function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.place.startsWith("anom")) S.st.anomIn++; S.place = k; draw(); save(); }
-function sensApply(p) { const k = sensPlace(p); if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
+let sensNear = 0;
+function sensApply(p) { let k = sensPlace(p); if (k === "anomNear") { if (++sensNear < 2) k = "anomMid"; } else sensNear = 0; if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
 setInterval(() => { if (sensWant && sensDev && sensDev.gatt.connected && sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
 async function sensConnect() {
   if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");

@@ -1213,7 +1213,7 @@ function sensPlace(p) {
 function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.place.startsWith("anom")) S.st.anomIn++; S.place = k; draw(); save(); }
 let sensNear = 0;
 function sensApply(p) { let k = sensPlace(p); if (k === "anomNear") { if (++sensNear < 2) k = "anomMid"; } else sensNear = 0; if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
-setInterval(() => { if (sensWant && sensDev && sensDev.gatt.connected && sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
+setInterval(() => { if (sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
 async function sensConnect() {
   if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
   sensWant = true; sensUi("Пошук датчика…", "Увімкни Bluetooth і геолокацію на телефоні.");
@@ -1226,8 +1226,8 @@ async function sensConnect() {
     sensUi("На зв'язку: " + sensDev.name, "");
   } catch (e) { sensWant = false; sensDev = null; sensUi("Не вдалося підключитись", e && e.name === "NotFoundError" ? "Датчик не обрано або не знайдено." : String(e && e.message || e)); }
 }
-function sensDrop() { if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
-function sensOff() { sensWant = false; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
+function sensDrop() { sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
+function sensOff() { sensWant = false; sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
 $("sOff").value = S.sensOff || 0; $("sOffV").textContent = S.sensOff || 0;
 $("sOff").oninput = () => { S.sensOff = +$("sOff").value; $("sOffV").textContent = S.sensOff; save(); if (sensLast) sensApply(sensLast.split("|")); };
 $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();

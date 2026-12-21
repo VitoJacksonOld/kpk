@@ -362,6 +362,7 @@ button.bigscan{font:inherit;color:inherit}
    <div class="pad">
     <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Стан</div><div id="sStat" style="font:500 18px Oswald,sans-serif;margin-top:2px">Не підключено</div><div class="note" id="sHint"></div></div>
     <div class="card"><div class="lbl" style="margin:0">Найближче джерело</div><div id="sMain" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="rbar"><i id="sBar"></i></div><div class="note" id="sRssi"></div></div>
+    <div class="card"><div class="lbl" style="margin:0">Стан у грі</div><div id="sPlace" style="font:500 18px Oswald,sans-serif;margin-top:2px">—</div><div class="note">Поки датчик на зв'язку, зону (аномалія, радіація, база, укриття) визначає він. Час іде в реальному темпі.</div></div>
     <button class="btn am" id="sConn" style="width:100%">Підключити датчик</button>
     <div class="grp">Останні дані</div><pre id="sLog" class="slog"></pre>
    </div>
@@ -1194,11 +1195,24 @@ let sensDev = null, sensCh = null, sensLog = [], sensLast = "", sensWant = false
 function sensUi(st, hint) { $("sStat").textContent = st; $("mSens").textContent = st; if (hint !== undefined) $("sHint").textContent = hint; $("sConn").textContent = sensWant ? "Відключити датчик" : "Підключити датчик"; }
 function sensMsg(txt) {
   sensLast = txt; sensLog.unshift(hhmm() + "  " + txt); sensLog.length = Math.min(sensLog.length, 8); $("sLog").textContent = sensLog.join("\n");
-  const p = txt.split("|");
+  const p = txt.split("|"); sensApply(p);
   if (p.length === 4 && BKIND[p[0]]) { const r = +p[3], pc = Math.max(0, Math.min(100, Math.round((r + 90) / 50 * 100)));
     $("sMain").textContent = BKIND[p[0]] + " · рівень " + p[1] + " · №" + p[2]; $("sBar").style.width = pc + "%"; $("sRssi").textContent = "Сигнал " + r + " дБм · " + (pc > 80 ? "дуже близько" : pc > 45 ? "поруч" : "далеко"); }
   else { $("sMain").textContent = "—"; $("sBar").style.width = "0"; $("sRssi").textContent = "Поруч нічого немає"; }
 }
+const SENS_FAC = ["Вільні", "Бандити", "Долг", "Воля", "МСОП"];
+let sensSeen = 0;
+function sensPlace(p) {
+  if (p.length !== 4 || !BKIND[p[0]]) return "clear"; const r = +p[3], l = +p[1];
+  if (p[0] === "A") return r >= -55 ? "anomMid" : r >= -72 ? "anomWeak" : "clear";
+  if (p[0] === "R") return r >= -48 ? "radStrong" : r >= -60 ? "radMid" : r >= -72 ? "radWeak" : "clear";
+  if (p[0] === "B") return r >= -65 && SENS_FAC[l - 1] ? "base:" + SENS_FAC[l - 1] : "clear";
+  if (p[0] === "S") return r >= -65 ? "shelter" : "clear";
+  return "clear";
+}
+function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.place.startsWith("anom")) S.st.anomIn++; S.place = k; draw(); save(); }
+function sensApply(p) { const k = sensPlace(p); if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
+setInterval(() => { if (sensWant && sensDev && sensDev.gatt.connected && sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
 async function sensConnect() {
   if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
   sensWant = true; sensUi("Пошук датчика…", "Увімкни Bluetooth і геолокацію на телефоні.");
@@ -1207,7 +1221,7 @@ async function sensConnect() {
     sensUi("Підключення…");
     const srv = await sensDev.gatt.connect(), svc = await srv.getPrimaryService(SENS_SVC); sensCh = await svc.getCharacteristic(SENS_CH);
     sensCh.addEventListener("characteristicvaluechanged", e => sensMsg(new TextDecoder().decode(e.target.value)));
-    await sensCh.startNotifications(); sensMsg(new TextDecoder().decode(await sensCh.readValue())); sensTry = 0;
+    await sensCh.startNotifications(); sensMsg(new TextDecoder().decode(await sensCh.readValue())); sensTry = 0; sensSeen = Date.now(); if (S.speed !== 1) { S.speed = 1; save(); }
     sensUi("На зв'язку: " + sensDev.name, "");
   } catch (e) { sensWant = false; sensDev = null; sensUi("Не вдалося підключитись", e && e.name === "NotFoundError" ? "Датчик не обрано або не знайдено." : String(e && e.message || e)); }
 }

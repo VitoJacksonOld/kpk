@@ -11,7 +11,7 @@ const uint8_t LEVEL = 1;     // рівень (для баз — номер фр�
 const uint8_t ID    = 1;     // номер маяка
 const int     CHANNEL = 1;   // Wi-Fi канал 1, 6 або 11
 // Потужність: менша — менший радіус дії. Для SuperMini 8.5 dBm стабільніше за максимум.
-const wifi_power_t TXPOWER = WIFI_POWER_8_5dBm;
+const wifi_power_t TXPOWER = WIFI_POWER_19_5dBm;
 // ----------------------------------------
 
 const int LED_PIN = 8;       // синій світлодіод SuperMini (світиться при LOW)

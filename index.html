@@ -367,6 +367,7 @@ button.bigscan{font:inherit;color:inherit}
      <div class="note" id="svcSt"></div>
      <div class="grp">Пароль організатора</div>
      <input class="f" id="svcPass" type="password" autocomplete="off" placeholder="Пароль" autocapitalize="off">
+     <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--dim)"><input type="checkbox" id="svcShow" style="width:20px;height:20px"> Показати пароль</label>
      <div class="row" style="margin-top:6px"><button class="btn am" id="svcLogin" style="flex:1">Увійти</button><button class="btn" id="svcDel" style="flex:1">Вийти</button></div>
      <details class="more"><summary>Або вставити ключ файлом</summary><textarea class="f" id="svcKey" rows="3" placeholder="Ключ організатора"></textarea><button class="btn" id="svcImp" style="width:100%;margin-top:6px">Імпортувати ключ</button></details>
     </details>
@@ -1403,6 +1404,7 @@ $("gAchGo").onclick = () => { const x = $("gAch").value; if (!x) return alert("�
 const ROLES = [{ n: "Торговець", c: { t: "R", r: "trader", n: "R-trader" } }, { n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } }].concat(FACS.slice(1).map((f, i) => ({ n: "Лідер: " + f, c: { t: "R", r: "lead", f: i + 1, n: "R-lead-" + (i + 1) } })));
 $("gRoles").onclick = async e => { const c = e.target.closest("[data-rcopy],[data-rqr]"); if (!c) return; const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)], raw = await cmdMake(r.c);
   if (c.dataset.rqr !== undefined) { $("gOutBox").hidden = false; $("gOutT").textContent = "Роль: " + r.n; qrInto($("gOut"), raw); } else { try { await navigator.clipboard.writeText(raw); c.textContent = "Скопійовано"; setTimeout(() => c.textContent = "Копіювати", 1500); } catch { prompt("Скопіюй код:", raw); } } };
+$("svcShow").onchange = () => { $("svcPass").type = $("svcShow").checked ? "text" : "password"; };
 $("svcLogin").onclick = async () => { $("svcSt").textContent = "Перевіряю пароль…"; const e = await orgLogin($("svcPass").value); $("svcSt").textContent = e || "Вхід виконано"; if (!e) { $("svcPass").value = ""; draw(); } };
 $("svcImp").onclick = async () => { const e = await orgKeyImport($("svcKey").value); $("svcSt").textContent = e || "Ключ встановлено"; if (!e) { $("svcKey").value = ""; draw(); } };
 $("svcDel").onclick = () => { if (confirm("Видалити ключ організатора з цього КПК?")) { localStorage.removeItem(ORGK); draw(); } };

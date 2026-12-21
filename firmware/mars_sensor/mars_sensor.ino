@@ -68,9 +68,14 @@ void setup() {
   beep(80, 1800); delay(120); beep(80, 2400);
 }
 
+// маяки сидять на каналі 1 (див. CHANNEL у mars_anomaly) — скануємо лише його: ~0,15 с замість ~1,2 с
+const uint8_t BEACON_CH = 1;
+int   hist[3] = {-999, -999, -999};      // останні виміри (згладжування)
+char  hT = 0; uint8_t hL = 0, hID = 0;
+unsigned long nextBlink = 0, blinkOff = 0;
+
 void loop() {
-  // скан Wi-Fi (разом із прихованими точками), блокуючий, ~1 с
-  int n = WiFi.scanNetworks(false, true, false, 90);
+  int n = WiFi.scanNetworks(false, true, false, 150, BEACON_CH);
   int best = -999; char bt = 0; uint8_t bl = 0, bid = 0;
   for (int i = 0; i < n; i++) {
     uint8_t* b = WiFi.BSSID(i);
@@ -80,29 +85,25 @@ void loop() {
     }
   }
   WiFi.scanDelete();
+  hist[2] = hist[1]; hist[1] = hist[0]; hist[0] = bt ? best : -999;
+  if (bt) { hT = bt; hL = bl; hID = bid; }
+
+  // згладжування: середнє по тих з останніх 3 вимірів, де маяк був; якщо 3 рази поспіль нема — «-»
+  int sum = 0, cnt = 0; for (int k = 0; k < 3; k++) if (hist[k] > -999) { sum += hist[k]; cnt++; }
+  int avg = cnt ? sum / cnt : -999;
 
   String msg;
-  if (bt) {
-    char buf[40]; snprintf(buf, sizeof buf, "%c|%u|%u|%d", bt, bl, bid, best); msg = buf;
-  } else msg = "-";
+  if (cnt) { char buf[40]; snprintf(buf, sizeof buf, "%c|%u|%u|%d", hT, hL, hID, avg); msg = buf; }
+  else msg = "-";
 
-  if (msg != lastMsg) {
-    lastMsg = msg;
-    chSt->setValue(msg.c_str());
-    if (conn) chSt->notify();
-    Serial.println(bt ? "маяк: " + msg : String("маяків не чути"));
-  }
+  chSt->setValue(msg.c_str());
+  if (conn) chSt->notify();
+  if (msg != lastMsg) { lastMsg = msg; Serial.println(cnt ? "маяк: " + msg : String("маяків не чути")); }
 
-  // сигналізація: чим ближче маяк, тим частіші спалахи/писки
-  if (bt && best >= RSSI_IN) {
-    int period = best >= RSSI_NEAR ? 120 : map(best, RSSI_IN, RSSI_NEAR, 600, 120);
-    unsigned long t0 = millis();
-    while (millis() - t0 < 1500) {
-      led(true); beep(25); delay(30); led(false);
-      delay(period);
-    }
-  } else {
-    led(true); delay(15); led(false);   // «датчик живий»
-    delay(1400);
-  }
+  // сигналізація (без блокування): чим ближче маяк, тим частіші спалахи/писки
+  unsigned long now = millis();
+  if (cnt && avg >= RSSI_IN) {
+    int period = avg >= RSSI_NEAR ? 150 : map(avg, RSSI_IN, RSSI_NEAR, 700, 150);
+    if (now >= nextBlink) { led(true); beep(20); delay(25); led(false); nextBlink = now + period; }
+  } else if (now >= nextBlink) { led(true); delay(15); led(false); nextBlink = now + 1500; }
 }

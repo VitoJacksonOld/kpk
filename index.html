@@ -1290,7 +1290,7 @@ $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
 const ORG_PUB = {"kty":"EC","crv":"P-256","x":"hON_2zYLT-mZ9qdQZ3wjHyVJY07Wm2vMDCdMNFhFWss","y":"ZvTNmhJB4suKCw8_EGw4gTciqbaSoNK5fGwpNHdcxbE"};
 const B64 = { e: u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), d: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)) };
 const ORGK = "kpk-org-key", ECP = { name: "ECDSA", namedCurve: "P-256" }, ECS = { name: "ECDSA", hash: "SHA-256" };
-const ORG_ENC = {"s":"nBsQijjqiEWOD7JKAe005g","v":"kGZGlLsDExr2vkas","i":600000,"c":"77fLn_6_j1ZBzyRGndgs9LNNCwSzoLgIDnza8pQmCuk-WY83oSUYPchEVYGVlyI_ioh6c2b9wSscjDHuyR-EjWi-Cf1PK9pMBugEGJrHFmH5DaCDiBibqHbalQJsWxmWL9ZA-R3E4AWyChEMm6pZov3ft_bXa1xotxopy1pFDEFnYMfRyTpQkC2Hf9Ezq4Pl2oQF6RSVWbi-v2cu6XdX7PY2fShOJ3VQjF04VotTtiwoC9OygZZ4Yrnzk_JfS6E7"};
+const ORG_ENC = {"s":"v5v5HTlnOCfLgUCbAtqCkA","v":"FJPlGwjSwURl39XU","i":600000,"c":"cja7d09aCqCDBhfY5P3YEW7qs_nLAMekFrS5Vr71ADYOjliVx3Pc9k3oc3Xz1N33LIXw23rB1RPc_iWlbyRQs2CpMvp_7ihnen0l3ksZIe_PQ0IYS5nDhBb7SaBf_QoSXwYtfa212N1Yt_RdSnqwijatm0C5Jo1lJnA_8VU_gy6T0ibn0gRVZTJRZMZBLen8Y8lf3zCnuIP4er9naQW7IxvoBMeQuledqJQiEL-SFsJVHa0-jCLE1PztcpCuUJX-"};
 const orgKeyJwk = () => { try { return JSON.parse(localStorage.getItem(ORGK)); } catch { return null; } };
 const isOrg = () => !!orgKeyJwk();
 async function cmdMake(obj) { const k = await crypto.subtle.importKey("jwk", orgKeyJwk(), ECP, false, ["sign"]), p = B64.e(new TextEncoder().encode(JSON.stringify(obj)));

@@ -39,6 +39,12 @@ h1,h2,h3{font-family:Oswald,"Roboto Condensed",sans-serif;font-weight:500;margin
 .hero.ph{background:linear-gradient(#0b0a0955,#0b0a09e8),var(--p) center/cover!important}
 .rbar{height:8px;background:#0c0b0a;border:1px solid var(--line2);margin-top:8px}.rbar i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
 .slog{margin:0;padding:8px;background:#0c0b0a;border:1px solid var(--line);font:12px/1.5 ui-monospace,monospace;color:var(--dim);min-height:90px;white-space:pre-wrap}
+.gbar{padding:7px 12px;font:500 13px Oswald,sans-serif;text-align:center;letter-spacing:.6px;text-transform:uppercase}.gbar.wait{background:#2a2418;color:var(--or2)}.gbar.pause{background:#3b2c10;color:#ffd27a}.gbar.end{background:#3a1814;color:#ff8a76}
+.mrow.lock{filter:grayscale(1);opacity:.45;cursor:not-allowed}
+.gbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.gbtns .btn{min-height:52px;font-size:16px}.gbtns .btn:disabled{opacity:.35}
+.qrbig{display:grid;place-items:center;background:#fff;padding:10px}.qrbig img{width:100%;max-width:300px;height:auto;image-rendering:pixelated}
+.emr{display:grid;grid-template-columns:1fr 1fr 44px;gap:6px;margin-bottom:6px;align-items:end}.emr label{font-size:11px;color:var(--dim)}.emr input{width:100%}
+.thf{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.thf label{font-size:12px;color:var(--dim);display:block}.thf input{width:100%}
 .thg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .thg button{aspect-ratio:16/10;background:#0c0b0a center/cover no-repeat;border:1px solid var(--line2);cursor:pointer;padding:0;position:relative;text-align:left}
 .thg button.on{border-color:var(--or);box-shadow:inset 0 0 0 2px var(--or)}
@@ -300,6 +306,7 @@ button.bigscan{font:inherit;color:inherit}
 <div class="wrap">
  <div class="dev"><div class="scr" id="scr">
   <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span class="batt"><i></i></span></div>
+  <div class="gbar" id="gbar" hidden></div>
 
 
   <style>
@@ -354,7 +361,13 @@ button.bigscan{font:inherit;color:inherit}
     <button class="mrow" data-go="events" id="evRow" hidden><span class="ic"><b>≡</b></span><span><div class="tt">Події (журнал датчика)</div><div class="ss">Лише для організатора</div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="org" id="orgRow" hidden><span class="ic"><b>О</b></span><span><div class="tt">Організатор</div><div class="ss" id="mOrg"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="sync" id="syncRow" hidden><span class="ic"><b>⇅</b></span><span><div class="tt">Google-таблиця</div><div class="ss" id="mSync"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="trade" style="opacity:.75"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss">Лише в прототипі — на грі окремий застосунок</div></span><span class="ar">›</span></button>
+    <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss" id="trSs">Виплати, продаж, ремонт</div></span><span class="ar">›</span></button>
+    <details class="more" id="svcBox"><summary>Службове</summary>
+     <div class="note" id="svcSt"></div>
+     <div class="grp">Ключ організатора</div>
+     <textarea class="f" id="svcKey" rows="3" placeholder="Встав ключ, який видав організатор"></textarea>
+     <div class="row" style="margin-top:6px"><button class="btn am" id="svcImp" style="flex:1">Імпортувати ключ</button><button class="btn" id="svcDel" style="flex:1">Видалити ключ</button></div>
+    </details>
    </div>
   </section>
   <section class="view" id="v-sensor">
@@ -367,6 +380,33 @@ button.bigscan{font:inherit;color:inherit}
     <div class="grp">Останні дані</div><pre id="sLog" class="slog"></pre>
    </div>
    <div class="backbar"><button class="btn" data-go="more">← Назад</button></div>
+  </section>
+  <section class="view" id="v-game">
+   <div class="hero"><h2>Гра</h2><div class="sub">Керування грою · лише організатор</div></div>
+   <div class="pad">
+    <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Стан гри</div><div id="gSt" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="note" id="gTm"></div></div>
+    <div class="gbtns"><button class="btn am" id="gStart">Старт</button><button class="btn" id="gPause">Пауза</button><button class="btn" id="gCont">Продовжити</button><button class="btn rd" id="gStop">Стоп</button></div>
+    <div class="card" id="gQrBox" hidden><div class="lbl" id="gQrT" style="margin:0 0 8px"></div><div id="gQr" class="qrbig"></div><div class="note">Гравці скануюють цей QR у «Сканері». Достатньо останнього: він містить весь стан гри.</div></div>
+    <div class="grp">Викиди за розкладом</div>
+    <div class="note" style="margin-top:0">Час викиду — у хвилинах від старту гри (паузи не рахуються). Попередження гравцям за 5,5 хв до цього часу.</div>
+    <div id="gEm"></div>
+    <button class="btn" id="gEmAdd" style="width:100%;margin-top:6px">+ Додати викид</button>
+    <div class="grp">Пороги датчика, дБм</div>
+    <div class="note" style="margin-top:0">Чим ближче до 0, тим ближче до маяка треба підійти. Одні й ті самі для всіх гравців.</div>
+    <div class="thf" id="gTh"></div>
+    <div class="row" style="margin-top:10px"><button class="btn am" id="gSave" style="flex:1;min-height:50px">Зберегти</button><button class="btn" id="gPub" style="flex:1;min-height:50px">Опублікувати гравцям</button></div>
+    <div class="note" id="gPubMsg" style="min-height:20px"></div>
+    <div class="grp">Інструменти для гравця</div>
+    <div class="row"><button class="btn am" id="gScanP" style="flex:1">Сканувати ID гравця</button></div>
+    <input class="f" id="gPid" maxlength="8" placeholder="або введи ID вручну" autocomplete="off" style="margin-top:6px;text-transform:uppercase">
+    <div class="gbtns" style="margin-top:8px"><button class="btn" id="gHeal">Лікувати</button><button class="btn" id="gRev">Воскресити</button></div>
+    <select class="f" id="gAch" style="margin-top:8px"></select>
+    <button class="btn" id="gAchGo" style="width:100%;margin-top:6px">Видати досягнення</button>
+    <div class="grp">Коди ролей (для месенджера)</div>
+    <div class="note" style="margin-top:0">Надішли код потрібній людині в месенджері. Вона вставляє його в «Сканер → Ввести код вручну» або скануває QR. Код спрацьовує один раз на телефоні.</div>
+    <div id="gRoles"></div>
+    <div class="card" id="gOutBox" hidden><div class="lbl" id="gOutT" style="margin:0 0 8px"></div><div id="gOut" class="qrbig"></div><div class="note">Гравець скануває це у «Сканері». Працює один раз і тільки для нього.</div></div>
+   </div>
   </section>
   <section class="view" id="v-themes">
    <div class="hero"><h2>Оформлення КПК</h2><div class="sub">Фон і колір акценту — лише для тебе</div></div>
@@ -650,6 +690,7 @@ button.bigscan{font:inherit;color:inherit}
    <button data-v="scan" class="scanb"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M8 12h8"/></svg><span>Сканер</span></button>
    <button data-v="notes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M9 14h6"/></svg><span>Архів</span><i class="dot"></i></button>
    <button data-v="map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Мапа</span><i class="dot"></i></button>
+   <button data-v="game" id="navGame" hidden><svg viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></svg><span>Гра</span></button>
    <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>Ще</span><i class="dot"></i></button>
   </nav>
   <div class="sale" id="sale" hidden>
@@ -749,7 +790,7 @@ const WIMG = {"Пістолет": "data:image/webp;base64,UklGRno8AABXRUJQVlA4WA
 const wIcon = w => WIMG[w] ? `<img src="${WIMG[w]}" alt="">` : "";
 const freshProf = () => ({ cs: "", locked: false, reg: false, avatar: "a1", weapon: "", spec: "", from: "", bio: "", photo: "" });
 const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "", revive: 0, place: "clear", speed: 10, faction: "Вільні",
-  bal: 0, used: [], vodkaUntil: 0, anabio: 0, poured: 0, hist: [], ev: [], log: [], emiStart: 0, sheltered: false, t: 0,
+  bal: 0, used: [], vodkaUntil: 0, anabio: 0, poured: 0, hist: [], ev: [], log: [], emiStart: 0, emiOn: 0, emiDone: {}, cfg: null, game: null, trader: false, sheltered: false, t: 0,
   org: false, orgPlayers: {}, sync: { url: "https://script.google.com/macros/s/AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw/exec", key: "", game: "МАРС-5", auto: true, last: "", status: "" }, syncQ: [], suit: null, ach: {}, sciUntil: 0, deaths: 0, deadAt: 0, night: false, notes: {}, quests: {}, payN: 0, demoN: 0,
   st: { alive: 0, anomMid: 0, anomIn: 0, radSec: 0, meds: 0, vodka: 0, vodkaRm: 0, exch: 0, rev: 0, homeRev: 0, emiSurv: 0, low: 0, high: 0, darv: 0, zagar: 0, vstyg: 0, vstyg5: 0, khim: 0, khimOut: 0, sci: 0, wasSafe: 0, aliveTotal: 0, earned: 0, reanim: 0, sciN: 0, given: 0, qDone: 0, audio: 0, suits: [], absorbed: 0, repairs: 0, emiDeaths: 0 } });
 let S = fresh();
@@ -923,19 +964,20 @@ const reviveWhere = () => S.faction === "Вільні" ? "будь-якій, к�
 const EMI_PRE = 30, EMI_WARN = 300, EMI_ON = 600;
 const emiPhase = () => { if (!S.emiStart) return null; const s = (S.t - S.emiStart);
   if (s < EMI_PRE) return P().warn ? { w: EMI_PRE + EMI_WARN - s } : null;
-  if (s < EMI_PRE + EMI_WARN) return { w: EMI_PRE + EMI_WARN - s }; if (s < EMI_PRE + EMI_WARN + EMI_ON) return { on: EMI_PRE + EMI_WARN + EMI_ON - s }; return null; };
+  if (s < EMI_PRE + EMI_WARN) return { w: EMI_PRE + EMI_WARN - s }; const on = S.emiOn || EMI_ON; if (s < EMI_PRE + EMI_WARN + on) return { on: EMI_PRE + EMI_WARN + on - s }; return null; };
 function die(why) { S.dead = true; S.why = why; S.revive = 0; S.reviveStart = 0; S.zombie = /викид/.test(why); if (S.zombie) S.st.emiDeaths = (S.st.emiDeaths || 0) + 1; S.deaths++; S.deadAt = S.t; const st = S.st;
   if (S.place === "anomNear") st.darv = 1; if (/радіації/.test(why)) st.zagar = 1;
   st.alive = 0; st.low = 0; st.high = 0; st.anomMid = 0; log("☠ " + why);
   if (S.suit) { if (S.suit.dur <= 0) breakSuit(); else { S.suit.dur = Math.max(0, S.suit.dur - DEATH_WEAR); log(`Костюм пошкоджено: −${DEATH_WEAR} %`); evt("suit", "Смерть: костюм пошкоджено", -DEATH_WEAR); } } flushAcc(); evt("hp", "☠ " + why, 0); deathTone(); }
 function step() {
   S.t++;
+  if (S.game && S.cfg && S.cfg.emis) { S.emiDone = S.emiDone || {}; S.cfg.emis.forEach((m, i) => { if (S.emiDone[i]) return; const s0 = m.at - EMI_PRE - EMI_WARN; if (S.t >= s0) { S.emiDone[i] = 1; if (S.t < m.at + m.on && !S.emiStart) { S.emiStart = s0; S.emiOn = m.on; log("Викид за розкладом"); } } }); }
   const e = emiPhase(), st = S.st, pk = P();
   const safe = S.place === "shelter" || isBase(S.place);
   // кінець викиду
-  if (S.emiStart && S.t - S.emiStart >= EMI_PRE + EMI_WARN + EMI_ON) {
+  if (S.emiStart && S.t - S.emiStart >= EMI_PRE + EMI_WARN + (S.emiOn || EMI_ON)) {
     if (!S.dead) { st.emiSurv++; if (st.khimOut) st.khim = 1; }
-    st.khimOut = 0; S.emiStart = 0;
+    st.khimOut = 0; S.emiStart = 0; S.emiOn = 0;
   }
   if (S.dead) {
     // відлік стартує біля маяка своєї бази, далі йде сам — можна ходити по базі
@@ -974,8 +1016,9 @@ function step() {
   else if (S.hp <= 0) { S.hp = 0; die(S.place.startsWith("anom") ? "Загинув в аномалії" : "Здоров'я вичерпано"); }
 }
 let sub = 0;
+function gameTick() { const g = S.game; S.speed = 1; if (g.st !== "run") return; const gap = gtime() - S.t; if (gap > 0 && gap <= 5) for (let i = 0; i < gap; i++) step(); else if (gap > 5) S.t += gap; }
 setInterval(() => {
-  for (let i = 0; i < S.speed; i++) step();
+  if (S.game) gameTick(); else for (let i = 0; i < S.speed; i++) step();
   // звук у реальному часі
   if (!S.dead) {
     const r = S.place === "radStrong" ? 12 : S.place === "radMid" ? 6 : S.place === "radWeak" ? 3 : (emiPhase()?.on && !(S.place === "shelter" || isBase(S.place))) ? 18 : 0;
@@ -988,7 +1031,7 @@ setInterval(() => {
 
 // ---------- коди (демо: підпис спрощений) ----------
 const KINDS = { ORG: "Режим організатора", SUM: "Підсумок гравця", SALE: "Покупка", ID: "ID гравця", LEAD: "Призначення лідера", JOIN: "Прийняття у фракцію", SUIT: "Костюм", REPR: "Костюм на ремонт", RPR: "Ремонт костюма", HAND: "Здача завдання", QRWD: "Нагорода за завдання", MED50: "Звичайна аптечка", MED75: "Армійська аптечка", SCI: "Наукова аптечка", ANTI: "Антирад", VODKA: "Чарка горілки", ANABIO: "Анабіотик", NOTE: "Запис", QST: "Завдання", QSTEP: "Точка завдання", PAY: "Переказ" };
-const MY_ID = "K7F2";
+const MY_ID = (() => { try { let v = localStorage.getItem("kpk-mars-id"); if (!v) { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; v = Array.from(crypto.getRandomValues(new Uint8Array(5)), x => a[x % 32]).join(""); localStorage.setItem("kpk-mars-id", v); } return v; } catch { return "K7F2"; } })();
 const FACS = ["Вільні", "Привид", "Х.І.М.І.К.", "Бандити", "Долг", "Воля", "МСОП"];
 // аватарки сталкерів (зображення, вбудовані у файл)
 const TH_IMG = {
@@ -1142,7 +1185,7 @@ function showRes(r) { $("deadRes").textContent = S.dead ? (r.e || "") : ""; cons
 const DEMO = [["MED50", "0001"], ["MED50", "0002"], ["MED75", "0101"], ["SCI", "0201"], ["ANTI", "0301"], ["ANABIO", "0401"], ["NOTE", "A01"]];
 $("codes").innerHTML = DEMO.map(([k, id]) => `<button class="btn" data-c="${mk(k, id)}">${KINDS[k] || (k === "NOTE" ? "Касета (аудіо)" : k)}<br><small>№${id}</small></button>`).join("");
 $("codes").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { unlock(); showRes(useCode(b.dataset.c)); } };
-$("go").onclick = () => showRes(useCode($("manual").value));
+$("go").onclick = () => scanIn($("manual").value);
 // ---- живий сканер камерою (фото з галереї не приймається) ----
 let camStream = null, camTimer = 0, camCb = null;
 function camStop() { clearInterval(camTimer); camTimer = 0; if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $("camVid").srcObject = null; $("camScan").hidden = true; }
@@ -1161,8 +1204,8 @@ async function scanLive(cb) {
   } catch { camStop(); camCb = null; showRes({ e: "Камера недоступна. Дозволь доступ до камери в налаштуваннях браузера й відкрий КПК через захищене з'єднання (https)." }); tab("scan"); }
 }
 $("camX").onclick = () => { camStop(); camCb = null; };
-$("scanBtn").onclick = () => scanLive(d => showRes(useCode(d)));
-$("reScan").onclick = () => scanLive(d => showRes(useCode(d)));
+$("scanBtn").onclick = () => scanLive(d => scanIn(d));
+$("reScan").onclick = () => scanLive(d => scanIn(d));
 
 // ---------- QR-зображення ----------
 function qrInto(el, text) { if (!window.qrcode) { el.textContent = text; return; } const q = qrcode(0, "M"); q.addData(text); q.make(); el.innerHTML = q.createImgTag(4, 0); }
@@ -1203,11 +1246,11 @@ function sensMsg(txt) {
 const SENS_FAC = ["Вільні", "Бандити", "Долг", "Воля", "МСОП"];
 let sensSeen = 0;
 function sensPlace(p) {
-  if (p.length !== 4 || !BKIND[p[0]]) return "clear"; const r = +p[3] - (+S.sensOff || 0), l = +p[1];
-  if (p[0] === "A") return r >= -42 ? "anomNear" : r >= -55 ? "anomMid" : r >= -72 ? "anomWeak" : "clear";
-  if (p[0] === "R") return r >= -48 ? "radStrong" : r >= -60 ? "radMid" : r >= -72 ? "radWeak" : "clear";
-  if (p[0] === "B") return r >= -65 && SENS_FAC[l - 1] ? "base:" + SENS_FAC[l - 1] : "clear";
-  if (p[0] === "S") return r >= -65 ? "shelter" : "clear";
+  if (p.length !== 4 || !BKIND[p[0]]) return "clear"; const r = +p[3] - (+S.sensOff || 0), l = +p[1], T = TH();
+  if (p[0] === "A") return r >= T.aN ? "anomNear" : r >= T.aM ? "anomMid" : r >= T.aW ? "anomWeak" : "clear";
+  if (p[0] === "R") return r >= T.rS ? "radStrong" : r >= T.rM ? "radMid" : r >= T.rW ? "radWeak" : "clear";
+  if (p[0] === "B") return r >= T.bs && SENS_FAC[l - 1] ? "base:" + SENS_FAC[l - 1] : "clear";
+  if (p[0] === "S") return r >= T.sh ? "shelter" : "clear";
   return "clear";
 }
 function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.place.startsWith("anom")) S.st.anomIn++; S.place = k; draw(); save(); }
@@ -1231,6 +1274,121 @@ function sensOff() { sensWant = false; sensSeen = 0; sensSet("clear"); $("sPlace
 $("sOff").value = S.sensOff || 0; $("sOffV").textContent = S.sensOff || 0;
 $("sOff").oninput = () => { S.sensOff = +$("sOff").value; $("sOffV").textContent = S.sensOff; save(); if (sensLast) sensApply(sensLast.split("|")); };
 $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
+// ---------- керування грою: цифрові підписи організатора (ECDSA P-256) ----------
+const ORG_PUB = {"kty":"EC","crv":"P-256","x":"hON_2zYLT-mZ9qdQZ3wjHyVJY07Wm2vMDCdMNFhFWss","y":"ZvTNmhJB4suKCw8_EGw4gTciqbaSoNK5fGwpNHdcxbE"};
+const B64 = { e: u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), d: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)) };
+const ORGK = "kpk-org-key", ECP = { name: "ECDSA", namedCurve: "P-256" }, ECS = { name: "ECDSA", hash: "SHA-256" };
+const orgKeyJwk = () => { try { return JSON.parse(localStorage.getItem(ORGK)); } catch { return null; } };
+const isOrg = () => !!orgKeyJwk();
+async function cmdMake(obj) { const k = await crypto.subtle.importKey("jwk", orgKeyJwk(), ECP, false, ["sign"]), p = B64.e(new TextEncoder().encode(JSON.stringify(obj)));
+  return `MARS|CMD|${p}|${B64.e(new Uint8Array(await crypto.subtle.sign(ECS, k, new TextEncoder().encode(p))))}`; }
+async function cmdOpen(raw) { const p = raw.split("|"); if (p.length !== 4 || p[1] !== "CMD") return null;
+  try { const k = await crypto.subtle.importKey("jwk", ORG_PUB, ECP, false, ["verify"]);
+    return (await crypto.subtle.verify(ECS, k, B64.d(p[3]), new TextEncoder().encode(p[2]))) ? JSON.parse(new TextDecoder().decode(B64.d(p[2]))) : false; } catch { return null; } }
+async function orgKeyImport(txt) { let j; try { j = JSON.parse(txt.trim()); } catch { return "Це не ключ: має бути текст у фігурних дужках"; }
+  try { const sk = await crypto.subtle.importKey("jwk", j, ECP, false, ["sign"]), vk = await crypto.subtle.importKey("jwk", ORG_PUB, ECP, false, ["verify"]), d = new TextEncoder().encode("test");
+    if (!(await crypto.subtle.verify(ECS, vk, await crypto.subtle.sign(ECS, sk, d), d))) return "Ключ не підходить до цієї гри"; } catch { return "Ключ пошкоджено або не підходить"; }
+  localStorage.setItem(ORGK, JSON.stringify({ kty: j.kty, crv: j.crv, x: j.x, y: j.y, d: j.d })); return "";
+}
+async function scanIn(raw) { raw = String(raw).trim();
+  if (/^MARS\|CMD\|/.test(raw)) { const c = await cmdOpen(raw); showRes(c ? useCmd(c) : { e: c === false ? "ПІДРОБКА: підпис організатора не збігається" : "Не вдалося перевірити код (потрібен захищений адрес https)" }); return; }
+  showRes(useCode(raw)); }
+
+// ---------- стан гри ----------
+const GST = { wait: "Очікування старту", run: "Гра йде", pause: "Пауза", end: "Гру завершено" }, GCMD = { run: "Старт / продовження", pause: "Пауза", end: "Стоп" };
+const nowS = () => Math.floor(Date.now() / 1000);
+const gtime = () => { const g = S.game; if (!g || g.st === "wait" || !g.a) return 0; return Math.max(0, (g.st === "run" ? nowS() : g.q) - g.a - g.p); };
+const hms = s => Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+function gameApply(c) { const g = S.game || (S.game = { st: "wait", seq: 0, id: "", a: 0, p: 0, q: 0 });
+  if (c.g !== g.id) { g.id = c.g; g.seq = 0; S.t = 0; S.emiStart = 0; S.emiOn = 0; S.emiDone = {}; }
+  if (c.n <= g.seq) return "old";
+  g.st = c.s; g.seq = c.n; g.a = c.a; g.p = c.p; g.q = c.q; S.speed = 1;
+  log(c.s === "run" ? (c.n === 1 ? "Гра почалась" : "Гру продовжено") : c.s === "pause" ? "Гру призупинено" : "Гру завершено"); findTone(); save(); draw(); return "ok"; }
+function useCmd(c) {
+  if (c.t === "G") return gameApply(c) === "old" ? { ok: "Цю команду вже виконано" } : { ok: "Команда організатора: " + GCMD[c.s] + "\nСтан: " + GST[c.s] };
+  if (c.t === "H") { if (c.i !== MY_ID) return { e: "Цей код виданий іншому гравцю" };
+    const key = "CMD:" + c.n; if (S.used.includes(key)) return { e: "Цей код уже використано" };
+    let m = "";
+    if (c.w === "heal") { if (S.dead) return { e: "Ти загинув: потрібне воскресіння" }; S.hp = 100; S.rad = 0; m = "Організатор вилікував тебе: здоров'я 100 %, радіація 0 %"; }
+    else if (c.w === "rev") { if (!S.dead) return { e: "Ти живий — воскресіння не потрібне" }; S.dead = false; S.zombie = false; S.hp = 100; S.rad = 0; S.revive = 0; S.reviveStart = 0; m = "Організатор воскресив тебе"; }
+    else if (c.w === "ach") { const a = ACH.find(x => x.id === c.x); if (!a) return { e: "Невідоме досягнення" }; if (S.ach[a.id]) return { e: "Це досягнення в тебе вже є" }; S.ach[a.id] = hhmm(); toastQ.push(a); mark("ach"); m = "Досягнення від організатора: «" + a.n + "»"; }
+    else return { e: "Невідома команда" };
+    S.used.push(key); log(m); findTone(); save(); draw(); return { ok: m }; }
+  if (c.t === "R") { const key = "CMD:" + c.n; if (S.used.includes(key)) return { e: "Цей код уже використано на цьому телефоні" }; let m;
+    if (c.r === "lead") { const f = FACS[+c.f]; if (!f || f === "Вільні") return { e: "Невідома фракція" }; S.faction = f; S.leader = f; m = "Ти — лідер фракції " + f + "\nУ «Ще» з'явився розділ «Лідер фракції»"; }
+    else if (c.r === "trader") { S.trader = true; m = "Ти — торговець. Режим торговця відкрито в «Ще»"; }
+    else if (c.r === "plain") { S.leader = ""; S.trader = false; m = "Ти знову звичайний гравець"; }
+    else return { e: "Невідома роль" };
+    S.used.push(key); log(m.split("\n")[0]); findTone(); save(); draw(); return { ok: m }; }
+  return { e: "Невідома команда" }; }
+
+// ---------- налаштування гри (розклад викидів, пороги датчика) ----------
+const TH_DEF = { aW: -72, aM: -55, aN: -42, rW: -72, rM: -60, rS: -48, bs: -65, sh: -65 };
+const TH_LBL = { aW: "Аномалія слабка", aM: "Аномалія середня", aN: "Аномалія впритул", rW: "Радіація слабка", rM: "Радіація середня", rS: "Радіація потужна", bs: "База", sh: "Укриття" };
+const TH = () => Object.assign({}, TH_DEF, S.cfg && S.cfg.th || {});
+const gameName = () => S.sync.game || "МАРС-5";
+async function cfgFetch() { if (!navigator.onLine || !S.sync.url) return;
+  try { const r = await (await fetch(`${S.sync.url}?cfg=1&game=${encodeURIComponent(gameName())}`)).json();
+    if (r.ok && r.cfg && (!S.cfg || (r.cfg.v || 0) > (S.cfg.v || 0))) { S.cfg = r.cfg; if (!S.game) S.game = { st: "wait", seq: 0, id: "", a: 0, p: 0, q: 0 }; save(); draw(); } } catch {} }
+setTimeout(cfgFetch, 2500); setInterval(cfgFetch, 300000);
+
+let gCfg = null;
+function gRender() { gCfg = JSON.parse(JSON.stringify(S.cfg || { emis: [], th: {} })); gCfg.emis = gCfg.emis || []; gCfg.th = gCfg.th || {};
+  $("gEm").innerHTML = gCfg.emis.length ? gCfg.emis.map((m, i) => `<div class="emr"><div><label>Викид о хв</label><input class="f" type="number" min="6" step="1" data-ei="${i}" data-ef="at" value="${Math.round(m.at / 60)}"></div><div><label>Триває, хв</label><input class="f" type="number" min="1" step="1" data-ei="${i}" data-ef="on" value="${Math.round(m.on / 60)}"></div><button class="btn" data-edel="${i}" style="min-height:44px">×</button></div>`).join("") : '<div class="note">Викидів поки немає.</div>';
+  const th = Object.assign({}, TH_DEF, gCfg.th); $("gTh").innerHTML = Object.keys(TH_DEF).map(k => `<div><label>${TH_LBL[k]}</label><input class="f" type="number" step="1" data-th="${k}" value="${th[k]}"></div>`).join("");
+  $("gAch").innerHTML = '<option value="">Досягнення…</option>' + ACH.map(a => `<option value="${a.id}">${a.n}</option>`).join("");
+  $("gRoles").innerHTML = ROLES.map((r, i) => `<div class="emr" style="grid-template-columns:1fr auto auto"><div style="align-self:center">${r.n}</div><button class="btn" data-rcopy="${i}" style="min-height:40px">Копіювати</button><button class="btn" data-rqr="${i}" style="min-height:40px">QR</button></div>`).join("");
+  drawGame(); }
+function gRead() { document.querySelectorAll("[data-ei]").forEach(i => { const m = gCfg.emis[+i.dataset.ei]; if (m) m[i.dataset.ef] = Math.max(i.dataset.ef === "at" ? 6 : 1, Math.round(+i.value || 0)) * 60; });
+  document.querySelectorAll("[data-th]").forEach(i => { gCfg.th[i.dataset.th] = Math.round(+i.value); }); }
+$("gEm").onclick = e => { const b = e.target.closest("[data-edel]"); if (!b) return; gRead(); gCfg.emis.splice(+b.dataset.edel, 1); const keep = gCfg; gRenderKeep(keep); };
+function gRenderKeep(c) { const s = S.cfg; S.cfg = c; gRender(); S.cfg = s; }
+$("gEmAdd").onclick = () => { gRead(); const last = gCfg.emis.length ? Math.max(...gCfg.emis.map(m => m.at)) : 1200; gCfg.emis.push({ at: last + 1800, on: 600 }); gRenderKeep(gCfg); };
+function gSaveCfg() { gRead(); gCfg.emis.sort((a, b) => a.at - b.at); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); if (!S.game) S.game = { st: "wait", seq: 0, id: "", a: 0, p: 0, q: 0 }; S.emiDone = {}; save(); draw(); gRender(); }
+$("gSave").onclick = () => { gSaveCfg(); $("gPubMsg").textContent = "Збережено на цьому КПК. Щоб гравці отримали розклад і пороги, натисни «Опублікувати гравцям»."; };
+$("gPub").onclick = async () => { gSaveCfg(); const m = $("gPubMsg"), key = S.sync.key || GAME_KEY;
+  if (!navigator.onLine) return m.textContent = "Немає інтернету. Збережено лише тут, опублікуй, коли з'явиться зв'язок.";
+  if (!key || /^ВСТАВ/.test(key)) return m.textContent = "Не задано ключ гри (Ще → Google-таблиця → Налаштування).";
+  m.textContent = "Публікую…";
+  try { const cfg = S.cfg, game = gameName(), sig = await hmac16(key, "cfg:" + game + "|" + JSON.stringify(cfg));
+    await fetch(S.sync.url, { method: "POST", body: JSON.stringify({ cfg, game, sig }) });
+    const r = await (await fetch(`${S.sync.url}?cfg=1&game=${encodeURIComponent(game)}&t=${Date.now()}`)).json();
+    m.textContent = r.ok && r.cfg && r.cfg.v === cfg.v ? "Опубліковано. Гравці отримають при наступному завантаженні матеріалів або коли відкриють КПК з інтернетом." : "Не підтвердилось: у таблиці стара версія. Перевір, що скрипт Google оновлено (див. інструкцію) і ключ гри правильний.";
+  } catch { m.textContent = "Не вдалося зв'язатися зі скриптом Google."; } };
+
+// ---------- кнопки гри ----------
+let gQrKey = "";
+async function gCmd(kind) { const g = S.game || { st: "wait", seq: 0, id: "", a: 0, p: 0, q: 0 }, n = nowS(); let c;
+  if (kind === "start") { const a = n; c = { t: "G", s: "run", n: 1, a, p: 0, q: 0, g: gameName() + ":" + a }; }
+  else { c = { t: "G", s: g.st, n: g.seq + 1, a: g.a, p: g.p, q: g.q, g: g.id };
+    if (kind === "pause") { c.s = "pause"; c.q = n; } else if (kind === "cont") { c.s = "run"; c.p = g.p + (n - g.q); } else if (kind === "stop") { c.s = "end"; if (g.st === "run") c.q = n; } }
+  const raw = await cmdMake(c); gameApply(c);
+  $("gQrBox").hidden = false; $("gQrT").textContent = `Команда №${c.n}: ${kind === "start" ? "Старт" : kind === "pause" ? "Пауза" : kind === "cont" ? "Продовжити" : "Стоп"}`; qrInto($("gQr"), raw); drawGame(); }
+$("gStart").onclick = () => { if (S.game && S.game.st !== "wait" && S.game.st !== "end" && !confirm("Гра вже йде. Почати нову гру з нуля?")) return; gCmd("start"); };
+$("gPause").onclick = () => gCmd("pause"); $("gCont").onclick = () => gCmd("cont");
+$("gStop").onclick = () => { if (confirm("Завершити гру для всіх? Це не можна скасувати.")) gCmd("stop"); };
+function drawGame() {
+  const org = isOrg(); $("navGame").hidden = !org;
+  const tr = $("trRow"), okTr = S.trader || org; tr.disabled = !okTr; tr.classList.toggle("lock", !okTr); $("trSs").textContent = okTr ? "Виплати, продаж, ремонт" : "Недоступно: лише для торговців";
+  const g = S.game, gb = $("gbar");
+  if (g && g.st !== "run") { gb.hidden = false; gb.className = "gbar " + g.st; gb.textContent = g.st === "wait" ? "Гра ще не почалась — чекай команди організатора" : g.st === "pause" ? "Пауза — гру зупинено організатором" : "Гру завершено"; } else gb.hidden = true;
+  const sv = $("svcSt"); if (sv) sv.textContent = org ? "Ключ організатора встановлено. З'явилась вкладка «Гра»." : "Ключ не встановлено. Потрібен лише організаторам.";
+  if (cur !== "game" || !org) return;
+  const st = g ? g.st : "wait"; $("gSt").textContent = GST[st];
+  const nx = S.cfg && S.cfg.emis && S.game ? S.cfg.emis.find(m => m.at + m.on > gtime()) : null;
+  $("gTm").textContent = (g && g.a ? "Ігровий час " + hms(gtime()) : "Гру ще не запущено") + (g ? " · команда №" + g.seq : "") + (nx && st === "run" ? " · наступний викид через " + Math.max(0, Math.round((nx.at - gtime()) / 60)) + " хв" : "");
+  $("gStart").disabled = !(st === "wait" || st === "end"); $("gPause").disabled = st !== "run"; $("gCont").disabled = st !== "pause"; $("gStop").disabled = !(st === "run" || st === "pause"); }
+// ---------- інструменти для гравця ----------
+async function gGive(w, extra, title) { const pid = ($("gPid").value || "").trim().toUpperCase(); if (!pid) return alert("Вкажи ID гравця: скануй його QR або введи вручну.");
+  const c = Object.assign({ t: "H", w, i: pid, n: Math.random().toString(36).slice(2, 8) }, extra || {}); $("gOutBox").hidden = false; $("gOutT").textContent = title + " · гравцю " + pid; qrInto($("gOut"), await cmdMake(c)); }
+$("gScanP").onclick = () => scanLive(d => { const p = String(d).split("|"); if (p[0] === "MARS" && p[1] === "ID") $("gPid").value = p[2].split(".")[0]; else alert("Це не ID гравця"); });
+$("gHeal").onclick = () => gGive("heal", 0, "Лікування"); $("gRev").onclick = () => gGive("rev", 0, "Воскресіння");
+$("gAchGo").onclick = () => { const x = $("gAch").value; if (!x) return alert("Обери досягнення"); gGive("ach", { x }, "Досягнення «" + (ACH.find(a => a.id === x) || {}).n + "»"); };
+const ROLES = [{ n: "Торговець", c: { t: "R", r: "trader", n: "R-trader" } }, { n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } }].concat(FACS.slice(1).map((f, i) => ({ n: "Лідер: " + f, c: { t: "R", r: "lead", f: i + 1, n: "R-lead-" + (i + 1) } })));
+$("gRoles").onclick = async e => { const c = e.target.closest("[data-rcopy],[data-rqr]"); if (!c) return; const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)], raw = await cmdMake(r.c);
+  if (c.dataset.rqr !== undefined) { $("gOutBox").hidden = false; $("gOutT").textContent = "Роль: " + r.n; qrInto($("gOut"), raw); } else { try { await navigator.clipboard.writeText(raw); c.textContent = "Скопійовано"; setTimeout(() => c.textContent = "Копіювати", 1500); } catch { prompt("Скопіюй код:", raw); } } };
+$("svcImp").onclick = async () => { const e = await orgKeyImport($("svcKey").value); $("svcSt").textContent = e || "Ключ встановлено"; if (!e) { $("svcKey").value = ""; draw(); } };
+$("svcDel").onclick = () => { if (confirm("Видалити ключ організатора з цього КПК?")) { localStorage.removeItem(ORGK); draw(); } };
 const TABS = ["state", "scan", "notes", "map", "more"];
 const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", sensor: "more", events: "more", trade: "more", hist: "state", card: "state" };
 ["rate", "ach", "profedit", "lead", "events", "org", "sync", "trade"].forEach(v => document.querySelector(`#v-${v} .backbar [data-go="state"]`)?.setAttribute("data-go", "more"));
@@ -1240,8 +1398,8 @@ function tab(v, dir) { camStop(); const prev = cur; cur = v; const top = PARENT[
   document.querySelector(`.mrow[data-go="${v}"]`)?.classList.remove("new");
   if (v === top || !document.querySelector("#v-more .mrow.new")) document.querySelector(`#bnav [data-v="${top}"]`)?.classList.remove("new");
   const vw = $("v-" + v); if (vw) { vw.scrollTop = 0; if (dir && prev !== v) { vw.classList.remove("in-l", "in-r"); void vw.offsetWidth; vw.classList.add(dir > 0 ? "in-l" : "in-r"); } }
-  if (v === "map") drawMap(true); }
-const shift = d => S.prof.reg && tab(TABS[(TABS.indexOf(PARENT[cur] || cur) + d + TABS.length) % TABS.length]);
+  if (v === "map") drawMap(true); if (v === "game") gRender(); }
+const shift = d => S.prof.reg && cur !== "game" && tab(TABS[(TABS.indexOf(PARENT[cur] || cur) + d + TABS.length) % TABS.length]);
 $("bnav").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v === "scan" && cur === "scan") return $("scanBtn").click();
   const d = TABS.indexOf(b.dataset.v) - TABS.indexOf(PARENT[cur] || cur); tab(b.dataset.v, d || 0); };
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) tab(b.dataset.go); });
@@ -1715,7 +1873,7 @@ function draw() {
   if (cur === "map") drawMap();
   drawSuit();
   checkAch(); drawAch(); drawJ(); drawN(); drawSum();
-  $("scr").classList.toggle("night", S.night); applyTheme(); drawThemes();
+  $("scr").classList.toggle("night", S.night); applyTheme(); drawThemes(); drawGame();
   const ra = canReanim(); $("reanim").hidden = !ra; if (ra) $("reT").textContent = mmss(P().reanim - (S.t - S.deadAt));
   $("clock").textContent = hhmm(); $("link").classList.add("on");
   $("who").textContent = csName() + " · " + S.faction; drawProf(); $("heroFac").textContent = S.faction;

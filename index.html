@@ -1803,7 +1803,7 @@ fillSync();
     if (cur === "notes" && nOpen) { nOpen = false; drawN(); return true; }
     if (PARENT[cur]) { tab(PARENT[cur], -1); return true; } return false; };
   scr.addEventListener("touchstart", e => { const t = e.touches[0], r = scr.getBoundingClientRect();
-    on = e.touches.length === 1 && !e.target.closest(NOSWIPE) && t.clientX - r.left > 18 && r.right - t.clientX > 18;
+    on = e.touches.length === 1 && cur !== "map" && !e.target.closest(NOSWIPE) && t.clientX - r.left > 18 && r.right - t.clientX > 18;
     sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
   scr.addEventListener("touchend", e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 700 || S.dead) return;

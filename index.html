@@ -1042,7 +1042,7 @@ const EMI_PRE = 30, EMI_WARN = 300, EMI_ON = 600;
 const emiPhase = () => { if (!S.emiStart) return null; const s = (S.t - S.emiStart);
   if (s < EMI_PRE) return P().warn ? { w: EMI_PRE + EMI_WARN - s } : null;
   if (s < EMI_PRE + EMI_WARN) return { w: EMI_PRE + EMI_WARN - s }; const on = S.emiOn || EMI_ON; if (s < EMI_PRE + EMI_WARN + on) return { on: EMI_PRE + EMI_WARN + on - s }; return null; };
-function die(why) { S.dead = true; S.why = why; S.revive = 0; S.reviveStart = 0; S.zombie = /викид/.test(why); if (S.zombie) S.st.emiDeaths = (S.st.emiDeaths || 0) + 1; S.deaths++; S.deadAt = S.t; const st = S.st;
+function die(why) { S.dead = true; S.why = why; S.revive = 0; S.reviveStart = 0; S.zombie = /викид/.test(why); if (S.zombie) S.st.emiDeaths = (S.st.emiDeaths || 0) + 1; S.deaths++; S.deadAt = S.t; setTimeout(() => { try { lbSync(); } catch {} }, 1500); const st = S.st;
   if (S.place === "anomNear") st.darv = 1; if (/радіації/.test(why)) st.zagar = 1;
   st.alive = 0; st.low = 0; st.high = 0; st.anomMid = 0; log("☠ " + why);
   if (S.suit) { if (S.suit.dur <= 0) breakSuit(); else { S.suit.dur = Math.max(0, S.suit.dur - DEATH_WEAR); log(`Костюм пошкоджено: −${DEATH_WEAR} %`); evt("suit", "Смерть: костюм пошкоджено", -DEATH_WEAR); } } flushAcc(); evt("hp", "☠ " + why, 0); deathTone(); }

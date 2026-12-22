@@ -343,7 +343,24 @@ button.bigscan{font:inherit;color:inherit}
   .chip.a{border-color:var(--or);color:var(--or2);background:var(--orbg)}
   #emiCard{border-left-color:var(--red);background:linear-gradient(90deg,#e0412f22,transparent)}
   #log .item{padding-left:6px}
-  </style>
+ 
+/* горизонтальна орієнтація телефона: меню зліва, зміст справа */
+@media (orientation:landscape) and (max-height:540px){
+ .dev{padding:0;border-radius:0;height:100%}
+ .scr{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:0;height:100%}
+ .scr>.top{grid-column:2;grid-row:1;padding:3px 10px}
+ .scr>.view{grid-column:2;grid-row:2;min-height:0;overflow-y:auto}
+ .scr>.bnav{grid-column:1;grid-row:1/3;flex-direction:column;border-top:0;border-right:1px solid var(--line2);padding:4px 2px;overflow-y:auto}
+ .bnav button{min-height:0;flex:1 1 0;padding:4px 0}
+ .bnav button.on::before{top:20%;bottom:20%;left:-2px;right:auto;width:2px;height:auto}
+ .bnav .scanb .dm{margin-top:0}
+ .det2 svg{width:min(100%,340px);margin:0 auto}
+ .det2{text-align:center}
+ .backbar{padding:6px 14px}
+ .hero{padding-top:8px;padding-bottom:8px}
+ .kask{padding:10px}
+}
+ </style>
   <section class="view on" id="v-state">
    <div class="hero" style="display:flex;align-items:center;gap:10px"><div class="pf" data-go="card" style="flex:1;min-width:0;cursor:pointer"><div class="ava" id="ava" style="width:60px;height:72px;background-position:center top"><b></b></div><div><h2 id="pfName">Без позивного</h2><div class="sub" id="pfSub"></div></div></div><button class="btn" id="night" aria-label="Нічний режим" style="min-width:44px;padding:6px 10px;font-size:18px">☾</button></div>
    <div class="pad">

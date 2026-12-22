@@ -71,7 +71,8 @@ void setup() {
 
 // маяки сидять на каналі 1 (див. CHANNEL у mars_anomaly) — скануємо лише його: ~0,15 с замість ~1,2 с
 const uint8_t BEACON_CH = 1;
-int   hist[3] = {-999, -999, -999};      // останні виміри (згладжування)
+const int SMOOTH = 2;                     // скільки останніх вимірів усереднювати (1 = без згладжування, 3 = спокійніше)
+int   hist[3] = {-999, -999, -999};      // останні виміри
 char  hT = 0; uint8_t hL = 0, hID = 0;
 unsigned long nextBlink = 0, blinkOff = 0;
 
@@ -89,8 +90,8 @@ void loop() {
   hist[2] = hist[1]; hist[1] = hist[0]; hist[0] = bt ? best : -999;
   if (bt) { hT = bt; hL = bl; hID = bid; }
 
-  // згладжування: середнє по тих з останніх 3 вимірів, де маяк був; якщо 3 рази поспіль нема — «-»
-  int sum = 0, cnt = 0; for (int k = 0; k < 3; k++) if (hist[k] > -999) { sum += hist[k]; cnt++; }
+  // згладжування: середнє по тих з останніх 3 вимірів, де маяк був; якщо SMOOTH разів поспіль нема — «-»
+  int sum = 0, cnt = 0; for (int k = 0; k < SMOOTH; k++) if (hist[k] > -999) { sum += hist[k]; cnt++; }
   int avg = cnt ? sum / cnt : -999;
 
   String msg;

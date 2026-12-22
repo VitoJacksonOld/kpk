@@ -1634,7 +1634,7 @@ $("regWeapon").onchange = $("pfWeapon").onchange = wicUp;
 function fillProf() { const p = S.prof; $("pfCs").value = p.cs; $("pfSpec").value = p.spec; $("pfWeapon").value = p.weapon || ""; wicUp(); $("pfFrom").value = p.from; $("pfBio").value = p.bio; $("pfCnt").textContent = p.bio.length + "/300"; }
 $("pfBio").oninput = () => $("pfCnt").textContent = $("pfBio").value.length + "/300";
 $("pfSave").onclick = () => { $("pfOk").textContent = $("pfErr").textContent = ""; const p = S.prof, cs = $("pfCs").value.trim().replace(/[|.]/g, "");
-  if (cs.length < 2) return $("pfErr").textContent = "Вкажи позивний (від 2 символів)"; if (cs !== p.cs) { if (p.cs) { p.old = (p.old || []).concat(p.cs).slice(-5); log("Позивний змінено: «" + p.cs + "» → " + cs); } p.cs = cs; } p.locked = true;
+  if (cs.length < 2) return $("pfErr").textContent = "Вкажи позивний (від 2 символів)"; if (cs !== p.cs) { if (p.cs) { p.old = (p.old || []).concat(p.cs).slice(-5); log("Позивний змінено: «" + p.cs + "» → " + cs); } p.cs = cs; if (S.lb) { (S.lb.list || []).forEach(x => { if (x.id === MY_ID) x.cs = cs; }); if (S.lb.me) S.lb.me.cs = cs; } setTimeout(() => lbSync(), 300); } p.locked = true;
   p.spec = $("pfSpec").value; p.weapon = $("pfWeapon").value; p.from = $("pfFrom").value.trim(); p.bio = $("pfBio").value.trim(); log("Профіль оновлено"); save(); fillProf(); draw(); $("pfOk").textContent = "Збережено"; };
 $("photo").onchange = async e => { const f = e.target.files[0]; if (!f) return;
   try { const img = await createImageBitmap(f), c = document.createElement("canvas"), sz = 200, k = Math.max(sz / img.width, sz / img.height);

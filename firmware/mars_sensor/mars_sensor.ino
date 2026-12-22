@@ -82,16 +82,16 @@ void buzzTask(void*) {
     if (mode != lastMode) { lastMode = mode; t0 = now; nextClick = now; clickOn = false; tn(0); }
     unsigned long t = now - t0; int hz = 0;
     switch (mode) {
-      case 100: { unsigned long ph = t % 1600; int up = ph < 800 ? ph : 1600 - ph; hz = 600 + up * 700 / 800; break; }   // сирена 600↔1300 Гц
-      case 50:  { unsigned long ph = t % 10000; hz = (ph < 600 || (ph > 1000 && ph < 1600)) ? 500 : 0; break; }          // два довгі низькі: до викиду <5 хв
-      case 6:   { unsigned long ph = t % 140; hz = ph < 70 ? 3000 : 0; break; }                                         // аномалія впритул: швидкий високий писк
-      case 4:   { unsigned long ph = t % 900; hz = (ph < 80 || (ph >= 160 && ph < 240)) ? 2200 : 0; break; }            // аномалія середня: подвійний
-      case 2:   { unsigned long ph = t % 1500; hz = ph < 80 ? 1800 : 0; break; }                                        // аномалія слабка: одиночний
-      case 1: case 3: case 5: {                                                                                         // радіація: низькі «клацання», частота росте
+      case 100: { unsigned long ph = t % 1600; int up = ph < 800 ? ph : 1600 - ph; hz = 2000 + up * 2000 / 800; break; }   // сирена 2000↔4000 Гц (резонанс зумера 4 кГц)
+      case 50:  { unsigned long ph = t % 10000; hz = (ph < 600 || (ph > 1000 && ph < 1600)) ? 1800 : 0; break; }          // два довгі (нижчі): до викиду <5 хв
+      case 6:   { unsigned long ph = t % 140; hz = ph < 70 ? 4000 : 0; break; }                                         // аномалія впритул: швидкий високий писк
+      case 4:   { unsigned long ph = t % 900; hz = (ph < 80 || (ph >= 160 && ph < 240)) ? 3500 : 0; break; }            // аномалія середня: подвійний
+      case 2:   { unsigned long ph = t % 1500; hz = ph < 80 ? 3000 : 0; break; }                                        // аномалія слабка: одиночний
+      case 1: case 3: case 5: {                                                                                         // радіація: «клацання» 2,2 кГц, частота росте
         int avgGap = mode == 5 ? 90 : mode == 3 ? 300 : 800;
         if (!clickOn && now >= nextClick) { clickOn = true; clickEnd = now + 14; nextClick = now + avgGap / 2 + (esp_random() % avgGap); }
         if (clickOn && now >= clickEnd) clickOn = false;
-        hz = clickOn ? 700 : 0; break; }
+        hz = clickOn ? 2200 : 0; break; }
     }
     tn(hz);
     vTaskDelay(pdMS_TO_TICKS(8));
@@ -135,7 +135,7 @@ void setup() {
   BLEDevice::startAdvertising();
 
   Serial.printf("\nМ.А.Р.С. датчик %s, запуск №%u\n", name.c_str(), boots);
-  beep(70, 1800); delay(60); beep(70, 2400);            // сигнал «датчик увімкнено»
+  beep(70, 2500); delay(60); beep(70, 3500);            // сигнал «датчик увімкнено»
   xTaskCreate(buzzTask, "buzz", 3072, nullptr, 1, nullptr);
 }
 

@@ -34,10 +34,10 @@ h1,h2,h3{font-family:Oswald,"Roboto Condensed",sans-serif;font-weight:500;margin
 .dev::before{content:"";position:absolute;top:7px;left:50%;width:120px;height:8px;margin-left:-60px;border-radius:4px;background:linear-gradient(#0b0a09,#24201c);box-shadow:inset 0 1px 2px #000,0 1px 0 #4a433b}
 .dev::after{content:"";position:absolute;top:8px;left:18px;width:34px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#0b0a09 0 3px,transparent 3px 6px)}
 .scr{background:linear-gradient(#141210,#0f0d0c);border:1px solid #000;border-radius:6px;min-height:640px;display:flex;flex-direction:column;position:relative;overflow:hidden}
-.scr.thf{isolation:isolate}
-.scr.thf::before{content:"";position:absolute;left:0;right:0;bottom:74px;height:300px;background:var(--emb) center/contain no-repeat;opacity:.14;pointer-events:none;z-index:-1}
-.scr.thf #v-state .hero{position:relative}
-.scr.thf #v-state .hero::after{content:"";position:absolute;right:56px;top:2px;width:104px;height:104px;background:var(--emb) center/contain no-repeat;opacity:.3;pointer-events:none}
+.scr.fthm{isolation:isolate}
+.scr.fthm::before{content:"";position:absolute;left:0;right:0;bottom:74px;height:300px;background:var(--emb) center/contain no-repeat;opacity:.14;pointer-events:none;z-index:-1}
+.scr.fthm #v-state .hero{position:relative}
+.scr.fthm #v-state .hero::after{content:"";position:absolute;right:56px;top:2px;width:104px;height:104px;background:var(--emb) center/contain no-repeat;opacity:.3;pointer-events:none}
 #thGrid button.fth{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0b0a09}
 .scr.th{background:linear-gradient(#0b0a09a6,#0a0908c0 55%,#0a0908dc),var(--thimg) center/cover}
 .ph{background:linear-gradient(90deg,#0b0a09e6,#0b0a0960),var(--p) center/cover!important}
@@ -1101,11 +1101,11 @@ function drawThemes() {
 }
 function applyTheme() {
   const s = $("scr"), t = themesFor().find(x => x.id === S.theme) || THEMES[0];
-  s.classList.remove("thf"); s.style.removeProperty("--emb");
+  s.classList.remove("fthm"); s.style.removeProperty("--emb");
   if (t.id === "std") { s.classList.remove("th"); ["--thimg", "--or", "--or2", "--orbg"].forEach(k => s.style.removeProperty(k)); return; }
   const c = t.c, n = parseInt(c.slice(1), 16), mx = v => Math.round(v + (255 - v) * .3);
   s.classList.add("th"); s.style.setProperty("--thimg", t.f ? t.bg : "url(" + TH_IMG[t.id] + ")");
-  if (t.f) { s.classList.add("thf"); s.style.setProperty("--emb", "url(" + FTH[t.id].emb + ")"); }
+  if (t.f) { s.classList.add("fthm"); s.style.setProperty("--emb", "url(" + FTH[t.id].emb + ")"); }
   s.style.setProperty("--or", c); s.style.setProperty("--or2", "rgb(" + [n >> 16, n >> 8 & 255, n & 255].map(mx) + ")"); s.style.setProperty("--orbg", c + "22");
 }
 const AV_IMG = {

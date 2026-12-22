@@ -769,6 +769,13 @@ button.bigscan{font:inherit;color:inherit}
    <li>Не торгуй, не підбирай речей, не користуйся рацією.</li>
   </ul>
   <p id="revHint" style="font-size:12px;opacity:.7;margin-top:8px;max-width:320px"></p>
+  <div style="margin-top:14px;padding:12px;border:1px solid #ffffff30;max-width:320px;background:#00000040">
+   <div style="font-size:12px;opacity:.8">Твій ID — покажи організатору, щоб він тебе воскресив</div>
+   <div style="font:600 34px Oswald,sans-serif;color:#fff;letter-spacing:6px;margin:4px 0" id="dId"></div>
+   <div id="dIdQr" style="display:inline-block;background:#fff;padding:6px;line-height:0"></div>
+   <div class="row" style="justify-content:center;margin-top:10px"><button class="btn am" id="dScan" type="button">Сканувати код організатора</button></div>
+   <div id="dScanRes" style="font-size:13px;margin-top:6px;color:#ff8a76"></div>
+  </div>
   <div id="reanim" style="margin-top:14px;padding:12px;border:1px solid var(--or);background:#ef8f2214;max-width:320px" hidden>
    <div style="font:500 16px Oswald,sans-serif;color:var(--or2)">Напарник може підняти тебе: <span id="reT"></span></div>
    <div style="font-size:12px;opacity:.8;margin:4px 0 8px">Лише армійською аптечкою. Встанеш із 30 % здоров'я.</div>
@@ -1257,6 +1264,7 @@ async function scanLive(cb) {
 $("camX").onclick = () => { camStop(); camCb = null; };
 $("scanBtn").onclick = () => scanLive(d => scanIn(d));
 $("reScan").onclick = () => scanLive(d => scanIn(d));
+let dIdKey = ""; $("dScan").onclick = () => scanLive(d => scanIn(d));
 
 // ---------- QR-зображення ----------
 function qrInto(el, text) { if (!window.qrcode) { el.textContent = text; return; } const q = qrcode(0, "M"); q.addData(text); q.make(); el.innerHTML = q.createImgTag(4, 0); }
@@ -1998,6 +2006,7 @@ function draw() {
       ic = c === "bad" ? "×" : c === "ok" ? "+" : "!";
       return `<div class="item ${c} ${i === 0 ? "sel" : ""}"><span class="ic"><b>${ic}</b></span><span><div class="tt">${m}</div><div class="ss">${tm}</div></span></div>`; }).join("") || `<div class="note">Подій ще немає.</div>`;
   $("dead").classList.toggle("on", S.dead); $("why").textContent = S.why;
+  if (S.dead && dIdKey !== idCode()) { dIdKey = idCode(); $("dId").textContent = MY_ID; qrInto($("dIdQr"), dIdKey); }
   { const ph = !S.dead ? "" : S.reviveStart ? "cnt" : canReanim() ? "down" : S.zombie ? "zomb" : "walk", rv = P().revive, d = $("dead");
     d.classList.toggle("zomb", ph === "zomb"); d.classList.toggle("cnt", ph === "cnt");
     $("dIc").textContent = ph === "zomb" ? "☣" : ph === "cnt" ? "↻" : "!";

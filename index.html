@@ -1317,7 +1317,17 @@ $("reset").onclick = () => { toastQ.length = 0; jSel = nSel = null; jOpen = nOpe
 $("simOpen").onclick = () => $("simBtn").click(); $("simClose").onclick = () => $("simBtn").click();
 $("simBtn").onclick = () => { const a = $("simAside"); a.hidden = !a.hidden; $("simBtn").textContent = a.hidden ? "Симулятор полігону (для перевірки)" : "Сховати симулятор"; if (!a.hidden) a.scrollIntoView({ behavior: "smooth" }); };
 // ---------- датчик по Bluetooth ----------
-const SENS_SVC = "4d415253-0001-4000-8000-00805f9b34fb", SENS_CH = "4d415253-0002-4000-8000-00805f9b34fb";
+const SENS_SVC = "4d415253-0001-4000-8000-00805f9b34fb", SENS_CH = "4d415253-0002-4000-8000-00805f9b34fb", SENS_CFG = "4d415253-0003-4000-8000-00805f9b34fb";
+let sensCfgCh = null, sensPushBusy = false, sensPushAgain = false;
+// передаємо датчику пороги зон і розклад викидів: пищалка працює сама, навіть коли телефон сів
+async function sensPush() { if (!sensCfgCh) return; if (sensPushBusy) { sensPushAgain = true; return; } sensPushBusy = true;
+  try { const T = TH(), o = +S.sensOff || 0, enc = x => new TextEncoder().encode(x);
+    await sensCfgCh.writeValue(enc("C|" + [T.aW, T.aM, T.aN, T.rW, T.rM, T.rS].map(v => Math.round(v + o)).join("|")));
+    const d = new Date(), ns = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(), it = [];
+    ((S.cfg && S.cfg.emis) || []).filter(m => m.c !== undefined).forEach(m => { let st = m.c * 60 - ns; if (st + m.on < 0) st += 86400; if (st <= 3600 * 3) it.push(st + "," + m.on); });
+    await sensCfgCh.writeValue(enc("E|" + it.slice(0, 8).join(";")));
+  } catch {} sensPushBusy = false; if (sensPushAgain) { sensPushAgain = false; setTimeout(sensPush, 300); } }
+setInterval(sensPush, 60000);
 const BKIND = { A: "Аномалія", R: "Радіація", B: "База", S: "Укриття" };
 let sensDev = null, sensCh = null, sensLog = [], sensLast = "", sensWant = false, sensTry = 0;
 function sensUi(st, hint) { $("sStat").textContent = st; if (hint !== undefined) $("sHint").textContent = hint; $("sConn").textContent = sensWant ? "Відключити датчик" : "Підключити датчик"; const bt = sensWant ? "Відключити датчик" : "Підключити датчик"; $("regSensBtn").textContent = bt; $("regSensSt").textContent = st + (hint ? ". " + hint : ""); }
@@ -1350,16 +1360,17 @@ async function sensConnect() {
     if (!sensDev) { sensDev = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "MARS-" }], optionalServices: [SENS_SVC] }); sensDev.addEventListener("gattserverdisconnected", sensDrop); }
     sensUi("Підключення…");
     const srv = await sensDev.gatt.connect(), svc = await srv.getPrimaryService(SENS_SVC); sensCh = await svc.getCharacteristic(SENS_CH);
+    try { sensCfgCh = await svc.getCharacteristic(SENS_CFG); } catch { sensCfgCh = null; }
     sensCh.addEventListener("characteristicvaluechanged", e => sensMsg(new TextDecoder().decode(e.target.value)));
     await sensCh.startNotifications(); sensMsg(new TextDecoder().decode(await sensCh.readValue())); sensTry = 0; sensSeen = Date.now(); if (S.speed !== 1) { S.speed = 1; save(); }
-    sensUi("На зв'язку: " + sensDev.name, "");
+    sensUi("На зв'язку: " + sensDev.name, ""); sensPush();
   } catch (e) { sensWant = false; sensDev = null; sensUi("Не вдалося підключитись", e && e.name === "NotFoundError" ? "Датчик не обрано або не знайдено." : String(e && e.message || e)); }
 }
-function sensDrop() { detSet(null); sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
+function sensDrop() { sensCfgCh = null; detSet(null); sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
 function sensOff() { detSet(null); sensWant = false; sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
 if (typeof S.sensOff !== "number") S.sensOff = -17;
 $("sOff").value = S.sensOff; $("sOffV").textContent = S.sensOff;
-$("sOff").oninput = () => { S.sensOff = +$("sOff").value; $("sOffV").textContent = S.sensOff; save(); if (sensLast) sensApply(sensLast.split("|")); };
+$("sOff").oninput = () => { S.sensOff = +$("sOff").value; $("sOffV").textContent = S.sensOff; save(); clearTimeout(window.spT); window.spT = setTimeout(sensPush, 600); if (sensLast) sensApply(sensLast.split("|")); };
 $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
 // ---------- керування грою: цифрові підписи організатора (ECDSA P-256) ----------
 const ORG_PUB = {"kty":"EC","crv":"P-256","x":"hON_2zYLT-mZ9qdQZ3wjHyVJY07Wm2vMDCdMNFhFWss","y":"ZvTNmhJB4suKCw8_EGw4gTciqbaSoNK5fGwpNHdcxbE"};
@@ -1423,7 +1434,7 @@ const TH = () => Object.assign({}, TH_DEF, S.cfg && S.cfg.th || {});
 const gameName = () => S.sync.game || "МАРС-5";
 async function cfgFetch() { if (!navigator.onLine || !S.sync.url) return;
   try { const r = await (await fetch(`${S.sync.url}?cfg=1&game=${encodeURIComponent(gameName())}`)).json();
-    if (r.ok && r.cfg && (!S.cfg || (r.cfg.v || 0) > (S.cfg.v || 0))) { S.cfg = r.cfg; save(); draw(); } } catch {} }
+    if (r.ok && r.cfg && (!S.cfg || (r.cfg.v || 0) > (S.cfg.v || 0))) { S.cfg = r.cfg; save(); draw(); sensPush(); } } catch {} }
 setTimeout(cfgFetch, 2500); setInterval(cfgFetch, 300000);
 
 let gCfg = null;
@@ -1438,9 +1449,9 @@ function gRead() { document.querySelectorAll("[data-ei]").forEach(i => { const m
 $("gEm").onclick = e => { const b = e.target.closest("[data-edel]"); if (!b) return; gRead(); gCfg.emis.splice(+b.dataset.edel, 1); const keep = gCfg; gRenderKeep(keep); gAuto(); };
 function gRenderKeep(c) { const s = S.cfg; S.cfg = c; gRender(); S.cfg = s; }
 $("gEmAdd").onclick = () => { gRead(); const last = gCfg.emis.length ? Math.max(...gCfg.emis.map(m => m.c || 0)) : 690; gCfg.emis.push({ c: Math.min(1439, last + 30), on: 600 }); gRenderKeep(gCfg); gAuto(); };
-function gAuto() { gRead(); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); S.emiDone = {}; save(); drawGame(); $("gPubMsg").textContent = "Збережено на цьому КПК. Не забудь «Опублікувати гравцям»."; }
+function gAuto() { gRead(); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); S.emiDone = {}; save(); drawGame(); sensPush(); $("gPubMsg").textContent = "Збережено на цьому КПК. Не забудь «Опублікувати гравцям»."; }
 $("gEm").onchange = gAuto; $("gTh").onchange = gAuto;
-function gSaveCfg() { gRead(); gCfg.emis.sort((a, b) => (a.c || 0) - (b.c || 0)); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); S.emiDone = {}; save(); draw(); gRender(); }
+function gSaveCfg() { gRead(); gCfg.emis.sort((a, b) => (a.c || 0) - (b.c || 0)); gCfg.gid = gameName(); gCfg.v = Date.now(); S.cfg = JSON.parse(JSON.stringify(gCfg)); S.emiDone = {}; save(); draw(); gRender(); sensPush(); }
 $("gSave").onclick = () => { gSaveCfg(); $("gPubMsg").textContent = "Збережено на цьому КПК. Щоб гравці отримали розклад і пороги, натисни «Опублікувати гравцям»."; };
 $("gPub").onclick = async () => { gSaveCfg(); const m = $("gPubMsg"), key = S.sync.key || GAME_KEY;
   if (!navigator.onLine) return m.textContent = "Немає інтернету. Збережено лише тут, опублікуй, коли з'явиться зв'язок.";

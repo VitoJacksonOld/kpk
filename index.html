@@ -365,7 +365,6 @@ button.bigscan{font:inherit;color:inherit}
     <button class="mrow" data-go="rate"><span class="ic"><b>#</b></span><span><div class="tt">Рейтинг сталкерів</div><div class="ss" id="mRate"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="ach"><span class="ic"><b>★</b></span><span><div class="tt">Досягнення</div><div class="ss" id="mAch"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="detector"><span class="ic"><b>◎</b></span><span><div class="tt">Детектор аномалій</div><div class="ss">Стрілка й сила сигналу від датчика</div></span><span class="ar">›</span></button>
-    <button class="mrow" data-go="sensor"><span class="ic"><b>⌁</b></span><span><div class="tt">Датчик (Bluetooth)</div><div class="ss" id="mSens">Не підключено</div></span><span class="ar">›</span></button>
     <button class="mrow" data-go="themes"><span class="ic"><b>Ф</b></span><span><div class="tt">Оформлення КПК</div><div class="ss" id="mTheme"></div></span><span class="ar">›</span></button>
     <button class="mrow" data-go="profedit"><span class="ic"><b>✎</b></span><span><div class="tt">Редагувати профіль</div><div class="ss" id="mProf"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="lead" id="leadRow" hidden><span class="ic"><b>♛</b></span><span><div class="tt">Лідер фракції</div><div class="ss" id="mLead"></div></span><span class="ar">›</span><i class="dot"></i></button>
@@ -384,7 +383,7 @@ button.bigscan{font:inherit;color:inherit}
    </div>
   </section>
   <section class="view" id="v-detector">
-   <div class="hero"><h2>Детектор</h2><div class="sub">Сила сигналу від датчика</div></div>
+   <div class="hero"><h2>Детектор</h2><div class="sub">Датчик Bluetooth, зони, чутливість</div></div>
    <div class="pad">
     <div class="det">
      <div class="dtit">ДЕТЕКТОР АНОМАЛІЙ</div>
@@ -395,14 +394,7 @@ button.bigscan{font:inherit;color:inherit}
      <div class="dcd"><span id="dnum">---</span><small>дБм</small></div>
      <i class="scr1"></i><i class="scr2"></i><i class="scr3"></i><i class="scr4"></i>
     </div>
-    <div class="note" id="dZone" style="text-align:center;margin-top:10px"></div>
-    <button class="btn am" id="dConn" style="width:100%;margin-top:8px;min-height:50px">Підключити датчик</button>
-   </div>
-   <div class="backbar"><button class="btn" data-go="more">← Назад</button></div>
-  </section>
-  <section class="view" id="v-sensor">
-   <div class="hero"><h2>Датчик</h2><div class="sub">Зв'язок із модулем по Bluetooth</div></div>
-   <div class="pad">
+    <div class="note" id="dZone" style="text-align:center;margin:10px 0 0"></div>
     <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Стан</div><div id="sStat" style="font:500 18px Oswald,sans-serif;margin-top:2px">Не підключено</div><div class="note" id="sHint"></div></div>
     <div class="card"><div class="lbl" style="margin:0">Найближче джерело</div><div id="sMain" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="rbar"><i id="sBar"></i></div><div class="note" id="sRssi"></div></div>
     <div class="card"><div class="lbl" style="margin:0">Стан у грі</div><div id="sPlace" style="font:500 18px Oswald,sans-serif;margin-top:2px">—</div><div class="lbl" style="margin-top:10px">Чутливість: <b id="sOffV">0</b> дБм</div><input type="range" id="sOff" min="-35" max="10" step="1" value="0" style="width:100%"><div class="note">Лівіше — зони починаються далі від маяка. Правіше — ближче.</div><div class="note">Поки датчик на зв'язку, зону (аномалія, радіація, база, укриття) визначає він. Час іде в реальному темпі.</div></div>
@@ -1276,7 +1268,7 @@ $("simBtn").onclick = () => { const a = $("simAside"); a.hidden = !a.hidden; $("
 const SENS_SVC = "4d415253-0001-4000-8000-00805f9b34fb", SENS_CH = "4d415253-0002-4000-8000-00805f9b34fb";
 const BKIND = { A: "Аномалія", R: "Радіація", B: "База", S: "Укриття" };
 let sensDev = null, sensCh = null, sensLog = [], sensLast = "", sensWant = false, sensTry = 0;
-function sensUi(st, hint) { $("sStat").textContent = st; $("mSens").textContent = st; if (hint !== undefined) $("sHint").textContent = hint; $("sConn").textContent = sensWant ? "Відключити датчик" : "Підключити датчик"; const bt = sensWant ? "Відключити датчик" : "Підключити датчик"; $("dConn").textContent = bt; $("regSensBtn").textContent = bt; $("regSensSt").textContent = st + (hint ? ". " + hint : ""); }
+function sensUi(st, hint) { $("sStat").textContent = st; if (hint !== undefined) $("sHint").textContent = hint; $("sConn").textContent = sensWant ? "Відключити датчик" : "Підключити датчик"; const bt = sensWant ? "Відключити датчик" : "Підключити датчик"; $("regSensBtn").textContent = bt; $("regSensSt").textContent = st + (hint ? ". " + hint : ""); }
 function sensMsg(txt) {
   sensLast = txt; sensLog.unshift(hhmm() + "  " + txt); sensLog.length = Math.min(sensLog.length, 8); $("sLog").textContent = sensLog.join("\n");
   const p = txt.split("|"); sensApply(p); if (p.length === 4 && BKIND[p[0]]) detSet(+p[3], BKIND[p[0]]); else detSet(null);
@@ -1451,11 +1443,10 @@ function detSet(r, label) { const f = r === null ? 0 : dFrac(r);
   $("dnum").textContent = r === null ? "---" : String(Math.round(r));
   $("dlbl").textContent = r === null ? (sensWant && sensDev && sensDev.gatt.connected ? "СИГНАЛУ НЕМАЄ" : "ДАТЧИК НЕ ПІДКЛЮЧЕНО") : label.toUpperCase();
   const pl = (PLACES.find(x => x.k === S.place) || {}).n; $("dZone").textContent = r === null ? "" : (pl ? "Зона: " + pl : ""); }
-$("dConn").onclick = () => sensWant ? sensOff() : sensConnect();
 $("regSensBtn").onclick = () => sensWant ? sensOff() : sensConnect();
 detScale(); detSet(null);
 const TABS = ["state", "scan", "notes", "map", "more"];
-const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", sensor: "more", detector: "more", events: "more", trade: "more", hist: "state", card: "state" };
+const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", detector: "more", events: "more", trade: "more", hist: "state", card: "state" };
 ["rate", "ach", "profedit", "lead", "events", "org", "sync", "trade"].forEach(v => document.querySelector(`#v-${v} .backbar [data-go="state"]`)?.setAttribute("data-go", "more"));
 let cur = "state";
 function tab(v, dir) { camStop(); const prev = cur; cur = v; const top = PARENT[v] || v; document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));

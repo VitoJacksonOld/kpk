@@ -298,7 +298,10 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;color:var(--dim
  .dev{border-radius:0;padding:0;height:100%;box-shadow:none}
  .dev::before,.dev::after{display:none}
  .scr{min-height:0;height:100%;border:0;border-radius:0}
- .simwrap{display:none}
+ .simbtn{display:none}
+ #simClose{display:block!important}
+ .simwrap{padding:0}
+ .sim:not([hidden]){position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;overflow:auto;background:#0f0d0c}
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 }
 #camScan{position:absolute;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:16px}#camScan[hidden]{display:none}
@@ -378,6 +381,7 @@ button.bigscan{font:inherit;color:inherit}
     <button class="mrow" data-go="sync" id="syncRow" hidden><span class="ic"><b>⇅</b></span><span><div class="tt">Google-таблиця</div><div class="ss" id="mSync"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss" id="trSs">Виплати, продаж, ремонт</div></span><span class="ar">›</span></button>
     <details class="more" id="svcBox"><summary>Службове</summary>
+     <button class="btn" id="simOpen" type="button" style="width:100%;margin:8px 0">Симулятор полігону (для перевірки)</button>
      <div class="note" id="svcSt"></div>
      <div class="grp">Пароль організатора</div>
      <input class="f" id="svcPass" type="password" autocomplete="off" placeholder="Пароль" autocapitalize="off">
@@ -789,7 +793,7 @@ button.bigscan{font:inherit;color:inherit}
  </div></div>
 
  <style>
- .sim[hidden]{display:none}.simbtn{width:100%;opacity:.7}
+ .sim[hidden]{display:none}#simClose{display:none}.simbtn{width:100%;opacity:.7}
  .sim{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0;overflow:hidden}
  .sim .hero h2{font-size:24px}
  .places{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
@@ -800,7 +804,7 @@ button.bigscan{font:inherit;color:inherit}
  </style>
  <div class="simwrap"><button class="btn simbtn" id="simBtn">Симулятор полігону (для перевірки)</button>
  <aside class="sim" id="simAside" hidden>
-  <div class="hero"><h2>Симулятор полігону</h2><div class="sub">Замість справжніх маяків · <em>для перевірки</em></div></div>
+  <div class="hero"><button class="btn" id="simClose" type="button" style="float:right">Закрити</button><h2>Симулятор полігону</h2><div class="sub">Замість справжніх маяків · <em>для перевірки</em></div></div>
   <div class="pad">
    <p class="note" style="margin:0">Обери, де зараз стоїть гравець. Демо-датчик реагує так, як описано в специфікації. Звук вмикається після першого натискання. На комп'ютері вкладки КПК перемикаються клавішами Q і E.</p>
    <div class="grp">Де ти</div>
@@ -1293,6 +1297,7 @@ $("speeds").innerHTML = SPEEDS.map(s => `<button class="btn" data-s="${s}">×${s
 $("speeds").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { S.speed = +b.dataset.s; draw(); save(); } };
 $("emiBtn").onclick = () => { unlock(); S.emiStart = S.t || 1; log("Оголошено викид"); draw(); };
 $("reset").onclick = () => { toastQ.length = 0; jSel = nSel = null; jOpen = nOpen = false; $("joinCard").hidden = $("joinBox").hidden = true; $("payBox").hidden = true; $("orgTbl").innerHTML = ""; $("handCard").hidden = $("rwBox").hidden = $("suitBox").hidden = true; const keep = S.prof, ks = S.sync, kq = S.syncQ, ko = S.org, kp = S.orgPlayers; S = fresh(); S.prof = keep; S.sync = ks; S.syncQ = kq; S.org = ko; S.orgPlayers = kp; lastPour = null; $("vq").innerHTML = ""; $("drink").disabled = true; draw(); save(); };
+$("simOpen").onclick = () => $("simBtn").click(); $("simClose").onclick = () => $("simBtn").click();
 $("simBtn").onclick = () => { const a = $("simAside"); a.hidden = !a.hidden; $("simBtn").textContent = a.hidden ? "Симулятор полігону (для перевірки)" : "Сховати симулятор"; if (!a.hidden) a.scrollIntoView({ behavior: "smooth" }); };
 // ---------- датчик по Bluetooth ----------
 const SENS_SVC = "4d415253-0001-4000-8000-00805f9b34fb", SENS_CH = "4d415253-0002-4000-8000-00805f9b34fb";

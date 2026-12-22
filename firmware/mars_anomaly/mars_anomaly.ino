@@ -6,9 +6,19 @@
 #include <esp_wifi.h>
 
 // ---- налаштування конкретного маяка ----
-const char    TYPE  = 'A';   // A — аномалія, R — радіація, B — база, S — укриття
-const uint8_t LEVEL = 1;     // рівень (для баз — номер фракції)
-const uint8_t ID    = 1;     // номер маяка
+// Можна задати під час збірки: -DBEACON_TYPE="'B'" -DBEACON_LEVEL=3 -DBEACON_ID=1 (так зібрані бази для прошивальника)
+#ifndef BEACON_TYPE
+#define BEACON_TYPE 'A'
+#endif
+#ifndef BEACON_LEVEL
+#define BEACON_LEVEL 1
+#endif
+#ifndef BEACON_ID
+#define BEACON_ID 1
+#endif
+const char    TYPE  = BEACON_TYPE;   // A — аномалія, R — радіація, B — база, S — укриття
+const uint8_t LEVEL = BEACON_LEVEL;  // рівень (для баз — номер фракції: 1 Вільні, 2 Бандити, 3 Долг, 4 Воля, 5 МСОП)
+const uint8_t ID    = BEACON_ID;     // номер маяка
 const int     CHANNEL = 1;   // Wi-Fi канал 1, 6 або 11
 // Потужність: менша — менший радіус дії. Для SuperMini 8.5 dBm стабільніше за максимум.
 const wifi_power_t TXPOWER = WIFI_POWER_19_5dBm;

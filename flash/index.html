@@ -15,14 +15,27 @@ esp-web-install-button button{background:var(--or);color:#111;border:0;border-ra
 <p>Прошиває плати ESP32-C3 SuperMini прямо з браузера, без жодних програм.</p>
 <div class="card warn"><b>Потрібно:</b> комп'ютер, браузер <b>Chrome або Edge</b> (не телефон, не Firefox, не Safari), USB-кабель <b>для даних</b> (не лише для зарядки).</div>
 
-<h2>1. КПК-датчик (гравець)</h2>
-<div class="card"><p>Шукає маяки в ефірі, сигналізує світлодіодом і пищалкою, віддає дані телефону по Bluetooth. Для двох плат.</p>
-<esp-web-install-button manifest="fw/sensor.json"><button slot="activate">Прошити датчик</button><span slot="unsupported">Цей браузер не підтримується. Відкрий у Chrome або Edge на комп'ютері.</span></esp-web-install-button></div>
-
-<h2>2. Аномалія (маяк)</h2>
-<div class="card"><p>Прихована Wi-Fi-точка з типом, рівнем і номером у BSSID. Для однієї плати.</p>
-<esp-web-install-button manifest="fw/anomaly.json"><button slot="activate">Прошити аномалію</button><span slot="unsupported">Цей браузер не підтримується. Відкрий у Chrome або Edge на комп'ютері.</span></esp-web-install-button></div>
-
+<h2>Що прошиваємо</h2>
+<div class="card">
+<select id="kind" style="width:100%;padding:14px;font:600 16px system-ui;border-radius:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line)">
+ <option value="sensor">КПК-датчик (гравець)</option>
+ <option value="anomaly">Аномалія</option>
+ <optgroup label="База">
+  <option value="base1">База Вільних</option>
+  <option value="base2">База Бандитів</option>
+  <option value="base3">База Долгу</option>
+  <option value="base4">База Волі</option>
+  <option value="base5">База МСОП</option>
+ </optgroup>
+</select>
+<p id="desc"></p>
+<esp-web-install-button id="inst" manifest="fw/sensor.json"><button slot="activate">Прошити</button><span slot="unsupported">Цей браузер не підтримується. Відкрий у Chrome або Edge на комп'ютері.</span></esp-web-install-button>
+</div>
+<script>
+const D={sensor:"Шукає маяки в ефірі й віддає дані телефону по Bluetooth.",anomaly:"Прихований Wi-Fi-маяк «аномалія» (рівень 1, номер 1).",base1:"Маяк бази Вільних (тип B, рівень 1).",base2:"Маяк бази Бандитів (тип B, рівень 2).",base3:"Маяк бази Долгу (тип B, рівень 3).",base4:"Маяк бази Волі (тип B, рівень 4).",base5:"Маяк бази МСОП (тип B, рівень 5)."};
+const k=document.getElementById("kind"),i=document.getElementById("inst"),d=document.getElementById("desc");
+function up(){i.setAttribute("manifest","fw/"+k.value+".json");d.textContent=D[k.value]}k.onchange=up;up();
+</script>
 <h2>Якщо плата не з'являється у списку портів</h2>
 <ol><li>Відключи плату від USB.</li><li>Затисни кнопку <b>BOOT</b> на платі.</li><li>Не відпускаючи, встав USB-кабель.</li><li>Відпусти BOOT і знову натисни «Прошити».</li></ol>
 <p>Після прошивки відключи й підключи плату (або натисни RESET).</p>

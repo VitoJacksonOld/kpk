@@ -1291,20 +1291,6 @@ function sensMsg(txt) {
   sensLast = txt; sensLog.unshift(hhmm() + "  " + txt); sensLog.length = Math.min(sensLog.length, 8); $("sLog").textContent = sensLog.join("\n");
   const p = txt.split("|"); sensApply(p); if (p.length === 4 && BKIND[p[0]]) detSet(+p[3], BKIND[p[0]]); else detSet(null);
 
-// повзунок чутливості + джерело на приладі (зліва МІН = менш чутливо)
-const SL0 = 210, SL1 = 645;
-function knobShow(v) { v = Math.max(-35, Math.min(10, v)); $("dknob").style.transform = "translateX(" + (SL0 + (10 - v) / 45 * (SL1 - SL0)).toFixed(1) + "px)"; $("dkv").textContent = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + " дБм"; }
-function knobPut(v) { v = Math.round(Math.max(-35, Math.min(10, v))); if (v === +$("sOff").value) return; $("sOff").value = v; $("sOff").dispatchEvent(new Event("input")); }
-(() => { const el = $("dkhit"), svg = $("dsvg"); let on = false;
-  const at = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse());
-    const t = Math.max(0, Math.min(1, (q.x - SL0) / (SL1 - SL0))); knobPut(10 - t * 45); };
-  el.addEventListener("pointerdown", e => { on = true; el.setPointerCapture(e.pointerId); at(e); e.preventDefault(); });
-  el.addEventListener("pointermove", e => { if (on) at(e); });
-  el.addEventListener("pointerup", () => { on = false; }); el.addEventListener("pointercancel", () => { on = false; });
-  const prev = $("sOff").oninput; $("sOff").oninput = () => { prev(); knobShow(+$("sOff").value); }; knobShow(+$("sOff").value);
-  const upd = () => { const t = $("sMain").textContent.trim(); const e = $("dsrc"); e.removeAttribute("textLength"); e.textContent = t === "—" ? "ДЖЕРЕЛА НЕМАЄ" : t.toUpperCase();
-    if (e.textContent.length * 29 > 620) { e.setAttribute("textLength", 620); e.setAttribute("lengthAdjust", "spacingAndGlyphs"); } };
-  new MutationObserver(upd).observe($("sMain"), { childList: true, characterData: true, subtree: true }); upd(); })();
   if (p.length === 4 && BKIND[p[0]]) { const r = +p[3], pc = Math.max(0, Math.min(100, Math.round((r + 90) / 50 * 100)));
     $("sMain").textContent = BKIND[p[0]] + " · рівень " + p[1] + " · №" + p[2]; $("sBar").style.width = pc + "%"; $("sRssi").textContent = "Сигнал " + r + " дБм · " + (pc > 80 ? "дуже близько" : pc > 45 ? "поруч" : "далеко"); }
   else { $("sMain").textContent = "—"; $("sBar").style.width = "0"; $("sRssi").textContent = "Поруч нічого немає"; }
@@ -1337,7 +1323,8 @@ async function sensConnect() {
 }
 function sensDrop() { detSet(null); sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
 function sensOff() { detSet(null); sensWant = false; sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
-$("sOff").value = S.sensOff || 0; $("sOffV").textContent = S.sensOff || 0;
+if (typeof S.sensOff !== "number") S.sensOff = -17;
+$("sOff").value = S.sensOff; $("sOffV").textContent = S.sensOff;
 $("sOff").oninput = () => { S.sensOff = +$("sOff").value; $("sOffV").textContent = S.sensOff; save(); if (sensLast) sensApply(sensLast.split("|")); };
 $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
 // ---------- керування грою: цифрові підписи організатора (ECDSA P-256) ----------
@@ -1477,6 +1464,23 @@ function detSet(r, label) { const lv = r === null ? 0 : detLevel(r);
   $("dlr").style.opacity = r !== null && lv >= 50 ? 1 : 0;
   const pl = (PLACES.find(x => x.k === S.place) || {}).n; $("dZone").textContent = r === null ? "" : (pl ? "Зона: " + pl : ""); }
 detSet(null);
+
+// повзунок чутливості + джерело на приладі (зліва МІН = менш чутливо)
+const SL0 = 210, SL1 = 645;
+function knobShow(v) { v = Math.max(-35, Math.min(10, v)); $("dknob").style.transform = "translateX(" + (SL0 + (10 - v) / 45 * (SL1 - SL0)).toFixed(1) + "px)"; $("dkv").textContent = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + " дБм"; }
+function knobPut(v) { v = Math.round(Math.max(-35, Math.min(10, v))); if (v === +$("sOff").value) return; $("sOff").value = v; $("sOff").dispatchEvent(new Event("input")); }
+(() => { const el = $("dkhit"), svg = $("dsvg"); let on = false;
+  const at = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    const t = Math.max(0, Math.min(1, (q.x - SL0) / (SL1 - SL0))); knobPut(10 - t * 45); };
+  el.addEventListener("pointerdown", e => { if (e.pointerType === "touch") return; on = true; el.setPointerCapture(e.pointerId); at(e); e.preventDefault(); });
+  el.addEventListener("pointermove", e => { if (on && e.pointerType !== "touch") at(e); });
+  el.addEventListener("pointerup", () => { on = false; }); el.addEventListener("pointercancel", () => { on = false; });
+  const tt = e => { const t = e.touches[0] || e.changedTouches[0]; if (t) at(t); e.preventDefault(); };
+  el.addEventListener("touchstart", tt, { passive: false }); el.addEventListener("touchmove", tt, { passive: false });
+  const prev = $("sOff").oninput; $("sOff").oninput = () => { prev(); knobShow(+$("sOff").value); }; knobShow(+$("sOff").value);
+  const upd = () => { const t = $("sMain").textContent.trim(); const e = $("dsrc"); e.removeAttribute("textLength"); e.textContent = t === "—" ? "ДЖЕРЕЛА НЕМАЄ" : t.toUpperCase();
+    if (e.textContent.length * 29 > 620) { e.setAttribute("textLength", 620); e.setAttribute("lengthAdjust", "spacingAndGlyphs"); } };
+  new MutationObserver(upd).observe($("sMain"), { childList: true, characterData: true, subtree: true }); upd(); })();
 const TABS = ["state", "scan", "notes", "map", "more"];
 const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", detector: "more", events: "more", trade: "more", hist: "state", card: "state" };
 ["rate", "ach", "profedit", "lead", "events", "org", "sync", "trade"].forEach(v => document.querySelector(`#v-${v} .backbar [data-go="state"]`)?.setAttribute("data-go", "more"));
@@ -1798,7 +1802,7 @@ fillSync();
 // ---------- свайпи між екранами ----------
 // вліво — наступний екран, вправо — попередній; у підекранах і деталях свайп вправо = «Назад»
 { let sx = 0, sy = 0, st = 0, on = false;
-  const NOSWIPE = "#mapSvg, .layers, input, textarea, select, .dead, .sale, .goods, .backbar";
+  const NOSWIPE = "#mapSvg, #dkhit, .layers, input, textarea, select, .dead, .sale, .goods, .backbar";
   const scr = $("scr");
   const goBack = () => { if (cur === "journal" && jOpen) { jOpen = false; drawJ(); return true; }
     if (cur === "notes" && nOpen) { nOpen = false; drawN(); return true; }

@@ -838,6 +838,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
   st: { alive: 0, anomMid: 0, anomIn: 0, radSec: 0, meds: 0, vodka: 0, vodkaRm: 0, exch: 0, rev: 0, homeRev: 0, emiSurv: 0, low: 0, high: 0, darv: 0, zagar: 0, vstyg: 0, vstyg5: 0, khim: 0, khimOut: 0, sci: 0, wasSafe: 0, aliveTotal: 0, earned: 0, reanim: 0, sciN: 0, given: 0, qDone: 0, audio: 0, suits: [], absorbed: 0, repairs: 0, emiDeaths: 0 } });
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
+try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------

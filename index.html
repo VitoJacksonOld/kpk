@@ -464,8 +464,8 @@ button.bigscan{font:inherit;color:inherit}
     <div class="grp">Позивний</div>
     <input class="f" id="regCs" maxlength="20" placeholder="Наприклад: Шуруп">
     <div class="note">Пізніше позивний можна змінити, старий лишиться поруч у лапках.</div>
-    <div class="grp">Звідки прийшов у Зону</div>
-    <input class="f" id="regFrom" maxlength="40" placeholder="Наприклад: колишній військовий з Житомира">
+    <div class="grp">Фракція</div>
+    <select class="f" id="regFac"></select>
     <div class="grp">Основна зброя <small style="color:var(--dim)">(необов'язково)</small></div>
     <div class="wsel"><span class="wic" id="regWeaponIc"></span><select class="f" id="regWeapon"><option value="">—</option><option>Пістолет</option><option>Дробовик</option><option>Автомат серії АК</option><option>Автомат серії АР</option></select></div>
     <div class="grp">Спеціалізація <small style="color:var(--dim)">(необов'язково)</small></div>
@@ -1630,6 +1630,7 @@ $("photo").onchange = async e => { const f = e.target.files[0]; if (!f) return;
 $("photoDel").onclick = () => { S.prof.photo = ""; save(); draw(); };
 $("orgUnlock").onclick = () => { S.prof.locked = false; log("Організатор розблокував позивний"); save(); fillProf(); draw(); tab("profedit"); };
 const SPECS = ["Новачок", "Досвідчений сталкер", "Майстер", "Одинак", "Дослідник", "Торгаш", "Шукач артефактів", "Шукач пригод", "Доблісний воїн", "Корупціонер", "Штурмовик", "Снайпер", "Медик", "Провідник", "Барига"];
+$("regFac").innerHTML = FACS.map(x => `<option>${x}</option>`).join(""); $("regFac").value = S.faction || "Вільні";
 ["regSpec", "pfSpec"].forEach(id => { $(id).innerHTML = '<option value="">—</option>' + SPECS.map(x => `<option>${x}</option>`).join(""); });
 fillProf();
 // ---- реєстрація при першому вході ----
@@ -1637,11 +1638,11 @@ let regAv = "a1";
 const regDraw = () => avGrid($("regAvs"), () => regAv, id => { regAv = id; });
 regDraw();
 $("regBio").oninput = () => $("regCnt").textContent = $("regBio").value.length + "/300";
-$("regGo").onclick = () => { const cs = $("regCs").value.trim().replace(/[|.]/g, ""), from = $("regFrom").value.trim();
+$("regGo").onclick = () => { const cs = $("regCs").value.trim().replace(/[|.]/g, ""), from = "";
   if (!packLoaded) return $("regErr").textContent = "Спершу завантаж матеріали гри (потрібен інтернет)";
   if (cs.length < 2) return $("regErr").textContent = "Вкажи позивний (від 2 символів)";
-  if (from.length < 2) return $("regErr").textContent = "Вкажи, звідки ти прийшов";
   const p = S.prof; p.cs = cs; p.from = from; p.spec = $("regSpec").value; p.weapon = $("regWeapon").value; p.bio = $("regBio").value.trim(); p.avatar = regAv; p.photo = ""; p.locked = true; p.reg = true;
+  if (FACS.includes($("regFac").value)) { S.faction = $("regFac").value; findTone(); }
   log("Реєстрація завершена"); save(); fillProf(); draw(); tab("state"); };
 
 // ---------- «Мене вбили» (кулі датчик не бачить — гравець тисне сам) ----------

@@ -20,6 +20,7 @@ esp-web-install-button button{background:var(--or);color:#111;border:0;border-ra
 <select id="kind" style="width:100%;padding:14px;font:600 16px system-ui;border-radius:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line)">
  <option value="sensor">КПК-датчик (гравець)</option>
  <option value="anomaly">Аномалія</option>
+ <option value="radiation">Радіоактивна пляма</option>
  <optgroup label="База">
   <option value="base1">База Вільних</option>
   <option value="base2">База Бандитів</option>
@@ -32,7 +33,7 @@ esp-web-install-button button{background:var(--or);color:#111;border:0;border-ra
 <esp-web-install-button id="inst" manifest="fw/sensor.json"><button slot="activate">Прошити</button><span slot="unsupported">Цей браузер не підтримується. Відкрий у Chrome або Edge на комп'ютері.</span></esp-web-install-button>
 </div>
 <script>
-const D={sensor:"Шукає маяки в ефірі й віддає дані телефону по Bluetooth.",anomaly:"Прихований Wi-Fi-маяк «аномалія» (рівень 1, номер 1).",base1:"Маяк бази Вільних (тип B, рівень 1).",base2:"Маяк бази Бандитів (тип B, рівень 2).",base3:"Маяк бази Долгу (тип B, рівень 3).",base4:"Маяк бази Волі (тип B, рівень 4).",base5:"Маяк бази МСОП (тип B, рівень 5)."};
+const D={sensor:"Шукає маяки в ефірі й віддає дані телефону по Bluetooth.",anomaly:"Прихований Wi-Fi-маяк «аномалія» (рівень 1, номер 1).",radiation:"Маяк радіоактивної плями (тип R). У КПК дає слабку, середню або потужну радіацію залежно від відстані.",base1:"Маяк бази Вільних (тип B, рівень 1).",base2:"Маяк бази Бандитів (тип B, рівень 2).",base3:"Маяк бази Долгу (тип B, рівень 3).",base4:"Маяк бази Волі (тип B, рівень 4).",base5:"Маяк бази МСОП (тип B, рівень 5)."};
 const k=document.getElementById("kind"),i=document.getElementById("inst"),d=document.getElementById("desc");
 function up(){i.setAttribute("manifest","fw/"+k.value+".json");d.textContent=D[k.value]}k.onchange=up;up();
 </script>

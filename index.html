@@ -564,7 +564,7 @@ button.bigscan{font:inherit;color:inherit}
     <div class="grp">Коди ролей (для месенджера)</div>
     <div class="note" style="margin-top:0">Надішли код потрібній людині в месенджері. Вона вставляє його в «Сканер → Ввести код вручну» або скануває QR. Код спрацьовує один раз на телефоні.</div>
     <div id="gRoles"></div>
-    <div class="card" id="gOutBox" hidden><div class="lbl" id="gOutT" style="margin:0 0 8px"></div><div id="gOut" class="qrbig"></div><div class="note">Гравець скануває це у «Сканері». Працює один раз і тільки для нього.</div></div>
+    <div class="card" id="gOutBox" hidden><div class="lbl" id="gOutT" style="margin:0 0 8px"></div><div class="note" id="gSendSt" style="margin:0 0 8px"></div><div id="gOut" class="qrbig"></div><div class="note">Запасний варіант: гравець скануває цей QR на екрані смерті чи в «Сканері». Працює один раз і тільки для нього.</div></div>
    </div>
   </section>
   <section class="view" id="v-themes">
@@ -904,6 +904,8 @@ button.bigscan{font:inherit;color:inherit}
    <div style="font:600 34px Oswald,sans-serif;color:#fff;letter-spacing:6px;margin:4px 0" id="dId"></div>
    <div id="dIdQr" style="display:inline-block;background:#fff;padding:6px;line-height:0"></div>
    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn am" id="dScan" type="button">Сканувати код організатора</button></div>
+   <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="dNet" type="button">Перевірити команди через інтернет</button></div>
+   <div id="dNetSt" style="font-size:12px;opacity:.75;margin-top:6px"></div>
    <div id="dScanRes" style="font-size:13px;margin-top:6px;color:#ff8a76"></div>
   </div>
   <div id="reanim" style="margin-top:14px;padding:12px;border:1px solid var(--or);background:#ef8f2214;max-width:320px" hidden>
@@ -1397,6 +1399,7 @@ async function scanLive(cb) {
 $("camX").onclick = () => { camStop(); camCb = null; };
 $("scanBtn").onclick = () => scanLive(d => scanIn(d));
 $("reScan").onclick = () => scanLive(d => scanIn(d));
+$("dNet").onclick = async () => { $("dNetSt").textContent = navigator.onLine ? "Перевіряю…" : "Немає інтернету"; if (!navigator.onLine) return; await lbSync(true); $("dNetSt").textContent = S.dead ? "Команд поки немає. КПК перевіряє сам кожні 30 с." : "Команду отримано"; };
 let dIdKey = ""; $("dScan").onclick = () => scanLive(d => scanIn(d));
 
 // ---------- QR-зображення ----------
@@ -1582,8 +1585,13 @@ function drawGame() {
   $("gSt").textContent = nx ? (nx.s <= ns ? "Викид іде (до " + clk(Math.round((nx.s + nx.on) / 60)) + ")" : "о " + clk(nx.s / 60) + ", триває " + Math.round(nx.on / 60) + " хв") : em.length ? "Сьогодні викидів більше немає" : "Викидів не задано";
   $("gTm").textContent = "Зараз " + d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) + " · викидів: " + em.length + (S.cfg ? (S.pubV === S.cfg.v ? " · опубліковано гравцям ✓" : " · ще НЕ опубліковано") : ""); }
 // ---------- інструменти для гравця ----------
+async function cmdSend(pid, raw) { const url = S.sync.url, key = S.sync.key || GAME_KEY, game = gameName();
+  if (!navigator.onLine) return "Немає інтернету на цьому телефоні — покажи QR гравцю."; if (!key || /^ВСТАВ/.test(key)) return "Не задано ключ гри — покажи QR гравцю.";
+  try { const sg = await hmac16(key, "cmdq:" + game + ":" + pid + "|" + JSON.stringify(raw)), r = await (await fetch(url, { method: "POST", body: JSON.stringify({ cmdq: { game, pid, raw }, sig: sg }) })).json();
+    return r.ok ? "Надіслано через інтернет ✓ Гравець отримає команду, щойно його КПК матиме зв'язок (до 2 хв, мертвий — до 30 с). Запасний варіант: QR нижче." : "Не надіслано: " + (r.error || "помилка скрипта") + ". Покажи QR гравцю."; }
+  catch { return "Не вдалося зв'язатися зі скриптом Google. Покажи QR гравцю."; } }
 async function gGive(w, extra, title) { const pid = ($("gPid").value || "").trim().toUpperCase(); if (!pid) return alert("Вкажи ID гравця: скануй його QR або введи вручну.");
-  const c = Object.assign({ t: "H", w, i: pid, n: Math.random().toString(36).slice(2, 8) }, extra || {}); $("gOutBox").hidden = false; $("gOutT").textContent = title + " · гравцю " + pid; qrInto($("gOut"), await cmdMake(c)); }
+  const c = Object.assign({ t: "H", w, i: pid, n: Math.random().toString(36).slice(2, 8) }, extra || {}); $("gOutBox").hidden = false; $("gOutT").textContent = title + " · гравцю " + pid; $("gSendSt").textContent = "Надсилаю через інтернет…"; const raw = await cmdMake(c); qrInto($("gOut"), raw); $("gSendSt").textContent = await cmdSend(pid, raw); }
 $("gScanP").onclick = () => scanLive(d => { const p = String(d).split("|"); if (p[0] === "MARS" && p[1] === "ID") $("gPid").value = p[2].split(".")[0]; else alert("Це не ID гравця"); });
 $("gHeal").onclick = () => gGive("heal", 0, "Лікування"); $("gRev").onclick = () => gGive("rev", 0, "Воскресіння");
 $("gAchGo").onclick = () => { const x = $("gAch").value; if (!x) return alert("Обери досягнення"); gGive("ach", { x }, "Досягнення «" + (ACH.find(a => a.id === x) || {}).n + "»"); };
@@ -2027,9 +2035,15 @@ async function lbSync(manual) { if (lbBusy) return; const url = S.sync.url, key 
     if (key && !/^ВСТАВ/.test(key)) { const r = playerRec(); r.sig = await hmac16(key, r.id + "|" + JSON.stringify(r.d));
       await fetch(url, { method: "POST", body: JSON.stringify({ records: [r] }) }); }
     const res = await (await fetch(`${url}?top=20&game=${encodeURIComponent(game)}&id=${MY_ID}`)).json();
+    if (res.ok && Array.isArray(res.cmds) && res.cmds.length) await cmdPull(res.cmds, key, game);
     if (res.ok) { S.lb = { list: res.list || [], total: res.total || 0, me: res.me || null, at: hhmmNow() }; $("rateNote").textContent = ""; save(); draw(); }
   } catch { if (manual) $("rateNote").textContent = "Не вдалося зв'язатися з таблицею. У прототипі на claude.ai зв'язок заблоковано — на вашому сайті працюватиме."; }
   lbBusy = false; }
+async function cmdPull(list, key, game) { const done = [];
+  for (const raw of list.slice(0, 10)) { try { const c = await cmdOpen(String(raw)); if (c === null) continue; done.push(raw);
+      if (c && c.t === "H") { const r = useCmd(c); if (r.e && !/уже використано/.test(r.e)) log("Команда організатора не виконана: " + r.e); } } catch {} }
+  if (done.length) { try { const sg = await hmac16(key, "ack:" + game + ":" + MY_ID + "|" + JSON.stringify(done)); await fetch(S.sync.url, { method: "POST", body: JSON.stringify({ ack: { game, pid: MY_ID, raws: done }, sig: sg }) }); } catch {} } }
+setInterval(() => { if (S.dead) lbSync(); }, 30000);
 const hhmmNow = () => new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
 function drawRate() { const p = myPts(), row = (n, v) => `<span>${n}</span><b>${v}</b>`, lb = S.lb || { list: [] };
   $("myPts").textContent = p.total;

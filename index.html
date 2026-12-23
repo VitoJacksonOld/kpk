@@ -447,7 +447,7 @@ button.bigscan{font:inherit;color:inherit}
  #v-scan>.pad{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;padding:8px 14px}
  #v-scan #res{grid-column:1/3}
  #v-scan .bigscan{grid-column:1;grid-row:1/span 3;width:clamp(120px,40vh,170px);height:clamp(120px,40vh,170px);margin:0}
- #v-scan #myQrBox .idq img{width:110px;height:110px}#v-scan .note{grid-column:2;text-align:left!important}#v-scan details.more{grid-column:2}
+ #v-scan #myQrBox{grid-column:2}#v-scan #myQrBox .idq img{width:96px;height:96px}#v-scan #myQrBox .idq{padding:6px}#v-scan #myQrBox .grp{display:none}#v-scan .note{grid-column:2;text-align:left!important}#v-scan details.more{grid-column:2}
  #v-more>.pad{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 10px;align-content:start;padding:8px 12px}
  #v-more .mrow{min-height:0;padding:6px 10px}#v-more .mrow[hidden]{display:none}
  #v-more #svcBox{grid-column:1/3}
@@ -731,8 +731,9 @@ button.bigscan{font:inherit;color:inherit}
     <div class="card" id="res" hidden></div>
     <button class="bigscan" id="scanBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M7 12h10"/></svg>Навести на QR</button>
     <p class="note" style="text-align:center;margin:0">Аптечки, препарати, костюми, записи, перекази. Натисни кнопку — відкриється камера.</p>
+    <div id="myQrBox"><div class="grp" style="margin:6px 0 4px">Мій ID-QR</div><div class="idq" style="margin-top:0"><div id="pfIdQr"></div><div class="note">Покажи цей QR лідеру фракції, щоб вступити. Він відсканує його й покаже QR прийняття.</div></div></div>
     <details class="more"><summary>Ввести код вручну</summary><div class="row"><input class="f" id="manual" placeholder="MARS|MED50|0001|…" style="flex:1"><button class="btn" id="go">OK</button></div></details>
-    <details class="more" id="myQrBox"><summary>Мій ID-QR (показати лідеру)</summary><div class="idq" style="margin-top:0"><div id="pfIdQr"></div><div class="note">Щоб вступити у фракцію, покажи цей QR її лідеру. Він відсканує його й покаже тобі QR прийняття.</div></div></details>
+    
     <details class="more"><summary>Демо-коробочки (лише прототип)</summary><div class="codes" id="codes"></div></details>
    </div>
   </section>

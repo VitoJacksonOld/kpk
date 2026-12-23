@@ -753,11 +753,11 @@ button.bigscan{font:inherit;color:inherit}
    <div class="hero"><h2>Рахунок</h2><div class="sub">Купони · <em>зберігаються на датчику</em></div></div>
    <div class="pad">
     <div class="money" id="bal">0 ₴</div>
-    <div class="idq"><div id="idQr"></div><div><div class="note">Твій ID: для переказів і вступу у фракцію</div><div style="font:600 30px Oswald,sans-serif;color:var(--or2);letter-spacing:5px">K7F2</div></div></div>
+    <div class="idq" style="display:none"><div id="idQr"></div><div><div class="note">Твій ID: для переказів і вступу у фракцію</div><div style="font:600 30px Oswald,sans-serif;color:var(--or2);letter-spacing:5px">K7F2</div></div></div>
     <div class="grp">Переказати гравцю</div>
     <div class="row"><input class="f" id="payAmt" type="number" inputmode="numeric" min="1" value="300" style="flex:1"><button class="btn am" id="payMk">Створити QR</button></div>
     <div class="err" id="payErr"></div>
-    <div class="idq" id="payBox" hidden><div id="payQr"></div><div class="note">Покажи цей QR отримувачу — він сканує його у своєму КПК. Гроші вже списано, QR спрацює лише один раз.<br><b id="payTx" style="color:var(--or2);font-weight:500"></b></div></div>
+    <div class="idq" id="payBox" hidden><div id="payQr"></div><div class="note">Покажи ЦЕЙ QR отримувачу — він сканує його у вкладці «Сканер». Гроші вже списано, QR спрацює лише один раз.<br><b id="payTx" style="color:var(--or2);font-weight:500"></b></div></div>
     <p class="note">Щоб отримати переказ — відскануй QR платника у вкладці «Сканер».</p>
     <div class="grp">Історія операцій</div><div id="hist"></div>
    </div>
@@ -978,7 +978,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.9"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.10"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1312,7 +1312,7 @@ function useCode(raw) {
     else { const inner = g.k.startsWith("SUIT:") ? mk("SUIT", `${g.k.slice(5)}-${tr}${n}`) : mk(g.k, `${tr}-${n}`); r = useCode(inner); if (r.e) return r; }
     S.used.push(key); S.bal -= +price; hist(-price, "Купівля: " + g.n); findTone(); save(); draw();
     return { ok: `Куплено: ${g.n} · −${price} ₴\n` + r.ok }; }
-  if (k === "ID") return { e: "Це ID гравця. Для переказу йому створи QR у «Гроші», для прийому у фракцію — сканує лідер." };
+  if (k === "ID") return { e: "Це не гроші, а ID гравця (його показують лідеру для вступу у фракцію). Щоб передати гроші: «Гроші» → «Створити QR», і покажи цей QR отримувачу." };
   if (k === "LEAD") { const f = FACS[+id]; if (!f || f === "Вільні") return { e: "Невідома фракція" };
     if (S.used.includes(key)) return { e: "Цей код уже використано" };
     S.used.push(key); S.faction = f; S.leader = f; log(`Тебе призначено лідером: ${f}`); findTone(); save(); draw(); tab("lead");

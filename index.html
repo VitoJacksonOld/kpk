@@ -333,6 +333,21 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;color:var(--dim
 #v-state .sw .suitblk{padding-right:calc(clamp(112px,34%,150px) + 14px)!important}#v-state .blk .bl{font-size:clamp(14px,2.1vh,17px)}#v-state .blk .bv{font-size:clamp(32px,5.2vh,46px)}#v-state #bkMoney .bv{font-size:clamp(32px,5.2vh,46px)}#v-state .blk img#coinImg{height:clamp(36px,5.6vh,50px)}#v-state .suitblk .sbt b{font-size:clamp(18px,2.8vh,24px)}#v-state .suitblk .sbt span{font-size:clamp(14px,2vh,16px)}#v-state .wpnbtn .wl{font-size:13px}#v-state .threat{font-size:clamp(16px,2.3vh,19px)}#v-state #killed{font-size:clamp(18px,2.6vh,22px)}
 .homescan{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:8px;padding:14px 12px;background:var(--orbg);border:1px solid var(--or);color:var(--or2);font:600 clamp(18px,2.7vh,22px) Oswald,sans-serif;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;border-radius:6px}
 .homescan:active{filter:brightness(1.3)}
+#v-state .homescan{margin-top:6px;padding:9px 12px;flex:none}
+#v-state .hq{margin-top:6px;padding:5px 12px;display:block;flex:none}#v-state .hq .hql{display:inline-block;margin-right:8px}#v-state .hq b{display:inline}
+#v-state .hq #hqS{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-state .hev{border:0!important;background:none!important}#v-state .hev .er{background:#0e0c0b;border:1px solid var(--line2);margin-top:-1px}
+#v-state .hev{margin-top:6px;flex:1 1 0;min-height:0;overflow:hidden}
+#v-state .hev .er{height:30px;box-sizing:border-box;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden}#v-state .hev .er span{overflow:hidden;text-overflow:ellipsis}
+#v-state .blocks{flex:1 1 auto;grid-template-rows:minmax(48px,.6fr) minmax(78px,1fr) minmax(84px,1.15fr)}
+#v-state .threat{padding:6px 12px;font-size:clamp(14px,2vh,17px)}
+#v-state #killWrap{padding-top:6px}#v-state #killWrap .btn{min-height:38px}
+#v-state details.fid{margin-top:4px}#v-state details.fid summary{padding:6px 0}
+#v-state .hero,.scr.dthm #v-state .hero{min-height:clamp(64px,10.5vh,84px)}
+#v-state .suitblk{padding-top:26px!important;padding-bottom:8px}#v-state .suitblk .sbt{margin-top:0!important}#v-state .suitblk img{margin-top:0!important}
+#v-state .suitblk .sbt b{font-size:clamp(15px,2.3vh,20px)!important;line-height:1.1}
+@media (max-height:760px){#v-state .note{display:none}}
+@media (max-height:680px){#v-state .hq{display:none}#v-state .homescan{padding:7px 12px}}
 .hq{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:8px;padding:9px 12px;text-align:left;background:#14110f;border:1px solid var(--line2);border-left:3px solid var(--or);color:var(--fg);cursor:pointer}
 .hq .hql{font:500 12px Oswald,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--dim)}.hq b{font:500 clamp(17px,2.5vh,21px) Oswald,sans-serif}.hq #hqS{font-size:14px;color:var(--dim)}
 .hev{margin-top:8px;border:1px solid var(--line2);background:#0e0c0b;cursor:pointer}.hev:empty{display:none}
@@ -1583,6 +1598,8 @@ const TABS = ["state", "scan", "notes", "map", "more"];
 const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", detector: "more", events: "more", trade: "more", hist: "state", card: "state" };
 ["rate", "ach", "profedit", "lead", "events", "org", "sync", "trade"].forEach(v => document.querySelector(`#v-${v} .backbar [data-go="state"]`)?.setAttribute("data-go", "more"));
 let cur = "state";
+function fitEv() { const e = $("homeEv"), h = e.clientHeight; [...e.children].forEach((c, i) => c.hidden = (i + 1) * 30 > h); }
+window.addEventListener("resize", () => setTimeout(fitEv, 50));
 function tab(v, dir) { camStop(); const prev = cur; cur = v; const top = PARENT[v] || v; document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   document.querySelectorAll("#bnav button").forEach(b => b.classList.toggle("on", b.dataset.v === top));
   document.querySelector(`.mrow[data-go="${v}"]`)?.classList.remove("new");
@@ -1592,7 +1609,7 @@ function tab(v, dir) { camStop(); const prev = cur; cur = v; const top = PARENT[
 const shift = d => S.prof.reg && cur !== "game" && tab(TABS[(TABS.indexOf(PARENT[cur] || cur) + d + TABS.length) % TABS.length]);
 $("bnav").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v === "scan" && cur === "scan") return $("scanBtn").click();
   const d = TABS.indexOf(b.dataset.v) - TABS.indexOf(PARENT[cur] || cur); tab(b.dataset.v, d || 0); };
-document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) tab(b.dataset.go); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) tab(b.dataset.go); setTimeout(fitEv, 60); });
 addEventListener("keydown", e => { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase(); if (k === "q" || k === "й") shift(-1); if (k === "e" || k === "у") shift(1); });
 const mark = v => { if (v === cur) return; const top = PARENT[v] || v; if (top !== cur) document.querySelector(`#bnav [data-v="${top}"]`)?.classList.add("new"); document.querySelector(`.mrow[data-go="${v}"]`)?.classList.add("new"); };
@@ -2110,7 +2127,7 @@ function draw() {
   $("hpBar").style.width = S.hp + "%"; $("hpTx").textContent = Math.round(S.hp) + " %"; $("hpWrap").classList.toggle("low", S.hp < 25);
   $("radBar").style.width = S.rad + "%"; $("radTx").textContent = Math.round(S.rad) + " %";
   if (S.log[0] !== seenLog) { seenLog = S.log[0]; mark("state"); }
-  const hk = `${S.hist.length}|${S.hist[0]?.t}|${S.hist[0]?.what}`; if (hk !== seenHist) { seenHist = hk; mark("money"); }
+  requestAnimationFrame(fitEv); const hk = `${S.hist.length}|${S.hist[0]?.t}|${S.hist[0]?.what}`; if (hk !== seenHist) { seenHist = hk; mark("money"); }
   const e = emiPhase(), pl = PLACES.find(p => p.k === S.place);
   const t = S.place === "anomMid" ? "⚠ Аномалія поруч: −50 % за хвилину" : S.place === "anomWeak" ? "⚠ Аномалія неподалік: −10 % за хвилину" : S.place.startsWith("rad") ? "☢ Радіоактивна пляма" :
     ownBase() ? "✚ Своя база: лікування +5 % за 3 хв" : isBase(S.place) ? `Чужа база — тут не відродишся (тобі: ${reviveWhere()})` : S.place === "shelter" ? "Укриття" : "Загроз поруч немає";

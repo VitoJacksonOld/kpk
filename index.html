@@ -979,7 +979,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.14"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.15"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1210,8 +1210,11 @@ setInterval(() => {
   if (S.cfg && S.cfg.emis) gameTick(); else for (let i = 0; i < S.speed; i++) step();
   // звук у реальному часі
   if (!S.dead) {
-    const r = S.place === "radStrong" ? 12 : S.place === "radMid" ? 6 : S.place === "radWeak" ? 3 : (emiPhase()?.on && !(S.place === "shelter" || isBase(S.place))) ? 18 : 0;
+    // центр радіоактивної плями (сигнал ще сильніший за «потужну»): лічильник Гейгера «зашкалює»
+    const core = S.place === "radStrong" && (() => { const p = String(sensLast || "").split("|"); return p[0] === "R" && p.length === 4 && (+p[3] - (+S.sensOff || 0)) >= TH().rS + 8; })();
+    const r = core ? 60 : S.place === "radStrong" ? 12 : S.place === "radMid" ? 6 : S.place === "radWeak" ? 3 : (emiPhase()?.on && !(S.place === "shelter" || isBase(S.place))) ? 18 : 0;
     for (let i = 0; i < r; i++) setTimeout(click, Math.random() * 1000);
+    if (core) { tone(140, .95, "sawtooth", .03); }
     if (S.place.startsWith("anom") && sub++ % (S.place === "anomMid" ? 1 : 2) === 0) tone(1400, .08);
     if (emiPhase()?.w && sub % 2 === 0) tone(600 + (sub % 6) * 100, .25, "sawtooth", .04);
   } else if (S.zombie && !S.reviveStart && sub++ % 4 === 0) { tone(95, .9, "sawtooth", .05); tone(70, .7, "sawtooth", .04, .35); }

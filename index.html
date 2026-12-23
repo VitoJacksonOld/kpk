@@ -978,7 +978,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.7"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.8"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1137,6 +1137,8 @@ function checkAch() { for (const a of ACH) if (!S.ach[a.id] && a.ok()) { S.ach[a
 
 // ---------- механіка (1 тік = 1 с ігрового часу) ----------
 const isBase = p => p.startsWith("base:");
+// укриття від викиду: біля маяка бази/укриття, АБО вже відмітився там під час цього викиду (виходити з зони потім можна)
+const emiSafeNow = () => S.place === "shelter" || isBase(S.place) || (!!S.emiStart && S.emiSafe === S.emiStart);
 // де хто відроджується: у Привида й Х.І.М.І.К. своїх баз у Зоні немає
 const HOME = { "Привид": "Долг", "Х.І.М.І.К.": "Воля" };
 const BASE_N = { "Вільні": "Вільних (Маяк)", "Бандити": "Бандитів", "Долг": "Долгу", "Воля": "Волі", "МСОП": "МСОП" };
@@ -1157,7 +1159,7 @@ function step() {
   S.t++;
   if (S.game && S.cfg && S.cfg.emis) { S.emiDone = S.emiDone || {}; S.cfg.emis.forEach((m, i) => { if (S.emiDone[i]) return; const at = emAt(m), s0 = at - EMI_PRE - EMI_WARN; if (S.t >= s0) { S.emiDone[i] = 1; if (S.t < at + m.on && !S.emiStart) { S.emiStart = s0; S.emiOn = m.on; log("Викид за розкладом"); } } }); }
   const e = emiPhase(), st = S.st, pk = P();
-  const safe = S.place === "shelter" || isBase(S.place);
+  const safe = emiSafeNow(); if (S.emiStart && !S.dead && S.emiSafe !== S.emiStart && (S.place === "shelter" || isBase(S.place))) { S.emiSafe = S.emiStart; log("Відмітився в укритті: викид тобі не страшний"); }
   // кінець викиду
   if (S.emiStart && S.t - S.emiStart >= EMI_PRE + EMI_WARN + (S.emiOn || EMI_ON)) {
     if (!S.dead) { st.emiSurv++; if (st.khimOut) st.khim = 1; }
@@ -1207,7 +1209,7 @@ setInterval(() => {
   if (S.cfg && S.cfg.emis) gameTick(); else for (let i = 0; i < S.speed; i++) step();
   // звук у реальному часі
   if (!S.dead) {
-    const r = S.place === "radStrong" ? 12 : S.place === "radMid" ? 6 : S.place === "radWeak" ? 3 : (emiPhase()?.on && !(S.place === "shelter" || isBase(S.place))) ? 18 : 0;
+    const r = S.place === "radStrong" ? 12 : S.place === "radMid" ? 6 : S.place === "radWeak" ? 3 : (emiPhase()?.on && !emiSafeNow()) ? 18 : 0;
     for (let i = 0; i < r; i++) setTimeout(click, Math.random() * 1000);
     if (S.place.startsWith("anom") && sub++ % (S.place === "anomMid" ? 1 : 2) === 0) tone(1400, .08);
     if (emiPhase()?.w && sub % 2 === 0) tone(600 + (sub % 6) * 100, .25, "sawtooth", .04);
@@ -2204,7 +2206,7 @@ function draw() {
     $("homeEv").innerHTML = S.log.slice(0, 3).map(l => `<div class="er"><i>${esc(l.slice(0, 5))}</i><span>${esc(l.slice(6).replace(/^☠ /, ""))}</span></div>`).join(""); }
   const ec = $("emiCard"); ec.hidden = !e;
   const anaBtn = e && S.anabioN && S.anabio !== S.emiStart && !S.dead ? `<button class="btn am" id="anaBtn" style="width:100%;margin-top:8px">Вколоти анабіотик (є ${S.anabioN})</button>` : "";
-  if (e) { const safe = S.place === "shelter" || isBase(S.place) || S.anabio === S.emiStart; ec.style.borderColor = "var(--red)";
+  if (e) { const safe = emiSafeNow() || S.anabio === S.emiStart; ec.style.borderColor = "var(--red)";
     const mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     ec.innerHTML = e.w !== undefined ? `<b style="color:var(--red)">☢ ВИКИД ЧЕРЕЗ ${mm(e.w)}</b><br>${S.anabio === S.emiStart ? "Анабіотик вколото — переживеш викид де завгодно." : "Біжи до маяка укриття або бази."}${anaBtn}` : `<b style="color:var(--red)">☢ ВИКИД ТРИВАЄ ${mm(e.on)}</b><br>${safe ? (S.anabio === S.emiStart ? "Анабіотик діє — ти переживеш викид." : "Ти в укритті.") : "Ти просто неба — без укриття смерть за 2 хв!"}${anaBtn}`; }
   $("log").innerHTML = S.log.map((l, i) => { const tm = l.slice(0, 5), m = l.slice(6).replace(/^☠ /, ""),

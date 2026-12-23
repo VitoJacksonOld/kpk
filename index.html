@@ -412,7 +412,9 @@ button.bigscan{font:inherit;color:inherit}
 @media (orientation:portrait){#v-state .blocks{grid-template-rows:minmax(92px,1.25fr) minmax(84px,1fr) minmax(68px,.55fr)!important}}
 @media (orientation:portrait) and (max-height:700px){#sensWarn{padding:5px 8px;font-size:12px;letter-spacing:.3px}#v-state .blocks{grid-template-rows:minmax(64px,1fr) minmax(60px,.9fr) minmax(56px,.5fr)!important}#v-state #bkMoney{min-height:64px!important;padding:8px 12px!important}#v-state #bkMoney .bv,#v-state #bkMoney .bv b{font-size:34px!important}#v-state .blk img#coinImg{height:36px!important}#v-state .suitblk{min-height:54px!important}}
 /* теми з фото: одне суцільне фото за профілем, блоки напівпрозорі */
-.scr.dthm #v-state{background:linear-gradient(#0a090870,#0a0908b0),var(--pHero) var(--bpxp,50%) center/cover,#0a0908}
+.scr.dthm #v-state{background:#0a0908;position:relative}
+.scr.dthm #v-state::before{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:var(--pHero) var(--bpxp,50%) center/cover;-webkit-mask-image:linear-gradient(#000 42%,transparent);mask-image:linear-gradient(#000 42%,transparent);opacity:.88;pointer-events:none;z-index:0}
+.scr.dthm #v-state>*{position:relative;z-index:1}
 .scr.dthm #v-state .hero{background:linear-gradient(90deg,#0a0908c0,#0a090850 60%,#0a090800)!important}
 .scr.dthm #v-state .blk{background:#14110fa6}
 .scr.dthm #v-state #bkMoney{background:var(--iM) right 16px center/68px no-repeat,#14110fa6}
@@ -1032,7 +1034,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.23"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.24"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1305,7 +1307,7 @@ function applyTheme() {
   s.classList.add("th"); s.classList.toggle("thp", !t.f);
   if (t.id === "duga" || t.id === "prip" || t.id === "les" || t.id === "vilni" || t.id === "orb" || t.id === "azs") { const I = ICN[t.id], set0 = (k, v) => s.style.setProperty(k, "url(" + v + ")"); set0("--iM", I.m); set0("--iH", I.h); set0("--iR", I.r); const D = { duga: DTH, prip: PTH, les: LTH, vilni: VIL, orb: ORB, azs: AZS }[t.id]; s.classList.add("dthm"); const set = (k, v) => s.style.setProperty(k, "url(" + v + ")"); set("--pHero", D.hero); set("--pSuit", D.suit); set("--pMHero", D.mhero); ["J", "R", "A", "D", "T", "P", "S"].forEach(x => set("--r" + x, D["r" + x]));
     s.style.setProperty("--bpxp", ({ vilni: "58%", orb: "43%", azs: "63%", prip: "57%", duga: "77%", les: "50%" })[t.id]);
-    { const W = ({ orb: [520 / 358, "110%", "7%"], prip: [520 / 340, "100%", "50%"], azs: [520 / 319, "100%", "50%"], vilni: [520 / 319, "100%", "50%"] })[t.id]; if (W) { s.classList.add("tw"); s.style.setProperty("--har", W[0]); s.style.setProperty("--bsz", W[1]); s.style.setProperty("--bpx", W[2]); } }
+    { const W = ({ orb: [520 / 358, "110%", "7%"], prip: [520 / 340, "100%", "50%"], azs: [520 / 319, "100%", "50%"], vilni: [520 / 319, "100%", "50%"], duga: [520 / 296, "100%", "50%"], les: [520 / 378, "100%", "50%"] })[t.id]; if (W) { s.classList.add("tw"); s.style.setProperty("--har", W[0]); s.style.setProperty("--bsz", W[1]); s.style.setProperty("--bpx", W[2]); } }
     if (t.id === "vilni") { s.classList.add("db"); set("--pBot", D.bot); s.style.setProperty("--hpos", "22%"); }
     else if (t.id !== "duga") { s.classList.add("dp"); set("--pBot", D.bot); s.style.setProperty("--hpos", ({ prip: "40%", orb: "35%", azs: "30%" })[t.id] || "32%"); } }
   if (t.f) s.style.setProperty("--thimg", t.bg); else s.style.setProperty("--blkimg", "url(" + TH_IMG[t.id] + ")");

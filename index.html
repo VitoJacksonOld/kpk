@@ -755,8 +755,9 @@ button.bigscan{font:inherit;color:inherit}
     <div class="money" id="bal">0 ₴</div>
     <div class="idq" style="display:none"><div id="idQr"></div><div><div class="note">Твій ID: для переказів і вступу у фракцію</div><div style="font:600 30px Oswald,sans-serif;color:var(--or2);letter-spacing:5px">K7F2</div></div></div>
     <div class="grp">Переказати гравцю</div>
+    <p class="note" style="margin-top:0">Відскануй ID-QR отримувача у вкладці «Сканер», введи суму й натисни «Створити переказ».</p><div class="note" id="payToLn" hidden></div>
     <div class="row"><input class="f" id="payAmt" type="number" inputmode="numeric" min="1" value="300" style="flex:1"><button class="btn am" id="payMk">Створити переказ</button></div>
-    <div class="err" id="payErr"></div>
+    <div class="err" id="payErr"></div><div class="note" id="paySt"></div>
     <div class="idq" id="payBox" hidden><div id="payQr"></div><div class="note">Покажи ЦЕЙ QR отримувачу — він сканує його у вкладці «Сканер». Гроші вже списано, QR спрацює лише один раз.<br><b id="payTx" style="color:var(--or2);font-weight:500"></b></div></div>
     <p class="note">Щоб отримати переказ — відскануй QR платника у вкладці «Сканер».</p>
     <div class="grp">Історія операцій</div><div id="hist"></div>
@@ -978,7 +979,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.11"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.12"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1350,7 +1351,7 @@ function useCode(raw) {
 +${rw} ₴ на рахунок` + (rw > q.reward ? ` (бонус +${rw - q.reward} ₴)` : "") + (q.items.length ? `
 Забери в торговця: ${q.items.join(", ")}` : "") }; }
   if (S.used.includes(key)) return { e: k === "PAY" ? "Цей переказ уже зараховано" : `${name} №${id}: вже використано` };
-  if (k === "PAY") { const [from, , amt] = id.split("."); if (from === MY_ID) return { e: "Це твій власний переказ — покажи його іншому гравцю" };
+  if (k === "PAY") { const [from, , amt, to] = id.split("."); if (from === MY_ID) return { e: "Це твій власний переказ — покажи його іншому гравцю" }; if (to && to !== MY_ID) return { e: "Цей переказ виданий іншому гравцю" };
     S.used.push(key); S.bal += +amt; hist(+amt, "Переказ від " + from); log(`Отримано переказ ${amt} ₴`); findTone(); save(); draw(); tab("money");
     return { ok: `Переказ від ${from}
 +${amt} ₴ на рахунок` }; }
@@ -1508,7 +1509,10 @@ async function orgKeyImport(txt) { let j; try { j = JSON.parse(txt.trim()); } ca
 }
 async function scanIn(raw) { raw = String(raw).trim();
   if (/^MARS\|CMD\|/.test(raw)) { const c = await cmdOpen(raw); showRes(c ? useCmd(c) : { e: c === false ? "ПІДРОБКА: підпис організатора не збігається" : "Не вдалося перевірити код (потрібен захищений адрес https)" }); return; }
+  { const q = raw.split("|"); if (q[0] === "MARS" && q[1] === "ID" && q.length === 4) { const id = q[2].split(".")[0]; if (id === MY_ID) return showRes({ e: "Це твій власний ID-QR. Його показують іншим гравцям." }); payTo = id; payToShow(); tab("money"); return; } }
   showRes(useCode(raw)); }
+let payTo = "";
+function payToShow() { const b = $("payToLn"); if (!b) return; b.hidden = !payTo; b.innerHTML = payTo ? `Переказ гравцю <b style="color:var(--or2);letter-spacing:2px">${payTo}</b> · <u id="payToX" style="cursor:pointer">скасувати</u>` : ""; if (payTo) $("payToX").onclick = () => { payTo = ""; payToShow(); }; }
 
 // ---------- стан гри ----------
 const GST = { wait: "Очікування старту", run: "Гра йде", pause: "Пауза", end: "Гру завершено" }, GCMD = { run: "Старт / продовження", pause: "Пауза", end: "Стоп" };
@@ -1728,8 +1732,10 @@ packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Не з�
 $("payMk").onclick = () => { const a = Math.floor(+$("payAmt").value); $("payErr").textContent = "";
   if (S.dead) return $("payErr").textContent = "Мертві не переказують";
   if (!(a > 0)) return $("payErr").textContent = "Вкажи суму"; if (S.bal < a) return $("payErr").textContent = `На рахунку лише ${S.bal} ₴`;
-  S.payN++; S.bal -= a; S.st.given += a; hist(-a, "Переказ гравцю (QR)"); const code = mk("PAY", `${MY_ID}.${S.payN}.${a}`);
-  qrInto($("payQr"), code); $("payTx").textContent = `${a} ₴ · переказ №${S.payN}`; $("payBox").hidden = false; tone(1200, .1); save(); draw(); };
+  const to = payTo; S.payN++; S.bal -= a; S.st.given += a; hist(-a, "Переказ гравцю " + (to || "(QR)")); const code = mk("PAY", `${MY_ID}.${S.payN}.${a}` + (to ? "." + to : ""));
+  qrInto($("payQr"), code); $("payTx").textContent = `${a} ₴ · переказ №${S.payN}` + (to ? ` · для ${to}` : ""); $("payBox").hidden = false; tone(1200, .1); payTo = ""; payToShow(); save(); draw();
+  $("paySt").textContent = to ? "Надсилаю через інтернет…" : "";
+  if (to) cmdSend(to, code).then(m => { $("paySt").textContent = /^Надіслано/.test(m) ? "Надіслано через інтернет ✓ Гроші з'являться в отримувача за кілька хвилин. Без інтернету: нехай відскануює цей QR у «Сканері»." : "Інтернету немає або збій. Нехай отримувач відскануює цей QR у «Сканері»."; }); };
 // ---------- підсумок ----------
 const hm = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec % 3600 / 60)).padStart(2, "0")}`;
 const sumData = () => ({ who: csName(), fac: S.faction, alive: S.st.aliveTotal, deaths: S.deaths, reanim: S.st.reanim, earned: S.st.earned, ach: Object.keys(S.ach).length, quests: Object.values(S.quests).filter(q => q.done).length, notes: Object.keys(S.notes).length });
@@ -2043,7 +2049,7 @@ async function lbSync(manual) { if (lbBusy) return; const url = S.sync.url, key 
   } catch { if (manual) $("rateNote").textContent = "Не вдалося зв'язатися з таблицею. У прототипі на claude.ai зв'язок заблоковано — на вашому сайті працюватиме."; }
   lbBusy = false; }
 async function cmdPull(list, key, game) { const done = [];
-  for (const raw of list.slice(0, 10)) { try { const c = await cmdOpen(String(raw)); if (c === null) continue; done.push(raw);
+  for (const raw of list.slice(0, 10)) { try { if (/^MARS\|PAY\|/.test(String(raw))) { done.push(raw); const r = useCode(String(raw)); continue; } const c = await cmdOpen(String(raw)); if (c === null) continue; done.push(raw);
       if (c && c.t === "H") { const r = useCmd(c); if (r.e && !/уже використано/.test(r.e)) log("Команда організатора не виконана: " + r.e); } } catch {} }
   if (done.length) { try { const sg = await hmac16(key, "ack:" + game + ":" + MY_ID + "|" + JSON.stringify(done)); await fetch(S.sync.url, { method: "POST", body: JSON.stringify({ ack: { game, pid: MY_ID, raws: done }, sig: sg }) }); } catch {} } }
 setInterval(() => { if (S.dead) lbSync(); }, 30000);

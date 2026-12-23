@@ -446,7 +446,7 @@ html body #v-state .note{display:none!important}
 <body>
 <div class="wrap">
  <div class="dev"><div class="scr" id="scr">
-  <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><span id="ver" style="font:500 11px Oswald,sans-serif;letter-spacing:.5px;color:var(--dim);margin-left:6px;opacity:.85"></span><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span class="batt"><i></i></span></div>
+  <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><span id="ver" style="font:500 11px Oswald,sans-serif;letter-spacing:.5px;color:var(--dim);margin-left:6px;opacity:.85"></span><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span id="batPct" style="font:500 11px Oswald,sans-serif;color:var(--dim);margin-right:4px"></span><span class="batt" id="batt"><i id="batI"></i></span></div>
   <div class="gbar" id="gbar" hidden></div>
   <div id="sensWarn" hidden role="button">⚠ ДАТЧИК НЕ ПІДКЛЮЧЕНО — натисни, щоб підключити</div>
 
@@ -1049,7 +1049,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.29"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.30"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1314,6 +1314,20 @@ function drawThemes() {
   g.innerHTML = themesFor().map(t => `<button class="${(S.theme || "std") === t.id ? "on" : ""}${t.f ? " fth" : ""}" data-th="${t.id}" style="${t.id === "std" ? "" : t.f ? "background-image:url(" + FTH[t.id].patch + ")" : "background-image:url(" + TH_IMG[t.id] + ")"}"><span>${t.n}</span>${t.c ? `<i style="background:${t.c}"></i>` : ""}</button>`).join("");
   const th = themesFor().find(t => t.id === (S.theme || "std")) || THEMES[0]; $("mTheme").textContent = th.n;
 }
+function batInit() {
+  const bt = $("batt"), bi = $("batI"), bp = $("batPct");
+  if (!navigator.getBattery) { if (bt) bt.style.display = "none"; return; }
+  navigator.getBattery().then(b => {
+    const up = () => {
+      const p = Math.round(b.level * 100);
+      bi.style.width = Math.max(4, p) + "%";
+      bi.style.background = b.charging ? "#7bd36a" : p <= 15 ? "#e0392b" : p <= 30 ? "#e8a33a" : "";
+      bp.textContent = p + "%" + (b.charging ? "⚡" : "");
+    };
+    up(); ["levelchange", "chargingchange"].forEach(e => b.addEventListener(e, up));
+  }).catch(() => { bt.style.display = "none"; });
+}
+try { batInit(); } catch (e) {}
 function phSync() {
   const v = $("v-state"), m = $("bkMoney");
   if (!v || !m || !m.offsetParent) return;

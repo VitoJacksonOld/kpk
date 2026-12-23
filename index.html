@@ -441,6 +441,10 @@ html body .scr.dp #v-more,html body .scr.db #v-more{background:none!important}
 html body .scr.tw #v-scan::before,html body .scr.tw #v-notes::before{top:var(--bt,58px)}
 html body #v-state .note{display:none!important}
 html body #v-state #bkMoney .bl{display:none!important}
+#bkVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:inherit;z-index:0;pointer-events:none}
+#bkVid[hidden]{display:none}
+#v-state #bkMoney.hasv::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0a0908d0,#0a090850 45%,#0a090810);pointer-events:none;z-index:0}
+#v-state #bkMoney .bv{position:relative;z-index:1}
 /* v1.33: фото теми всередині картки купонів, компактніша шапка профілю */
 html body .scr.dthm #v-state::before{display:none!important}
 html body .scr.dthm #v-state #bkMoney{background:linear-gradient(90deg,#0a0908d8,#0a090870 45%,#0a090818),var(--pHero) var(--bpxp,50%) center/cover,#14110f!important;min-height:104px!important}
@@ -541,7 +545,7 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
     <div class="note" style="margin-bottom:8px"><span id="heroFac"></span> · <em id="heroSt" style="font-style:normal;color:var(--or)"></em></div>
     <div class="threat" id="threat"></div>
     <div class="blocks">
-     <button class="blk wide" data-go="money" id="bkMoney"><span class="bl">Купони</span><span class="bv"><img id="coinImg" alt="К"><b id="bkBal">0</b></span></button>
+     <button class="blk wide" data-go="money" id="bkMoney"><video id="bkVid" muted loop playsinline preload="auto" hidden></video><span class="bl">Купони</span><span class="bv"><img id="coinImg" alt="К"><b id="bkBal">0</b></span></button>
      <button class="blk" data-hist="hp"><span class="bl">Здоров'я</span><b class="bv" id="hpTx"></b><div class="bar hp" id="hpWrap"><i id="hpBar"></i></div></button>
      <button class="blk" data-hist="rad"><span class="bl">Радіація</span><b class="bv" id="radTx"></b><div class="bar rdb"><i id="radBar"></i></div></button>
      <div class="sw"><button class="blk wide suitblk" data-hist="suit"><span class="bl">Екіпіювання</span><img id="bkSuitImg" alt="" hidden><span class="sbt"><b id="bkSuitN">Без костюма</b><span id="bkSuitD"></span></span></button><button class="wpnbtn" id="bkWpnBtn" aria-label="Обрати зброю"><span class="wl">Зброя</span><span class="wi" id="bkWpnIc"></span></button></div>
@@ -1062,7 +1066,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.33"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.34"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1348,10 +1352,19 @@ function phSync() {
   if (h > 0) v.style.setProperty("--phH", Math.round(h) + "px");
 }
 try { const ro = new ResizeObserver(phSync); ro.observe($("v-state")); ro.observe($("bkMoney")); window.addEventListener("resize", phSync); setInterval(phSync, 1500); } catch (e) {}
+function bkVideo() {
+  const v = $("bkVid"), c = $("bkMoney"); if (!v || !c) return;
+  const on = S.theme === "orb" && !S.simple;
+  if (on) {
+    if (!v.getAttribute("src")) { v.src = "media/orb.mp4"; v.onerror = () => { v.hidden = true; c.classList.remove("hasv"); }; }
+    v.hidden = false; c.classList.add("hasv"); v.play().catch(() => {});
+  } else { v.pause(); v.hidden = true; c.classList.remove("hasv"); }
+}
+document.addEventListener("visibilitychange", () => { const v = $("bkVid"); if (v && !v.hidden) { if (document.hidden) v.pause(); else v.play().catch(() => {}); } });
 function applyTheme() {
   const s = $("scr"), t = themesFor().find(x => x.id === S.theme) || THEMES[0];
   s.classList.remove("fthm", "thp", "vthm", "dthm", "dp", "db", "tw"); s.classList.toggle("simple", !!S.simple); $("simpleBtn").textContent = S.simple ? "Простий вигляд: увімкнено (без фото й текстур)" : "Простий вигляд: вимкнено"; s.style.removeProperty("--emb"); ["--iM", "--iH", "--iR", "--pCoin", "--pHp", "--pRad", "--pSuit", "--pHero", "--pMHero", "--rJ", "--rR", "--rA", "--rD", "--rT", "--rP", "--rS", "--pBot", "--hpos", "--har", "--bsz", "--bpx", "--bpxp"].forEach(k => s.style.removeProperty(k));
-  if (t.id === "std") { s.classList.remove("th"); ["--thimg", "--or", "--or2", "--orbg"].forEach(k => s.style.removeProperty(k)); return; }
+  if (t.id === "std") { bkVideo(); s.classList.remove("th"); ["--thimg", "--or", "--or2", "--orbg"].forEach(k => s.style.removeProperty(k)); return; }
   const c = t.c, n = parseInt(c.slice(1), 16), mx = v => Math.round(v + (255 - v) * .3);
   s.classList.add("th"); s.classList.toggle("thp", !t.f);
   if (t.id === "duga" || t.id === "prip" || t.id === "les" || t.id === "vilni" || t.id === "orb" || t.id === "azs") { const I = ICN[t.id], set0 = (k, v) => s.style.setProperty(k, "url(" + v + ")"); set0("--iM", I.m); set0("--iH", I.h); set0("--iR", I.r); const D = { duga: DTH, prip: PTH, les: LTH, vilni: VIL, orb: ORB, azs: AZS }[t.id]; s.classList.add("dthm"); const set = (k, v) => s.style.setProperty(k, "url(" + v + ")"); set("--pHero", D.hero); set("--pSuit", D.suit); set("--pMHero", D.mhero); ["J", "R", "A", "D", "T", "P", "S"].forEach(x => set("--r" + x, D["r" + x]));
@@ -1364,6 +1377,7 @@ function applyTheme() {
   if (t.f) s.style.setProperty("--thimg", t.bg); else s.style.setProperty("--blkimg", "url(" + TH_IMG[t.id] + ")");
   if (t.f && !["vilni", "duga", "prip", "les", "orb", "azs"].includes(t.id)) { s.classList.add("fthm"); s.style.setProperty("--emb", "url(" + FTH[t.id].emb + ")"); }
   if (S.simple) s.classList.remove("dthm", "dp", "db", "fthm", "thp");
+  bkVideo();
   s.style.setProperty("--or", c); s.style.setProperty("--or2", "rgb(" + [n >> 16, n >> 8 & 255, n & 255].map(mx) + ")"); s.style.setProperty("--orbg", c + "22");
 }
 const AV_IMG = {

@@ -395,6 +395,36 @@ button.bigscan{font:inherit;color:inherit}
 #regGo:disabled{opacity:.45}
 @keyframes packGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--or) 0%,transparent)}50%{box-shadow:0 0 14px 2px color-mix(in srgb,var(--or) 56%,transparent)}}
 </style>
+<style id="thx">
+/* зброї немає: ні блоку, ні вибору */
+#bkWpnBtn,#wpnPick,.wpnblk,.wsel{display:none!important}
+#v-profedit .grp:has(+ .wsel){display:none!important}
+#v-state .sw .suitblk,.sw .suitblk{padding-right:12px!important}
+/* екіпіювання менше, купони більші */
+#v-state .suitblk{min-height:66px!important;padding-top:6px!important;padding-bottom:6px!important}#v-state .suitblk .bl{top:6px!important;font-size:11px!important}
+#v-state .suitblk img{height:38px!important;margin-top:14px!important}
+#v-state .suitblk .sbt{margin-top:16px!important}
+#v-state .suitblk .sbt b{font-size:15px!important}#v-state .suitblk .sbt span{font-size:12px!important}
+#v-state #bkMoney{min-height:86px!important;padding:12px 14px!important}
+#v-state #bkMoney .bl{font-size:clamp(15px,2.3vh,19px)!important}
+#v-state #bkMoney .bv,#v-state #bkMoney .bv b{font-size:clamp(40px,6.4vh,56px)!important}
+#v-state .blk img#coinImg{height:clamp(44px,6.6vh,60px)!important}
+@media (orientation:portrait){#v-state .blocks{grid-template-rows:minmax(92px,1.25fr) minmax(84px,1fr) minmax(68px,.55fr)!important}}
+@media (orientation:portrait) and (max-height:700px){#sensWarn{padding:5px 8px;font-size:12px;letter-spacing:.3px}#v-state .blocks{grid-template-rows:minmax(64px,1fr) minmax(60px,.9fr) minmax(56px,.5fr)!important}#v-state #bkMoney{min-height:64px!important;padding:8px 12px!important}#v-state #bkMoney .bv,#v-state #bkMoney .bv b{font-size:34px!important}#v-state .blk img#coinImg{height:36px!important}#v-state .suitblk{min-height:54px!important}}
+/* теми з фото: одне суцільне фото за профілем, блоки напівпрозорі */
+.scr.dthm #v-state{background:linear-gradient(#0a090870,#0a0908b0),var(--pHero) var(--bpxp,50%) center/cover,#0a0908}
+.scr.dthm #v-state .hero{background:linear-gradient(90deg,#0a0908c0,#0a090850 60%,#0a090800)!important}
+.scr.dthm #v-state .blk{background:#14110fa6}
+.scr.dthm #v-state #bkMoney{background:var(--iM) right 16px center/68px no-repeat,#14110fa6}
+.scr.dthm #v-state .blk[data-hist=hp]{background:var(--iH) right 12px top 12px/48px no-repeat,#14110fa6}
+.scr.dthm #v-state .blk[data-hist=rad]{background:var(--iR) right 12px top 12px/48px no-repeat,#14110fa6}
+.scr.dthm #v-state .suitblk{background:linear-gradient(90deg,#0a0908b0,#0a090860)}
+/* Сканер і Архів: фото цілком по ширині, без обрізання */
+.scr.tw #v-scan,.scr.tw #v-notes{background:#0a0908;position:relative}
+.scr.tw #v-scan::before,.scr.tw #v-notes::before{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:var(--har,1.6);background:var(--pHero) var(--bpx,50%) top/var(--bsz,100%) auto no-repeat;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent);opacity:.78;pointer-events:none;z-index:0}
+.scr.tw #v-notes::before{opacity:.5}
+.scr.tw #v-scan>*,.scr.tw #v-notes>*{position:relative;z-index:1}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1002,7 +1032,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.22"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.23"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1269,11 +1299,13 @@ function drawThemes() {
 }
 function applyTheme() {
   const s = $("scr"), t = themesFor().find(x => x.id === S.theme) || THEMES[0];
-  s.classList.remove("fthm", "thp", "vthm", "dthm", "dp", "db"); s.classList.toggle("simple", !!S.simple); $("simpleBtn").textContent = S.simple ? "Простий вигляд: увімкнено (без фото й текстур)" : "Простий вигляд: вимкнено"; s.style.removeProperty("--emb"); ["--iM", "--iH", "--iR", "--pCoin", "--pHp", "--pRad", "--pSuit", "--pHero", "--pMHero", "--rJ", "--rR", "--rA", "--rD", "--rT", "--rP", "--rS", "--pBot", "--hpos"].forEach(k => s.style.removeProperty(k));
+  s.classList.remove("fthm", "thp", "vthm", "dthm", "dp", "db", "tw"); s.classList.toggle("simple", !!S.simple); $("simpleBtn").textContent = S.simple ? "Простий вигляд: увімкнено (без фото й текстур)" : "Простий вигляд: вимкнено"; s.style.removeProperty("--emb"); ["--iM", "--iH", "--iR", "--pCoin", "--pHp", "--pRad", "--pSuit", "--pHero", "--pMHero", "--rJ", "--rR", "--rA", "--rD", "--rT", "--rP", "--rS", "--pBot", "--hpos", "--har", "--bsz", "--bpx", "--bpxp"].forEach(k => s.style.removeProperty(k));
   if (t.id === "std") { s.classList.remove("th"); ["--thimg", "--or", "--or2", "--orbg"].forEach(k => s.style.removeProperty(k)); return; }
   const c = t.c, n = parseInt(c.slice(1), 16), mx = v => Math.round(v + (255 - v) * .3);
   s.classList.add("th"); s.classList.toggle("thp", !t.f);
   if (t.id === "duga" || t.id === "prip" || t.id === "les" || t.id === "vilni" || t.id === "orb" || t.id === "azs") { const I = ICN[t.id], set0 = (k, v) => s.style.setProperty(k, "url(" + v + ")"); set0("--iM", I.m); set0("--iH", I.h); set0("--iR", I.r); const D = { duga: DTH, prip: PTH, les: LTH, vilni: VIL, orb: ORB, azs: AZS }[t.id]; s.classList.add("dthm"); const set = (k, v) => s.style.setProperty(k, "url(" + v + ")"); set("--pHero", D.hero); set("--pSuit", D.suit); set("--pMHero", D.mhero); ["J", "R", "A", "D", "T", "P", "S"].forEach(x => set("--r" + x, D["r" + x]));
+    s.style.setProperty("--bpxp", ({ vilni: "58%", orb: "43%", azs: "63%", prip: "57%", duga: "77%", les: "50%" })[t.id]);
+    { const W = ({ orb: [520 / 358, "110%", "7%"], prip: [520 / 340, "100%", "50%"], azs: [520 / 319, "100%", "50%"], vilni: [520 / 319, "100%", "50%"] })[t.id]; if (W) { s.classList.add("tw"); s.style.setProperty("--har", W[0]); s.style.setProperty("--bsz", W[1]); s.style.setProperty("--bpx", W[2]); } }
     if (t.id === "vilni") { s.classList.add("db"); set("--pBot", D.bot); s.style.setProperty("--hpos", "22%"); }
     else if (t.id !== "duga") { s.classList.add("dp"); set("--pBot", D.bot); s.style.setProperty("--hpos", ({ prip: "40%", orb: "35%", azs: "30%" })[t.id] || "32%"); } }
   if (t.f) s.style.setProperty("--thimg", t.bg); else s.style.setProperty("--blkimg", "url(" + TH_IMG[t.id] + ")");
@@ -1828,7 +1860,7 @@ function drawProf() { const p = S.prof;
   const im = profImg(p); $("ava").style.backgroundImage = im ? `url("${im}")` : ""; $("ava").firstChild.style.display = im ? "none" : "";
   $("cardAva").style.backgroundImage = im ? `url("${im}")` : ""; $("cardName").textContent = csName(); $("cardFac").textContent = S.faction + (S.leader ? " · лідер" : "") + " · ID " + MY_ID;
   const cr = (k, v, raw) => v ? `<div class="r"><div class="k">${k}</div><div class="v">${raw ? v : esc(v)}</div></div>` : "";
-  $("cardRows").innerHTML = cr("Основна зброя", p.weapon ? `<div class="wbig">${wIcon(p.weapon)}<span>${esc(p.weapon)}</span></div>` : "", 1) + cr("Спеціалізація", p.spec) + cr("Звідки прийшов у Зону", p.from) + cr("Історія", p.bio) || `<div class="note">Додаткової інформації немає.</div>`;
+  $("cardRows").innerHTML = cr("Спеціалізація", p.spec) + cr("Звідки прийшов у Зону", p.from) + cr("Історія", p.bio) || `<div class="note">Додаткової інформації немає.</div>`;
   avGrid($("pfAvs"), () => S.prof.avatar && !S.prof.photo ? S.prof.avatar : "", id => { S.prof.avatar = id; S.prof.photo = ""; save(); draw(); });
   $("bnav").hidden = !p.reg; if (!p.reg && cur !== "reg") tab("reg");
   $("pfCs").disabled = false; $("pfLockNote").textContent = (p.old || []).length ? "Попередній позивний лишається поруч у лапках: «" + p.old[p.old.length - 1] + "»." : "Якщо змінити позивний, старий лишиться поруч у лапках.";

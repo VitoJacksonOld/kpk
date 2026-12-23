@@ -422,6 +422,43 @@ button.bigscan{font:inherit;color:inherit}
  .hero{padding-top:8px;padding-bottom:8px}
  .kask{padding:10px}
 }
+@media (orientation:landscape) and (max-height:540px){
+ #v-state .hero,.scr.dthm #v-state .hero{min-height:0!important;padding:3px 10px!important}
+ #v-state #ava{width:32px!important;height:38px!important}#v-state .hero h2{font-size:15px}#v-state .hero .sub{font-size:10px}
+ #v-state .hero .btn{min-width:34px!important;padding:3px 7px!important;height:34px}
+ #v-state>.pad{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:10px;align-content:start;padding:6px 10px 6px!important;overflow:hidden}
+ #v-state .note,#v-state .hev,#v-state #emiCard:empty{display:none}
+ #v-state .threat{grid-column:1;grid-row:1;margin:0 0 5px!important;padding:4px 10px;font-size:13px}
+ #v-state .blocks{grid-column:1;grid-row:2/span 8;gap:5px;grid-template-rows:auto auto auto!important;align-self:start}
+ #v-state .homescan{grid-column:2;grid-row:1/span 2;margin:0;padding:12px;font-size:19px}
+ #v-state .hq{grid-column:2;grid-row:3;margin:5px 0 0;padding:5px 10px}
+ #v-state #emiCard{grid-column:2;grid-row:4}#v-state .chips{grid-column:2;grid-row:5;margin:4px 0 0}
+ #v-state #killWrap{grid-column:2;grid-row:6;padding-top:5px}#v-state #killWrap .btn{min-height:34px}
+ #v-state details.fid{grid-column:2;grid-row:7;margin-top:2px}
+ #v-state .blk{padding:5px 10px 6px;gap:2px;min-height:0}
+ #v-state .blk .bl{font-size:12px}#v-state .blk .bv,#v-state #bkMoney .bv{font-size:clamp(20px,7vh,28px)}
+ #v-state .blk img#coinImg{height:clamp(22px,7vh,30px)}#v-state #bkMoney{padding:4px 10px}
+ #v-state .bar.hp,#v-state .bar.rdb{height:10px}
+ #v-state .suitblk{padding-top:20px!important;min-height:0}#v-state .suitblk img{height:clamp(40px,14vh,58px)}
+ #v-state .suitblk .sbt b{font-size:clamp(13px,4vh,16px)!important}#v-state .suitblk .sbt span{font-size:12px}
+ #v-state .wpnbtn .wl{font-size:10px}#v-state .wpnbtn .wi img{max-height:clamp(30px,10vh,46px)}
+ #v-state .blk[data-hist=hp],#v-state .blk[data-hist=rad]{background-size:34px!important}
+ #v-scan .hero,#v-more .hero{padding:4px 12px!important;min-height:0!important}#v-scan .hero h2,#v-more .hero h2{font-size:17px}#v-scan .hero .sub,#v-more .hero .sub{font-size:10px}
+ #v-scan>.pad{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;padding:8px 14px}
+ #v-scan #res{grid-column:1/3}
+ #v-scan .bigscan{grid-column:1;grid-row:1/span 3;width:clamp(120px,40vh,170px);height:clamp(120px,40vh,170px);margin:0}
+ #v-scan .note{grid-column:2;text-align:left!important}#v-scan details.more{grid-column:2}
+ #v-more>.pad{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 10px;align-content:start;padding:8px 12px}
+ #v-more .mrow{min-height:0;padding:6px 10px}#v-more .mrow[hidden]{display:none}
+ #v-more #svcBox{grid-column:1/3}
+ #v-more>.pad::after{display:none}
+ #v-more .mrow{padding:4px 10px}#v-more .mrow .tt{font-size:16px}
+}
+@media (orientation:landscape) and (max-height:400px){
+ #v-more .mrow .ss{display:none}
+ #v-more #svcBox summary{padding:4px 0}
+ #v-state #bkMoney{background-size:36px!important}#v-state .hq:not([hidden]){display:block!important}
+}
  </style>
   <section class="view on" id="v-state">
    <div class="hero" style="display:flex;align-items:center;gap:10px"><div class="pf" data-go="card" style="flex:1;min-width:0;cursor:pointer"><div class="ava" id="ava" style="width:60px;height:72px;background-position:center top"><b></b></div><div><h2 id="pfName">Без позивного</h2><div class="sub" id="pfSub"></div></div></div><button class="btn" id="fsTop" aria-label="На весь екран" style="min-width:44px;padding:6px 10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="btn" id="night" aria-label="Нічний режим" style="min-width:44px;padding:6px 10px;font-size:18px">☾</button></div>

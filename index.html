@@ -536,7 +536,7 @@ button.bigscan{font:inherit;color:inherit}
     <div class="note" id="dZone" style="text-align:center;margin:10px 0 0"></div>
     <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Стан</div><div id="sStat" style="font:500 18px Oswald,sans-serif;margin-top:2px">Не підключено</div><div class="note" id="sHint"></div></div>
     <div class="card"><div class="lbl" style="margin:0">Найближче джерело</div><div id="sMain" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="rbar"><i id="sBar"></i></div><div class="note" id="sRssi"></div></div>
-    <div class="card"><div class="lbl" style="margin:0">Стан у грі</div><div id="sPlace" style="font:500 18px Oswald,sans-serif;margin-top:2px">—</div><div style="display:none"><b id="sOffV">0</b><input type="range" id="sOff" min="-17" max="10" step="1" value="0"></div><div class="note">Поки датчик на зв'язку, зону (аномалія, радіація, база, укриття) визначає він. Час іде в реальному темпі.</div></div>
+    <div class="card"><div class="lbl" style="margin:0">Стан у грі</div><div id="sPlace" style="font:500 18px Oswald,sans-serif;margin-top:2px">—</div><div style="display:none"><b id="sOffV">0</b><input type="range" id="sOff" min="-35" max="-17" step="1" value="0"></div><div class="note">Поки датчик на зв'язку, зону (аномалія, радіація, база, укриття) визначає він. Час іде в реальному темпі.</div></div>
     <button class="btn am" id="sConn" style="width:100%">Підключити датчик</button>
     <div class="grp">Останні дані</div><pre id="sLog" class="slog"></pre>
    </div>
@@ -979,7 +979,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.13"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.14"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1483,7 +1483,7 @@ async function sensConnect() {
 }
 function sensDrop() { sensCfgCh = null; detSet(null); sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
 function sensOff() { detSet(null); sensWant = false; sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
-if (typeof S.sensOff !== "number") S.sensOff = -17; if (S.sensOff < -17) S.sensOff = -17;
+if (typeof S.sensOff !== "number") S.sensOff = -17; S.sensOff = Math.max(-35, Math.min(-17, S.sensOff));
 $("sOff").value = S.sensOff; $("sOffV").textContent = S.sensOff;
 $("sOff").oninput = () => { S.sensOff = +$("sOff").value; $("sOffV").textContent = S.sensOff; save(); clearTimeout(window.spT); window.spT = setTimeout(sensPush, 600); if (sensLast) sensApply(sensLast.split("|")); };
 $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
@@ -1635,11 +1635,11 @@ detSet(null);
 
 // повзунок чутливості + джерело на приладі (зліва МІН = менш чутливо)
 const SL0 = 210, SL1 = 645;
-function knobShow(v) { v = Math.max(-17, Math.min(10, v)); $("dknob").style.transform = "translateX(" + (SL0 + (10 - v) / 27 * (SL1 - SL0)).toFixed(1) + "px)"; $("dkv").textContent = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + " дБм"; }
-function knobPut(v) { v = Math.round(Math.max(-17, Math.min(10, v))); if (v === +$("sOff").value) return; $("sOff").value = v; $("sOff").dispatchEvent(new Event("input")); }
+function knobShow(v) { v = Math.max(-35, Math.min(-17, v)); $("dknob").style.transform = "translateX(" + (SL0 + (-17 - v) / 18 * (SL1 - SL0)).toFixed(1) + "px)"; $("dkv").textContent = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + " дБм"; }
+function knobPut(v) { v = Math.round(Math.max(-35, Math.min(-17, v))); if (v === +$("sOff").value) return; $("sOff").value = v; $("sOff").dispatchEvent(new Event("input")); }
 (() => { const el = $("dkhit"), svg = $("dsvg"); let on = false;
   const at = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse());
-    const t = Math.max(0, Math.min(1, (q.x - SL0) / (SL1 - SL0))); knobPut(10 - t * 27); };
+    const t = Math.max(0, Math.min(1, (q.x - SL0) / (SL1 - SL0))); knobPut(-17 - t * 18); };
   el.addEventListener("pointerdown", e => { if (e.pointerType === "touch") return; on = true; el.setPointerCapture(e.pointerId); at(e); e.preventDefault(); });
   el.addEventListener("pointermove", e => { if (on && e.pointerType !== "touch") at(e); });
   el.addEventListener("pointerup", () => { on = false; }); el.addEventListener("pointercancel", () => { on = false; });

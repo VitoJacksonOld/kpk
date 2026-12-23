@@ -413,7 +413,7 @@ button.bigscan{font:inherit;color:inherit}
 @media (orientation:portrait) and (max-height:700px){#sensWarn{padding:5px 8px;font-size:12px;letter-spacing:.3px}#v-state .blocks{grid-template-rows:minmax(64px,1fr) minmax(60px,.9fr) minmax(56px,.5fr)!important}#v-state #bkMoney{min-height:64px!important;padding:8px 12px!important}#v-state #bkMoney .bv,#v-state #bkMoney .bv b{font-size:34px!important}#v-state .blk img#coinImg{height:36px!important}#v-state .suitblk{min-height:54px!important}}
 /* теми з фото: одне суцільне фото за профілем, блоки напівпрозорі */
 .scr.dthm #v-state{background:#0a0908;position:relative}
-.scr.dthm #v-state::before{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:var(--pHero) var(--bpxp,50%) center/cover;-webkit-mask-image:linear-gradient(#000 42%,transparent);mask-image:linear-gradient(#000 42%,transparent);opacity:.88;pointer-events:none;z-index:0}
+.scr.dthm #v-state::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--phH,58%);background:var(--pHero) var(--bpxp,50%) center/cover;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);opacity:.9;pointer-events:none;z-index:0}
 .scr.dthm #v-state>*{position:relative;z-index:1}
 .scr.dthm #v-state .hero{background:linear-gradient(90deg,#0a0908c0,#0a090850 60%,#0a090800)!important}
 .scr.dthm #v-state .blk{background:#14110fa6}
@@ -426,6 +426,15 @@ button.bigscan{font:inherit;color:inherit}
 .scr.tw #v-scan::before,.scr.tw #v-notes::before{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:var(--har,1.6);background:var(--pHero) var(--bpx,50%) top/var(--bsz,100%) auto no-repeat;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent);opacity:.78;pointer-events:none;z-index:0}
 .scr.tw #v-notes::before{opacity:.5}
 .scr.tw #v-scan>*,.scr.tw #v-notes>*{position:relative;z-index:1}
+@media (orientation:landscape) and (max-height:540px){
+ html body #sensWarn{grid-column:2;grid-row:3;padding:3px 8px;font-size:11px;letter-spacing:.3px;white-space:nowrap}
+ html body #v-state .blocks{grid-template-rows:auto auto auto!important;align-content:start!important}
+ html body #v-state #bkMoney{min-height:54px!important;padding:6px 12px!important}
+ html body #v-state #bkMoney .bv,#v-state #bkMoney .bv b{font-size:clamp(26px,9vh,40px)!important}
+ html body #v-state .blk img#coinImg{height:clamp(28px,9vh,40px)!important}
+ html body #v-state .blk[data-hist]{min-height:62px!important}
+ html body #v-state .suitblk{min-height:48px!important}
+}
 </style>
 </head>
 <body>
@@ -1034,7 +1043,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.24"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.25"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1299,6 +1308,13 @@ function drawThemes() {
   g.innerHTML = themesFor().map(t => `<button class="${(S.theme || "std") === t.id ? "on" : ""}${t.f ? " fth" : ""}" data-th="${t.id}" style="${t.id === "std" ? "" : t.f ? "background-image:url(" + FTH[t.id].patch + ")" : "background-image:url(" + TH_IMG[t.id] + ")"}"><span>${t.n}</span>${t.c ? `<i style="background:${t.c}"></i>` : ""}</button>`).join("");
   const th = themesFor().find(t => t.id === (S.theme || "std")) || THEMES[0]; $("mTheme").textContent = th.n;
 }
+function phSync() {
+  const v = $("v-state"), m = $("bkMoney");
+  if (!v || !m || !m.offsetParent) return;
+  const h = m.getBoundingClientRect().bottom - v.getBoundingClientRect().top + v.scrollTop;
+  if (h > 0) v.style.setProperty("--phH", Math.round(h) + "px");
+}
+try { const ro = new ResizeObserver(phSync); ro.observe($("v-state")); ro.observe($("bkMoney")); window.addEventListener("resize", phSync); setInterval(phSync, 1500); } catch (e) {}
 function applyTheme() {
   const s = $("scr"), t = themesFor().find(x => x.id === S.theme) || THEMES[0];
   s.classList.remove("fthm", "thp", "vthm", "dthm", "dp", "db", "tw"); s.classList.toggle("simple", !!S.simple); $("simpleBtn").textContent = S.simple ? "Простий вигляд: увімкнено (без фото й текстур)" : "Простий вигляд: вимкнено"; s.style.removeProperty("--emb"); ["--iM", "--iH", "--iR", "--pCoin", "--pHp", "--pRad", "--pSuit", "--pHero", "--pMHero", "--rJ", "--rR", "--rA", "--rD", "--rT", "--rP", "--rS", "--pBot", "--hpos", "--har", "--bsz", "--bpx", "--bpxp"].forEach(k => s.style.removeProperty(k));

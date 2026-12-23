@@ -17,6 +17,7 @@ const int LED_PIN    = 8;     // синій світлодіод SuperMini (св
 const int BUZZER_PIN = 3;     // пищалка (необов'язково): + на GPIO3, другий контакт на G
 const int RSSI_IN    = -78;   // сильніше за це значення (в dBm) — ти «в зоні» маяка
 const int RSSI_NEAR  = -50;   // дуже близько
+const int BASE_PRIO  = -72;   // база з сигналом не слабшим за це має ПРІОРИТЕТ над аномаліями/радіацією (аномалія біля бази не б'є)
 // ----------------------
 
 #define SVC_UUID   "4d415253-0001-4000-8000-00805f9b34fb"
@@ -161,16 +162,20 @@ void updZones(int a, int r) {
 void loop() {
   int n = WiFi.scanNetworks(false, true, false, 150, BEACON_CH);
   int best = -999; char bt = 0; uint8_t bl = 0, bid = 0; int bestA = -999, bestR = -999;
+  int bestB = -999; uint8_t blB = 0, bidB = 0;
   for (int i = 0; i < n; i++) {
     uint8_t* b = WiFi.BSSID(i);
     if (b && b[0] == 0x02 && b[1] == 0x4D && b[2] == 0x41) {
       int r = WiFi.RSSI(i);
       if (b[3] == 'A' && r > bestA) bestA = r;
       if (b[3] == 'R' && r > bestR) bestR = r;
+      if (b[3] == 'B' && r > bestB) { bestB = r; blB = b[4]; bidB = b[5]; }
       if (r > best) { best = r; bt = (char)b[3]; bl = b[4]; bid = b[5]; }
     }
   }
   WiFi.scanDelete();
+  // База важливіша за аномалію й радіацію: якщо база близько — звітуємо саме її і глушимо звуки аномалії/радіації
+  if (bestB >= BASE_PRIO) { best = bestB; bt = 'B'; bl = blB; bid = bidB; bestA = -999; bestR = -999; }
   updZones(bestA, bestR);
   hist[2] = hist[1]; hist[1] = hist[0]; hist[0] = bt ? best : -999;
   if (bt) { hT = bt; hL = bl; hID = bid; }

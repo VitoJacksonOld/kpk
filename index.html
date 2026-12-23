@@ -424,7 +424,7 @@ button.bigscan{font:inherit;color:inherit}
 }
  </style>
   <section class="view on" id="v-state">
-   <div class="hero" style="display:flex;align-items:center;gap:10px"><div class="pf" data-go="card" style="flex:1;min-width:0;cursor:pointer"><div class="ava" id="ava" style="width:60px;height:72px;background-position:center top"><b></b></div><div><h2 id="pfName">Без позивного</h2><div class="sub" id="pfSub"></div></div></div><button class="btn" id="night" aria-label="Нічний режим" style="min-width:44px;padding:6px 10px;font-size:18px">☾</button></div>
+   <div class="hero" style="display:flex;align-items:center;gap:10px"><div class="pf" data-go="card" style="flex:1;min-width:0;cursor:pointer"><div class="ava" id="ava" style="width:60px;height:72px;background-position:center top"><b></b></div><div><h2 id="pfName">Без позивного</h2><div class="sub" id="pfSub"></div></div></div><button class="btn" id="fsTop" aria-label="На весь екран" style="min-width:44px;padding:6px 10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="btn" id="night" aria-label="Нічний режим" style="min-width:44px;padding:6px 10px;font-size:18px">☾</button></div>
    <div class="pad">
     <div class="note" style="margin-bottom:8px"><span id="heroFac"></span> · <em id="heroSt" style="font-style:normal;color:var(--or)"></em></div>
     <div class="threat" id="threat"></div>
@@ -2053,8 +2053,8 @@ $("leave").onclick = () => { const b = $("leave"); $("pfErr").textContent = "";
 $("thGrid").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; if (!themesFor().some(t => t.id === b.dataset.th)) return; S.theme = b.dataset.th; save(); draw(); };
 const fsOn = () => !!(document.fullscreenElement || navigator.standalone || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches);
 const goFs = () => { try { if (!fsOn() && document.fullscreenEnabled) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); } catch (e) {} };
-$("fsBtn").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else goFs(); };
-$("fsBtn").hidden = !document.fullscreenEnabled || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches;
+$("fsBtn").onclick = $("fsTop").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else goFs(); };
+$("fsBtn").hidden = $("fsTop").hidden = !document.fullscreenEnabled || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches;
 if (localStorage.getItem("kpk-fs") !== "off") document.addEventListener("click", function once() { document.removeEventListener("click", once); goFs(); }, { once: true });
 $("simpleBtn").onclick = () => { S.simple = !S.simple; save(); draw(); };
 $("night").onclick = () => { S.night = !S.night; save(); draw(); };

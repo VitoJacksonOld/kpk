@@ -979,7 +979,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.16"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.17"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1473,25 +1473,31 @@ function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.
 let sensNear = 0;
 function sensApply(p) { let k = sensPlace(p); if (k === "anomNear") { if (++sensNear < 2) k = "anomMid"; } else sensNear = 0; if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
 setInterval(() => { if (sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { detSet(null); sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
-async function sensConnect() {
+async function sensConnect(auto) { auto = auto === true;
   if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
   sensWant = true; sensUi("Пошук датчика…", "Увімкни Bluetooth і геолокацію на телефоні.");
   try {
-    if (!sensDev) { sensDev = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "MARS-" }], optionalServices: [SENS_SVC] }); sensDev.addEventListener("gattserverdisconnected", sensDrop); }
+    if (!sensDev) {
+      let d = null; if (navigator.bluetooth.getDevices) { try { d = (await navigator.bluetooth.getDevices()).find(x => /^MARS-/.test(x.name || "")) || null; } catch {} }
+      if (d) sensDev = d; else if (auto) throw { name: "AutoNone" }; else sensDev = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "MARS-" }], optionalServices: [SENS_SVC] });
+      sensDev.addEventListener("gattserverdisconnected", sensDrop); }
     sensUi("Підключення…");
     const srv = await sensDev.gatt.connect(), svc = await srv.getPrimaryService(SENS_SVC); sensCh = await svc.getCharacteristic(SENS_CH);
     try { sensCfgCh = await svc.getCharacteristic(SENS_CFG); } catch { sensCfgCh = null; }
     sensCh.addEventListener("characteristicvaluechanged", e => sensMsg(new TextDecoder().decode(e.target.value)));
     await sensCh.startNotifications(); sensMsg(new TextDecoder().decode(await sensCh.readValue())); sensTry = 0; sensSeen = Date.now(); if (S.speed !== 1) { S.speed = 1; save(); }
-    sensUi("На зв'язку: " + sensDev.name, ""); sensPush();
-  } catch (e) { sensWant = false; sensDev = null; sensUi("Не вдалося підключитись", e && e.name === "NotFoundError" ? "Датчик не обрано або не знайдено." : String(e && e.message || e)); }
+    sensUi("На зв'язку: " + sensDev.name, ""); S.sensAuto = true; save(); sensPush();
+  } catch (e) { sensWant = false; sensDev = null; if (auto && e && e.name === "AutoNone") return sensUi("Не підключено", "Натисни «Підключити датчик» один раз — далі КПК підключатиметься сам."); if (auto || S.sensAuto) { sensUi("Датчик не знайдено, пробую ще…", ""); setTimeout(() => { if (!sensWant && S.sensAuto) sensConnect(true); }, 6000); return; } sensUi("Не вдалося підключитись", e && e.name === "NotFoundError" ? "Датчик не обрано або не знайдено." : String(e && e.message || e)); }
 }
-function sensDrop() { sensCfgCh = null; detSet(null); sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); } }
-function sensOff() { detSet(null); sensWant = false; sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
+function sensDrop() { sensCfgCh = null; detSet(null); sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); if (S.sensAuto) setTimeout(() => { if (!sensWant && S.sensAuto) sensConnect(true); }, 6000); } }
+function sensOff() { S.sensAuto = false; save(); detSet(null); sensWant = false; sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
 if (typeof S.sensOff !== "number") S.sensOff = -17; S.sensOff = Math.max(-35, Math.min(-17, S.sensOff));
 $("sOff").value = S.sensOff; $("sOffV").textContent = S.sensOff;
 $("sOff").oninput = () => { S.sensOff = +$("sOff").value; $("sOffV").textContent = S.sensOff; save(); clearTimeout(window.spT); window.spT = setTimeout(sensPush, 600); if (sensLast) sensApply(sensLast.split("|")); };
 $("sConn").onclick = () => sensWant ? sensOff() : sensConnect();
+// після перезавантаження сторінки — підключитись до раніше обраного датчика самостійно
+setTimeout(() => { if (S.sensAuto && !sensWant && navigator.bluetooth) sensConnect(true); }, 1500);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.sensAuto && !sensWant && !(sensDev && sensDev.gatt && sensDev.gatt.connected) && navigator.bluetooth) sensConnect(true); });
 // ---------- керування грою: цифрові підписи організатора (ECDSA P-256) ----------
 const ORG_PUB = {"kty":"EC","crv":"P-256","x":"hON_2zYLT-mZ9qdQZ3wjHyVJY07Wm2vMDCdMNFhFWss","y":"ZvTNmhJB4suKCw8_EGw4gTciqbaSoNK5fGwpNHdcxbE"};
 const B64 = { e: u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), d: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)) };

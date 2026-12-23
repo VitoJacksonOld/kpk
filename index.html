@@ -979,7 +979,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.15"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.16"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1187,7 +1187,7 @@ function step() {
   // знос: 1 % міцності за кожен поглинутий костюмом % здоров'я, 0,5 % — за % радіації
   if (aBase) { const dm = aBase * (1 - aTot / 100); S.hp -= dm; acc("hp", S.place === "anomMid" ? "Аномалія (середня)" : "Аномалія (слабка)", -dm); WEARC = "Знос від аномалії"; wear(aBase * sp.a / 100); }
   // радіація: слабка 5 %/3 хв, середня 5 %/1 хв, потужна 10 %/1 хв
-  const rBase = S.place === "radStrong" ? 10 / 60 : S.place === "radMid" ? 5 / 60 : S.place === "radWeak" ? 5 / 180 : 0;
+  const rBase = S.place === "radStrong" ? (radCore() ? 25 / 60 : 10 / 60) : S.place === "radMid" ? 5 / 60 : S.place === "radWeak" ? 5 / 180 : 0;
   if (rBase) { const dr = rBase * (1 - rTot / 100); S.rad += dr; acc("rad", "Радіоактивна пляма", dr); WEARC = "Знос від радіації"; wear(rBase * sp.r / 100 * .5); }
   // викид просто неба: +50 %/хв — з нуля смерть за 2 хв
   let emiHit = false;
@@ -1211,7 +1211,7 @@ setInterval(() => {
   // звук у реальному часі
   if (!S.dead) {
     // центр радіоактивної плями (сигнал ще сильніший за «потужну»): лічильник Гейгера «зашкалює»
-    const core = S.place === "radStrong" && (() => { const p = String(sensLast || "").split("|"); return p[0] === "R" && p.length === 4 && (+p[3] - (+S.sensOff || 0)) >= TH().rS + 8; })();
+    const core = radCore();
     const r = core ? 60 : S.place === "radStrong" ? 12 : S.place === "radMid" ? 6 : S.place === "radWeak" ? 3 : (emiPhase()?.on && !(S.place === "shelter" || isBase(S.place))) ? 18 : 0;
     for (let i = 0; i < r; i++) setTimeout(click, Math.random() * 1000);
     if (core) { tone(140, .95, "sawtooth", .03); }
@@ -1467,6 +1467,8 @@ function sensPlace(p) {
   if (p[0] === "S") return r >= T.bs ? "shelter" : "clear";
   return "clear";
 }
+// центр радіоактивної плями: сигнал на 8 дБ сильніший за «потужну» — там і звук «зашкалює», і доза росте швидше
+function radCore() { if (S.place !== "radStrong") return false; const p = String(sensLast || "").split("|"); return p[0] === "R" && p.length === 4 && (+p[3] - (+S.sensOff || 0)) >= TH().rS + 8; }
 function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.place.startsWith("anom")) S.st.anomIn++; S.place = k; draw(); save(); }
 let sensNear = 0;
 function sensApply(p) { let k = sensPlace(p); if (k === "anomNear") { if (++sensNear < 2) k = "anomMid"; } else sensNear = 0; if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }

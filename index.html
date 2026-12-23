@@ -411,6 +411,7 @@ button.bigscan{font:inherit;color:inherit}
 #v-state .blk img#coinImg{height:clamp(44px,6.6vh,60px)!important}
 @media (orientation:portrait){#v-state .blocks{grid-template-rows:minmax(92px,1.25fr) minmax(84px,1fr) minmax(68px,.55fr)!important}}
 @media (orientation:portrait) and (max-height:700px){#sensWarn{padding:5px 8px;font-size:12px;letter-spacing:.3px}#v-state .blocks{grid-template-rows:minmax(64px,1fr) minmax(60px,.9fr) minmax(56px,.5fr)!important}#v-state #bkMoney{min-height:64px!important;padding:8px 12px!important}#v-state #bkMoney .bv,#v-state #bkMoney .bv b{font-size:34px!important}#v-state .blk img#coinImg{height:36px!important}#v-state .suitblk{min-height:54px!important}}
+@media (orientation:landscape) and (min-height:541px){html body #sensWarn{padding:5px 8px;font-size:12px;letter-spacing:.3px}html body #v-state .blocks{grid-template-rows:minmax(64px,1fr) minmax(60px,.9fr) minmax(56px,.5fr)!important}html body #v-state #bkMoney{min-height:64px!important;padding:8px 12px!important}html body #v-state #bkMoney .bv,html body #v-state #bkMoney .bv b{font-size:34px!important}html body #v-state .blk img#coinImg{height:36px!important}html body #v-state .suitblk{min-height:54px!important}}
 /* теми з фото: одне суцільне фото за профілем, блоки напівпрозорі */
 .scr.dthm #v-state{background:#0a0908;position:relative}
 .scr.dthm #v-state::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--phH,58%);background:var(--pHero) var(--bpxp,50%) center/cover;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);opacity:.9;pointer-events:none;z-index:0}
@@ -1043,7 +1044,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.26"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.27"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------

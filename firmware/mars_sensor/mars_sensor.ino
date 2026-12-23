@@ -17,7 +17,6 @@ const int LED_PIN    = 8;     // синій світлодіод SuperMini (св
 const int BUZZER_PIN = 3;     // пищалка (необов'язково): + на GPIO3, другий контакт на G
 const int RSSI_IN    = -78;   // сильніше за це значення (в dBm) — ти «в зоні» маяка
 const int RSSI_NEAR  = -50;   // дуже близько
-const int BASE_PRIO  = -72;   // база з сигналом не слабшим за це має ПРІОРИТЕТ над аномаліями/радіацією (аномалія біля бази не б'є)
 // ----------------------
 
 #define SVC_UUID   "4d415253-0001-4000-8000-00805f9b34fb"
@@ -38,6 +37,7 @@ class SrvCb : public BLEServerCallbacks {
 // ---- пороги зон (dBm, уже з урахуванням чутливості КПК); зберігаються в пам'яті датчика ----
 // за замовчуванням = стандартні пороги гри + чутливість КПК −17
 volatile int TH[6] = {-89, -72, -59, -89, -77, -65};   // aW aM aN rW rM rS
+volatile int BASE_TH = -82;   // поріг бази/укриття (приходить з КПК разом з порогами): сигнал не слабший за це ⇒ база ВАЖЛИВІША за аномалію й радіацію
 // ---- розклад викидів: час старту (millis) і тривалість, мс ----
 struct Emi { unsigned long start; unsigned long dur; bool on; };
 Emi emi[8];
@@ -47,9 +47,10 @@ class CfgCb : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* c) override {
     String v = c->getValue().c_str();
     if (v.startsWith("C|")) {
-      int t[6], k = 0, p = 2;
-      while (k < 6 && p <= (int)v.length()) { int q = v.indexOf('|', p); if (q < 0) q = v.length(); t[k++] = v.substring(p, q).toInt(); p = q + 1; }
-      if (k == 6) { for (int i = 0; i < 6; i++) TH[i] = t[i]; prefs.putBytes("th", t, sizeof t); }
+      int t[7], k = 0, p = 2;
+      while (k < 7 && p <= (int)v.length()) { int q = v.indexOf('|', p); if (q < 0) q = v.length(); t[k++] = v.substring(p, q).toInt(); p = q + 1; }
+      if (k >= 6) { for (int i = 0; i < 6; i++) TH[i] = t[i]; prefs.putBytes("th", t, sizeof(int) * 6); }
+      if (k == 7) { BASE_TH = t[6]; prefs.putInt("bth", t[6]); }
     } else if (v.startsWith("E|")) {
       Emi n[8]; int k = 0, p = 2; unsigned long now = millis();
       while (k < 8 && p < (int)v.length()) {
@@ -113,7 +114,7 @@ void setup() {
   prefs.begin("mars", false);
   uint32_t boots = prefs.getUInt("boots", 0) + 1;
   prefs.putUInt("boots", boots);
-  { int t[6]; if (prefs.getBytes("th", t, sizeof t) == sizeof t) for (int i = 0; i < 6; i++) TH[i] = t[i]; }
+  { int t[6]; if (prefs.getBytes("th", t, sizeof t) == sizeof t) for (int i = 0; i < 6; i++) TH[i] = t[i]; BASE_TH = prefs.getInt("bth", BASE_TH); }
 
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
@@ -162,21 +163,22 @@ void updZones(int a, int r) {
 void loop() {
   int n = WiFi.scanNetworks(false, true, false, 150, BEACON_CH);
   int best = -999; char bt = 0; uint8_t bl = 0, bid = 0; int bestA = -999, bestR = -999;
-  int bestB = -999; uint8_t blB = 0, bidB = 0;
+  int bestB = -999; char btB = 0; uint8_t blB = 0, bidB = 0;
   for (int i = 0; i < n; i++) {
     uint8_t* b = WiFi.BSSID(i);
     if (b && b[0] == 0x02 && b[1] == 0x4D && b[2] == 0x41) {
       int r = WiFi.RSSI(i);
       if (b[3] == 'A' && r > bestA) bestA = r;
       if (b[3] == 'R' && r > bestR) bestR = r;
-      if (b[3] == 'B' && r > bestB) { bestB = r; blB = b[4]; bidB = b[5]; }
+      if ((b[3] == 'B' || b[3] == 'S') && r > bestB) { bestB = r; btB = (char)b[3]; blB = b[4]; bidB = b[5]; }
       if (r > best) { best = r; bt = (char)b[3]; bl = b[4]; bid = b[5]; }
     }
   }
   WiFi.scanDelete();
   // База важливіша за аномалію й радіацію: якщо база близько — звітуємо саме її і глушимо звуки аномалії/радіації
-  if (bestB >= BASE_PRIO) { best = bestB; bt = 'B'; bl = blB; bid = bidB; bestA = -999; bestR = -999; }
+  if (bestB >= BASE_TH) { best = bestB; bt = btB; bl = blB; bid = bidB; bestA = -999; bestR = -999; }
   updZones(bestA, bestR);
+  static char prevT = 0; if (bt && prevT && bt != prevT) { hist[0] = hist[1] = hist[2] = -999; } if (bt) prevT = bt;   // змінився тип маяка — не змішуємо старі виміри
   hist[2] = hist[1]; hist[1] = hist[0]; hist[0] = bt ? best : -999;
   if (bt) { hT = bt; hL = bl; hID = bid; }
 

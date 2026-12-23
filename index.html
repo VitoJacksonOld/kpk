@@ -385,7 +385,7 @@ button.bigscan{font:inherit;color:inherit}
 <body>
 <div class="wrap">
  <div class="dev"><div class="scr" id="scr">
-  <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span class="batt"><i></i></span></div>
+  <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><span id="ver" style="font:500 11px Oswald,sans-serif;letter-spacing:.5px;color:var(--dim);margin-left:6px;opacity:.85"></span><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span class="batt"><i></i></span></div>
   <div class="gbar" id="gbar" hidden></div>
 
 
@@ -978,6 +978,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
+const KPK_VER = "1.5"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = f.sync.url; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------

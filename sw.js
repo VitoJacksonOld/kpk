@@ -1,5 +1,5 @@
 // КПК Марс: офлайн-кеш оболонки (сторінка, QR-бібліотеки, іконки). Матеріали гри (pack/) кешуються окремо самим застосунком.
-const CACHE = "mars-shell-v1";
+const CACHE = "mars-shell-v2";
 const BASE = new URL("./", self.location).pathname;
 const SHELL = ["./", "index.html", "manifest.webmanifest", "lib/qr.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

@@ -596,6 +596,8 @@ html body .scr.fthm #v-state .suitblk{background:linear-gradient(#0a0908a8,#0a09
 @media (orientation:landscape) and (min-height:541px){html body #v-state .blocks{grid-template-rows:minmax(76px,.8fr) minmax(80px,.3fr) minmax(110px,1.05fr)!important}html body #v-state .sw .suitblk{min-height:110px!important}}
 @media (orientation:landscape) and (max-height:540px){html body #v-state .blocks{grid-template-rows:52px 50px 84px!important;align-content:start!important}html body #v-state #bkMoney{min-height:0!important;padding:4px 12px!important}html body #v-state .blk[data-hist]{min-height:0!important}html body #v-state .sw .suitblk{min-height:84px!important;padding:6px 12px!important}html body #v-state .suitblk .sbt{gap:4px}html body #v-state .suitblk .sbt b{font-size:16px!important}html body #v-state .suitblk .sbt span{font-size:12px!important}html body #v-state .suitblk .bar.sb{height:9px}html body #v-state .suitblk .sbt::before{font-size:10px}html body #v-state .bar.hp,html body #v-state .bar.rdb{height:9px!important}html body #v-state .blk[data-hist=hp],html body #v-state .blk[data-hist=rad]{padding:3px 12px 5px!important;gap:1px!important}html body #v-state .blk[data-hist=hp] .bv,html body #v-state .blk[data-hist=rad] .bv{font-size:20px!important}html body #v-state .blk[data-hist=hp] .bl,html body #v-state .blk[data-hist=rad] .bl{font-size:10px!important}}
 
+/* v1.58: гортання сторінок торговця */
+.trL{animation:trL .2s ease-out}.trR{animation:trR .2s ease-out}@keyframes trL{from{transform:translateX(36px);opacity:.2}}@keyframes trR{from{transform:translateX(-36px);opacity:.2}}@media (prefers-reduced-motion:reduce){.trL,.trR{animation:none}}
 /* v1.57: місце наказу; смужки стану всі білі */
 .mkbar[hidden]{display:none}.ordp{display:flex;gap:8px;width:100%;margin-top:8px}.ordp #ordPos{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}.ordp svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}.ordp #ordPosX{flex:none;width:52px;padding:0;font-size:22px}.ordp #ordPosX[hidden]{display:none}
 html body .scr .bar.hp i,html body .scr .bar.rdb i,html body .scr .bar.sb i,html body .scr .bar.hp.low i,html body .scr .bar.sb.low i{background:#e9e4da!important;box-shadow:none!important}
@@ -1224,7 +1226,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.57"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.58"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -2510,7 +2512,8 @@ $("amt").onkeydown = e => { if (e.key === "Enter") $("tAdd").click(); };
 $("tClr").onclick = () => { cart = []; drawGoods(); };
 $("tBill").onclick = () => { const t = cartSum(); if (t) billOpen(t, cartTx(), cart.map(c => c.n + (c.q > 1 ? " ×" + c.q : "")).join("\n")); };
 $("tOut").onclick = () => scanLive(d => { if (/^MARS\|ID\|/.test(d)) return scanIn(d); traderScan(d); });
-function trTab(t) { ["sell", "cash", "price"].forEach(x => $("tp-" + x).hidden = x !== t); document.querySelectorAll("[data-tt]").forEach(b => b.classList.toggle("on", b.dataset.tt === t)); $("tBar").hidden = t !== "sell"; $("v-trade").scrollTop = 0; }
+const TRT = ["sell", "cash", "price"]; let trCur = "sell";
+function trTab(t, dir) { trCur = t; TRT.forEach(x => { const p = $("tp-" + x); p.hidden = x !== t; p.classList.remove("trL", "trR"); if (x === t && dir) p.classList.add(dir > 0 ? "trL" : "trR"); }); document.querySelectorAll("[data-tt]").forEach(b => b.classList.toggle("on", b.dataset.tt === t)); $("tBar").hidden = t !== "sell"; $("v-trade").scrollTop = 0; }
 $("trTabs").onclick = e => { const b = e.target.closest("[data-tt]"); if (b) trTab(b.dataset.tt); };
 function drawPrice() { $("tPrice").innerHTML = priceOf().map((g, i) => `<div class="prr"><input class="f" maxlength="30" data-pn="${i}" value="${esc(g.n)}" placeholder="Товар чи послуга"><input class="f" type="number" inputmode="numeric" min="1" data-pp2="${i}" value="${g.p || ""}" placeholder="₴"><button class="btn" type="button" data-px="${i}" aria-label="Прибрати">×</button></div>`).join(""); }
 function priceSet(f) { const t = $("trId").value, L = priceOf().map(g => ({ ...g })); f(L); S.price = { ...(S.price || {}), [t]: L }; cart = []; save(); drawGoods(); }
@@ -2569,10 +2572,12 @@ fillSync();
     if (PARENT[cur]) { tab(PARENT[cur], -1); return true; } return false; };
   scr.addEventListener("touchstart", e => { const t = e.touches[0], r = scr.getBoundingClientRect();
     const edge = cur === "map" && mv.w >= 990 && !mr && !!e.target.closest("#mapSvg") && (t.clientX - r.left < 80 || r.right - t.clientX < 80);
-    on = e.touches.length === 1 && (edge || !e.target.closest(NOSWIPE)) && t.clientX - r.left > 18 && r.right - t.clientX > 18;
+    const inTr = cur === "trade" && !!e.target.closest("#v-trade") && e.target !== document.activeElement;   // у торговця гортати можна з будь-якого місця, навіть із плиток товарів
+    on = e.touches.length === 1 && (edge || inTr || !e.target.closest(NOSWIPE)) && t.clientX - r.left > 18 && r.right - t.clientX > 18;
     sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
   scr.addEventListener("touchend", e => { if (!on) return; on = false; if (Date.now() - mapHold < 400) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 700 || S.dead) return;
+    if (cur === "trade") { const q = TRT.indexOf(trCur) + (dx < 0 ? 1 : -1); if (q >= TRT.length) return; if (q >= 0) { document.activeElement?.blur?.(); return trTab(TRT[q], dx < 0 ? 1 : -1); } }
     if (dx > 0 && goBack()) return;
     const top = PARENT[cur] || cur, i = TABS.indexOf(top); if (i < 0) return;
     const j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= TABS.length) return;

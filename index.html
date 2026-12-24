@@ -1066,7 +1066,7 @@ const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "",
 let S = fresh();
 const save = () => { try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.34"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.35"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1279,6 +1279,7 @@ function step() {
   // викид просто неба: +50 %/хв — з нуля смерть за 2 хв
   let emiHit = false;
   if (e && e.on && !safe) { if (S.anabio === S.emiStart) st.khimOut = 1; else { emiHit = true; const de = 100 / 60 * (1 - eTot / 100); S.rad += de; acc("rad", "Викид просто неба", de); WEARC = "Знос від викиду"; wear(50 / 60 * sp.e / 100 * .5); } }
+  if (S.vodkaUntil - S.t > pk.vodkaDur) S.vodkaUntil = S.t + pk.vodkaDur;   // після стрибка ігрового часу залишок не може перевищувати тривалість
   if (S.vodkaUntil > S.t) { const d = Math.min(S.rad, 5 / 60 * pk.vodka); S.rad -= d; st.vodkaRm += d; acc("rad", "Горілка", -d); }
   S.rad = Math.max(0, S.rad);
   if (S.rad >= pk.thr) { const dh = .1 * (1 - pk.dmg / 100); S.hp -= dh; acc("hp", "Висока доза радіації", -dh); }
@@ -2346,6 +2347,7 @@ function draw() {
   if (S.anabio && S.anabio === S.emiStart && emiPhase()) chips.push(`<span class="chip a">Анабіотик: викид не страшний</span>`);
   if (S.sciUntil > S.t) chips.push(`<span class="chip a">Наукова аптечка: радіація −5 % · ${Math.ceil((S.sciUntil - S.t) / 60)} хв</span>`);
   if (S.anabioN && !e) chips.push(`<span class="chip">Анабіотик у запасі: ${S.anabioN}</span>`);
+  if (S.vodkaUntil - S.t > P().vodkaDur) S.vodkaUntil = S.t + P().vodkaDur;
   if (S.vodkaUntil > S.t) chips.push(`<span class="chip a">Горілка ${Math.ceil((S.vodkaUntil - S.t) / 60)} хв</span>`);
   if (S.hp < 25 && !S.dead) chips.push(`<span class="chip" style="color:var(--red);border-color:var(--red)">мало здоров'я</span>`);
   $("chips").innerHTML = chips.join("");

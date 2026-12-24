@@ -1097,7 +1097,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.40"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.41"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1274,7 +1274,7 @@ function die(why) { S.dead = true; S.why = why; S.revive = 0; S.reviveStart = 0;
   if (S.place === "anomNear") st.darv = 1; if (/радіації/.test(why)) st.zagar = 1;
   st.alive = 0; st.low = 0; st.high = 0; st.anomMid = 0; log("☠ " + why);
   if (S.suit) { if (S.suit.dur <= 0) breakSuit(); else { S.suit.dur = Math.max(0, S.suit.dur - DEATH_WEAR); log(`Костюм пошкоджено: −${DEATH_WEAR} %`); evt("suit", "Смерть: костюм пошкоджено", -DEATH_WEAR); } } flushAcc(); evt("hp", "☠ " + why, 0); deathTone(); }
-const RAD_IN = { radWeak: 5, radMid: 12, radStrong: 40 };        // набір дози, % за хвилину
+const RAD_IN = { radWeak: 8, radMid: 20, radStrong: 60 };        // набір дози, % за хвилину
 const RAD_HURT = [2, 3, 5, 8, 12, 18, 27, 40];                   // шкода здоров'ю, % за хвилину: доза 20–29, 30–39 … 90–99
 const radHurt = r => r < 20 ? 0 : RAD_HURT[Math.min(7, Math.floor(r / 10) - 2)];
 function step() {
@@ -1307,7 +1307,7 @@ function step() {
   const aBase = S.place === "anomMid" ? 50 / 60 : S.place === "anomWeak" ? 10 / 60 : 0;
   // знос: 1 % міцності за кожен поглинутий костюмом % здоров'я, 0,5 % — за % радіації
   if (aBase) { const dm = aBase * (1 - aTot / 100); S.hp -= dm; acc("hp", S.place === "anomMid" ? "Аномалія (середня)" : "Аномалія (слабка)", -dm); WEARC = "Знос від аномалії"; wear(aBase * sp.a / 100); }
-  // радіація за хвилину: слабка 5 %, середня 12 %, центр плями 40 %
+  // радіація за хвилину: слабка 8 %, середня 20 %, центр плями 60 %
   const rBase = (RAD_IN[S.place] || 0) / 60;
   if (rBase) { const dr = rBase * (1 - rTot / 100); S.rad += dr; acc("rad", "Радіоактивна пляма", dr); WEARC = "Знос від радіації"; wear(rBase * sp.r / 100 * .5); }
   // викид просто неба: +100 %/хв — з нуля смерть за 1 хв
@@ -1342,7 +1342,7 @@ setInterval(() => {
   if (!S.dead) {
     // центр радіоактивної плями: лічильник Гейгера «зашкалює»
     const core = radCore();
-    const r = core ? 60 : S.place === "radMid" ? 6 : S.place === "radWeak" ? 3 : (emiPhase()?.on && !(S.place === "shelter" || isBase(S.place))) ? 18 : 0;
+    const r = core ? 60 : S.place === "radMid" ? 24 : S.place === "radWeak" ? 10 : (emiPhase()?.on && !(S.place === "shelter" || isBase(S.place))) ? 18 : 0;
     for (let i = 0; i < r; i++) setTimeout(click, Math.random() * 1000);
     if (core) { tone(140, .95, "sawtooth", .03); }
     if (S.place.startsWith("anom") && sub++ % (S.place === "anomMid" ? 1 : 2) === 0) tone(1400, .08);
@@ -2447,7 +2447,7 @@ async function simRun() { const bak = JSON.stringify(S), b0 = simB, l0 = sensLas
     await T("Повторний і підроблений код відхиляються", () => { const c = mk("MED50", simId()); ok(c); no(c, "Код спрацював двічі"); no(mk("MED50", simId()).slice(0, -1) + "#", "Прийнято код із чужим підписом"); });
     await T("Пороги датчика дають правильні зони", () => { for (const [k, n] of SIM_PL) { const p = simPreset(k); if (!p) continue; const z = sensPlace([p[0], p[1], 1, p[2]].map(String)); yes(z === k, `«${n}» при ${p[2]} дБм визначено як «${(PLACES.find(x => x.k === z) || {}).n}». Перевір пороги у вкладці «Гра»`); } });
     await T("Аномалії: −10 %, −50 % за хвилину, впритул смерть", () => { S.place = "anomWeak"; run(60); eq("Слабка", S.hp, 90); S.hp = 100; S.place = "anomMid"; run(60); eq("Середня", S.hp, 50); S.place = "anomNear"; run(1); yes(S.dead, "Впритул гравець не загинув"); });
-    await T("Радіація: слабка +5 %, середня +12 %, центр +40 %", () => { for (const [k, n, w] of [["radWeak", "Слабка", 5], ["radMid", "Середня", 12], ["radStrong", "Центр", 40]]) { S.hp = 100; S.rad = 0; S.place = k; run(60); eq(n, S.rad, w); } });
+    await T("Радіація: слабка +8 %, середня +20 %, центр +60 %", () => { for (const [k, n, w] of [["radWeak", "Слабка", 8], ["radMid", "Середня", 20], ["radStrong", "Центр", 60]]) { S.hp = 100; S.rad = 0; S.place = k; run(60); eq(n, S.rad, w); } });
     await T("Радіація шкодить з 20 % і дужче з кожним десятком", () => { S.rad = 19; run(60); eq("При 19 %", S.hp, 100); for (let i = 0; i < 8; i++) { S.hp = 100; S.rad = 25 + i * 10; run(60); eq(`При ${25 + i * 10} %`, S.hp, 100 - RAD_HURT[i]); } S.hp = 100; S.rad = 99.9; S.place = "radStrong"; run(2); yes(S.dead, "Гравець живий при 100 %"); });
     await T("Своя база лікує, чужа ні", () => { S.hp = 50; S.place = "base:Вільні"; run(180); eq("Своя", S.hp, 55); S.hp = 50; S.place = "base:Бандити"; run(180); eq("Чужа", S.hp, 50); });
     await T("Викид: попередження за 5 хв за розкладом", () => { const d = new Date(); d.setHours(0, 0, 0, 0); S.game = { st: "run", seq: 0, id: "auto", a: Math.floor(d / 1000), p: 0, q: 0 }; S.cfg.emis = [{ c: 720, on: 600 }]; S.t = 43200 - 302; run(1); yes(!emiPhase(), "Попередження прийшло зарано"); run(2); const e = emiPhase(); yes(e && e.w !== undefined, "Попередження не з'явилось"); eq("До викиду, с", e.w, 300, 1); run(301); yes(emiPhase() && emiPhase().on, "Викид не почався вчасно"); });

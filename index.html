@@ -661,8 +661,8 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
     <div class="gbtns" style="margin-top:8px"><button class="btn" id="gHeal">Лікувати</button><button class="btn" id="gRev">Воскресити</button></div>
     <select class="f" id="gAch" style="margin-top:8px"></select>
     <button class="btn" id="gAchGo" style="width:100%;margin-top:6px">Видати досягнення</button>
-    <div class="grp">Коди ролей (для месенджера)</div>
-    <div class="note" style="margin-top:0">Надішли код потрібній людині в месенджері. Вона вставляє його в «Сканер → Ввести код вручну» або скануває QR. Код спрацьовує один раз на телефоні.</div>
+    <div class="grp">Роздати ролі</div>
+    <div class="note" style="margin-top:0">Натисни «QR» біля ролі: гравець сканує його у вкладці «Сканер» і одразу отримує роль. Або «Копіювати», щоб надіслати код у месенджері.</div>
     <div id="gRoles"></div>
     <div class="card" id="gOutBox" hidden><div class="lbl" id="gOutT" style="margin:0 0 8px"></div><div class="note" id="gSendSt" style="margin:0 0 8px"></div><div id="gOut" class="qrbig"></div><div class="note">Запасний варіант: гравець скануває цей QR на екрані смерті чи в «Сканері». Працює один раз і тільки для нього.</div></div>
    </div>
@@ -777,7 +777,7 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
   <section class="view" id="v-lead">
    <div class="hero"><h2>Лідер фракції</h2><div class="sub" id="leadSub"></div></div>
    <div class="pad">
-    <p class="note" style="margin-top:0">Прийом у фракцію: новачок показує свій ID (Ще → Профіль), ти скануєш, тиснеш «Прийняти» і показуєш йому QR прийняття.</p>
+    <p class="note" style="margin-top:0">Прийом у фракцію: новачок показує свій ID-QR (вкладка «Сканер»), ти скануєш, тиснеш «Прийняти» і показуєш йому QR прийняття.</p>
     <button class="bigscan" id="leadScan" type="button" style="width:100%;height:120px"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M7 12h10"/></svg>Сканувати ID новачка</button>
     <div class="card" id="joinCard" hidden></div>
     <div class="idq" id="joinBox" hidden><div id="joinQr"></div><div class="note">Новачок сканує цей QR у своєму КПК. Спрацює один раз і лише для нього.</div></div>
@@ -994,6 +994,12 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
    <button data-v="trade" id="navTrade" hidden><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg><span>Торг</span></button>
    <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>Ще</span><i class="dot"></i></button>
   </nav>
+  <div class="sale" id="roleBox" hidden>
+   <div class="sk2">Роль для гравця</div><div class="paw" id="roleT"></div>
+   <div id="roleQr" class="sqr"></div>
+   <div class="note" style="text-align:center;max-width:320px">Гравець відкриває «Сканер» → «Навести на QR». Не залишай цей екран без нагляду: роль отримає кожен, хто відсканує код.</div>
+   <div class="row sab"><button class="btn am" id="roleOk" type="button" style="flex:1">Готово</button></div>
+  </div>
   <div class="sale" id="payAsk" hidden>
    <div class="sk2" id="paT">Переказ</div><div class="paw" id="paWho"></div><div class="note" id="paWhat"></div>
    <div id="paFix" class="paa"></div>
@@ -1097,7 +1103,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.41"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.42"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1714,7 +1720,10 @@ function useCmd(c) {
     else if (c.r === "trader") { S.trader = true; m = "Ти — торговець. Режим торговця відкрито в «Ще»"; }
     else if (c.r === "plain") { S.leader = ""; S.trader = false; m = "Ти знову звичайний гравець"; }
     else return { e: "Невідома роль" };
-    S.used.push(key); log(m.split("\n")[0]); findTone(); save(); draw(); return { ok: m }; }
+    S.used.push(key); log(m.split("\n")[0]); findTone(); save(); draw();
+    if (c.r === "lead") { tab("lead"); const j = $("joinCard"); $("joinBox").hidden = true; j.hidden = false; j.style.borderLeftColor = "var(--ok)"; j.innerHTML = `<b style="font:500 18px Oswald,sans-serif;color:var(--ok)">✓ Ти лідер фракції ${esc(S.leader)}</b><div class="note">Тепер можеш приймати новачків. Цей екран завжди є в «Ще» → «Лідер фракції».</div>`; }
+    if (c.r === "trader") tab("trade");
+    return { ok: m }; }
   return { e: "Невідома команда" }; }
 
 // ---------- налаштування гри (розклад викидів, пороги датчика) ----------
@@ -1775,8 +1784,9 @@ $("gScanP").onclick = () => scanLive(d => { const p = String(d).split("|"); if (
 $("gHeal").onclick = () => gGive("heal", 0, "Лікування"); $("gRev").onclick = () => gGive("rev", 0, "Воскресіння");
 $("gAchGo").onclick = () => { const x = $("gAch").value; if (!x) return alert("Обери досягнення"); gGive("ach", { x }, "Досягнення «" + (ACH.find(a => a.id === x) || {}).n + "»"); };
 const ROLES = [{ n: "Торговець", c: { t: "R", r: "trader", n: "R-trader" } }, { n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } }].concat(FACS.slice(1).map((f, i) => ({ n: "Лідер: " + f, c: { t: "R", r: "lead", f: i + 1, n: "R-lead-" + (i + 1) } })));
-$("gRoles").onclick = async e => { const c = e.target.closest("[data-rcopy],[data-rqr]"); if (!c) return; const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)], raw = await cmdMake(r.c);
-  if (c.dataset.rqr !== undefined) { $("gOutBox").hidden = false; $("gOutT").textContent = "Роль: " + r.n; qrInto($("gOut"), raw); } else { try { await navigator.clipboard.writeText(raw); c.textContent = "Скопійовано"; setTimeout(() => c.textContent = "Копіювати", 1500); } catch { prompt("Скопіюй код:", raw); } } };
+$("gRoles").onclick = async e => { const c = e.target.closest("[data-rcopy],[data-rqr]"); if (!c) return; const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)], raw = await cmdMake({ ...r.c, n: "R-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
+  if (c.dataset.rqr !== undefined) { $("roleT").textContent = r.n; qrInto($("roleQr"), raw); $("roleBox").hidden = false; } else { try { await navigator.clipboard.writeText(raw); c.textContent = "Скопійовано"; setTimeout(() => c.textContent = "Копіювати", 1500); } catch { prompt("Скопіюй код:", raw); } } };
+$("roleOk").onclick = () => { $("roleBox").hidden = true; };
 $("svcShow").onchange = () => { $("svcPass").type = $("svcShow").checked ? "text" : "password"; };
 $("svcLogin").onclick = async () => { $("svcSt").textContent = "Перевіряю пароль…"; const e = await orgLogin($("svcPass").value); $("svcSt").textContent = e || "Вхід виконано"; if (!e) { $("svcPass").value = ""; draw(); } };
 $("svcImp").onclick = async () => { const e = await orgKeyImport($("svcKey").value); $("svcSt").textContent = e || "Ключ встановлено"; if (!e) { $("svcKey").value = ""; draw(); } };
@@ -2356,7 +2366,7 @@ let simB = null, simN = 0;   // simB — уявний маяк { k, t: тип, l
 const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const simId = () => "SIM" + Date.now().toString(36) + (++simN);
 function simClean() { simB = null; sensSeen = 0; sensLast = ""; sensNear = 0; toastQ.length = 0; for (const k in evAcc) delete evAcc[k]; jSel = nSel = null; jOpen = nOpen = false; jKey = nKey = ""; lastTrader = null; payReq = null; cart = []; drawGoods();
-  ["handCard", "rwBox", "suitBox", "joinCard", "joinBox", "payAsk", "payDone", "bill", "simRes", "res"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
+  ["handCard", "rwBox", "suitBox", "joinCard", "joinBox", "roleBox", "payAsk", "payDone", "bill", "simRes", "res"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
 function simFresh() { const f = S.faction, g = S.game, t = S.t, d = S.emiDone; S = Object.assign(fresh(), simKeep(), { sim: true, faction: f, game: g, t, emiDone: d || {}, bal: 3000 }); simClean(); log("Симулятор: новий тестовий гравець"); save(); draw(); }
 function simStart() { if (S.sim || !isOrg()) return; flushAcc();
   try { localStorage.setItem(SIM_SNAP, JSON.stringify(S)); } catch { return alert("Не вистачає пам'яті браузера, щоб зберегти твій стан. Симулятор не увімкнено."); }

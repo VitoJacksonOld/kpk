@@ -1097,7 +1097,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.38"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.39"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1536,20 +1536,29 @@ function useFx(ic, tx, sub) { if (simQuiet || !MED_IMG[ic]) return; $("useImg").
 function showRes(r) { $("deadRes").textContent = S.dead ? (r.e || "") : ""; const b = $("res"); b.hidden = false; b.style.borderLeftColor = r.e ? "var(--red)" : "var(--ok)"; b.style.color = r.e ? "#ff8a76" : "var(--fg)"; b.textContent = r.e || r.ok;  if (r.ic && MED_IMG[r.ic]) { const im = new Image(); im.src = MED_IMG[r.ic]; im.style.cssText = "height:56px;float:left;margin:0 12px 4px 0"; b.prepend(im); } }
 $("go").onclick = () => scanIn($("manual").value);
 // ---- живий сканер камерою (фото з галереї не приймається) ----
-let camStream = null, camTimer = 0, camCb = null;
-function camStop() { clearInterval(camTimer); camTimer = 0; if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $("camVid").srcObject = null; $("camScan").hidden = true; }
+// Спершу вбудований розпізнавач телефона, якщо він є; далі jsQR на зменшеному кадрі: так шум камери згладжується, а кадр обробляється за частки секунди.
+let camStream = null, camTimer = 0, camCb = null, camDet = null;
+try { if ("BarcodeDetector" in window) BarcodeDetector.getSupportedFormats().then(f => { if (f.includes("qr_code")) camDet = new BarcodeDetector({ formats: ["qr_code"] }); }).catch(() => {}); } catch {}
+function camStop() { clearTimeout(camTimer); camTimer = 0; if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $("camVid").srcObject = null; $("camScan").hidden = true; }
+const camOk = t => { const p = t.split("|"); return p[0] !== "MARS" || p.length !== 4 || p[1] === "CMD" || p[3].length > 60 || sig(p[1] + p[2]) === p[3]; };
 async function scanLive(cb) {
-  camCb = cb; $("camTx").textContent = "Наведи камеру на QR"; $("camScan").hidden = false;
+  camStop(); camCb = cb; $("camTx").textContent = "Наведи камеру на QR"; $("camScan").hidden = false;
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
-    const v = $("camVid"); v.srcObject = camStream; await v.play();
-    const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
-    camTimer = setInterval(() => {
-      if (!v.videoWidth) return; const k = Math.min(1, 720 / v.videoWidth); c.width = v.videoWidth * k; c.height = v.videoHeight * k; g.drawImage(v, 0, 0, c.width, c.height);
-      const q = window.jsQR && jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
-      if (q && q.data) { const f = camCb; camStop(); try { navigator.vibrate && navigator.vibrate(60); } catch {} f && f(q.data); }
-    }, 160);
+    const me = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
+    if ($("camScan").hidden || camStream) { me.getTracks().forEach(t => t.stop()); return; }
+    camStream = me; const v = $("camVid"); v.srcObject = camStream; await v.play();
+    const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); let n = 0, odd = 0;
+    // три види кадру по черзі: центр, увесь кадр, центр ближче
+    const js = () => { const W = v.videoWidth, H = v.videoHeight, m = Math.min(W, H), k = n++ % 3, sw = k === 1 ? W : m * (k ? .55 : .85), sh = k === 1 ? H : sw, z = Math.min(1, (k === 1 ? 640 : 460) / Math.max(sw, sh));
+      c.width = Math.round(sw * z); c.height = Math.round(sh * z); g.imageSmoothingQuality = "high"; g.drawImage(v, (W - sw) / 2, (H - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+      const q = window.jsQR && jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "dontInvert" }); return q && q.data || ""; };
+    const tick = async () => { if (camStream !== me) return; let t = "";
+      if (v.videoWidth) { if (camDet) { try { const r = await camDet.detect(v); t = r[0] && r[0].rawValue || ""; } catch { camDet = null; } if (t && !camOk(t) && ++odd < 12) t = ""; }
+        if (!t) t = js(); }
+      if (camStream !== me) return; if (!t) { camTimer = setTimeout(tick, 50); return; }
+      const f = camCb; camStop(); try { navigator.vibrate && navigator.vibrate(60); } catch {} f && f(t); };
+    tick();
   } catch { camStop(); camCb = null; showRes({ e: "Камера недоступна. Дозволь доступ до камери в налаштуваннях браузера й відкрий КПК через захищене з'єднання (https)." }); tab("scan"); }
 }
 $("camX").onclick = () => { camStop(); camCb = null; };

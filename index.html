@@ -241,7 +241,7 @@ input.f,select.f{width:100%;background:#0c0b0a;border:1px solid var(--line2);bor
 .mapbtns button{width:48px;height:48px;background:#1b1815e8;border:1px solid var(--line2);color:var(--fg);font:500 22px Oswald,sans-serif;cursor:pointer}
 .mapbtns button.me{color:var(--or2);border-color:var(--or)}
 .layers[hidden]{display:none!important}.layers{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);background:#12100e;scrollbar-width:none}
-.layers button{flex:none;min-height:36px;padding:4px 12px;background:none;border:1px solid var(--line2);color:var(--dim);font:500 13px Oswald,sans-serif;cursor:pointer}
+.layers #mkSend{margin-left:auto;color:var(--fg)}.layers button{flex:none;min-height:36px;padding:4px 12px;background:none;border:1px solid var(--line2);color:var(--dim);font:500 13px Oswald,sans-serif;cursor:pointer}
 .layers button.on{border-color:var(--or);color:var(--or2);background:var(--orbg)}
 .msheet{position:absolute;left:10px;right:68px;bottom:10px;z-index:3;padding:10px 12px;background:#1b1815f0;border:1px solid var(--line2);border-left:3px solid var(--or)}
 .msheet b{font:500 17px Oswald,sans-serif;color:#fff;display:block}.msheet span{font-size:13px;color:var(--dim)}
@@ -797,7 +797,7 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
    <div class="mapbar">
    <div class="mkbar" id="mkBar"></div>
    <div class="medb" id="medBar" hidden><button class="btn" id="medQr" type="button">QR</button><button class="btn am" id="medPub" type="button">Опублікувати</button><button class="btn" id="medOk" type="button">Вийти</button></div>
-   <div class="layers" id="layers"><button class="on" data-l="base">Бази</button><button class="on" data-l="trade">Торговці</button><button class="on" data-l="shelter">Укриття</button><button class="on" data-l="quest">Завдання</button><button class="on" data-l="marks">Мітки</button><button class="on" data-l="zone">Відомі аномалії</button></div>
+   <div class="layers" id="layers"><button class="on" data-l="base">Бази</button><button class="on" data-l="trade">Торговці</button><button class="on" data-l="shelter">Укриття</button><button class="on" data-l="quest">Завдання</button><button class="on" data-l="marks">Мітки</button><button class="on" data-l="zone">Відомі аномалії</button><button type="button" id="mkSend" hidden>Передати лідеру</button></div>
    </div>
   </section>
   <section class="view" id="v-lead">
@@ -1032,6 +1032,12 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
    <div id="rwBox" style="text-align:center" hidden><div id="rwQr" class="sqr"></div><div class="note" id="rwNote" style="max-width:320px;margin:0 auto"></div></div>
    <div class="row sab"><button class="btn" id="tsNo" type="button" style="flex:1">Закрити</button><button class="btn" id="tsAg" type="button" style="flex:1">Сканувати ще</button></div>
   </div>
+  <div class="sale" id="mrkBox" hidden>
+   <div class="sk2">Мітки для лідера</div><div class="paw" id="mrkT"></div>
+   <div id="mrkQr" class="sqr"></div>
+   <div class="note" id="mrkN" style="text-align:center;max-width:320px"></div>
+   <div class="row sab"><button class="btn" id="mrkNx" type="button" style="flex:1">Далі</button><button class="btn am" id="mrkOk" type="button" style="flex:1">Готово</button></div>
+  </div>
   <div class="sale" id="mqBox" hidden>
    <div class="sk2">Мапа для гравців</div>
    <div id="mqQr" class="sqr"></div>
@@ -1147,7 +1153,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.50"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.51"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1399,7 +1405,7 @@ setInterval(() => {
 }, 1000);
 
 // ---------- коди (демо: підпис спрощений) ----------
-const KINDS = { ORG: "Режим організатора", SUM: "Підсумок гравця", BILL: "Рахунок на оплату", ID: "ID гравця", LEAD: "Призначення лідера", JOIN: "Прийняття у фракцію", SUIT: "Костюм", REPR: "Костюм на ремонт", RPR: "Ремонт костюма", HAND: "Здача завдання", QRWD: "Нагорода за завдання", MED50: "Звичайна аптечка", MED75: "Армійська аптечка", SCI: "Наукова аптечка", ANTI: "Антирад", VODKA: "Чарка горілки", ANABIO: "Анабіотик", NOTE: "Запис", QST: "Завдання", QSTEP: "Точка завдання", PAY: "Переказ" };
+const KINDS = { MRK: "Мітки гравця", ORG: "Режим організатора", SUM: "Підсумок гравця", BILL: "Рахунок на оплату", ID: "ID гравця", LEAD: "Призначення лідера", JOIN: "Прийняття у фракцію", SUIT: "Костюм", REPR: "Костюм на ремонт", RPR: "Ремонт костюма", HAND: "Здача завдання", QRWD: "Нагорода за завдання", MED50: "Звичайна аптечка", MED75: "Армійська аптечка", SCI: "Наукова аптечка", ANTI: "Антирад", VODKA: "Чарка горілки", ANABIO: "Анабіотик", NOTE: "Запис", QST: "Завдання", QSTEP: "Точка завдання", PAY: "Переказ" };
 const MY_ID = (() => { try { let v = localStorage.getItem("kpk-mars-id"); if (!v) { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; v = Array.from(crypto.getRandomValues(new Uint8Array(5)), x => a[x % 32]).join(""); localStorage.setItem("kpk-mars-id", v); } return v; } catch { return "K7F2"; } })();
 const FACS = ["Вільні", "Привид", "Х.І.М.І.К.", "Бандити", "Долг", "Воля", "МСОП"];
 // аватарки сталкерів (зображення, вбудовані у файл)
@@ -1502,6 +1508,7 @@ function useCode(raw) {
     const had = S.notes[id]; if (!had) { S.notes[id] = { at: hhmm(), read: false }; log("Новий запис: " + n.n); mark("notes"); }
     nSel = id; nOpen = true; nKey = ""; S.notes[id].read = true; save(); draw(); tab("notes"); drawN(); return { ok: had ? `«${n.n}» вже є в нотатках` : `Новий запис: «${n.n}»` }; }
   if (S.dead && k !== "PAY" && !(k === "MED75" && canReanim())) return { e: canReanim() ? "Підняти тебе можна лише армійською аптечкою" : "Мертвий датчик не приймає кодів. Спершу відродись на базі." };
+  if (k === "MRK") return marksTake(id);
   if (k === "QST") { const q = QUESTS[id]; if (!q) return { e: "Невідоме завдання" };
     if (S.quests[id]) return { ok: `«${q.n}» вже в журналі` };
     S.quests[id] = { step: 0, done: false, at: hhmm() }; log("Нове завдання: " + q.n); mark("journal"); jSel = id; save(); draw(); tab("journal"); return { ok: `Нове завдання: «${q.n}»` }; }
@@ -2194,7 +2201,8 @@ let mEd = false, mDrag = false, mapFt = 0;
 const mapCur = () => (S.mapD && isOrg() ? S.mapD : S.map) || { v: 0, b: [], k: [] };
 const mDraft = () => S.mapD || (S.mapD = JSON.parse(JSON.stringify(S.map || { v: 0, b: [], k: [] })));
 const mId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-const mMsg = t => { $("mapNote").textContent = t; };
+let md = null, mNoteT = 0, mNoteQ = 0;
+const mMsg = t => { $("mapNote").textContent = t; mNoteT = Date.now(); clearTimeout(mNoteQ); mNoteQ = setTimeout(() => { mNoteT = 0; if (cur === "map" && !md) drawCur(); }, 5000); };   // повідомлення тримається 5 с, потім знову звичайна підказка
 const mItem = () => { if (!mSel) return null; const t = mSel[0], id = mSel.slice(2), L = t === "k" ? (S.marks || []) : t === "K" ? mapCur().k : t === "B" ? mapCur().b : null, o = L && L.find(q => q.id === id); return o ? { t, o, L } : null; };
 function mSave(t) { if (t !== "k") mDraft().dirty = true; save(); }
 function mapRaw(v) { const D = mDraft(), r = Math.round, T = Object.keys(MK); return cmdMake({ t: "M", v, b: D.b.map(o => [r(o.x), r(o.y), r(o.w), r(o.h), r(o.r)].concat(o.n ? [o.n] : [])), k: D.k.map(o => [T.indexOf(o.t), r(o.x), r(o.y)].concat(o.n ? [o.n] : [])) }); }
@@ -2211,6 +2219,23 @@ async function mapPub() { const key = S.sync.key || GAME_KEY; if (!navigator.onL
     const r = await (await fetch(mapUrl())).json(); if (!r.ok || !r.cfg || r.cfg.v !== v || r.cfg.raw !== raw) { mMsg("Не підтвердилось: таблиця не зберегла мапу. Спробуй ще раз"); return; }
     mapTake(await cmdOpen(raw)); if (JSON.stringify([D.b, D.k]) === was) D.dirty = false; D.v = v; save(); drawMap(true); mMsg("Опубліковано. Гравці отримають мапу, коли відкриють КПК з інтернетом"); }
   catch { mMsg("Не вдалося опублікувати. Чернетку збережено, спробуй ще раз"); } finally { $("medPub").disabled = false; } }
+// ---------- мітки гравця → лідеру його фракції, через QR без інтернету ----------
+// MARS|MRK|ID~номер фракції~позивний~мітка;мітка…  мітка: номер вигляду,x,y,назва. Забагато на один код — кілька кодів, кожен діє сам.
+const mkPl = n => n + (n % 10 === 1 && n % 100 !== 11 ? " мітка" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? " мітки" : " міток");
+const mkCln = t => String(t || "").replace(/[|~;,\n]/g, " ").replace(/\s+/g, " ").trim();
+const marksOwn = () => (S.marks || []).filter(m => !m.by);
+function marksCodes() { const T = Object.keys(MK), head = `${MY_ID}~${Math.max(0, FACS.indexOf(S.faction))}~${mkCln(S.prof.cs).slice(0, 20)}~`, len = q => new TextEncoder().encode(q).length, out = []; let l = [];
+  for (const m of marksOwn()) { const c = `${T.indexOf(m.t)},${Math.round(m.x)},${Math.round(m.y)},${mkCln(m.n)}`; if (l.length && len(head + l.join(";") + c) > 260) { out.push(l); l = []; } l.push(c); } if (l.length) out.push(l);
+  return out.map(q => ({ n: q.length, raw: mk("MRK", head + q.join(";")) })); }
+function marksTake(id) { const [pid, f, cs, body] = id.split("~"), fac = FACS[+f]; if (!body) return { e: "Мітки пошкоджено" }; if (pid === MY_ID) return { e: "Це твої власні мітки. Їх сканує лідер" };
+  if (!S.leader) return { e: "Мітки гравця може прийняти лише лідер його фракції" }; if (S.leader !== fac) return { e: `Цей гравець не з твоєї фракції (${fac || "невідома"})` };
+  const T = Object.keys(MK), L = S.marks = S.marks || [], who = cs || pid; let add = 0, all = 0;
+  for (const q of body.split(";")) { const [t, x, y, n] = q.split(","), X = +x, Y = +y; if (!T[+t] || !(X >= 0 && X <= 1000 && Y >= 0 && Y <= 1500)) continue; all++;
+    const o = L.find(m => m.from === pid && Math.round(m.x) === X && Math.round(m.y) === Y); if (o) { o.t = T[+t]; if (n) o.n = n.slice(0, 24); continue; } L.push({ id: mId(), t: T[+t], x: X, y: Y, n: (n || "").slice(0, 24), by: who, from: pid, at: hhmm() }); add++; }
+  if (!all) return { e: "Мітки пошкоджено" }; const m = add ? `${who}: на мапу додано ${mkPl(add)}` : `${who}: ці мітки вже є на твоїй мапі`; if (add) log("Отримано мітки. " + m); layers.marks = 1; document.querySelector('#layers [data-l="marks"]').classList.add("on"); mSel = mCur = null; save(); draw(); tab("map"); mMsg(m); return { ok: m }; }
+{ let C = [], i = 0; const show = () => { $("mrkT").textContent = mkPl(C[i].n) + (C.length > 1 ? ` · код ${i + 1} з ${C.length}` : ""); $("mrkN").textContent = "Лідер відкриває «Сканер» → «Навести на QR», і мітки з'являються на його мапі." + (C.length > 1 ? " Треба відсканувати всі коди." : ""); $("mrkNx").hidden = C.length < 2; qrInto($("mrkQr"), C[i].raw); };
+  $("mkSend").onclick = () => { if (!S.faction || S.faction === "Вільні") return mMsg("Ти ще не у фракції, тому лідера немає"); C = marksCodes(); if (!C.length) return; i = 0; show(); $("mrkBox").hidden = false; };
+  $("mrkNx").onclick = () => { i = (i + 1) % C.length; show(); }; $("mrkOk").onclick = () => { $("mrkBox").hidden = true; }; }
 const mv = { x: 0, y: 0, w: 0, h: 0, el: 390, eh: 600 }, layers = { base: 1, trade: 1, shelter: 1, quest: 1, zone: 1, marks: 1 };
 let mCur = null, mapHold = 0, mr = 0, mLk = "", mapKey = "", mSel = null;
 const trackedQuest = () => { const act = Object.keys(S.quests).filter(id => !S.quests[id].done); return act.includes(jSel) ? jSel : act[0]; };
@@ -2239,8 +2264,8 @@ function mapEdge() { const k = mv.w / mv.el, st = MG.s / k < 15 ? 2 : 1, sz = Ma
   $("mBg").innerHTML = `<defs><pattern id="hA" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#ef8f2210"/><line x1="0" y1="0" x2="0" y2="14" stroke="#ef8f2240" stroke-width="4"/></pattern><pattern id="hR" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="14" height="14" fill="#d6c13a10"/><line x1="0" y1="0" x2="0" y2="14" stroke="#d6c13a40" stroke-width="4"/></pattern>
     <clipPath id="mClip"><path clip-rule="evenodd" d="M0 0H1000V1500H0ZM594 14H1000V138H594ZM184 1350H404V1438H184Z"/></clipPath></defs><image href="${MAP_IMG}" width="1000" height="1500" preserveAspectRatio="none"/><path clip-path="url(#mClip)" d="${g}" fill="none" stroke="#efe3c8" stroke-opacity=".3" stroke-width="1" vector-effect="non-scaling-stroke"/>`; }
 function drawCur() { const k = mv.w / mv.el; $("mCur").innerHTML = mCur ? `<g transform="translate(${mCur[0]} ${mCur[1]}) rotate(${-mr}) scale(${k})" fill="none" stroke-linecap="round">${[["#0b0a09", 5, .75], ["#fff", 1.9, .95]].map(([c, w, o]) => `<path d="M0-23V-7M0 23V7M-23 0H-7M23 0H7M-13.5 0A13.5 13.5 0 0 1 13.5 0A13.5 13.5 0 0 1-13.5 0" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}"/><circle r="${w > 3 ? 3.4 : 1.9}" fill="${c}"/>`).join("")}</g>` : "";
-  const c = mCur && cellOf(...mCur); mMsg(mCur ? (c ? "Квадрат " + c : "Поза сіткою") : mEd ? "Редактор: будинки й мітки побачать усі гравці" : "Торкнись мапи, щоб поставити курсор"); }
-function drawMap(force) { setVB(); const org = isOrg(); if (!org) mEd = false; $("mzEd").hidden = !org || mEd; $("mkHouse").hidden = $("medBar").hidden = !mEd; $("layers").hidden = mEd; document.querySelector(".mapwrap").classList.toggle("ed", mEd); $("medPub").textContent = S.mapD && S.mapD.dirty ? "Опублікувати" : "Опубліковано ✓"; const MC = mapCur();
+  const c = mCur && cellOf(...mCur); if (!mCur && Date.now() - mNoteT < 5000) return; $("mapNote").textContent = (mCur ? (c ? "Квадрат " + c : "Поза сіткою") : mEd ? "Редактор: будинки й мітки побачать усі гравці" : "Торкнись мапи, щоб поставити курсор"); }
+function drawMap(force) { setVB(); const org = isOrg(); if (!org) mEd = false; $("mzEd").hidden = !org || mEd; $("mkHouse").hidden = $("medBar").hidden = !mEd; $("layers").hidden = mEd; $("mkSend").hidden = !!S.leader || !marksOwn().length; document.querySelector(".mapwrap").classList.toggle("ed", mEd); $("medPub").textContent = S.mapD && S.mapD.dirty ? "Опублікувати" : "Опубліковано ✓"; const MC = mapCur();
 
   const pp = mePos(), [px, py] = pp || [0, 0], tq = trackedQuest(), key = [pp ? px : "-", pp ? py : "-", JSON.stringify(S.marks || []), gps.err, gps.ok, tq, tq && S.quests[tq].step, S.faction, JSON.stringify(layers), mSel, mv.el, mv.eh, JSON.stringify(MC), mEd, mr].join("|");
   if (!force && (key === mapKey || document.activeElement === $("mkName") || mapKey === "·" && mSel)) return; mapKey = key;
@@ -2274,7 +2299,7 @@ function drawSheet() { const sh = $("msheet"); if (!mSel) { sh.hidden = true; re
   if (t === "k" || t === "K" || t === "B") { const it = mItem(); if (!it) { sh.hidden = true; mSel = null; return; } const m = it.o, cl = cellOf(m.x, m.y), at = (cl ? "Квадрат " + cl : "Поза сіткою") + distTx(m.x, m.y);
     if (t === "K" && !mEd) { sh.innerHTML = `<b>${esc(m.n || MK[m.t][0])}</b><span>${m.n ? MK[m.t][0] + " · " : ""}${at}</span>`; sh.hidden = false; return; }
     const M = q => Math.round(q * M_PER);
-    sh.innerHTML = `<b>${t === "B" ? "Будинок" : MK[m.t][0]}</b><span>${at}${t === "B" ? ` · ${M(m.w)} × ${M(m.h)} м` : ""}</span>` + (t === "B" ? "" : `<div class="mkr">${Object.keys(MK).map(k2 => `<button data-mt="${k2}" class="${m.t === k2 ? "on" : ""}">${MK[k2][0]}</button>`).join("")}</div>`) +
+    sh.innerHTML = `<b>${t === "B" ? "Будинок" : MK[m.t][0]}</b><span>${at}${m.by ? ` · від ${esc(m.by)}, ${esc(m.at || "")}` : ""}${t === "B" ? ` · ${M(m.w)} × ${M(m.h)} м` : ""}</span>` + (t === "B" ? "" : `<div class="mkr">${Object.keys(MK).map(k2 => `<button data-mt="${k2}" class="${m.t === k2 ? "on" : ""}">${MK[k2][0]}</button>`).join("")}</div>`) +
       `<input class="f" id="mkName" maxlength="24" placeholder="Назва (необов'язково)" value="${esc(m.n || "")}">` + (t === "B" ? `<div class="mkf"><button class="btn" data-mcp="1">Копія</button><button class="btn" data-mrt="1">Повернути 90°</button></div>` : "") + `<div class="mkf"><button class="mkd" data-mdel="1">Видалити</button><button class="btn am" data-mok="1">Готово</button></div>`; sh.hidden = false; return; }
   if (t === "me") { sh.innerHTML = `<b>Ти тут</b><span>На грі — за GPS телефона</span>`; sh.hidden = false; return; }
   sh.innerHTML = `<b>${n}</b><span>${d}${distTx(x, y)}</span>`; sh.hidden = false; }
@@ -2328,7 +2353,7 @@ function drawSheet() { const sh = $("msheet"); if (!mSel) { sh.hidden = true; re
     if (mEd) { const D = mDraft(), id = mId(); if (t === "house") { const l = D.b[D.b.length - 1]; D.b.push({ id, x, y, w: l ? l.w : 74, h: l ? l.h : 22, r: l ? l.r : 0, n: "" }); mSel = "B:" + id; } else D.k.push({ id, t, x, y, n: "" }); mSave("K"); return drawMap(true); }
     layers.marks = 1; document.querySelector('#layers [data-l="marks"]').classList.add("on"); markAdd(x, y, t); mMsg("Мітку поставлено. Торкнись її, щоб змінити"); };
   // значок можна натиснути (стане на місце курсора) або витягнути пальцем просто на мапу; під час тягнення він вище пальця, щоб його було видно
-  let md = null, mdEnd = 0; const bar = $("mkBar"), gh = $("mGhost"), LIFT = 44;
+  let mdEnd = 0; const bar = $("mkBar"), gh = $("mGhost"), LIFT = 44;
   const over = (x, y) => { const r = svg.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null; const [a, b] = at(x, y); return a >= 0 && a <= 1000 && b >= 0 && b <= 1500 ? [a, b] : null; };
   bar.addEventListener("pointerdown", e => { const b = e.target.closest("[data-mk]"); if (!b || md) return; md = { id: e.pointerId, t: b.dataset.mk, b, x: e.clientX, y: e.clientY, on: false }; try { bar.setPointerCapture(e.pointerId); } catch {} });
   bar.addEventListener("pointermove", e => { if (!md || e.pointerId !== md.id) return; if (!md.on) { if (Math.hypot(e.clientX - md.x, e.clientY - md.y) < 10) return; md.on = true; mSel = mCur = null; drawMap(true); gh.innerHTML = md.b.querySelector("svg").outerHTML; gh.hidden = false; }
@@ -2537,6 +2562,7 @@ let joinPending = null;
 function leaderScan(raw) { const p = String(raw || "").trim().split("|"), c = $("joinCard"); c.hidden = false; $("joinBox").hidden = true; joinPending = null;
   const fail = m => { c.style.borderLeftColor = "var(--red)"; c.innerHTML = `<span style="color:#ff8a76">${m}</span>`; };
   if (!S.leader) return fail("Ти не лідер фракції");
+  if (p[0] === "MARS" && p[1] === "MRK") { const r = useCode(raw); return r.e ? fail(r.e) : c.hidden = true; }
   if (p[0] !== "MARS" || p[1] !== "ID" || p.length !== 4) return fail("Це не ID гравця");
   if (sig(p[1] + p[2]) !== p[3]) return fail("ПІДРОБКА: підпис не збігається");
   const [pid, ...nm] = p[2].split("."); if (pid === MY_ID) return fail("Це твій власний ID");
@@ -2567,7 +2593,7 @@ let simB = null, simN = 0;   // simB — уявний маяк { k, t: тип, l
 const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const simId = () => "SIM" + Date.now().toString(36) + (++simN);
 function simClean() { simB = null; sensSeen = 0; sensLast = ""; sensNear = 0; toastQ.length = 0; for (const k in evAcc) delete evAcc[k]; jSel = nSel = null; jOpen = nOpen = false; jKey = nKey = ""; lastTrader = null; payReq = null; cart = []; drawGoods();
-  ["handCard", "rwBox", "suitBox", "joinCard", "joinBox", "roleBox", "tScan", "payAsk", "payDone", "bill", "simRes", "res"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
+  ["handCard", "rwBox", "suitBox", "joinCard", "joinBox", "roleBox", "mrkBox", "tScan", "payAsk", "payDone", "bill", "simRes", "res"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
 function simFresh() { const f = S.faction, g = S.game, t = S.t, d = S.emiDone; S = Object.assign(fresh(), simKeep(), { sim: true, faction: f, game: g, t, emiDone: d || {}, bal: 3000 }); simClean(); log("Симулятор: новий тестовий гравець"); save(); draw(); }
 function simStart() { if (S.sim || !isOrg()) return; flushAcc();
   try { localStorage.setItem(SIM_SNAP, JSON.stringify(S)); } catch { return alert("Не вистачає пам'яті браузера, щоб зберегти твій стан. Симулятор не увімкнено."); }
@@ -2675,6 +2701,7 @@ async function simRun() { const bak = JSON.stringify(S), b0 = simB, l0 = sensLas
     await T("Постійна картка торговця діє багато разів", () => { const k = "MED50T0-PERM"; for (let i = 0; i < 3; i++) { delete permAt[k]; S.hp = 20; const r = prnUse("MED50", "T0-PERM"); if (r.e) throw r.e; eq("Раз " + (i + 1), S.hp, 70); } yes(prnUse("MED50", "T0-PERM").e, "Немає паузи від подвійного сканування"); delete permAt[k]; });
     await T("Ремонт костюма", () => { S.bal = 5000; S.suit = { k: "JACK", dur: 50 }; const c = repairCost("JACK", 50); ok(mk("RPR", `T1.${MY_ID}.JACK.${c}.${simId()}`)); eq("Після ремонту", S.bal, 5000 - c, 0); eq("Міцність", S.suit.dur, 100); });
     await T("Переказ: свій зараховано, чужий відхилено", () => { ok(mk("PAY", `TEST.${simId()}.300.${MY_ID}`)); eq("Баланс", S.bal, 300, 0); no(mk("PAY", `TEST.${simId()}.300.ZZZZZ`), "Прийнято чужий переказ"); });
+    await T("Мітки гравця → лідеру", () => { S.faction = "Воля"; S.leader = "Воля"; S.marks = []; const c = f => mk("MRK", `ABCDE~${FACS.indexOf(f)}~Кіт~1,300,400,Міни;2,500,900,`); ok(c("Воля")); eq("Міток", S.marks.length, 2, 0); ok(c("Воля")); eq("Повтор не дублює", S.marks.length, 2, 0); no(c("Долг"), "Чужа фракція"); S.leader = ""; no(c("Воля"), "Не лідер"); });
     await T("Завдання: етапи й нагорода", () => { const q = STORY["Вільні"], Q = QUESTS[q]; ok(mk("QST", q)); no(mk("QRWD", `${Q.to}.${MY_ID}.${q}`), "Нагорода до завершення"); for (let i = 0; i < Q.steps.length - 1; i++) ok(mk("QSTEP", `${q}.${i}`)); ok(mk("QRWD", `${Q.to}.${MY_ID}.${q}`)); eq("Нагорода", S.bal, Q.reward, 0); yes(S.quests[q].done, "Не завершено"); });
     await T("Записи потрапляють в Архів", () => { const id = Object.keys(NOTES)[0]; ok(mk("NOTE", id)); yes(S.notes[id], "Запису немає"); });
     await T("Вступ у фракцію лише за своїм кодом", () => { no(mk("JOIN", `4.ZZZZZ.${simId()}`), "Прийнято чужий код"); ok(mk("JOIN", `4.${MY_ID}.${simId()}`)); yes(S.faction === FACS[4], "Фракція не змінилась"); });

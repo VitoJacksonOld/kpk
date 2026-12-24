@@ -929,8 +929,7 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
     <div class="note" style="margin-top:0">Зміни назву чи ціну просто в полі: збережеться саме. Ціни діють лише на цьому телефоні.</div>
     <div id="tPrice"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="tPrAdd" type="button" style="flex:1">+ Додати</button><button class="btn" id="tPrDef" type="button" style="flex:1">Стандартний прайс</button></div>
-    <div class="grp">Мій номер</div>
-    <select class="f" id="trId" style="width:100%"><option value="T1">Торговець 1</option><option value="T2">Торговець 2</option><option value="T3">Торговець 3</option><option value="T4">Торговець 4</option></select>
+    <input type="hidden" id="trId" value="T1">
    </div>
    <div class="backbar tbar" id="tBar">
     <div class="ti"><span id="tItems"></span><b id="tTot">0 ₴</b><button class="btn" id="tClr" type="button" aria-label="Скинути">×</button></div>
@@ -1128,7 +1127,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.44"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.45"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1207,14 +1206,14 @@ const wear = x => { if (!S.suit) return; if (S.suit.dur <= 0) return breakSuit()
 const GOODS = [ { k: "MED50", n: "Звичайна аптечка", s: "Звичайна", p: 300 }, { k: "MED75", n: "Армійська аптечка", s: "Армійська", p: 600 }, { k: "SCI", n: "Наукова аптечка", s: "Наукова", p: 1500 },
  { k: "ANTI", n: "Антирад", p: 400 }, { k: "VODKA", n: "Горілка", p: 100 }, { k: "ANABIO", n: "Анабіотик", p: 1000 },
  { k: "SUIT:JACK", n: "Куртка новачка", p: 1000 }, { k: "SUIT:STALK", n: "Комбінезон", p: 3000 }, { k: "SUIT:MIL", n: "Бронекостюм", p: 6000 }, { k: "SUIT:SCI", n: "Науковий костюм", s: "Науковий костюм", p: 6000 }, { k: "SUIT:EXO", n: "Екзоскелет", p: 15000 } ];
-const TRADERS = { T1: "Торговець 1", T2: "Торговець 2", T3: "Торговець 3", T4: "Торговець 4" };
+const TRADERS = { T1: "Торговець" }; // один спільний торговець: роль, прайс і здача завдань однакові в кожного
 const NOTE_T = { msg: "!", doc: "≡", audio: "♪" };
 const PACK_DIR = "pack/", PACK_CACHE = "kpk-pack";
 let packLoaded = false;
 const QUESTS = {
- Q1: { n: "Посилка", who: "Торговець 1", to: "T2", d: "Торговцю потрібно, щоб хтось забрав посилку на старому посту й доніс до бази Волі. Що всередині — не питай.", steps: ["Забрати посилку на старому посту", "Пройти через міст до бази Волі", "Здати посилку торговцю 2"], reward: 1500, items: [] },
- Q3: { n: "Борг", who: "Торговець 2", to: "T1", d: "Один сталкер винен торговцю 1. Віднеси йому розписку — хай знає, що про борг не забули.", steps: ["Отримати розписку", "Віднести розписку торговцю 1"], reward: 600, items: [] },
- Q2: { n: "Заміри фону", who: "Х.І.М.І.К. · база Волі", to: "T2", d: "Хімікам потрібні свіжі заміри з трьох точок біля аномального поля. Прилад видадуть на місці.", steps: ["Зробити замір на точці А", "Зробити замір на точці Б", "Зробити замір на точці В", "Здати дані торговцю 2"], reward: 800, items: ["Наукова аптечка ×1"] },
+ Q1: { n: "Посилка", who: "Торговець", to: "T1", d: "Торговцю потрібно, щоб хтось забрав посилку на старому посту й доніс до бази Волі. Що всередині — не питай.", steps: ["Забрати посилку на старому посту", "Пройти через міст до бази Волі", "Здати посилку торговцю"], reward: 1500, items: [] },
+ Q3: { n: "Борг", who: "Торговець", to: "T1", d: "Один сталкер винен торговцю. Віднеси йому розписку — хай знає, що про борг не забули.", steps: ["Отримати розписку", "Віднести розписку торговцю"], reward: 600, items: [] },
+ Q2: { n: "Заміри фону", who: "Х.І.М.І.К. · база Волі", to: "T1", d: "Хімікам потрібні свіжі заміри з трьох точок біля аномального поля. Прилад видадуть на місці.", steps: ["Зробити замір на точці А", "Зробити замір на точці Б", "Зробити замір на точці В", "Здати дані торговцю"], reward: 800, items: ["Наукова аптечка ×1"] },
 };
 
 // ---------- досягнення і перки ----------
@@ -1744,7 +1743,7 @@ function useCmd(c) {
     S.used.push(key); log(m); findTone(); save(); draw(); return { ok: m }; }
   if (c.t === "R") { const key = "CMD:" + c.n; if (S.used.includes(key)) return { e: "Цей код уже використано на цьому телефоні" }; let m;
     if (c.r === "lead") { const f = FACS[+c.f]; if (!f || f === "Вільні") return { e: "Невідома фракція" }; S.faction = f; S.leader = f; m = "Ти — лідер фракції " + f + "\nУ «Ще» з'явився розділ «Лідер фракції»"; }
-    else if (c.r === "trader") { S.trader = true; if (TRADERS[c.k]) { S.trAt = c.k; $("trId").value = c.k; } m = "Ти — " + TRADERS[$("trId").value] + ". Твоя вкладка «Торг» унизу екрана"; cart = []; drawPrice(); drawGoods(); }
+    else if (c.r === "trader") { S.trader = true; m = "Ти — торговець. Твоя вкладка «Торг» унизу екрана"; cart = []; drawPrice(); drawGoods(); }
     else if (c.r === "plain") { S.leader = ""; S.trader = false; m = "Ти знову звичайний гравець"; }
     else return { e: "Невідома роль" };
     S.used.push(key); log(m.split("\n")[0]); findTone(); save(); draw();
@@ -1810,7 +1809,7 @@ async function gGive(w, extra, title) { const pid = ($("gPid").value || "").trim
 $("gScanP").onclick = () => scanLive(d => { const p = String(d).split("|"); if (p[0] === "MARS" && p[1] === "ID") $("gPid").value = p[2].split(".")[0]; else alert("Це не ID гравця"); });
 $("gHeal").onclick = () => gGive("heal", 0, "Лікування"); $("gRev").onclick = () => gGive("rev", 0, "Воскресіння");
 $("gAchGo").onclick = () => { const x = $("gAch").value; if (!x) return alert("Обери досягнення"); gGive("ach", { x }, "Досягнення «" + (ACH.find(a => a.id === x) || {}).n + "»"); };
-const ROLES = ["T1", "T2", "T3", "T4"].map(k => ({ n: TRADERS[k], c: { t: "R", r: "trader", k } })).concat([{ n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } }]).concat(FACS.slice(1).map((f, i) => ({ n: "Лідер: " + f, c: { t: "R", r: "lead", f: i + 1, n: "R-lead-" + (i + 1) } })));
+const ROLES = [{ n: "Торговець", c: { t: "R", r: "trader" } }, { n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } }].concat(FACS.slice(1).map((f, i) => ({ n: "Лідер: " + f, c: { t: "R", r: "lead", f: i + 1, n: "R-lead-" + (i + 1) } })));
 $("gRoles").onclick = async e => { const c = e.target.closest("[data-rcopy],[data-rqr]"); if (!c) return; const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)], raw = await cmdMake({ ...r.c, n: "R-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
   if (c.dataset.rqr !== undefined) { $("roleT").textContent = r.n; qrInto($("roleQr"), raw); $("roleBox").hidden = false; } else { try { await navigator.clipboard.writeText(raw); c.textContent = "Скопійовано"; setTimeout(() => c.textContent = "Копіювати", 1500); } catch { prompt("Скопіюй код:", raw); } } };
 $("roleOk").onclick = () => { $("roleBox").hidden = true; };
@@ -1941,7 +1940,7 @@ packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Не з�
 // Рахунок: MARS|BILL|хто.сума.номер.ім'я.за що. Оплата: MARS|PAY|платник.номер.сума.кому.рахунок.ім'я.
 // Платник списує гроші в себе; отримувач зараховує їх з інтернету або сканує QR квитанції.
 const pTx = (t, n) => String(t || "").replace(/[|.\n]/g, " ").trim().replace(new RegExp("^(.{" + (n - 1) + "}).{2,}$"), "$1…");
-const myRole = () => (S.trader ? "торговець " + $("trId").value.slice(1) + " " : S.leader ? "лідер " : "") + (S.prof.cs || MY_ID);
+const myRole = () => (S.trader ? "торговець " : S.leader ? "лідер " : "") + (S.prof.cs || MY_ID);
 function ppl(id, cs) { if (!id || id === MY_ID) return; S.ppl = [{ id, cs: cs || (S.ppl || []).find(x => x.id === id)?.cs || "" }, ...(S.ppl || []).filter(x => x.id !== id)].slice(0, 6); }
 function payRead(p) { if (sig(p[1] + p[2]) !== p[3]) return { e: "ПІДРОБКА: підпис не збігається" }; const a = p[2].split(".");
   if (p[1] === "ID") return a[0] === MY_ID ? { e: "Це твій власний QR. Його сканує той, хто платить." } : { to: a[0], name: a.slice(1).join("."), amt: 0, bill: 0, what: "" };
@@ -2118,12 +2117,12 @@ const MAP = {
   bases: [
     { f: "Вільні", n: "Маяк — база Вільних", x: 180, y: 800 }, { f: "Долг", n: "База Долгу", x: 830, y: 790 },
     { f: "Воля", n: "База Волі", x: 770, y: 170 }, { f: "МСОП", n: "База МСОП", x: 480, y: 80 }, { f: "Бандити", n: "База Бандитів", x: 120, y: 240 } ],
-  traders: [ { id: "T1", n: "Торговець 1", x: 120, y: 760 }, { id: "T2", n: "Торговець 2", x: 710, y: 120 } ],
+  traders: [ { id: "T1", n: "Торговець", x: 120, y: 760 }, { id: "T2", n: "Торговець", x: 710, y: 120 } ],
   shelters: [ { n: "Укриття — підвал школи", x: 450, y: 610 }, { n: "Укриття — бункер", x: 300, y: 170 }, { n: "Укриття — насосна", x: 690, y: 520 } ],
   zones: [ { n: "Аномальне поле", t: "anom", x: 610, y: 310, r: 105 }, { n: "Радіоактивна пляма", t: "rad", x: 300, y: 370, r: 85 } ],
-  qpts: { Q1: [[250, 560, "Старий пост"], [540, 470, "Міст"], [710, 120, "Торговець 2"]],
-          Q2: [[570, 240, "Точка А"], [700, 330, "Точка Б"], [600, 400, "Точка В"], [710, 120, "Торговець 2"]],
-          Q3: [[710, 120, "Торговець 2"], [120, 760, "Торговець 1"]] },
+  qpts: { Q1: [[250, 560, "Старий пост"], [540, 470, "Міст"], [710, 120, "Торговець"]],
+          Q2: [[570, 240, "Точка А"], [700, 330, "Точка Б"], [600, 400, "Точка В"], [710, 120, "Торговець"]],
+          Q3: [[710, 120, "Торговець"], [120, 760, "Торговець"]] },
 };
 const MEPOS = { clear: [420, 700], anomWeak: [520, 360], anomMid: [575, 330], anomNear: [605, 310], radWeak: [360, 400], radMid: [320, 380], radStrong: [300, 365], shelter: [450, 625] };
 // ---- положення гравця: лише якщо воно відоме. Без GPS (РЕБ, глушилка, немає сигналу) мапа й мітки працюють, а позначки «Ти» немає.
@@ -2245,7 +2244,7 @@ function priceSet(f) { const t = $("trId").value, L = priceOf().map(g => ({ ...g
 $("tPrice").onchange = e => { const d = e.target.dataset, v = e.target.value; if (d.pn !== undefined) priceSet(L => { L[+d.pn].n = pTx(v, 30) || "Послуга"; delete L[+d.pn].s; }); if (d.pp2 !== undefined) priceSet(L => { L[+d.pp2].p = Math.max(1, Math.floor(+v) || 1); }); };
 $("tPrice").onclick = e => { const b = e.target.closest("[data-px]"); if (b) { priceSet(L => L.splice(+b.dataset.px, 1)); drawPrice(); } };
 $("tPrAdd").onclick = () => { priceSet(L => L.push({ n: "Нова послуга", p: 100 })); drawPrice(); }; $("tPrDef").onclick = () => { if (!confirm("Повернути стандартні назви й ціни?")) return; if (S.price) delete S.price[$("trId").value]; cart = []; save(); drawPrice(); drawGoods(); };
-if (TRADERS[S.trAt]) $("trId").value = S.trAt; $("trId").addEventListener("change", () => { S.trAt = $("trId").value; cart = []; save(); drawPrice(); drawGoods(); drawKasa(); }); drawPrice(); drawGoods();
+if (S.trAt) { if (S.price && S.price[S.trAt]) S.price = { T1: S.price[S.trAt] }; delete S.trAt; save(); } drawPrice(); drawGoods();
 let kKey = "";
 function drawKasa() { const d = new Date().toDateString(), t = S.till && S.till.d === d ? S.till : { sum: 0, n: 0 }; $("trName").textContent = TRADERS[$("trId").value]; $("trBal").textContent = S.bal + " ₴";
   const k = JSON.stringify([S.bal, t.sum, t.n, (S.sales || [])[0], (S.sales || []).length]); if (k === kKey) return; kKey = k; $("tKasa").innerHTML = `<span>У касі</span><b>${S.bal} ₴</b><span>Сьогодні прийнято</span><b>${t.sum} ₴ · оплат: ${t.n}</b>`;
@@ -2445,7 +2444,7 @@ const SIM_CO = [
    ["Оплатили мій рахунок", () => { if (!S.bill || !S.bill.amt) return { e: "Спершу створи рахунок: «Торговець» → «Взяти оплату»" }; const c = mk("PAY", `TEST.${simId()}.${S.bill.amt}.${MY_ID}.${S.bill.n}.Тестовий гравець`); if (!S.bill.paid) $("bill").hidden = false; return c; }],
    ["Ремонт костюма", () => S.suit ? mk("RPR", `T1.${MY_ID}.${S.suit.k}.${repairCost(S.suit.k, Math.floor(S.suit.dur), P().repDisc)}.${simId()}`) : { e: "Немає костюма" }],
    ["Новий запис", () => { const id = Object.keys(NOTES).find(x => !S.notes[x]); return id ? mk("NOTE", id) : { e: "Усі записи вже знайдено" }; }]]],
- ["Екрани інших ролей", [["Торговцю показали завдання", () => { const q = simStory(), st = S.quests[q]; if (!st || st.done || st.step !== QUESTS[q].steps.length - 1) return { e: "Спершу візьми завдання й дійди до останнього етапу" }; $("trId").value = QUESTS[q].to; $("trId").dispatchEvent(new Event("change")); tab("trade"); traderScan(mk("HAND", `${MY_ID}.${q}.${csName()}`)); }],
+ ["Екрани інших ролей", [["Торговцю показали завдання", () => { const q = simStory(), st = S.quests[q]; if (!st || st.done || st.step !== QUESTS[q].steps.length - 1) return { e: "Спершу візьми завдання й дійди до останнього етапу" }; tab("trade"); traderScan(mk("HAND", `${MY_ID}.${q}.${csName()}`)); }],
    ["Торговцю показали костюм", () => { if (!S.suit) return { e: "Немає костюма" }; tab("trade"); traderScan(reprCode()); }],
    ["Лідеру показали ID", () => { if (!S.leader) return { e: "Спершу натисни «Лідер» нижче (не для Вільних)" }; tab("lead"); leaderScan(mk("ID", "TEST.Новачок")); }]]],
 ];

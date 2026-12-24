@@ -192,9 +192,8 @@ input.f,select.f{width:100%;background:#0c0b0a;border:1px solid var(--line2);bor
 .goods button{min-height:64px;padding:8px 10px;text-align:left;background:#1d1a16;border:1px solid var(--line2);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;justify-content:center}
 .goods button b{font:500 15px Oswald,sans-serif;line-height:1.2}.goods button span{color:var(--or2);font:500 14px Oswald,sans-serif;margin-top:2px}
 .goods button.wide{grid-column:span 2}
-.sale{position:absolute;inset:29px 0 0;z-index:7;background:#0f0d0c;display:flex;flex-direction:column;align-items:center;padding:18px 16px 14px}
+.sale[hidden]{display:none}.sale{overflow:auto;position:absolute;inset:29px 0 0;z-index:7;background:#0f0d0c;display:flex;flex-direction:column;align-items:center;padding:18px 16px 14px}
 .sale .sk2{font:500 22px Oswald,sans-serif;color:#fff;text-align:center}
-.sale #saleQr img{width:230px;height:230px;display:block;background:#fff;padding:10px;image-rendering:pixelated}
 /* ---- одна рука: нижня навігація ---- */
 .bnav{display:flex;align-items:stretch;border-top:1px solid var(--line2);background:linear-gradient(#1b1815,#0e0c0b);padding:4px 4px calc(4px + env(safe-area-inset-bottom));position:relative;z-index:3}
 .bnav button{flex:1;position:relative;background:none;border:0;color:var(--dim);font:500 12px Oswald,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;cursor:pointer;letter-spacing:.3px}
@@ -432,6 +431,17 @@ button.bigscan{font:inherit;color:inherit}
  html body #v-state .blk[data-hist]{min-height:62px!important}
  html body #v-state .suitblk{min-height:48px!important}
 }
+/* v1.38: рахунки й перекази */
+.tx b{white-space:nowrap}.tx span{min-width:0;overflow-wrap:anywhere}#who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.paw{font:500 24px Oswald,sans-serif;color:#fff;text-align:center;margin-top:6px;overflow-wrap:anywhere}.paa{font:600 44px Oswald,sans-serif;color:var(--or2);text-align:center;line-height:1.2}
+.okm{font:600 24px Oswald,sans-serif;color:var(--ok)}.sab{width:100%;margin-top:auto;padding-top:12px}.sab .btn{min-height:54px;font-size:17px}
+.sqr{margin:12px auto;line-height:0}.sqr img{width:min(64vw,42vh,270px)!important;height:auto!important;background:#fff;padding:10px;image-rendering:pixelated}
+.sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.sg4 .btn{min-height:46px;padding:4px}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}.ppl .btn{min-height:44px;padding:6px 12px;font-size:14px}
+.tsum{position:sticky;top:0;z-index:3;background:#14110f;border:1px solid var(--or);border-radius:12px;padding:10px 12px}.tsum .ti{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.tsum .ti span{flex:1;min-width:0;font-size:13px;color:var(--dim);overflow-wrap:anywhere}.tsum .ti b{flex:none;font:600 32px Oswald,sans-serif;color:#fff;white-space:nowrap}.tsum .btn{min-height:50px}
+.goods button{position:relative}.goods button.on{border-color:var(--or)}.goods button i{position:absolute;right:8px;top:6px;font:600 15px Oswald,sans-serif;color:var(--or2)}
+.prr{display:grid;grid-template-columns:1fr 92px 44px;gap:6px;margin-top:6px}.prr .btn{min-height:44px;padding:0}
+@media (orientation:landscape) and (max-height:540px){.sale{padding:8px 14px}.sqr img{width:min(40vw,46vh)!important}.paa{font-size:30px}}
 /* v1.37: симулятор */
 #sensWarn.simon{background:#1d4468!important;border-bottom-color:#7fc0ff;animation:none}
 #dSim{position:absolute;right:10px;top:10px;min-height:40px}
@@ -580,7 +590,7 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
     <button class="mrow" data-go="events" id="evRow" hidden><span class="ic"><b>≡</b></span><span><div class="tt">Події (журнал датчика)</div><div class="ss">Лише для організатора</div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="org" id="orgRow" hidden><span class="ic"><b>О</b></span><span><div class="tt">Організатор</div><div class="ss" id="mOrg"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="sync" id="syncRow" hidden><span class="ic"><b>⇅</b></span><span><div class="tt">Google-таблиця</div><div class="ss" id="mSync"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss" id="trSs">Виплати, продаж, ремонт</div></span><span class="ar">›</span></button>
+    <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss" id="trSs">Оплата, виплати, ремонт, завдання</div></span><span class="ar">›</span></button>
     <details class="more" id="svcBox"><summary>Службове</summary>
      <div class="note" id="svcSt"></div>
      <div class="grp">Пароль організатора</div>
@@ -854,8 +864,8 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
    <div class="pad">
     <div class="card" id="res" hidden></div>
     <button class="bigscan" id="scanBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M7 12h10"/></svg>Навести на QR</button>
-    <p class="note" style="text-align:center;margin:0">Аптечки, препарати, костюми, записи, перекази. Натисни кнопку — відкриється камера.</p>
-    <div id="myQrBox"><div class="grp" style="margin:6px 0 4px">Мій ID-QR</div><div class="idq" style="margin-top:0"><div id="pfIdQr"></div><div class="note">Покажи цей QR лідеру фракції, щоб вступити. Він відсканує його й покаже QR прийняття.</div></div></div>
+    <p class="note" style="text-align:center;margin:0">Аптечки, препарати, костюми, записи, рахунки, перекази. Натисни кнопку — відкриється камера.</p>
+    <div id="myQrBox"><div class="grp" style="margin:6px 0 4px">Мій ID-QR</div><div class="idq" style="margin-top:0"><div id="pfIdQr"></div><div class="note">Покажи цей QR тому, хто переказує тобі гроші, або лідеру, щоб вступити у фракцію.</div></div></div>
     <details class="more"><summary>Ввести код вручну</summary><div class="row"><input class="f" id="manual" placeholder="MARS|MED50|0001|…" style="flex:1"><button class="btn" id="go">OK</button></div></details>
     
    </div>
@@ -866,55 +876,47 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
   .idq{display:flex;gap:14px;align-items:center;margin-top:12px;padding:10px;border:1px solid var(--line);background:#0006}
   .idq>div:first-child{flex:none}
   .idq img{display:block;background:#fff;padding:6px;width:120px;height:120px;image-rendering:pixelated}
-  #payQr img,#rwQr img,#handQr img{width:150px;height:150px}
+  #rwQr img,#handQr img{width:150px;height:150px}
   @media(max-width:380px){.idq{flex-direction:column;align-items:flex-start}}
   .tx{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
   .tx span{color:var(--dim)}
   .plus{color:var(--ok)}.minus{color:#ff7a66}
   </style>
   <section class="view" id="v-money">
-   <div class="hero"><h2>Рахунок</h2><div class="sub">Купони · <em>зберігаються на датчику</em></div></div>
+   <div class="hero"><h2>Рахунок</h2><div class="sub">Перекази й оплата</div></div>
    <div class="pad">
     <div class="money" id="bal">0 ₴</div>
-    <div class="idq" style="display:none"><div id="idQr"></div><div><div class="note">Твій ID: для переказів і вступу у фракцію</div><div style="font:600 30px Oswald,sans-serif;color:var(--or2);letter-spacing:5px">K7F2</div></div></div>
-    <div class="grp">Переказати гравцю</div>
-    <p class="note" style="margin-top:0">Відскануй ID-QR отримувача у вкладці «Сканер», введи суму й натисни «Створити переказ».</p><div class="note" id="payToLn" hidden></div>
-    <div class="row"><input class="f" id="payAmt" type="number" inputmode="numeric" min="1" value="300" style="flex:1"><button class="btn am" id="payMk">Створити переказ</button></div>
-    <div class="err" id="payErr"></div><div class="note" id="paySt"></div>
-    <div class="idq" id="payBox" hidden><div id="payQr"></div><div class="note">Покажи ЦЕЙ QR отримувачу — він сканує його у вкладці «Сканер». Гроші вже списано, QR спрацює лише один раз.<br><b id="payTx" style="color:var(--or2);font-weight:500"></b></div></div>
-    <p class="note">Щоб отримати переказ — відскануй QR платника у вкладці «Сканер».</p>
+    <div class="gbtns"><button class="btn am" id="mPay" type="button">Заплатити</button><button class="btn" id="mGet" type="button">Отримати</button></div>
+    <p class="note" style="text-align:center">Платиш: скануєш QR людини чи торговця. Отримуєш: показуєш свій QR.</p>
+    <div id="mPpl"></div>
+    <details class="more"><summary>Ввести ID отримувача вручну</summary><div class="row"><input class="f" id="mId" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="Наприклад: K7F2A" style="flex:1;text-transform:uppercase"><button class="btn" id="mIdGo" type="button">Далі</button></div><div class="err" id="mIdErr"></div></details>
+    <div id="mOut"></div>
     <div class="grp">Історія операцій</div><div id="hist"></div>
    </div>
      <div class="backbar"><button class="btn" data-go="state">← Назад</button></div>
   </section>
 
   <style>
-  .pour{display:flex;gap:12px;align-items:flex-start}
-  #vq{flex:none;background:#fff;padding:6px;width:140px;height:140px}
-  #vq:empty{background:#0c0b0a;border:1px dashed var(--line2)}
-  #vq img{width:100%;height:100%;image-rendering:pixelated}
   </style>
   <section class="view" id="v-trade">
-   <div class="hero"><h2>Торговець</h2><div class="sub" id="trSub">Товари · каса · здача завдань</div></div>
+   <div class="hero"><h2>Торговець</h2><div class="sub" id="trSub">Оплата · виплати · завдання · ремонт</div></div>
    <div class="pad">
-    <div class="row"><select class="f" id="trId" style="flex:1"><option value="T1">Я — торговець на Маяку</option><option value="T2">Я — торговець на базі Волі</option></select></div>
-    <div class="grp">Товари <small>(натисни — гравець сканує QR, гроші списуються з його рахунку)</small></div>
-    <div class="goods" id="goods"></div>
-    <div class="grp">Каса</div>
-    <div class="grp">Сума</div>
-    <input class="f" id="amt" type="number" inputmode="numeric" min="1" value="500">
-    <div class="row" style="margin-top:8px">
-     <button class="btn rd" id="pay" style="flex:1">− Оплата</button><button class="btn" id="credit" style="flex:1">+ Нарахувати</button>
-    </div>
-    <div class="ok" id="tOk"></div><div class="err" id="tErr"></div>
-    <div class="grp">Здача завдань і ремонт костюмів</div>
-    <div class="row" style="margin-top:6px"><button class="btn am" id="trScan" type="button" style="flex:1">Сканувати QR гравця (завдання чи костюм)</button></div>
+    <div class="tsum"><div class="ti"><span id="tItems"></span><b id="tTot">0 ₴</b></div><div class="row"><button class="btn am" id="tBill" type="button" style="flex:1">Взяти оплату</button><button class="btn" id="tClr" type="button">Скинути</button></div></div>
+    <div class="goods" id="goods" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:8px"><input class="f" id="amt" type="number" inputmode="numeric" min="1" placeholder="Інша сума, ₴" style="flex:1"><button class="btn" id="tAdd" type="button">Додати</button></div>
+    <div class="err" id="tErr"></div>
+    <button class="btn" id="trScan" type="button" style="width:100%;min-height:52px;margin-top:10px">Сканувати QR гравця</button>
+    <div class="note">Підтвердження оплати, здача завдання, ремонт костюма чи виплата гравцю. КПК сам зрозуміє, що показали.</div>
     <div class="card" id="handCard" hidden></div>
-    <div class="idq" id="rwBox" hidden><div id="rwQr"></div><div class="note" id="rwNote">Покажи цей QR гравцю — він сканує його у своєму КПК. QR спрацює один раз і лише в нього.</div></div>
-    <div hidden><b id="poured"></b></div>
-    <div hidden><div class="pour"><div id="vq"></div><div><button class="btn am" id="pourBtn" style="width:100%">Налити</button><p class="note">Кожна чарка — новий одноразовий QR. Гравець сканує його у вкладці «Сканер» або натисни «Випити».</p><button class="btn" id="drink" disabled style="width:100%">Випити цю чарку</button></div></div></div>
+    <div class="idq" id="rwBox" hidden><div id="rwQr"></div><div class="note" id="rwNote"></div></div>
+    <div class="grp">Каса</div>
+    <div class="card" style="margin-top:0"><div class="perks" id="tKasa" style="margin-top:0"></div></div>
+    <details class="more" id="tPrBox"><summary>Мій прайс</summary><div id="tPrice"></div><div class="row" style="margin-top:6px"><button class="btn" id="tPrAdd" type="button" style="flex:1">+ Додати рядок</button><button class="btn" id="tPrDef" type="button" style="flex:1">Стандартний</button></div></details>
+    <details class="more"><summary>Моя точка й поповнення каси</summary>
+     <select class="f" id="trId" style="width:100%;margin-top:6px"><option value="T1">Я — торговець на Маяку</option><option value="T2">Я — торговець на базі Волі</option></select>
+     <div class="row" style="margin-top:8px"><input class="f" id="kAmt" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴" style="flex:1"><button class="btn" id="credit" type="button">Поповнити</button><button class="btn" id="pay" type="button">Зняти</button></div><div class="ok" id="tOk"></div></details>
    </div>
-     <div class="backbar"><button class="btn" data-go="state">← Назад</button></div>
+     <div class="backbar" id="trBack"><button class="btn" data-go="more">← Назад</button></div>
   </section>
 
   <style>
@@ -989,13 +991,28 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
    <button data-v="notes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M9 14h6"/></svg><span>Архів</span><i class="dot"></i></button>
    <button data-v="map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Мапа</span><i class="dot"></i></button>
    <button data-v="game" id="navGame" hidden><svg viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></svg><span>Гра</span></button>
+   <button data-v="trade" id="navTrade" hidden><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg><span>Торг</span></button>
    <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>Ще</span><i class="dot"></i></button>
   </nav>
-  <div class="sale" id="sale" hidden>
-   <div class="sk2" id="saleN"></div><div id="saleP" style="font:600 34px Oswald,sans-serif;color:var(--or2)"></div>
-   <div id="saleQr" style="margin:12px auto"></div>
-   <div class="note" style="text-align:center;max-width:300px">Гравець сканує цей QR у своєму КПК. Гроші спишуться з його рахунку, товар зарахується одразу. QR спрацює один раз.</div>
-   <div class="row" style="width:100%;margin-top:auto"><button class="btn" id="saleNew" style="flex:1">Новий QR</button><button class="btn am" id="saleDone" style="flex:1">Готово</button></div>
+  <div class="sale" id="payAsk" hidden>
+   <div class="sk2" id="paT">Переказ</div><div class="paw" id="paWho"></div><div class="note" id="paWhat"></div>
+   <div id="paFix" class="paa"></div>
+   <div id="paEd" style="width:100%"><input class="f" id="payAmt" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴" style="width:100%;font-size:26px;text-align:center"><div class="sg4" id="paQ"></div></div>
+   <div class="note" id="paLeft"></div><div class="err" id="payErr"></div>
+   <div class="row sab"><button class="btn" id="paNo" type="button" style="flex:1">Скасувати</button><button class="btn am" id="payMk" type="button" style="flex:2">Заплатити</button></div>
+  </div>
+  <div class="sale" id="payDone" hidden>
+   <div class="okm">✓ Сплачено</div><div class="paa" id="pdAmt"></div><div class="note" id="pdWho" style="text-align:center"></div>
+   <div id="payQr" class="sqr"></div>
+   <div class="note" id="paySt" style="text-align:center;max-width:320px"></div>
+   <div class="row sab"><button class="btn am" id="pdOk" type="button" style="flex:1">Готово</button></div>
+  </div>
+  <div class="sale" id="bill" hidden>
+   <div class="sk2" id="blT"></div><div class="paa" id="blAmt"></div><div class="note" id="blWhat" style="text-align:center"></div>
+   <div id="blQr" class="sqr"></div>
+   <div id="blEd" class="row" style="width:100%;max-width:320px"><input class="f" id="blIn" type="number" inputmode="numeric" min="1" placeholder="Сума (необов'язково)" style="flex:1"><button class="btn" id="blSet" type="button">Вказати</button></div>
+   <div class="note" id="blNote" style="text-align:center;max-width:330px"></div>
+   <div class="row sab"><button class="btn" id="blNo" type="button" style="flex:1">Закрити</button><button class="btn am" id="blScan" type="button" style="flex:2">Сканувати підтвердження</button></div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="ic"><b>★</b></span><span><div class="k">Нове досягнення</div><div class="n" id="toastN"></div><div class="p" id="toastP"></div></span></div>
 
@@ -1053,6 +1070,7 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
 <script>
 {
 const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const PLACES = [
  { k: "clear", n: "Чисто" },
  { k: "anomWeak", n: "Аномалія — слабка" },
@@ -1079,7 +1097,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.37"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.38"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1331,7 +1349,7 @@ setInterval(() => {
 }, 1000);
 
 // ---------- коди (демо: підпис спрощений) ----------
-const KINDS = { ORG: "Режим організатора", SUM: "Підсумок гравця", SALE: "Покупка", ID: "ID гравця", LEAD: "Призначення лідера", JOIN: "Прийняття у фракцію", SUIT: "Костюм", REPR: "Костюм на ремонт", RPR: "Ремонт костюма", HAND: "Здача завдання", QRWD: "Нагорода за завдання", MED50: "Звичайна аптечка", MED75: "Армійська аптечка", SCI: "Наукова аптечка", ANTI: "Антирад", VODKA: "Чарка горілки", ANABIO: "Анабіотик", NOTE: "Запис", QST: "Завдання", QSTEP: "Точка завдання", PAY: "Переказ" };
+const KINDS = { ORG: "Режим організатора", SUM: "Підсумок гравця", BILL: "Рахунок на оплату", ID: "ID гравця", LEAD: "Призначення лідера", JOIN: "Прийняття у фракцію", SUIT: "Костюм", REPR: "Костюм на ремонт", RPR: "Ремонт костюма", HAND: "Здача завдання", QRWD: "Нагорода за завдання", MED50: "Звичайна аптечка", MED75: "Армійська аптечка", SCI: "Наукова аптечка", ANTI: "Антирад", VODKA: "Чарка горілки", ANABIO: "Анабіотик", NOTE: "Запис", QST: "Завдання", QSTEP: "Точка завдання", PAY: "Переказ" };
 const MY_ID = (() => { try { let v = localStorage.getItem("kpk-mars-id"); if (!v) { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; v = Array.from(crypto.getRandomValues(new Uint8Array(5)), x => a[x % 32]).join(""); localStorage.setItem("kpk-mars-id", v); } return v; } catch { return "K7F2"; } })();
 const FACS = ["Вільні", "Привид", "Х.І.М.І.К.", "Бандити", "Долг", "Воля", "МСОП"];
 // аватарки сталкерів (зображення, вбудовані у файл)
@@ -1433,7 +1451,7 @@ function useCode(raw) {
   if (k === "NOTE") { const n = NOTES[id]; if (!n) return { e: packLoaded ? "Запис пошкоджено" : "Матеріали гри не завантажено. Відкрий Архів і натисни «Завантажити» (потрібен інтернет)." };
     const had = S.notes[id]; if (!had) { S.notes[id] = { at: hhmm(), read: false }; log("Новий запис: " + n.n); mark("notes"); }
     nSel = id; save(); draw(); tab("notes"); return { ok: had ? `«${n.n}» вже є в нотатках` : `Новий запис: «${n.n}»` }; }
-  if (S.dead && !(k === "MED75" && canReanim())) return { e: canReanim() ? "Підняти тебе можна лише армійською аптечкою" : "Мертвий датчик не приймає кодів. Спершу відродись на базі." };
+  if (S.dead && k !== "PAY" && !(k === "MED75" && canReanim())) return { e: canReanim() ? "Підняти тебе можна лише армійською аптечкою" : "Мертвий датчик не приймає кодів. Спершу відродись на базі." };
   if (k === "QST") { const q = QUESTS[id]; if (!q) return { e: "Невідоме завдання" };
     if (S.quests[id]) return { ok: `«${q.n}» вже в журналі` };
     S.quests[id] = { step: 0, done: false, at: hhmm() }; log("Нове завдання: " + q.n); mark("journal"); jSel = id; save(); draw(); tab("journal"); return { ok: `Нове завдання: «${q.n}»` }; }
@@ -1451,20 +1469,8 @@ function useCode(raw) {
     S.used.push(key); S.org = true; log("Увімкнено режим організатора"); findTone(); save(); draw(); tab("org");
     return { ok: "Режим організатора увімкнено\nУ профілі з'явився розділ «Організатор»" }; }
   if (k === "SUM") return { e: "Це підсумок гравця — його сканує організатор" };
-  if (k === "SALE") { const [tr, gi, n, price] = id.split("."), g = (GOODS[tr] || [])[+gi];
-    if (!g) return { e: "Невідомий товар" }; if (S.used.includes(key)) return { e: "Цю покупку вже проведено" };
-    if (S.dead) return { e: "Мертві не торгують" };
-    if (S.bal < +price) return { e: `Недостатньо коштів: ${g.n} — ${price} ₴, на рахунку ${S.bal} ₴` };
-    let r;
-    if (g.k === "ANABIO") { S.anabioN = (S.anabioN || 0) + 1; r = { ok: "Анабіотик у запасі. Коли оголосять викид — вколи його на екрані «Стан»." }; log("Куплено: анабіотик (у запас)"); }
-    else { const inner = g.k.startsWith("SUIT:") ? mk("SUIT", `${g.k.slice(5)}-${tr}${n}`) : mk(g.k, `${tr}-${n}`); r = useCode(inner); if (r.e) return r; }
-    S.used.push(key); S.bal -= +price; hist(-price, "Купівля: " + g.n); findTone(); save(); draw();
-    return { ok: `Куплено: ${g.n} · −${price} ₴\n` + r.ok }; }
-  if (k === "ID") return { e: "Це не гроші, а ID гравця (його показують лідеру для вступу у фракцію). Щоб передати гроші: «Гроші» → «Створити QR», і покажи цей QR отримувачу." };
-  if (k === "LEAD") { const f = FACS[+id]; if (!f || f === "Вільні") return { e: "Невідома фракція" };
-    if (S.used.includes(key)) return { e: "Цей код уже використано" };
-    S.used.push(key); S.faction = f; S.leader = f; log(`Тебе призначено лідером: ${f}`); findTone(); save(); draw(); tab("lead");
-    return { ok: `Ти — лідер фракції ${f}\nУ «Ще» з'явився розділ «Лідер фракції»` }; }
+  if (k === "ID" || k === "BILL") return { e: "Відскануй цей код у «Сканері», щоб заплатити" };
+  if (k === "LEAD") return { e: "Роль лідера видає організатор своїм кодом" };
   if (k === "JOIN") { const [fi, pid] = id.split("."), f = FACS[+fi];
     if (S.used.includes(key)) return { e: "Цей QR прийняття вже використано" };
     if (pid !== MY_ID) return { e: "Цей QR прийняття виданий іншому гравцю" };
@@ -1498,10 +1504,12 @@ function useCode(raw) {
 +${rw} ₴ на рахунок` + (rw > q.reward ? ` (бонус +${rw - q.reward} ₴)` : "") + (q.items.length ? `
 Забери в торговця: ${q.items.join(", ")}` : "") }; }
   if (S.used.includes(key)) return { e: k === "PAY" ? "Цей переказ уже зараховано" : `${name} №${id}: вже використано` };
-  if (k === "PAY") { const [from, , amt, to] = id.split("."); if (from === MY_ID) return { e: "Це твій власний переказ — покажи його іншому гравцю" }; if (to && to !== MY_ID) return { e: "Цей переказ виданий іншому гравцю" };
-    S.used.push(key); S.bal += +amt; hist(+amt, "Переказ від " + from); log(`Отримано переказ ${amt} ₴`); findTone(); save(); draw(); tab("money");
-    return { ok: `Переказ від ${from}
-+${amt} ₴ на рахунок` }; }
+  if (k === "PAY") { const [from, , amt, to, bill, ...nm] = id.split("."), who = (nm.join(".") || "гравець") + " (" + from + ")"; if (from === MY_ID) return { e: "Це твій власний переказ — покажи його отримувачу" }; if (to && to !== MY_ID) return { e: "Цей переказ виданий іншому гравцю" };
+    if (!(+amt > 0)) return { e: "Невідома сума" };
+    S.used.push(key); S.bal += +amt; const b = +bill && S.bill && S.bill.n === +bill ? S.bill : null; hist(+amt, (b && b.what ? b.what + " · " : "Від ") + who); ppl(from, nm.join("."));
+    if (+bill && S.trader) { const d = new Date().toDateString(); if (!S.till || S.till.d !== d) S.till = { d, sum: 0, n: 0 }; S.till.sum += +amt; S.till.n++; }
+    log(`Отримано ${amt} ₴ від ${who}`); findTone(); billPaid(+amt, who); payFx(+amt, who); save(); draw();
+    return { ok: `Отримано ${amt} ₴\nВід: ${who}` }; }
   if (S.dead) { S.used.push(key); S.dead = false; S.hp = 30; S.revive = 0; S.reviveStart = 0; S.st.reanim++; S.st.meds++; evt("hp", "Напарник підняв тебе (армійська аптечка)", 30);
     log("Напарник підняв тебе"); reviveTone(); save(); draw(); return { ok: `Армійська аптечка №${id}
 Напарник підняв тебе · здоров'я 30 %` }; }
@@ -1555,16 +1563,9 @@ function qrInto(el, text) { if (!window.qrcode) { el.textContent = text; return;
 const idCode = () => mk("ID", `${MY_ID}.${csName()}`); let idKey = "";
 
 // ---------- торговець ----------
-let lastPour = null;
-$("pourBtn").onclick = () => { unlock(); S.poured++; lastPour = mk("VODKA", "T1-" + String(S.poured).padStart(4, "0")); qrInto($("vq"), lastPour); $("drink").disabled = false; save(); draw(); };
-$("drink").onclick = () => { if (lastPour) { showRes(useCode(lastPour)); $("drink").disabled = true; tab("scan"); } };
-const amount = () => Math.floor(Number($("amt").value));
 const tmsg = (ok, err) => { $("tOk").textContent = ok || ""; $("tErr").textContent = err || ""; };
-$("pay").onclick = () => { const a = amount(); if (!(a > 0)) return tmsg("", "Вкажи суму");
-  if (S.bal < a) return tmsg("", `Недостатньо коштів. На датчику: ${S.bal} ₴`);
-  S.bal -= a; hist(-a, "Оплата торговцю"); tmsg(`Оплачено ${a} ₴ · квитанцію підписано датчиком`); tone(1200, .1); save(); draw(); };
-$("credit").onclick = () => { const a = amount(); if (!(a > 0)) return tmsg("", "Вкажи суму");
-  S.bal += a; hist(a, "Від торговця"); tmsg(`Нараховано ${a} ₴`); tone(1200, .1); save(); draw(); };
+$("pay").onclick = () => { const a = Math.floor(+$("kAmt").value); if (!(a > 0)) return tmsg("Вкажи суму"); if (S.bal < a) return tmsg(`У касі лише ${S.bal} ₴`); S.bal -= a; hist(-a, "Знято з каси"); tmsg(`Знято ${a} ₴`); save(); draw(); };
+$("credit").onclick = () => { const a = Math.floor(+$("kAmt").value); if (!(a > 0)) return tmsg("Вкажи суму"); S.bal += a; hist(a, "Поповнення каси"); tmsg(`Поповнено на ${a} ₴`); save(); draw(); };
 
 // ---------- датчик по Bluetooth ----------
 const SENS_SVC = "4d415253-0001-4000-8000-00805f9b34fb", SENS_CH = "4d415253-0002-4000-8000-00805f9b34fb", SENS_CFG = "4d415253-0003-4000-8000-00805f9b34fb";
@@ -1659,10 +1660,19 @@ async function orgKeyImport(txt) { let j; try { j = JSON.parse(txt.trim()); } ca
 }
 async function scanIn(raw) { raw = String(raw).trim();
   if (/^MARS\|CMD\|/.test(raw)) { const c = await cmdOpen(raw); showRes(c ? useCmd(c) : { e: c === false ? "ПІДРОБКА: підпис організатора не збігається" : "Не вдалося перевірити код (потрібен захищений адрес https)" }); return; }
-  { const q = raw.split("|"); if (q[0] === "MARS" && q[1] === "ID" && q.length === 4) { const id = q[2].split(".")[0]; if (id === MY_ID) return showRes({ e: "Це твій власний ID-QR. Його показують іншим гравцям." }); payTo = id; payToShow(); tab("money"); return; } }
+  const q = raw.split("|");
+  if (q[0] === "MARS" && q.length === 4) {
+    if (q[1] === "ID" || q[1] === "BILL") { const r = payRead(q); if (r.e || S.dead) { if (!S.dead) tab("scan"); return showRes(r.e ? r : { e: "Мертві не платять" }); } return payOpen(r); }
+    if (PRN.includes(q[1]) || q[3].length > 60) { const v = await prnOpen(q);
+      if (!v) return showRes({ e: v === null ? "Код без підпису організатора. Діють лише надруковані картки гри." : "ПІДРОБКА: підпис організатора не збігається" });
+      if (/(^|-)TEST/.test(q[2])) return showRes({ ic: q[1], ok: `Пробна картка: ${KINDS[q[1]]}\nКод читається, підпис справжній. На гру не впливає.` });
+      return showRes(useCode(mk(q[1], q[2]))); } }
   showRes(useCode(raw)); }
-let payTo = "";
-function payToShow() { const b = $("payToLn"); if (!b) return; b.hidden = !payTo; b.innerHTML = payTo ? `Переказ гравцю <b style="color:var(--or2);letter-spacing:2px">${payTo}</b> · <u id="payToX" style="cursor:pointer">скасувати</u>` : ""; if (payTo) $("payToX").onclick = () => { payTo = ""; payToShow(); }; }
+// друковані картки: MARS|вид|номер|підпис організатора (ECDSA). Перевіряється без інтернету, підробити без ключа не можна.
+const PRN = ["MED50", "MED75", "SCI", "ANTI", "VODKA", "ANABIO", "SUIT", "LEAD"];
+async function prnOpen(p) { if (p.length !== 4 || p[3].length < 60) return null;
+  try { const k = await crypto.subtle.importKey("jwk", ORG_PUB, ECP, false, ["verify"]); return await crypto.subtle.verify(ECS, k, B64.d(p[3]), new TextEncoder().encode(p.slice(0, 3).join("|"))); } catch { return false; } }
+async function prnSign(kind, id) { const k = await crypto.subtle.importKey("jwk", orgKeyJwk(), ECP, false, ["sign"]), b = `MARS|${kind}|${id}`; return b + "|" + B64.e(new Uint8Array(await crypto.subtle.sign(ECS, k, new TextEncoder().encode(b)))); }
 
 // ---------- стан гри ----------
 const GST = { wait: "Очікування старту", run: "Гра йде", pause: "Пауза", end: "Гру завершено" }, GCMD = { run: "Старт / продовження", pause: "Пауза", end: "Стоп" };
@@ -1732,8 +1742,8 @@ $("gPub").onclick = async () => { gSaveCfg(); const m = $("gPubMsg"), key = S.sy
   } catch { m.textContent = "Не вдалося зв'язатися зі скриптом Google."; } };
 
 function drawGame() {
-  const org = isOrg(); $("navGame").hidden = !org;
-  const tr = $("trRow"), okTr = S.trader || org; tr.disabled = !okTr; tr.classList.toggle("lock", !okTr); $("trSs").textContent = okTr ? "Виплати, продаж, ремонт" : "Недоступно: лише для торговців";
+  const org = isOrg(); $("navGame").hidden = !org; { const nt = !!S.trader && !org; $("navTrade").hidden = !nt; $("trBack").hidden = nt; if (nt) delete PARENT.trade; else PARENT.trade = "more"; }
+  const tr = $("trRow"), okTr = S.trader || org; tr.disabled = !okTr; tr.classList.toggle("lock", !okTr); $("trSs").textContent = okTr ? "Оплата, виплати, ремонт, завдання" : "Недоступно: лише для торговців";
   $("gbar").hidden = true;
   const sv = $("svcSt"); if (sv) sv.textContent = org ? "Ти увійшов як організатор. З'явилась вкладка «Гра»." : "Не виконано вхід. Потрібен лише організаторам.";
   if (cur !== "game" || !org) return;
@@ -1878,14 +1888,63 @@ async function packDownload() {
   b.disabled = b2.disabled = false; }
 $("packBtn").onclick = $("regPackBtn").onclick = packDownload;
 packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Не завантажено", packLoaded));
-// ---------- переказ ----------
-$("payMk").onclick = () => { const a = Math.floor(+$("payAmt").value); $("payErr").textContent = "";
-  if (S.dead) return $("payErr").textContent = "Мертві не переказують";
-  if (!(a > 0)) return $("payErr").textContent = "Вкажи суму"; if (S.bal < a) return $("payErr").textContent = `На рахунку лише ${S.bal} ₴`;
-  const to = payTo; S.payN++; S.bal -= a; S.st.given += a; hist(-a, "Переказ гравцю " + (to || "(QR)")); const code = mk("PAY", `${MY_ID}.${S.payN}.${a}` + (to ? "." + to : ""));
-  qrInto($("payQr"), code); $("payTx").textContent = `${a} ₴ · переказ №${S.payN}` + (to ? ` · для ${to}` : ""); $("payBox").hidden = false; tone(1200, .1); payTo = ""; payToShow(); save(); draw();
-  $("paySt").textContent = S.sim ? "Симулятор: через інтернет нічого не надіслано." : to ? "Надсилаю через інтернет…" : "";
-  if (to && !S.sim) cmdSend(to, code).then(m => { $("paySt").textContent = /^Надіслано/.test(m) ? "Надіслано через інтернет ✓ Гроші з'являться в отримувача за кілька хвилин. Без інтернету: нехай відскануює цей QR у «Сканері»." : "Інтернету немає або збій. Нехай отримувач відскануює цей QR у «Сканері»."; }); };
+// ---------- перекази й рахунки ----------
+// Рахунок: MARS|BILL|хто.сума.номер.ім'я.за що. Оплата: MARS|PAY|платник.номер.сума.кому.рахунок.ім'я.
+// Платник списує гроші в себе; отримувач зараховує їх з інтернету або сканує QR квитанції.
+const pTx = (t, n) => String(t || "").replace(/[|.\n]/g, " ").trim().replace(new RegExp("^(.{" + (n - 1) + "}).{2,}$"), "$1…");
+const myRole = () => (S.trader ? "торговець " : S.leader ? "лідер " : "") + (S.prof.cs || MY_ID);
+function ppl(id, cs) { if (!id || id === MY_ID) return; S.ppl = [{ id, cs: cs || (S.ppl || []).find(x => x.id === id)?.cs || "" }, ...(S.ppl || []).filter(x => x.id !== id)].slice(0, 6); }
+function payRead(p) { if (sig(p[1] + p[2]) !== p[3]) return { e: "ПІДРОБКА: підпис не збігається" }; const a = p[2].split(".");
+  if (p[1] === "ID") return a[0] === MY_ID ? { e: "Це твій власний QR. Його сканує той, хто платить." } : { to: a[0], name: a.slice(1).join("."), amt: 0, bill: 0, what: "" };
+  const r = { to: a[0], amt: Math.floor(+a[1]), bill: +a[2], name: a[3] || "", what: a.slice(4).join(" ") };
+  if (r.to === MY_ID) return { e: "Це твій власний рахунок. Його сканує той, хто платить." }; if (!(r.amt > 0) || !r.bill) return { e: "Рахунок пошкоджено" };
+  if (S.used.includes(`BILL:${r.to}.${r.bill}`)) return { e: "Цей рахунок ти вже сплатив. Квитанція: «Рахунок» → «Останні платежі»." }; return r; }
+const payErr = a => S.dead ? "Мертві не платять" : !(a > 0) ? "Вкажи суму" : S.bal < a ? `Не вистачає грошей: на рахунку ${S.bal} ₴` : "";
+function payMake(r, a) { S.payN++; S.bal -= a; if (r.bill) S.used.push(`BILL:${r.to}.${r.bill}`); else S.st.given += a;
+  const o = { n: S.payN, code: mk("PAY", `${MY_ID}.${S.payN}.${a}.${r.to}.${r.bill || 0}.${pTx(S.prof.cs, 20)}`), to: r.to, name: r.name, amt: a, what: r.what, t: hhmm(), sent: 0 };
+  hist(-a, (r.what ? r.what + " · " : "Кому: ") + (r.name ? r.name + " (" + r.to + ")" : r.to)); S.outs = [o, ...(S.outs || [])].slice(0, 20); ppl(r.to, r.name); return o; }
+let payReq = null, payShown = 0;
+function payOpen(r) { if (S.dead) return showRes({ e: "Мертві не платять" }); payReq = r; $("paT").textContent = r.bill ? "Рахунок на оплату" : "Переказ"; $("paWho").textContent = r.name ? r.name + " · " + r.to : "Гравець " + r.to; $("paWhat").textContent = r.what || "";
+  $("paFix").hidden = !r.amt; $("paFix").textContent = r.amt + " ₴"; $("paEd").hidden = !!r.amt; $("payAmt").value = r.amt || ""; $("payErr").textContent = ""; payCalc(); $("payAsk").hidden = false; if (!r.amt) setTimeout(() => $("payAmt").focus(), 60); }
+function payCalc() { const a = Math.floor(+$("payAmt").value) || 0; $("payMk").textContent = a > 0 ? `Заплатити ${a} ₴` : "Заплатити"; $("paLeft").textContent = `На рахунку ${S.bal} ₴` + (a > 0 && a <= S.bal ? `, залишиться ${S.bal - a} ₴` : ""); $("payErr").textContent = a > S.bal ? payErr(a) : ""; }
+$("payAmt").oninput = payCalc;
+$("paQ").innerHTML = [100, 300, 500, 1000].map(x => `<button class="btn" type="button" data-q="${x}">+${x}</button>`).join("");
+$("paQ").onclick = e => { const b = e.target.closest("[data-q]"); if (b) { $("payAmt").value = (Math.floor(+$("payAmt").value) || 0) + +b.dataset.q; payCalc(); } };
+$("paNo").onclick = () => { $("payAsk").hidden = true; payReq = null; };
+$("payMk").onclick = () => { const a = Math.floor(+$("payAmt").value), e = payErr(a); if (e || !payReq) return $("payErr").textContent = e; const o = payMake(payReq, a); payReq = null; $("payAsk").hidden = true; tone(1200, .1); payShow(o); save(); draw(); outsFlush(); };
+function payShow(o) { payShown = o.n; $("pdAmt").textContent = o.amt + " ₴"; $("pdWho").textContent = (o.name ? o.name + " · " : "") + o.to + (o.what ? " · " + o.what : "") + " · " + o.t; qrInto($("payQr"), o.code); payStat(); $("payDone").hidden = false; }
+function payStat() { const o = (S.outs || []).find(x => x.n === payShown); if (o) $("paySt").textContent = o.sent ? "Надіслано через інтернет ✓ Отримувач побачить гроші сам. Якщо в нього немає зв'язку, хай відсканує цей QR." : "Покажи цей QR отримувачу: він сканує його, і гроші зараховано. З'явиться інтернет, КПК надішле їх сам."; }
+$("pdOk").onclick = () => { $("payDone").hidden = true; tab("money"); };
+// неотримані платежі КПК досилає сам, щойно є інтернет
+let outBusy = false;
+async function outsFlush() { if (outBusy || S.sim || !navigator.onLine) return; outBusy = true;
+  try { for (const o of (S.outs || []).filter(x => !x.sent)) { if (!/^Надіслано/.test(await cmdSend(o.to, o.code))) break; const q = (S.outs || []).find(x => x.code === o.code); if (q) q.sent = 1; save(); payStat(); if (cur === "money") drawMoney(); } } catch {} outBusy = false; }
+addEventListener("online", () => outsFlush()); setInterval(outsFlush, 45000);
+function payFx(a, who) { if (simQuiet) return; $("useImg").src = COIN_IMG; $("useTx").textContent = "+" + a + " ₴"; $("useSub").textContent = who; $("useFx").hidden = false; clearTimeout(fxT); fxT = setTimeout(() => $("useFx").hidden = true, 1800); }
+// --- рахунок, який показує отримувач ---
+function billOpen(amt, what) { S.payN++; S.bill = { n: S.payN, amt, what: pTx(what, 34), paid: 0 }; save(); billDraw(); $("bill").hidden = false; }
+function billDraw() { const b = S.bill; if (!b) return; const pd = b.paid > 0;
+  $("blT").textContent = pd ? "✓ Оплачено" : b.amt ? "До сплати" : "Мій QR для оплати"; $("blT").className = pd ? "okm" : "sk2"; $("blAmt").textContent = pd ? b.paid + " ₴" : b.amt ? b.amt + " ₴" : ""; $("blWhat").textContent = pd ? "Від: " + b.by : b.what || myRole() + " · " + MY_ID;
+  $("blQr").hidden = pd; $("blEd").hidden = pd || !!b.amt; $("blScan").hidden = pd; $("blNo").textContent = pd ? "Готово" : "Закрити"; $("blNo").classList.toggle("am", pd);
+  if (!pd) qrInto($("blQr"), b.amt ? mk("BILL", `${MY_ID}.${b.amt}.${b.n}.${pTx(myRole(), 24)}.${b.what}`) : idCode());
+  $("blNote").textContent = pd ? "Гроші зараховано на твій рахунок." : "Платник сканує цей QR і тисне «Заплатити». З інтернетом оплата прийде сама. Без інтернету натисни «Сканувати підтвердження» й наведи на QR на його екрані."; }
+function billPaid(a, who) { if (simQuiet || !S.bill || $("bill").hidden) return; S.bill.paid = a; S.bill.by = who; billDraw(); if (cur === "trade") { cart = []; drawGoods(); } }
+$("blNo").onclick = () => { $("bill").hidden = true; }; $("blIn").onkeydown = e => { if (e.key === "Enter") $("blSet").click(); };
+$("blSet").onclick = () => { const a = Math.floor(+$("blIn").value); if (a > 0) { S.bill.amt = a; $("blIn").value = ""; save(); billDraw(); } };
+$("blScan").onclick = () => scanLive(d => { const r = /^MARS\|PAY\|/.test(d) ? useCode(d) : { e: "Це не підтвердження оплати. Платник має показати QR з екрана «Сплачено»." }; if (r.e) { $("blNote").textContent = r.e; tone(220, .2); } });
+// поки рахунок відкрито, КПК щокілька секунд питає, чи прийшла оплата
+let polBusy = false;
+setInterval(async () => { if (polBusy || S.sim || $("bill").hidden || !S.bill || S.bill.paid || !navigator.onLine) return; polBusy = true;
+  try { const key = S.sync.key || GAME_KEY, g = gameName(), r = await (await fetch(`${S.sync.url}?top=1&game=${encodeURIComponent(g)}&id=${MY_ID}`)).json(); if (r.ok && r.cmds && r.cmds.length) await cmdPull(r.cmds, key, g); } catch {} polBusy = false; }, 8000);
+// --- екран «Рахунок» ---
+$("mPay").onclick = () => scanLive(d => { if (!/^MARS\|(ID|BILL)\|/.test(d)) tab("scan"); scanIn(d); }); $("mGet").onclick = () => billOpen(0, "");
+$("mIdGo").onclick = () => { const id = $("mId").value.trim().toUpperCase(); $("mIdErr").textContent = ""; if (!/^[A-Z2-9]{4,5}$/.test(id)) return $("mIdErr").textContent = "ID має 5 латинських літер і цифр"; if (id === MY_ID) return $("mIdErr").textContent = "Це твій власний ID"; $("mId").value = ""; payOpen({ to: id, name: (S.ppl || []).find(x => x.id === id)?.cs || "", amt: 0, bill: 0, what: "" }); };
+$("mPpl").onclick = e => { const b = e.target.closest("[data-pp]"), p = b && (S.ppl || []).find(x => x.id === b.dataset.pp); if (p) payOpen({ to: p.id, name: p.cs, amt: 0, bill: 0, what: "" }); };
+$("mOut").onclick = e => { const b = e.target.closest("[data-ot]"), o = b && (S.outs || []).find(x => x.n === +b.dataset.ot); if (o) payShow(o); };
+let mKey = "";
+function drawMoney() { const k = JSON.stringify([S.ppl, (S.outs || []).slice(0, 5).map(o => [o.n, o.sent])]); if (k === mKey) return; mKey = k;
+  $("mPpl").innerHTML = (S.ppl || []).length ? `<div class="grp">Заплатити ще раз</div><div class="ppl">${S.ppl.map(p => `<button class="btn" type="button" data-pp="${esc(p.id)}">${esc(p.cs || p.id)}</button>`).join("")}</div>` : "";
+  $("mOut").innerHTML = (S.outs || []).length ? `<div class="grp">Останні платежі</div>` + S.outs.slice(0, 5).map(o => `<div class="tx" style="align-items:center"><span>${o.t} · ${o.amt} ₴ · ${esc(o.name || o.to)}<br><small style="color:${o.sent ? "var(--ok)" : "var(--or2)"}">${o.sent ? "надіслано через інтернет ✓" : "покажи QR отримувачу або дочекайся інтернету"}</small></span><button class="btn" type="button" data-ot="${o.n}" style="min-height:40px;padding:4px 12px">QR</button></div>`).join("") : ""; }
 // ---------- підсумок ----------
 const hm = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec % 3600 / 60)).padStart(2, "0")}`;
 const sumData = () => ({ who: csName(), fac: S.faction, alive: S.st.aliveTotal, deaths: S.deaths, reanim: S.st.reanim, earned: S.st.earned, ach: Object.keys(S.ach).length, quests: Object.values(S.quests).filter(q => q.done).length, notes: Object.keys(S.notes).length });
@@ -1900,7 +1959,9 @@ let pending = null, lastTrader = null;
 function traderScan(raw) { lastTrader = null;
   const p = String(raw || "").trim().split("|"), hc = $("handCard"); hc.hidden = false; $("rwBox").hidden = true; pending = null;
   const fail = m => { hc.style.borderLeftColor = "var(--red)"; hc.innerHTML = `<span style="color:#ff8a76">${m}</span>`; };
-  if (p[0] !== "MARS" || !["HAND", "REPR"].includes(p[1]) || p.length !== 4) return fail("Це не QR здачі завдання чи ремонту");
+  if (p[0] === "MARS" && p.length === 4 && p[1] === "PAY") { const r = useCode(raw); if (r.e) return fail(r.e); hc.style.borderLeftColor = "var(--ok)"; hc.innerHTML = `<b style="font:500 18px Oswald,sans-serif;color:var(--ok)">✓ ${esc(r.ok).replace("\n", "<br>")}</b>`; cart = []; drawGoods(); return; }
+  if (p[0] === "MARS" && p.length === 4 && p[1] === "ID") { const r = payRead(p); if (r.e) return fail(r.e); hc.hidden = true; return payOpen(r); }
+  if (p[0] !== "MARS" || !["HAND", "REPR"].includes(p[1]) || p.length !== 4) return fail("Цей QR не для торговця. Підходять: підтвердження оплати, здача завдання, костюм на ремонт, ID гравця.");
   if (sig(p[1] + p[2]) !== p[3]) return fail("ПІДРОБКА: підпис не збігається");
   if (p[1] === "REPR") { const [pid, t, dur, disc, ...nm] = p[2].split("."), d = SUITS[t], me = $("trId").value; if (!d) return fail("Невідомий костюм");
     if (+dur >= 100) return fail(`${d.n}: міцність 100 % — ремонт не потрібен`);
@@ -2107,14 +2168,24 @@ function drawSheet() { const sh = $("msheet"); if (!mSel) { sh.hidden = true; re
 document.addEventListener("click", e => { if (e.target.id !== "anaBtn" || !emiPhase() || !S.anabioN || S.dead) return;
   S.anabioN--; S.anabio = S.emiStart; log("Вколото анабіотик"); findTone(); save(); draw(); });
 
-// ---------- торговець: каталог ----------
-let saleGood = null;
-function drawGoods() { const t = $("trId").value; $("goods").innerHTML = GOODS[t].map((g, i) => `<button data-g="${i}" class="${GOODS[t].length % 2 && i === GOODS[t].length - 1 ? "wide" : ""}"><b>${g.n}</b><span>${g.p} ₴</span></button>`).join(""); }
-function newSale() { const t = $("trId").value, g = GOODS[t][saleGood]; S.payN++;
-  lastTrader = mk("SALE", `${t}.${saleGood}.${S.payN}.${g.p}`); $("saleN").textContent = g.n; $("saleP").textContent = g.p + " ₴"; qrInto($("saleQr"), lastTrader); $("sale").hidden = false; tone(1200, .08); save(); }
-$("goods").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; unlock(); saleGood = +b.dataset.g; newSale(); };
-$("saleNew").onclick = newSale; $("saleDone").onclick = () => { $("sale").hidden = true; };
-$("trId").addEventListener("change", drawGoods); drawGoods();
+// ---------- торговець: прайс і рахунок ----------
+let cart = [];   // { n: назва, p: ціна, q: кількість }
+const priceOf = () => (S.price && S.price[$("trId").value]) || GOODS[$("trId").value].map(g => ({ n: g.n, p: g.p }));
+const cartSum = () => cart.reduce((a, c) => a + c.p * c.q, 0), cartTx = () => cart.map(c => c.n + (c.q > 1 ? " ×" + c.q : "")).join(", ");
+function drawGoods() { const L = priceOf(); $("goods").innerHTML = L.map((g, i) => { const c = cart.find(x => x.n === g.n && x.p === g.p); return `<button type="button" data-g="${i}" class="${L.length % 2 && i === L.length - 1 ? "wide" : ""} ${c ? "on" : ""}"><b>${esc(g.n)}</b><span>${g.p} ₴</span>${c ? `<i>×${c.q}</i>` : ""}</button>`; }).join("");
+  const t = cartSum(); $("tTot").textContent = t + " ₴"; $("tItems").textContent = cart.length ? cartTx() : "Натискай товари й послуги або введи суму нижче"; $("tBill").textContent = t ? `Взяти оплату ${t} ₴` : "Взяти оплату"; $("tBill").disabled = !t; $("tClr").hidden = !t; }
+function cartAdd(n, p) { const c = cart.find(x => x.n === n && x.p === p); if (c) c.q++; else cart.push({ n, p, q: 1 }); tone(1200, .05); $("tErr").textContent = ""; drawGoods(); }
+$("goods").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; unlock(); const g = priceOf()[+b.dataset.g]; cartAdd(g.n, g.p); };
+$("tAdd").onclick = () => { const a = Math.floor(+$("amt").value); if (!(a > 0)) return $("tErr").textContent = "Вкажи суму"; $("amt").value = ""; cartAdd("Послуга", a); };
+$("tClr").onclick = () => { cart = []; drawGoods(); };
+$("tBill").onclick = () => { const t = cartSum(); if (t) billOpen(t, cartTx()); };
+function drawPrice() { $("tPrice").innerHTML = priceOf().map((g, i) => `<div class="prr"><input class="f" maxlength="30" data-pn="${i}" value="${esc(g.n)}" placeholder="Товар чи послуга"><input class="f" type="number" inputmode="numeric" min="1" data-pp2="${i}" value="${g.p || ""}" placeholder="₴"><button class="btn" type="button" data-px="${i}" aria-label="Прибрати">×</button></div>`).join(""); }
+function priceSet(f) { const t = $("trId").value, L = priceOf().map(g => ({ ...g })); f(L); S.price = { ...(S.price || {}), [t]: L }; cart = []; save(); drawGoods(); }
+$("tPrice").onchange = e => { const d = e.target.dataset, v = e.target.value; if (d.pn !== undefined) priceSet(L => { L[+d.pn].n = pTx(v, 30) || "Послуга"; }); if (d.pp2 !== undefined) priceSet(L => { L[+d.pp2].p = Math.max(1, Math.floor(+v) || 1); }); };
+$("tPrice").onclick = e => { const b = e.target.closest("[data-px]"); if (b) { priceSet(L => L.splice(+b.dataset.px, 1)); drawPrice(); } };
+$("tPrAdd").onclick = () => { priceSet(L => L.push({ n: "Нова послуга", p: 100 })); drawPrice(); }; $("tPrDef").onclick = () => { if (S.price) delete S.price[$("trId").value]; cart = []; save(); drawPrice(); drawGoods(); };
+if (S.trAt) $("trId").value = S.trAt; $("trId").addEventListener("change", () => { S.trAt = $("trId").value; cart = []; save(); drawPrice(); drawGoods(); }); drawPrice(); drawGoods();
+function drawKasa() { const d = new Date().toDateString(), t = S.till && S.till.d === d ? S.till : { sum: 0, n: 0 }; $("tKasa").innerHTML = `<span>На рахунку</span><b>${S.bal} ₴</b><span>Сьогодні прийнято</span><b>${t.sum} ₴ · оплат: ${t.n}</b>`; }
 
 // ---------- синхронізація з Google-таблицею ----------
 async function hmac16(key, msg) { const enc = new TextEncoder();
@@ -2237,7 +2308,6 @@ function drawOrg() { $("orgRow").hidden = $("syncRow").hidden = true; $("evRow")
   $("orgN").textContent = ids.length;
   $("orgList").innerHTML = ids.sort((a, b) => S.orgPlayers[b].ach.length - S.orgPlayers[a].ach.length).map(id => { const r = S.orgPlayers[id];
     return `<div class="item ok"><span class="ic"><b>${r.ach.length}</b></span><span><div class="tt">${esc(r.cs)}</div><div class="ss">${esc(r.fac)} · смертей ${r.deaths} · ${r.earned} ₴ · о ${r.at}</div></span></div>`; }).join("") || `<div class="note">Ще нікого не зібрано.</div>`; }
-const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ---------- лідер фракції ----------
 let joinPending = null;
@@ -2273,8 +2343,8 @@ const SIM_SNAP = "kpk-sim-snap", SIM_KEEP = ["cfg", "pubV", "theme", "night", "s
 let simB = null, simN = 0;   // simB — уявний маяк { k, t: тип, l: рівень, r: дБм }
 const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const simId = () => "SIM" + Date.now().toString(36) + (++simN);
-function simClean() { simB = null; sensSeen = 0; sensLast = ""; sensNear = 0; toastQ.length = 0; for (const k in evAcc) delete evAcc[k]; jSel = nSel = null; jOpen = nOpen = false; jKey = nKey = ""; lastTrader = null; payTo = ""; payToShow();
-  ["payBox", "handCard", "rwBox", "suitBox", "joinCard", "joinBox", "sale", "simRes", "res"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("paySt").textContent = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
+function simClean() { simB = null; sensSeen = 0; sensLast = ""; sensNear = 0; toastQ.length = 0; for (const k in evAcc) delete evAcc[k]; jSel = nSel = null; jOpen = nOpen = false; jKey = nKey = ""; lastTrader = null; payReq = null; cart = []; drawGoods();
+  ["handCard", "rwBox", "suitBox", "joinCard", "joinBox", "payAsk", "payDone", "bill", "simRes", "res"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
 function simFresh() { const f = S.faction, g = S.game, t = S.t, d = S.emiDone; S = Object.assign(fresh(), simKeep(), { sim: true, faction: f, game: g, t, emiDone: d || {}, bal: 3000 }); simClean(); log("Симулятор: новий тестовий гравець"); save(); draw(); }
 function simStart() { if (S.sim || !isOrg()) return; flushAcc();
   try { localStorage.setItem(SIM_SNAP, JSON.stringify(S)); } catch { return alert("Не вистачає пам'яті браузера, щоб зберегти твій стан. Симулятор не увімкнено."); }
@@ -2307,7 +2377,8 @@ const SIM_CO = [
  ["Завдання фракції", [["Взяти", () => mk("QST", simStory())],
    ["Наступний етап", () => { const q = simStory(), st = S.quests[q]; return mk("QSTEP", `${q}.${st ? st.step : 0}`); }],
    ["Нагорода від торговця", () => { const q = simStory(); return mk("QRWD", `${QUESTS[q].to}.${MY_ID}.${q}`); }]]],
- ["Гроші, товари, записи", [["Переказ мені 300 ₴", () => mk("PAY", `TEST.${simId()}.300.${MY_ID}`)], ["Купити аптечку", () => { const g = GOODS.T1[0]; return mk("SALE", `T1.0.${simId()}.${g.p}`); }],
+ ["Гроші, товари, записи", [["Переказ мені 300 ₴", () => mk("PAY", `TEST.${simId()}.300.${MY_ID}.0.Тестовий гравець`)], ["Рахунок від торговця", () => { payOpen(payRead(mk("BILL", `TEST.600.${Date.now()}.торговець Тест.Звичайна аптечка ×2`).split("|"))); }],
+   ["Оплатили мій рахунок", () => { if (!S.bill || !S.bill.amt) return { e: "Спершу створи рахунок: «Торговець» → «Взяти оплату»" }; const c = mk("PAY", `TEST.${simId()}.${S.bill.amt}.${MY_ID}.${S.bill.n}.Тестовий гравець`); if (!S.bill.paid) $("bill").hidden = false; return c; }],
    ["Ремонт костюма", () => S.suit ? mk("RPR", `T1.${MY_ID}.${S.suit.k}.${repairCost(S.suit.k, Math.floor(S.suit.dur), P().repDisc)}.${simId()}`) : { e: "Немає костюма" }],
    ["Новий запис", () => { const id = Object.keys(NOTES).find(x => !S.notes[x]); return id ? mk("NOTE", id) : { e: "Усі записи вже знайдено" }; }]]],
  ["Екрани інших ролей", [["Торговцю показали завдання", () => { const q = simStory(), st = S.quests[q]; if (!st || st.done || st.step !== QUESTS[q].steps.length - 1) return { e: "Спершу візьми завдання й дійди до останнього етапу" }; $("trId").value = QUESTS[q].to; $("trId").dispatchEvent(new Event("change")); tab("trade"); traderScan(mk("HAND", `${MY_ID}.${q}.${csName()}`)); }],
@@ -2375,7 +2446,10 @@ async function simRun() { const bak = JSON.stringify(S), b0 = simB, l0 = sensLas
     await T("Реанімація армійською аптечкою за 1:30", () => { S.hp = 0; die("Убитий у бою"); run(30); no(mk("MED50", simId()), "Підняла звичайна аптечка"); ok(mk("MED75", simId())); yes(!S.dead, "Не підняло"); eq("Здоров'я", S.hp, 30); S.hp = 0; die("Убитий у бою"); run(91); no(mk("MED75", simId()), "Підняло після 1:30"); });
     await T("Відродження на своїй базі за 15 хв", () => { S.hp = 0; die("Убитий у бою"); run(95); S.place = "base:Бандити"; run(60); yes(!S.reviveStart, "Відлік почався на чужій базі"); S.place = "base:Вільні"; run(1); S.place = "clear"; run(890); yes(S.dead, "Ожив зарано"); run(15); yes(!S.dead && S.hp === 100 && S.rad === 0, "Не відродився"); });
     await T("Костюм захищає, зношується, псується від смерті", () => { ok(mk("SUIT", "EXO-" + simId())); S.place = "anomWeak"; run(60); eq("Здоров'я", S.hp, 94); yes(S.suit.dur < 100, "Немає зносу"); S.suit.dur = 100; S.place = "clear"; S.hp = 0; die("Убитий у бою"); eq("Міцність", S.suit.dur, 65); });
-    await T("Покупка й ремонт списують гроші", () => { S.bal = 5000; ok(mk("SALE", `T1.0.${simId()}.300`)); eq("Після покупки", S.bal, 4700, 0); S.suit = { k: "JACK", dur: 50 }; const c = repairCost("JACK", 50); ok(mk("RPR", `T1.${MY_ID}.JACK.${c}.${simId()}`)); eq("Після ремонту", S.bal, 4700 - c, 0); eq("Міцність", S.suit.dur, 100); S.bal = 10; no(mk("SALE", `T1.0.${simId()}.300`), "Куплено без грошей"); });
+    await T("Рахунок торговця: оплата, повтор, нестача грошей", () => { S.bal = 1000; const c = mk("BILL", "TEST.600.77.торговець Тест.Аптечка ×2").split("|"), r = payRead(c); if (r.e) throw r.e; yes(!payErr(r.amt), payErr(r.amt)); const o = payMake(r, r.amt); eq("Після оплати", S.bal, 400, 0); yes(payRead(c).e, "Той самий рахунок можна сплатити двічі"); yes(payErr(600), "Дозволено платити без грошей"); yes(useCode(o.code).e, "Платник зарахував власну оплату");
+      S.trader = true; S.bill = { n: 5, amt: 600, what: "Аптечка", paid: 0 }; const pc = mk("PAY", `TEST.9.600.${MY_ID}.5.Тест`); ok(pc); eq("Каса торговця", S.bal, 1000, 0); eq("Прийнято сьогодні", S.till.sum, 600, 0); no(pc, "Оплату зараховано двічі"); });
+    await T("Друковані картки: підпис організатора", async () => { const c = (await prnSign("MED50", "T1-0001")).split("|"); yes(await prnOpen(c) === true, "Справжня картка не пройшла"); const f = c.slice(); f[2] = "T1-0002"; yes(await prnOpen(f) === false, "Прийнято підробку"); yes(await prnOpen(mk("MED50", "T1-0001").split("|")) === null, "Прийнято код без підпису"); });
+    await T("Ремонт костюма", () => { S.bal = 5000; S.suit = { k: "JACK", dur: 50 }; const c = repairCost("JACK", 50); ok(mk("RPR", `T1.${MY_ID}.JACK.${c}.${simId()}`)); eq("Після ремонту", S.bal, 5000 - c, 0); eq("Міцність", S.suit.dur, 100); });
     await T("Переказ: свій зараховано, чужий відхилено", () => { ok(mk("PAY", `TEST.${simId()}.300.${MY_ID}`)); eq("Баланс", S.bal, 300, 0); no(mk("PAY", `TEST.${simId()}.300.ZZZZZ`), "Прийнято чужий переказ"); });
     await T("Завдання: етапи й нагорода", () => { const q = STORY["Вільні"], Q = QUESTS[q]; ok(mk("QST", q)); no(mk("QRWD", `${Q.to}.${MY_ID}.${q}`), "Нагорода до завершення"); for (let i = 0; i < Q.steps.length - 1; i++) ok(mk("QSTEP", `${q}.${i}`)); ok(mk("QRWD", `${Q.to}.${MY_ID}.${q}`)); eq("Нагорода", S.bal, Q.reward, 0); yes(S.quests[q].done, "Не завершено"); });
     await T("Записи потрапляють в Архів", () => { const id = Object.keys(NOTES)[0]; ok(mk("NOTE", id)); yes(S.notes[id], "Запису немає"); });
@@ -2428,7 +2502,7 @@ function drawAch() {
 function draw() {
   if (simQuiet) return;
   drawSync(); drawOrg(); drawRate();
-  if (idKey !== csName()) { idKey = csName(); qrInto($("idQr"), idCode()); qrInto($("pfIdQr"), idCode()); }
+  if (idKey !== csName()) { idKey = csName(); qrInto($("pfIdQr"), idCode()); }
   $("mBal").textContent = S.bal + " ₴ на рахунку"; $("mAch").textContent = `${Object.keys(S.ach).length} з ${achTotal()} · бонуси діють до кінця гри`;
   $("mJrn").textContent = Object.keys(S.quests).filter(id => id === STORY[S.faction]).length ? "Сюжетне завдання фракції" : "Сюжетне завдання ще не отримано"; $("mProf").textContent = (S.prof.cs || "Заповни профіль") + (S.prof.spec ? " · " + S.prof.spec : "");
   $("leadRow").hidden = !S.leader; if (S.leader) { $("mLead").textContent = "Прийом у фракцію " + S.leader; $("leadSub").textContent = S.leader + " · прийом новачків"; }
@@ -2481,8 +2555,8 @@ function draw() {
     $("where").textContent = ph === "down" ? "Лежи на місці й чекай напарника. Якщо він не встигне — іди на базу." : ph === "walk" ? `Іди до своєї бази: ${reviveWhere()}. У гру не втручайся.` : ph === "cnt" ? "Відлік іде. Можна ходити по базі, але виходити з неї заборонено, доки КПК не оживе." : "";
     $("revHint").textContent = ph === "walk" ? `Біля маяка почнеться відлік ${mmss(rv)}.` : ph === "zomb" ? `Біля маяка бази почнеться відлік ${mmss(rv)}. Датчик гарчить — інші знають, що ти зомбі.` : ph === "down" ? `Далі: маяк своєї бази → відлік ${mmss(rv)}.` : ""; }
   $("rev").style.width = Math.min(100, S.revive / P().revive * 100) + "%";
-  $("bal").textContent = S.bal + " ₴"; $("poured").textContent = S.poured;
-  $("hist").innerHTML = S.hist.map(h => `<div class="tx"><span>${h.t} · ${h.what}</span><b class="${h.amt > 0 ? "plus" : "minus"}">${h.amt > 0 ? "+" : ""}${h.amt} ₴</b></div>`).join("") || `<div class="note">Операцій ще немає. Спробуй вкладку «Торговець».</div>`;
+  $("bal").textContent = S.bal + " ₴"; drawMoney(); drawKasa();
+  $("hist").innerHTML = S.hist.map(h => `<div class="tx"><span>${h.t} · ${h.what}</span><b class="${h.amt > 0 ? "plus" : "minus"}">${h.amt > 0 ? "+" : ""}${h.amt} ₴</b></div>`).join("") || `<div class="note">Операцій ще немає.</div>`;
   simDraw();
 }
 if (S.sim && !isOrg()) simStop(); else draw();

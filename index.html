@@ -1103,7 +1103,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.42"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.43"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1684,12 +1684,17 @@ async function scanIn(raw) { raw = String(raw).trim();
     if (PRN.includes(q[1]) || q[3].length > 60) { const v = await prnOpen(q);
       if (!v) return showRes({ e: v === null ? "Код без підпису організатора. Діють лише надруковані картки гри." : "ПІДРОБКА: підпис організатора не збігається" });
       if (/(^|-)TEST/.test(q[2])) return showRes({ ic: q[1], ok: `Пробна картка: ${KINDS[q[1]]}\nКод читається, підпис справжній. На гру не впливає.` });
-      return showRes(useCode(mk(q[1], q[2]))); } }
+      return showRes(prnUse(q[1], q[2])); } }
   showRes(useCode(raw)); }
 // друковані картки: MARS|вид|номер|підпис організатора (ECDSA). Перевіряється без інтернету, підробити без ключа не можна.
 const PRN = ["MED50", "MED75", "SCI", "ANTI", "VODKA", "ANABIO", "SUIT", "LEAD"];
 async function prnOpen(p) { if (p.length !== 4 || p[3].length < 60) return null;
   try { const k = await crypto.subtle.importKey("jwk", ORG_PUB, ECP, false, ["verify"]); return await crypto.subtle.verify(ECS, k, B64.d(p[3]), new TextEncoder().encode(p.slice(0, 3).join("|"))); } catch { return false; } }
+// постійна картка торговця (номер T1-PERM): діє в усіх гравців скільки завгодно разів; пауза 10 с лише від випадкового подвійного сканування
+const permAt = {};
+function prnUse(kind, id) { if (!/-PERM$/.test(id)) return useCode(mk(kind, id)); const k = kind + id, w = 10000 - (Date.now() - (permAt[k] || -1e9));
+  if (w > 0) return { e: `Щойно використано. Ще раз можна за ${Math.ceil(w / 1000)} с` };
+  const r = useCode(mk(kind, id + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))); if (!r.e) permAt[k] = Date.now(); return r; }
 async function prnSign(kind, id) { const k = await crypto.subtle.importKey("jwk", orgKeyJwk(), ECP, false, ["sign"]), b = `MARS|${kind}|${id}`; return b + "|" + B64.e(new Uint8Array(await crypto.subtle.sign(ECS, k, new TextEncoder().encode(b)))); }
 
 // ---------- стан гри ----------
@@ -2471,6 +2476,7 @@ async function simRun() { const bak = JSON.stringify(S), b0 = simB, l0 = sensLas
     await T("Рахунок торговця: оплата, повтор, нестача грошей", () => { S.bal = 1000; const c = mk("BILL", "TEST.600.77.торговець Тест.Аптечка ×2").split("|"), r = payRead(c); if (r.e) throw r.e; yes(!payErr(r.amt), payErr(r.amt)); const o = payMake(r, r.amt); eq("Після оплати", S.bal, 400, 0); yes(payRead(c).e, "Той самий рахунок можна сплатити двічі"); yes(payErr(600), "Дозволено платити без грошей"); yes(useCode(o.code).e, "Платник зарахував власну оплату");
       S.trader = true; S.bill = { n: 5, amt: 600, what: "Аптечка", paid: 0 }; const pc = mk("PAY", `TEST.9.600.${MY_ID}.5.Тест`); ok(pc); eq("Каса торговця", S.bal, 1000, 0); eq("Прийнято сьогодні", S.till.sum, 600, 0); no(pc, "Оплату зараховано двічі"); });
     await T("Друковані картки: підпис організатора", async () => { const c = (await prnSign("MED50", "T1-0001")).split("|"); yes(await prnOpen(c) === true, "Справжня картка не пройшла"); const f = c.slice(); f[2] = "T1-0002"; yes(await prnOpen(f) === false, "Прийнято підробку"); yes(await prnOpen(mk("MED50", "T1-0001").split("|")) === null, "Прийнято код без підпису"); });
+    await T("Постійна картка торговця діє багато разів", () => { const k = "MED50T0-PERM"; for (let i = 0; i < 3; i++) { delete permAt[k]; S.hp = 20; const r = prnUse("MED50", "T0-PERM"); if (r.e) throw r.e; eq("Раз " + (i + 1), S.hp, 70); } yes(prnUse("MED50", "T0-PERM").e, "Немає паузи від подвійного сканування"); delete permAt[k]; });
     await T("Ремонт костюма", () => { S.bal = 5000; S.suit = { k: "JACK", dur: 50 }; const c = repairCost("JACK", 50); ok(mk("RPR", `T1.${MY_ID}.JACK.${c}.${simId()}`)); eq("Після ремонту", S.bal, 5000 - c, 0); eq("Міцність", S.suit.dur, 100); });
     await T("Переказ: свій зараховано, чужий відхилено", () => { ok(mk("PAY", `TEST.${simId()}.300.${MY_ID}`)); eq("Баланс", S.bal, 300, 0); no(mk("PAY", `TEST.${simId()}.300.ZZZZZ`), "Прийнято чужий переказ"); });
     await T("Завдання: етапи й нагорода", () => { const q = STORY["Вільні"], Q = QUESTS[q]; ok(mk("QST", q)); no(mk("QRWD", `${Q.to}.${MY_ID}.${q}`), "Нагорода до завершення"); for (let i = 0; i < Q.steps.length - 1; i++) ok(mk("QSTEP", `${q}.${i}`)); ok(mk("QRWD", `${Q.to}.${MY_ID}.${q}`)); eq("Нагорода", S.bal, Q.reward, 0); yes(S.quests[q].done, "Не завершено"); });

@@ -1,6 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
   "items": [
-    { "id": "A01", "type": "audio", "title": "Сховок Дорбого сталкера", "sub": "Аудіозапис", "file": "audio/a01.m4a", "text": "" }
+    {
+      "id": "A01",
+      "type": "audio",
+      "title": "Сховок доброго сталкера",
+      "sub": "Аудіозапис",
+      "file": "audio/a01.m4a",
+      "text": "",
+      "img": "img/a01.webp"
+    }
   ]
 }

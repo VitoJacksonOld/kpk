@@ -387,7 +387,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;color:var(--dim
 #camX{position:relative;width:100%;max-width:320px}
 button.bigscan{font:inherit;color:inherit}
 .packbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:#0004;font-size:13px;color:var(--dim)}.packbar span{flex:1}.packbar .btn{min-height:36px;padding:4px 12px}.packbar.ok{color:var(--ok)}
-.note-body audio{width:100%;margin:6px 0}.note-body img.pimg{width:100%;height:auto;display:block;margin:6px 0;border:1px solid var(--line)}
+.note-body img.pcov{display:block;width:auto;max-width:100%;max-height:44vh;margin:2px auto 8px}.note-body img.pcov[hidden]{display:none}@media (orientation:landscape) and (max-height:540px){.note-body img.pcov{float:left;max-width:40%;max-height:46vh;margin:0 14px 6px 0}.note-body .pcov:not([hidden])~audio{width:54%!important;margin-top:12vh}}.note-body audio{width:100%;margin:6px 0}.note-body img.pimg{width:100%;height:auto;display:block;margin:6px 0;border:1px solid var(--line)}
 .req{color:var(--or);font-size:11px;letter-spacing:.6px;margin-left:6px;text-transform:uppercase}
 .packbar.reg{flex-wrap:wrap;border:1px solid var(--or);border-radius:6px;background:color-mix(in srgb,var(--or) 6%,transparent);animation:packGlow 1.6s ease-in-out infinite}
 .packbar.reg.ok{border-color:var(--ok);animation:none;background:#4caf5014}
@@ -1145,7 +1145,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.47"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.48"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1227,7 +1227,7 @@ const GOODS = [ { k: "MED50", n: "Звичайна аптечка", s: "Звич
 const TRADERS = { T1: "Торговець" }; // один спільний торговець: роль, прайс і здача завдань однакові в кожного
 const NOTE_T = { msg: "!", doc: "≡", audio: "♪" };
 const PACK_DIR = "pack/", PACK_CACHE = "kpk-pack";
-let packLoaded = false;
+let packLoaded = false, packV = 0;
 const QUESTS = {
  Q1: { n: "Посилка", who: "Торговець", to: "T1", d: "Торговцю потрібно, щоб хтось забрав посилку на старому посту й доніс до бази Волі. Що всередині — не питай.", steps: ["Забрати посилку на старому посту", "Пройти через міст до бази Волі", "Здати посилку торговцю"], reward: 1500, items: [] },
  Q3: { n: "Борг", who: "Торговець", to: "T1", d: "Один сталкер винен торговцю. Віднеси йому розписку — хай знає, що про борг не забули.", steps: ["Отримати розписку", "Віднести розписку торговцю"], reward: 600, items: [] },
@@ -1498,7 +1498,7 @@ function useCode(raw) {
   // записи й завдання — не одноразові для гравця, а «відкриваються»
   if (k === "NOTE") { const n = NOTES[id]; if (!n) return { e: packLoaded ? "Запис пошкоджено" : "Матеріали гри не завантажено. Відкрий Архів і натисни «Завантажити» (потрібен інтернет)." };
     const had = S.notes[id]; if (!had) { S.notes[id] = { at: hhmm(), read: false }; log("Новий запис: " + n.n); mark("notes"); }
-    nSel = id; save(); draw(); tab("notes"); return { ok: had ? `«${n.n}» вже є в нотатках` : `Новий запис: «${n.n}»` }; }
+    nSel = id; nOpen = true; nKey = ""; S.notes[id].read = true; save(); draw(); tab("notes"); drawN(); return { ok: had ? `«${n.n}» вже є в нотатках` : `Новий запис: «${n.n}»` }; }
   if (S.dead && k !== "PAY" && !(k === "MED75" && canReanim())) return { e: canReanim() ? "Підняти тебе можна лише армійською аптечкою" : "Мертвий датчик не приймає кодів. Спершу відродись на базі." };
   if (k === "QST") { const q = QUESTS[id]; if (!q) return { e: "Невідоме завдання" };
     if (S.quests[id]) return { ok: `«${q.n}» вже в журналі` };
@@ -1933,15 +1933,16 @@ function drawN() {
   const n = NOTES[nSel];
   const key = [nOpen, nSel].join("|"); if (key === nKey && nOpen) return; nKey = key;
   $("nList").hidden = nOpen && !!n; $("nDet").hidden = !(nOpen && n);
-  if (nOpen && n) $("nDet").innerHTML = `<div class="hero ph" style="--p:${noteBg(nSel)}"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">
+  if (nOpen && n) $("nDet").innerHTML = `<div class="hero ph" style="--p:${noteBg(nSel)}"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">${n.img ? `<img class="pcov" id="pCov" alt="" hidden>` : ""}
     ${n.file ? (n.t === "audio" ? `<audio controls preload="none" id="pAud" data-aid="${nSel}"></audio>` : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `<div class="audio"><button class="btn am" style="min-height:36px;padding:6px 12px" data-play="${nSel}">▶</button><div class="wave"></div></div><div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
     ${n.b.map(([w, t]) => `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`).join("")}</div><div class="backbar"><button class="btn back">← До нотаток</button></div>`;
+  if (nOpen && n && n.img) packFile(n.img).then(u => { const c = $("pCov"); if (c && u) { c.src = u; c.hidden = false; } });
   if (nOpen && n && n.file) packFile(n.file).then(u => { const a = $("pAud"), im = $("pImg"); if (a) a.src = u || ""; if (im) im.src = u || ""; if (!u) $("nDet").querySelector(".note-body").insertAdjacentHTML("afterbegin", `<p class="err">Файл не знайдено. Завантаж матеріали гри в Архіві.</p>`); });
 }
 // ---------- матеріали гри (пакет) ----------
 const packUrl = f => new URL(PACK_DIR + f, location.href).href;
 async function packFile(f) { try { const c = await caches.open(PACK_CACHE), r = await c.match(packUrl(f)); return r ? URL.createObjectURL(await r.blob()) : null; } catch { return null; } }
-function packApply(m) { (m.items || []).forEach(it => { NOTES[it.id] = { t: it.type === "audio" ? "audio" : it.type === "msg" ? "msg" : "doc", n: it.title, s: it.sub || "", b: (it.text || "").split(/\n+/).filter(Boolean).map(t => ["", t]), file: it.file || "", bg: it.bg || "" }; }); packLoaded = !!(m.items && m.items.length); }
+function packApply(m) { (m.items || []).forEach(it => { NOTES[it.id] = { t: it.type === "audio" ? "audio" : it.type === "msg" ? "msg" : "doc", n: it.title, s: it.sub || "", b: (it.text || "").split(/\n+/).filter(Boolean).map(t => ["", t]), file: it.file || "", img: it.img || "", bg: it.bg || "" }; }); packV = m.version || 0; packLoaded = !!(m.items && m.items.length); }
 function packUi(txt, ok) { $("packTx").textContent = $("regPackTx").textContent = txt; $("packBar").classList.toggle("ok", !!ok); $("regPack").classList.toggle("ok", !!ok); $("regPackBtn").hidden = !!ok; $("regGo").disabled = !packLoaded; }
 async function packRestore() { try { const c = await caches.open(PACK_CACHE), r = await c.match(packUrl("manifest.json")); if (r) { const m = await r.json(); packApply(m); packUi(`Матеріали гри збережено (${(m.items || []).length})`, true); nKey = ""; drawN(); } } catch {} }
 async function packDownload() {
@@ -1949,12 +1950,15 @@ async function packDownload() {
   try {
     const c = await caches.open(PACK_CACHE), mr = await fetch(packUrl("manifest.json") + "?t=" + Date.now(), { cache: "no-store" }); if (!mr.ok) throw 0;
     const m = await mr.clone().json(), items = m.items || []; let n = 0;
-    for (const it of items) { if (it.file) { const r = await fetch(packUrl(it.file), { cache: "no-store" }); if (!r.ok) throw 0; await c.put(packUrl(it.file), r); } packUi(`Завантаження ${++n}/${items.length}…`); }
+    for (const it of items) { for (const f of [it.file, it.img]) if (f) { const r = await fetch(packUrl(f), { cache: "no-store" }); if (!r.ok) throw 0; await c.put(packUrl(f), r); } packUi(`Завантаження ${++n}/${items.length}…`); }
     await c.put(packUrl("manifest.json"), mr); await Promise.race([mapFetch(), new Promise(r => setTimeout(r, 8000))]); packApply(m); packUi(`Матеріали гри збережено (${items.length})`, true); nKey = ""; drawN();
-  } catch { packUi("Не вдалося завантажити. Перевір інтернет і спробуй ще раз."); }
+  } catch { if (packLoaded) packUi("Матеріали гри збережено", true); else packUi("Не вдалося завантажити. Перевір інтернет і спробуй ще раз."); }
   b.disabled = b2.disabled = false; }
 $("packBtn").onclick = $("regPackBtn").onclick = packDownload;
-packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Не завантажено", packLoaded));
+packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Не завантажено", packLoaded)).then(packFresh);
+// матеріали вже є, але вийшла новіша версія — КПК довантажує її сам, коли є інтернет
+async function packFresh() { if (!packLoaded || !navigator.onLine) return; try { const r = await fetch(packUrl("manifest.json") + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok && ((await r.json()).version || 0) > packV) await packDownload(); } catch {} }
+addEventListener("online", packFresh);
 // ---------- перекази й рахунки ----------
 // Рахунок: MARS|BILL|хто.сума.номер.ім'я.за що. Оплата: MARS|PAY|платник.номер.сума.кому.рахунок.ім'я.
 // Платник списує гроші в себе; отримувач зараховує їх з інтернету або сканує QR квитанції.

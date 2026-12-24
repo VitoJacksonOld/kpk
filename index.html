@@ -645,13 +645,13 @@ html body .scr #v-state #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!impor
   <section class="view" id="v-more">
    <div class="hero"><h2>Ще</h2><div class="sub">Журнал, рейтинг, досягнення, профіль</div></div>
    <div class="pad">
+    <button class="mrow" data-go="lead" id="leadRow" hidden><span class="ic"><b>♛</b></span><span><div class="tt">Лідер фракції</div><div class="ss" id="mLead"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="journal"><span class="ic"><b>!</b></span><span><div class="tt">Журнал</div><div class="ss" id="mJrn"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="rate"><span class="ic"><b>#</b></span><span><div class="tt">Рейтинг сталкерів</div><div class="ss" id="mRate"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="ach"><span class="ic"><b>★</b></span><span><div class="tt">Досягнення</div><div class="ss" id="mAch"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="detector"><span class="ic"><b>◎</b></span><span><div class="tt">Детектор аномалій</div><div class="ss">Стрілка й сила сигналу від датчика</div></span><span class="ar">›</span></button>
     <button class="mrow" data-go="themes"><span class="ic"><b>Ф</b></span><span><div class="tt">Оформлення КПК</div><div class="ss" id="mTheme"></div></span><span class="ar">›</span></button>
     <button class="mrow" data-go="profedit"><span class="ic"><b>✎</b></span><span><div class="tt">Редагувати профіль</div><div class="ss" id="mProf"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="lead" id="leadRow" hidden><span class="ic"><b>♛</b></span><span><div class="tt">Лідер фракції</div><div class="ss" id="mLead"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="events" id="evRow" hidden><span class="ic"><b>≡</b></span><span><div class="tt">Події (журнал датчика)</div><div class="ss">Лише для організатора</div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="org" id="orgRow" hidden><span class="ic"><b>О</b></span><span><div class="tt">Організатор</div><div class="ss" id="mOrg"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="sync" id="syncRow" hidden><span class="ic"><b>⇅</b></span><span><div class="tt">Google-таблиця</div><div class="ss" id="mSync"></div></span><span class="ar">›</span><i class="dot"></i></button>
@@ -1201,7 +1201,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.53"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.54"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------

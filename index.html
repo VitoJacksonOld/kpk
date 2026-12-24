@@ -431,6 +431,18 @@ button.bigscan{font:inherit;color:inherit}
  html body #v-state .blk[data-hist]{min-height:62px!important}
  html body #v-state .suitblk{min-height:48px!important}
 }
+/* v1.44: робоче місце торговця */
+#v-trade .hero.trh{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px;min-height:0}#v-trade .trh h2{margin:0;white-space:nowrap}#trBack{width:44px;min-height:44px;padding:0;flex:none}
+.trk{text-align:right}.trk span{display:block;font-size:11px;color:var(--dim)}.trk b{font:600 20px Oswald,sans-serif;color:var(--or2);white-space:nowrap}
+.trs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line2)}.trs button{min-height:44px;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font:500 15px Oswald,sans-serif;cursor:pointer}.trs button.on{color:#fff;border-bottom-color:var(--or)}
+#v-trade .goods{grid-template-columns:repeat(3,1fr)}.gt{position:relative;display:grid}
+#v-trade .goods .gt>button.g{min-height:98px;padding:6px 4px;align-items:center;text-align:center;border-radius:10px}#v-trade .gt img{height:44px;max-width:72px;object-fit:contain;margin-bottom:4px;pointer-events:none}.gt .pl{font:400 34px/44px Oswald,sans-serif;color:var(--or2);height:44px;margin-bottom:4px}
+#v-trade .goods .g b{font-size:13px;overflow-wrap:anywhere}#v-trade .goods .g i{right:4px;top:4px;min-width:26px;padding:2px 5px;border-radius:13px;background:var(--or);color:#16130f;font-style:normal;text-align:center}
+#v-trade .goods .gt>button.mn{position:absolute;left:0;top:0;width:44px;min-height:40px;padding:0;align-items:center;background:none;border:0;color:var(--or2);font:600 28px/1 Oswald,sans-serif}
+.tbar{border-top:1px solid var(--or);background:#14110f!important;padding-top:8px!important}.tbar .ti{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:40px}.tbar .ti span{flex:1;min-width:0;font-size:13px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tbar .ti b{font:600 30px/1 Oswald,sans-serif;color:#fff;white-space:nowrap}
+.tbar .btn{min-height:54px}.tbar #tClr{width:40px;min-height:40px;padding:0;font-size:22px;flex:none}.tbar #trScan{flex:1;font-size:14px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px}.tbar #trScan svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;flex:none}.tbar #tBill{flex:1.5;font-size:17px}
+#blWhat{white-space:pre-line}#bill.pd #blWhat{font-size:19px;line-height:1.5;color:var(--fg)}
+@media (orientation:landscape) and (max-height:540px){#v-trade .goods{grid-template-columns:repeat(6,1fr)}#v-trade .goods .gt>button.g{min-height:78px}#v-trade .gt img,.gt .pl{height:30px;line-height:30px;margin:0}.tbar .ti{min-height:0;margin-bottom:4px}.tbar .btn{min-height:44px}.trs button{min-height:36px}}
 /* v1.38: рахунки й перекази */
 .tx b{white-space:nowrap}.tx span{min-width:0;overflow-wrap:anywhere}#who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .paw{font:500 24px Oswald,sans-serif;color:#fff;text-align:center;margin-top:6px;overflow-wrap:anywhere}.paa{font:600 44px Oswald,sans-serif;color:var(--or2);text-align:center;line-height:1.2}
@@ -899,24 +911,31 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
   <style>
   </style>
   <section class="view" id="v-trade">
-   <div class="hero"><h2>Торговець</h2><div class="sub" id="trSub">Оплата · виплати · завдання · ремонт</div></div>
-   <div class="pad">
-    <div class="tsum"><div class="ti"><span id="tItems"></span><b id="tTot">0 ₴</b></div><div class="row"><button class="btn am" id="tBill" type="button" style="flex:1">Взяти оплату</button><button class="btn" id="tClr" type="button">Скинути</button></div></div>
-    <div class="goods" id="goods" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:8px"><input class="f" id="amt" type="number" inputmode="numeric" min="1" placeholder="Інша сума, ₴" style="flex:1"><button class="btn" id="tAdd" type="button">Додати</button></div>
+   <div class="hero trh"><button class="btn" data-go="more" id="trBack" type="button" aria-label="Назад">←</button><div style="flex:1;min-width:0"><h2 id="trName">Торговець</h2></div><div class="trk"><span>У касі</span><b id="trBal">0 ₴</b></div></div>
+   <div class="trs" id="trTabs"><button type="button" data-tt="sell" class="on">Продаж</button><button type="button" data-tt="cash">Каса</button><button type="button" data-tt="price">Прайс</button></div>
+   <div class="pad" id="tp-sell">
+    <div class="goods" id="goods"></div>
+    <div id="tOther" hidden><div class="row" style="margin-top:8px"><input class="f" id="amt" type="number" inputmode="numeric" min="1" placeholder="Інша сума, ₴" style="flex:1"><button class="btn am" id="tAdd" type="button">Додати</button></div><div class="sg4" id="tQ"></div></div>
     <div class="err" id="tErr"></div>
-    <button class="btn" id="trScan" type="button" style="width:100%;min-height:52px;margin-top:10px">Сканувати QR гравця</button>
-    <div class="note">Підтвердження оплати, здача завдання, ремонт костюма чи виплата гравцю. КПК сам зрозуміє, що показали.</div>
-    <div class="card" id="handCard" hidden></div>
-    <div class="idq" id="rwBox" hidden><div id="rwQr"></div><div class="note" id="rwNote"></div></div>
-    <div class="grp">Каса</div>
-    <div class="card" style="margin-top:0"><div class="perks" id="tKasa" style="margin-top:0"></div></div>
-    <details class="more" id="tPrBox"><summary>Мій прайс</summary><div id="tPrice"></div><div class="row" style="margin-top:6px"><button class="btn" id="tPrAdd" type="button" style="flex:1">+ Додати рядок</button><button class="btn" id="tPrDef" type="button" style="flex:1">Стандартний</button></div></details>
-    <details class="more"><summary>Моя точка й поповнення каси</summary>
-     <select class="f" id="trId" style="width:100%;margin-top:6px"><option value="T1">Я — торговець на Маяку</option><option value="T2">Я — торговець на базі Волі</option></select>
-     <div class="row" style="margin-top:8px"><input class="f" id="kAmt" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴" style="flex:1"><button class="btn" id="credit" type="button">Поповнити</button><button class="btn" id="pay" type="button">Зняти</button></div><div class="ok" id="tOk"></div></details>
    </div>
-     <div class="backbar" id="trBack"><button class="btn" data-go="more">← Назад</button></div>
+   <div class="pad" id="tp-cash" hidden>
+    <div class="card" style="margin-top:0"><div class="perks" id="tKasa" style="margin-top:0"></div></div>
+    <button class="btn" id="tOut" type="button" style="width:100%;min-height:52px;margin-top:8px">Виплатити гравцю</button>
+    <div class="note">Скануєш ID-QR гравця, вводиш суму. Гроші підуть із твоєї каси.</div>
+    <div class="grp">Останні оплати</div><div id="tSales"></div>
+    <details class="more"><summary>Поповнити або зняти з каси</summary><div class="row" style="margin-top:8px"><input class="f" id="kAmt" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴" style="flex:1"><button class="btn" id="credit" type="button">Поповнити</button><button class="btn" id="pay" type="button">Зняти</button></div><div class="ok" id="tOk"></div></details>
+   </div>
+   <div class="pad" id="tp-price" hidden>
+    <div class="note" style="margin-top:0">Зміни назву чи ціну просто в полі: збережеться саме. Ціни діють лише на цьому телефоні.</div>
+    <div id="tPrice"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="tPrAdd" type="button" style="flex:1">+ Додати</button><button class="btn" id="tPrDef" type="button" style="flex:1">Стандартний прайс</button></div>
+    <div class="grp">Мій номер</div>
+    <select class="f" id="trId" style="width:100%"><option value="T1">Торговець 1</option><option value="T2">Торговець 2</option><option value="T3">Торговець 3</option><option value="T4">Торговець 4</option></select>
+   </div>
+   <div class="backbar tbar" id="tBar">
+    <div class="ti"><span id="tItems"></span><b id="tTot">0 ₴</b><button class="btn" id="tClr" type="button" aria-label="Скинути">×</button></div>
+    <div class="row"><button class="btn" id="trScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg>Сканувати гравця</button><button class="btn am" id="tBill" type="button">Взяти оплату</button></div>
+   </div>
   </section>
 
   <style>
@@ -994,6 +1013,12 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
    <button data-v="trade" id="navTrade" hidden><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg><span>Торг</span></button>
    <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>Ще</span><i class="dot"></i></button>
   </nav>
+  <div class="sale" id="tScan" hidden>
+   <div class="sk2" id="tsT">Гравець</div>
+   <div class="card" id="handCard" style="width:100%" hidden></div>
+   <div id="rwBox" style="text-align:center" hidden><div id="rwQr" class="sqr"></div><div class="note" id="rwNote" style="max-width:320px;margin:0 auto"></div></div>
+   <div class="row sab"><button class="btn" id="tsNo" type="button" style="flex:1">Закрити</button><button class="btn" id="tsAg" type="button" style="flex:1">Сканувати ще</button></div>
+  </div>
   <div class="sale" id="roleBox" hidden>
    <div class="sk2">Роль для гравця</div><div class="paw" id="roleT"></div>
    <div id="roleQr" class="sqr"></div>
@@ -1103,7 +1128,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.43"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.44"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1178,21 +1203,18 @@ const breakSuit = () => { if (S.suit) { log(`Костюм «${SUITS[S.suit.k].n}
 // на 0 % костюм ще можна відремонтувати; зникає від наступного удару (урон, радіація, викид, смерть)
 let WEARC = "Знос костюма";
 const wear = x => { if (!S.suit) return; if (S.suit.dur <= 0) return breakSuit(); if (x > 0) { const w = x * (1 - P().wear / 100); S.st.absorbed += x; S.suit.dur = Math.max(0, S.suit.dur - w); acc("suit", WEARC, -w); } };
-// товари торговців: k — що отримує гравець, p — ціна (₴); на грі список і ціни задає організатор
-const GOODS = {
- T1: [ { k: "MED50", n: "Звичайна аптечка", p: 300 }, { k: "MED75", n: "Армійська аптечка", p: 600 }, { k: "ANTI", n: "Антирад", p: 400 }, { k: "VODKA", n: "Чарка горілки", p: 100 },
-       { k: "ANABIO", n: "Анабіотик", p: 1000 }, { k: "SUIT:JACK", n: "Куртка новачка", p: 1000 }, { k: "SUIT:STALK", n: "Сталкерський комбінезон", p: 3000 } ],
- T2: [ { k: "MED50", n: "Звичайна аптечка", p: 350 }, { k: "MED75", n: "Армійська аптечка", p: 650 }, { k: "SCI", n: "Наукова аптечка", p: 1500 }, { k: "ANTI", n: "Антирад", p: 350 },
-       { k: "VODKA", n: "Чарка горілки", p: 120 }, { k: "ANABIO", n: "Анабіотик", p: 900 }, { k: "SUIT:SCI", n: "Науковий костюм", p: 6000 }, { k: "SUIT:MIL", n: "Військовий бронекостюм", p: 6000 }, { k: "SUIT:EXO", n: "Екзоскелет", p: 15000 } ],
-};
-const TRADERS = { T1: "Торговець на Маяку", T2: "Торговець на базі Волі" };
+// стандартний прайс, однаковий для всіх чотирьох торговців: k — картинка, n — назва в рахунку, s — напис на плитці, p — ціна (₴). Кожен торговець може змінити свій.
+const GOODS = [ { k: "MED50", n: "Звичайна аптечка", s: "Звичайна", p: 300 }, { k: "MED75", n: "Армійська аптечка", s: "Армійська", p: 600 }, { k: "SCI", n: "Наукова аптечка", s: "Наукова", p: 1500 },
+ { k: "ANTI", n: "Антирад", p: 400 }, { k: "VODKA", n: "Горілка", p: 100 }, { k: "ANABIO", n: "Анабіотик", p: 1000 },
+ { k: "SUIT:JACK", n: "Куртка новачка", p: 1000 }, { k: "SUIT:STALK", n: "Комбінезон", p: 3000 }, { k: "SUIT:MIL", n: "Бронекостюм", p: 6000 }, { k: "SUIT:SCI", n: "Науковий костюм", s: "Науковий костюм", p: 6000 }, { k: "SUIT:EXO", n: "Екзоскелет", p: 15000 } ];
+const TRADERS = { T1: "Торговець 1", T2: "Торговець 2", T3: "Торговець 3", T4: "Торговець 4" };
 const NOTE_T = { msg: "!", doc: "≡", audio: "♪" };
 const PACK_DIR = "pack/", PACK_CACHE = "kpk-pack";
 let packLoaded = false;
 const QUESTS = {
- Q1: { n: "Посилка", who: "Торговець · Маяк", to: "T2", d: "Торговцю потрібно, щоб хтось забрав посилку на старому посту й доніс до бази Волі. Що всередині — не питай.", steps: ["Забрати посилку на старому посту", "Пройти через міст до бази Волі", "Здати посилку торговцю на базі Волі"], reward: 1500, items: [] },
- Q3: { n: "Борг", who: "Торговець · база Волі", to: "T1", d: "Один сталкер винен торговцю на Маяку. Віднеси йому розписку — хай знає, що про борг не забули.", steps: ["Отримати розписку", "Віднести розписку торговцю на Маяку"], reward: 600, items: [] },
- Q2: { n: "Заміри фону", who: "Х.І.М.І.К. · база Волі", to: "T2", d: "Хімікам потрібні свіжі заміри з трьох точок біля аномального поля. Прилад видадуть на місці.", steps: ["Зробити замір на точці А", "Зробити замір на точці Б", "Зробити замір на точці В", "Здати дані торговцю на базі Волі"], reward: 800, items: ["Наукова аптечка ×1"] },
+ Q1: { n: "Посилка", who: "Торговець 1", to: "T2", d: "Торговцю потрібно, щоб хтось забрав посилку на старому посту й доніс до бази Волі. Що всередині — не питай.", steps: ["Забрати посилку на старому посту", "Пройти через міст до бази Волі", "Здати посилку торговцю 2"], reward: 1500, items: [] },
+ Q3: { n: "Борг", who: "Торговець 2", to: "T1", d: "Один сталкер винен торговцю 1. Віднеси йому розписку — хай знає, що про борг не забули.", steps: ["Отримати розписку", "Віднести розписку торговцю 1"], reward: 600, items: [] },
+ Q2: { n: "Заміри фону", who: "Х.І.М.І.К. · база Волі", to: "T2", d: "Хімікам потрібні свіжі заміри з трьох точок біля аномального поля. Прилад видадуть на місці.", steps: ["Зробити замір на точці А", "Зробити замір на точці Б", "Зробити замір на точці В", "Здати дані торговцю 2"], reward: 800, items: ["Наукова аптечка ×1"] },
 };
 
 // ---------- досягнення і перки ----------
@@ -1516,7 +1538,7 @@ function useCode(raw) {
   if (k === "PAY") { const [from, , amt, to, bill, ...nm] = id.split("."), who = (nm.join(".") || "гравець") + " (" + from + ")"; if (from === MY_ID) return { e: "Це твій власний переказ — покажи його отримувачу" }; if (to && to !== MY_ID) return { e: "Цей переказ виданий іншому гравцю" };
     if (!(+amt > 0)) return { e: "Невідома сума" };
     S.used.push(key); S.bal += +amt; const b = +bill && S.bill && S.bill.n === +bill ? S.bill : null; hist(+amt, (b && b.what ? b.what + " · " : "Від ") + who); ppl(from, nm.join("."));
-    if (+bill && S.trader) { const d = new Date().toDateString(); if (!S.till || S.till.d !== d) S.till = { d, sum: 0, n: 0 }; S.till.sum += +amt; S.till.n++; }
+    if (+bill && S.trader) { const d = new Date().toDateString(); if (!S.till || S.till.d !== d) S.till = { d, sum: 0, n: 0 }; S.till.sum += +amt; S.till.n++; S.sales = [{ t: hhmm(), a: +amt, w: b && (b.list || "").replace(/\n/g, ", ") || b && b.what || "", who }, ...(S.sales || [])].slice(0, 30); }
     log(`Отримано ${amt} ₴ від ${who}`); findTone(); billPaid(+amt, who); payFx(+amt, who); save(); draw();
     return { ok: `Отримано ${amt} ₴\nВід: ${who}` }; }
   if (S.dead) { S.used.push(key); S.dead = false; S.hp = 30; S.revive = 0; S.reviveStart = 0; S.st.reanim++; S.st.meds++; evt("hp", "Напарник підняв тебе (армійська аптечка)", 30);
@@ -1722,12 +1744,12 @@ function useCmd(c) {
     S.used.push(key); log(m); findTone(); save(); draw(); return { ok: m }; }
   if (c.t === "R") { const key = "CMD:" + c.n; if (S.used.includes(key)) return { e: "Цей код уже використано на цьому телефоні" }; let m;
     if (c.r === "lead") { const f = FACS[+c.f]; if (!f || f === "Вільні") return { e: "Невідома фракція" }; S.faction = f; S.leader = f; m = "Ти — лідер фракції " + f + "\nУ «Ще» з'явився розділ «Лідер фракції»"; }
-    else if (c.r === "trader") { S.trader = true; m = "Ти — торговець. Режим торговця відкрито в «Ще»"; }
+    else if (c.r === "trader") { S.trader = true; if (TRADERS[c.k]) { S.trAt = c.k; $("trId").value = c.k; } m = "Ти — " + TRADERS[$("trId").value] + ". Твоя вкладка «Торг» унизу екрана"; cart = []; drawPrice(); drawGoods(); }
     else if (c.r === "plain") { S.leader = ""; S.trader = false; m = "Ти знову звичайний гравець"; }
     else return { e: "Невідома роль" };
     S.used.push(key); log(m.split("\n")[0]); findTone(); save(); draw();
     if (c.r === "lead") { tab("lead"); const j = $("joinCard"); $("joinBox").hidden = true; j.hidden = false; j.style.borderLeftColor = "var(--ok)"; j.innerHTML = `<b style="font:500 18px Oswald,sans-serif;color:var(--ok)">✓ Ти лідер фракції ${esc(S.leader)}</b><div class="note">Тепер можеш приймати новачків. Цей екран завжди є в «Ще» → «Лідер фракції».</div>`; }
-    if (c.r === "trader") tab("trade");
+    if (c.r === "trader") { trTab("sell"); tab("trade"); }
     return { ok: m }; }
   return { e: "Невідома команда" }; }
 
@@ -1788,7 +1810,7 @@ async function gGive(w, extra, title) { const pid = ($("gPid").value || "").trim
 $("gScanP").onclick = () => scanLive(d => { const p = String(d).split("|"); if (p[0] === "MARS" && p[1] === "ID") $("gPid").value = p[2].split(".")[0]; else alert("Це не ID гравця"); });
 $("gHeal").onclick = () => gGive("heal", 0, "Лікування"); $("gRev").onclick = () => gGive("rev", 0, "Воскресіння");
 $("gAchGo").onclick = () => { const x = $("gAch").value; if (!x) return alert("Обери досягнення"); gGive("ach", { x }, "Досягнення «" + (ACH.find(a => a.id === x) || {}).n + "»"); };
-const ROLES = [{ n: "Торговець", c: { t: "R", r: "trader", n: "R-trader" } }, { n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } }].concat(FACS.slice(1).map((f, i) => ({ n: "Лідер: " + f, c: { t: "R", r: "lead", f: i + 1, n: "R-lead-" + (i + 1) } })));
+const ROLES = ["T1", "T2", "T3", "T4"].map(k => ({ n: TRADERS[k], c: { t: "R", r: "trader", k } })).concat([{ n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } }]).concat(FACS.slice(1).map((f, i) => ({ n: "Лідер: " + f, c: { t: "R", r: "lead", f: i + 1, n: "R-lead-" + (i + 1) } })));
 $("gRoles").onclick = async e => { const c = e.target.closest("[data-rcopy],[data-rqr]"); if (!c) return; const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)], raw = await cmdMake({ ...r.c, n: "R-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
   if (c.dataset.rqr !== undefined) { $("roleT").textContent = r.n; qrInto($("roleQr"), raw); $("roleBox").hidden = false; } else { try { await navigator.clipboard.writeText(raw); c.textContent = "Скопійовано"; setTimeout(() => c.textContent = "Копіювати", 1500); } catch { prompt("Скопіюй код:", raw); } } };
 $("roleOk").onclick = () => { $("roleBox").hidden = true; };
@@ -1919,7 +1941,7 @@ packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Не з�
 // Рахунок: MARS|BILL|хто.сума.номер.ім'я.за що. Оплата: MARS|PAY|платник.номер.сума.кому.рахунок.ім'я.
 // Платник списує гроші в себе; отримувач зараховує їх з інтернету або сканує QR квитанції.
 const pTx = (t, n) => String(t || "").replace(/[|.\n]/g, " ").trim().replace(new RegExp("^(.{" + (n - 1) + "}).{2,}$"), "$1…");
-const myRole = () => (S.trader ? "торговець " : S.leader ? "лідер " : "") + (S.prof.cs || MY_ID);
+const myRole = () => (S.trader ? "торговець " + $("trId").value.slice(1) + " " : S.leader ? "лідер " : "") + (S.prof.cs || MY_ID);
 function ppl(id, cs) { if (!id || id === MY_ID) return; S.ppl = [{ id, cs: cs || (S.ppl || []).find(x => x.id === id)?.cs || "" }, ...(S.ppl || []).filter(x => x.id !== id)].slice(0, 6); }
 function payRead(p) { if (sig(p[1] + p[2]) !== p[3]) return { e: "ПІДРОБКА: підпис не збігається" }; const a = p[2].split(".");
   if (p[1] === "ID") return a[0] === MY_ID ? { e: "Це твій власний QR. Його сканує той, хто платить." } : { to: a[0], name: a.slice(1).join("."), amt: 0, bill: 0, what: "" };
@@ -1949,9 +1971,9 @@ async function outsFlush() { if (outBusy || S.sim || !navigator.onLine) return; 
 addEventListener("online", () => outsFlush()); setInterval(outsFlush, 45000);
 function payFx(a, who) { if (simQuiet) return; $("useImg").src = COIN_IMG; $("useTx").textContent = "+" + a + " ₴"; $("useSub").textContent = who; $("useFx").hidden = false; clearTimeout(fxT); fxT = setTimeout(() => $("useFx").hidden = true, 1800); }
 // --- рахунок, який показує отримувач ---
-function billOpen(amt, what) { S.payN++; S.bill = { n: S.payN, amt, what: pTx(what, 34), paid: 0 }; save(); billDraw(); $("bill").hidden = false; }
+function billOpen(amt, what, list) { S.payN++; S.bill = { n: S.payN, amt, what: pTx(what, 34), list: list || "", paid: 0 }; save(); billDraw(); $("bill").hidden = false; }
 function billDraw() { const b = S.bill; if (!b) return; const pd = b.paid > 0;
-  $("blT").textContent = pd ? "✓ Оплачено" : b.amt ? "До сплати" : "Мій QR для оплати"; $("blT").className = pd ? "okm" : "sk2"; $("blAmt").textContent = pd ? b.paid + " ₴" : b.amt ? b.amt + " ₴" : ""; $("blWhat").textContent = pd ? "Від: " + b.by : b.what || myRole() + " · " + MY_ID;
+  $("blT").textContent = pd ? "✓ Оплачено" : b.amt ? "До сплати" : "Мій QR для оплати"; $("blT").className = pd ? "okm" : "sk2"; $("blAmt").textContent = pd ? b.paid + " ₴" : b.amt ? b.amt + " ₴" : ""; $("bill").classList.toggle("pd", pd); $("blWhat").textContent = pd ? (S.trader && b.what ? "Видай:\n" + (b.list || b.what) + "\n\n" : "") + "Від: " + b.by : b.what || myRole() + " · " + MY_ID;
   $("blQr").hidden = pd; $("blEd").hidden = pd || !!b.amt; $("blScan").hidden = pd; $("blNo").textContent = pd ? "Готово" : "Закрити"; $("blNo").classList.toggle("am", pd);
   if (!pd) qrInto($("blQr"), b.amt ? mk("BILL", `${MY_ID}.${b.amt}.${b.n}.${pTx(myRole(), 24)}.${b.what}`) : idCode());
   $("blNote").textContent = pd ? "Гроші зараховано на твій рахунок." : "Платник сканує цей QR і тисне «Заплатити». З інтернетом оплата прийде сама. Без інтернету натисни «Сканувати підтвердження» й наведи на QR на його екрані."; }
@@ -1983,7 +2005,8 @@ function drawSum() { const d = sumData(), row = (n, v) => `<span>${n}</span><b>$
 const sumCode = () => { const d = sumData(); return mk("SUM", `${MY_ID}.${[FACS.indexOf(d.fac), d.deaths, d.reanim, d.earned, d.quests, d.notes, Math.floor(d.alive / 60), Object.keys(S.ach).join("+") || "-", d.who].join(".")}`); };
 // ---------- здача завдань (телефон торговця) ----------
 let pending = null, lastTrader = null;
-function traderScan(raw) { lastTrader = null;
+function traderScan(raw) { trCard(raw); $("tScan").hidden = $("handCard").hidden; }
+function trCard(raw) { lastTrader = null;
   const p = String(raw || "").trim().split("|"), hc = $("handCard"); hc.hidden = false; $("rwBox").hidden = true; pending = null;
   const fail = m => { hc.style.borderLeftColor = "var(--red)"; hc.innerHTML = `<span style="color:#ff8a76">${m}</span>`; };
   if (p[0] === "MARS" && p.length === 4 && p[1] === "PAY") { const r = useCode(raw); if (r.e) return fail(r.e); hc.style.borderLeftColor = "var(--ok)"; hc.innerHTML = `<b style="font:500 18px Oswald,sans-serif;color:var(--ok)">✓ ${esc(r.ok).replace("\n", "<br>")}</b>`; cart = []; drawGoods(); return; }
@@ -2013,7 +2036,7 @@ function traderScan(raw) { lastTrader = null;
   $("rwBtn").onclick = () => { lastTrader = mk("QRWD", `${me}.${pending.pid}.${pending.qid}`); qrInto($("rwQr"), lastTrader); $("rwNote").textContent = "Покажи цей QR гравцю — він сканує його у своєму КПК, і нагорода зарахується. QR спрацює один раз і лише в нього."; $("rwBox").hidden = false; tone(1200, .1); };
 }
 $("trScan").onclick = () => scanLive(d => traderScan(d));
-$("trId").onchange = () => { $("handCard").hidden = $("rwBox").hidden = true; };
+$("tsNo").onclick = () => { $("tScan").hidden = $("handCard").hidden = $("rwBox").hidden = true; }; $("tsAg").onclick = () => { $("tsNo").click(); $("trScan").click(); };
 
 // ---------- профіль ----------
 function drawProf() { const p = S.prof;
@@ -2095,12 +2118,12 @@ const MAP = {
   bases: [
     { f: "Вільні", n: "Маяк — база Вільних", x: 180, y: 800 }, { f: "Долг", n: "База Долгу", x: 830, y: 790 },
     { f: "Воля", n: "База Волі", x: 770, y: 170 }, { f: "МСОП", n: "База МСОП", x: 480, y: 80 }, { f: "Бандити", n: "База Бандитів", x: 120, y: 240 } ],
-  traders: [ { id: "T1", n: "Торговець на Маяку", x: 120, y: 760 }, { id: "T2", n: "Торговець на базі Волі", x: 710, y: 120 } ],
+  traders: [ { id: "T1", n: "Торговець 1", x: 120, y: 760 }, { id: "T2", n: "Торговець 2", x: 710, y: 120 } ],
   shelters: [ { n: "Укриття — підвал школи", x: 450, y: 610 }, { n: "Укриття — бункер", x: 300, y: 170 }, { n: "Укриття — насосна", x: 690, y: 520 } ],
   zones: [ { n: "Аномальне поле", t: "anom", x: 610, y: 310, r: 105 }, { n: "Радіоактивна пляма", t: "rad", x: 300, y: 370, r: 85 } ],
-  qpts: { Q1: [[250, 560, "Старий пост"], [540, 470, "Міст"], [710, 120, "Торговець на базі Волі"]],
-          Q2: [[570, 240, "Точка А"], [700, 330, "Точка Б"], [600, 400, "Точка В"], [710, 120, "Торговець на базі Волі"]],
-          Q3: [[710, 120, "Торговець на базі Волі"], [120, 760, "Торговець на Маяку"]] },
+  qpts: { Q1: [[250, 560, "Старий пост"], [540, 470, "Міст"], [710, 120, "Торговець 2"]],
+          Q2: [[570, 240, "Точка А"], [700, 330, "Точка Б"], [600, 400, "Точка В"], [710, 120, "Торговець 2"]],
+          Q3: [[710, 120, "Торговець 2"], [120, 760, "Торговець 1"]] },
 };
 const MEPOS = { clear: [420, 700], anomWeak: [520, 360], anomMid: [575, 330], anomNear: [605, 310], radWeak: [360, 400], radMid: [320, 380], radStrong: [300, 365], shelter: [450, 625] };
 // ---- положення гравця: лише якщо воно відоме. Без GPS (РЕБ, глушилка, немає сигналу) мапа й мітки працюють, а позначки «Ти» немає.
@@ -2197,22 +2220,36 @@ document.addEventListener("click", e => { if (e.target.id !== "anaBtn" || !emiPh
 
 // ---------- торговець: прайс і рахунок ----------
 let cart = [];   // { n: назва, p: ціна, q: кількість }
-const priceOf = () => (S.price && S.price[$("trId").value]) || GOODS[$("trId").value].map(g => ({ n: g.n, p: g.p }));
+const priceOf = () => (S.price && S.price[$("trId").value]) || GOODS;
+const goodImg = k => !k ? COIN_IMG : k.startsWith("SUIT:") ? SUIT_IMG[k.slice(5)] : MED_IMG[k];
 const cartSum = () => cart.reduce((a, c) => a + c.p * c.q, 0), cartTx = () => cart.map(c => c.n + (c.q > 1 ? " ×" + c.q : "")).join(", ");
-function drawGoods() { const L = priceOf(); $("goods").innerHTML = L.map((g, i) => { const c = cart.find(x => x.n === g.n && x.p === g.p); return `<button type="button" data-g="${i}" class="${L.length % 2 && i === L.length - 1 ? "wide" : ""} ${c ? "on" : ""}"><b>${esc(g.n)}</b><span>${g.p} ₴</span>${c ? `<i>×${c.q}</i>` : ""}</button>`; }).join("");
-  const t = cartSum(); $("tTot").textContent = t + " ₴"; $("tItems").textContent = cart.length ? cartTx() : "Натискай товари й послуги або введи суму нижче"; $("tBill").textContent = t ? `Взяти оплату ${t} ₴` : "Взяти оплату"; $("tBill").disabled = !t; $("tClr").hidden = !t; }
+let tOther = false;
+function drawGoods() { const L = priceOf(); $("goods").innerHTML = L.map((g, i) => { const c = cart.find(x => x.n === g.n && x.p === g.p); return `<div class="gt"><button type="button" class="g ${c ? "on" : ""}" data-g="${i}"><img src="${goodImg(g.k)}" alt=""><b>${esc(g.s || g.n)}</b><span>${g.p} ₴</span>${c ? `<i>×${c.q}</i>` : ""}</button>${c ? `<button type="button" class="mn" data-gm="${i}" aria-label="Менше">−</button>` : ""}</div>`; }).join("") + `<div class="gt"><button type="button" class="g ${tOther ? "on" : ""}" data-go2="1"><div class="pl">₴</div><b>Інша сума</b><span>послуга</span></button></div>`;
+  $("tOther").hidden = !tOther; const t = cartSum(); $("tTot").textContent = t + " ₴"; $("tItems").textContent = cart.length ? cartTx() : "Натискай товари, сума порахується сама"; $("tBill").textContent = t ? `Взяти ${t} ₴` : "Взяти оплату"; $("tBill").disabled = !t; $("tClr").hidden = !t; }
 function cartAdd(n, p) { const c = cart.find(x => x.n === n && x.p === p); if (c) c.q++; else cart.push({ n, p, q: 1 }); tone(1200, .05); $("tErr").textContent = ""; drawGoods(); }
-$("goods").onclick = e => { const b = e.target.closest("[data-g]"); if (!b) return; unlock(); const g = priceOf()[+b.dataset.g]; cartAdd(g.n, g.p); };
-$("tAdd").onclick = () => { const a = Math.floor(+$("amt").value); if (!(a > 0)) return $("tErr").textContent = "Вкажи суму"; $("amt").value = ""; cartAdd("Послуга", a); };
+$("goods").onclick = e => { const m = e.target.closest("[data-gm]"), b = e.target.closest("[data-g]"); unlock();
+  if (m) { const g = priceOf()[+m.dataset.gm], c = cart.find(x => x.n === g.n && x.p === g.p); if (c && --c.q < 1) cart = cart.filter(x => x !== c); tone(700, .05); return drawGoods(); }
+  if (b) { const g = priceOf()[+b.dataset.g]; return cartAdd(g.n, g.p); }
+  if (e.target.closest("[data-go2]")) { tOther = !tOther; drawGoods(); if (tOther) { $("tOther").scrollIntoView({ block: "end" }); $("amt").focus(); } } };
+$("tQ").innerHTML = [50, 100, 500, 1000].map(x => `<button class="btn" type="button" data-q="${x}">+${x}</button>`).join("");
+$("tQ").onclick = e => { const b = e.target.closest("[data-q]"); if (b) $("amt").value = (Math.floor(+$("amt").value) || 0) + +b.dataset.q; };
+$("tAdd").onclick = () => { const a = Math.floor(+$("amt").value); if (!(a > 0)) return $("tErr").textContent = "Вкажи суму"; $("amt").value = ""; tOther = false; cartAdd("Послуга", a); };
+$("amt").onkeydown = e => { if (e.key === "Enter") $("tAdd").click(); };
 $("tClr").onclick = () => { cart = []; drawGoods(); };
-$("tBill").onclick = () => { const t = cartSum(); if (t) billOpen(t, cartTx()); };
+$("tBill").onclick = () => { const t = cartSum(); if (t) billOpen(t, cartTx(), cart.map(c => c.n + (c.q > 1 ? " ×" + c.q : "")).join("\n")); };
+$("tOut").onclick = () => scanLive(d => { if (/^MARS\|ID\|/.test(d)) return scanIn(d); traderScan(d); });
+function trTab(t) { ["sell", "cash", "price"].forEach(x => $("tp-" + x).hidden = x !== t); document.querySelectorAll("[data-tt]").forEach(b => b.classList.toggle("on", b.dataset.tt === t)); $("tBar").hidden = t !== "sell"; $("v-trade").scrollTop = 0; }
+$("trTabs").onclick = e => { const b = e.target.closest("[data-tt]"); if (b) trTab(b.dataset.tt); };
 function drawPrice() { $("tPrice").innerHTML = priceOf().map((g, i) => `<div class="prr"><input class="f" maxlength="30" data-pn="${i}" value="${esc(g.n)}" placeholder="Товар чи послуга"><input class="f" type="number" inputmode="numeric" min="1" data-pp2="${i}" value="${g.p || ""}" placeholder="₴"><button class="btn" type="button" data-px="${i}" aria-label="Прибрати">×</button></div>`).join(""); }
 function priceSet(f) { const t = $("trId").value, L = priceOf().map(g => ({ ...g })); f(L); S.price = { ...(S.price || {}), [t]: L }; cart = []; save(); drawGoods(); }
-$("tPrice").onchange = e => { const d = e.target.dataset, v = e.target.value; if (d.pn !== undefined) priceSet(L => { L[+d.pn].n = pTx(v, 30) || "Послуга"; }); if (d.pp2 !== undefined) priceSet(L => { L[+d.pp2].p = Math.max(1, Math.floor(+v) || 1); }); };
+$("tPrice").onchange = e => { const d = e.target.dataset, v = e.target.value; if (d.pn !== undefined) priceSet(L => { L[+d.pn].n = pTx(v, 30) || "Послуга"; delete L[+d.pn].s; }); if (d.pp2 !== undefined) priceSet(L => { L[+d.pp2].p = Math.max(1, Math.floor(+v) || 1); }); };
 $("tPrice").onclick = e => { const b = e.target.closest("[data-px]"); if (b) { priceSet(L => L.splice(+b.dataset.px, 1)); drawPrice(); } };
-$("tPrAdd").onclick = () => { priceSet(L => L.push({ n: "Нова послуга", p: 100 })); drawPrice(); }; $("tPrDef").onclick = () => { if (S.price) delete S.price[$("trId").value]; cart = []; save(); drawPrice(); drawGoods(); };
-if (S.trAt) $("trId").value = S.trAt; $("trId").addEventListener("change", () => { S.trAt = $("trId").value; cart = []; save(); drawPrice(); drawGoods(); }); drawPrice(); drawGoods();
-function drawKasa() { const d = new Date().toDateString(), t = S.till && S.till.d === d ? S.till : { sum: 0, n: 0 }; $("tKasa").innerHTML = `<span>На рахунку</span><b>${S.bal} ₴</b><span>Сьогодні прийнято</span><b>${t.sum} ₴ · оплат: ${t.n}</b>`; }
+$("tPrAdd").onclick = () => { priceSet(L => L.push({ n: "Нова послуга", p: 100 })); drawPrice(); }; $("tPrDef").onclick = () => { if (!confirm("Повернути стандартні назви й ціни?")) return; if (S.price) delete S.price[$("trId").value]; cart = []; save(); drawPrice(); drawGoods(); };
+if (TRADERS[S.trAt]) $("trId").value = S.trAt; $("trId").addEventListener("change", () => { S.trAt = $("trId").value; cart = []; save(); drawPrice(); drawGoods(); drawKasa(); }); drawPrice(); drawGoods();
+let kKey = "";
+function drawKasa() { const d = new Date().toDateString(), t = S.till && S.till.d === d ? S.till : { sum: 0, n: 0 }; $("trName").textContent = TRADERS[$("trId").value]; $("trBal").textContent = S.bal + " ₴";
+  const k = JSON.stringify([S.bal, t.sum, t.n, (S.sales || [])[0], (S.sales || []).length]); if (k === kKey) return; kKey = k; $("tKasa").innerHTML = `<span>У касі</span><b>${S.bal} ₴</b><span>Сьогодні прийнято</span><b>${t.sum} ₴ · оплат: ${t.n}</b>`;
+  $("tSales").innerHTML = (S.sales || []).length ? S.sales.map(x => `<div class="tx"><span>${x.t} · ${esc(x.w || "Оплата")}<br><small style="color:var(--dim)">${esc(x.who)}</small></span><b style="color:var(--ok)">+${x.a} ₴</b></div>`).join("") : `<div class="note">Оплат ще не було.</div>`; }
 
 // ---------- синхронізація з Google-таблицею ----------
 async function hmac16(key, msg) { const enc = new TextEncoder();
@@ -2371,7 +2408,7 @@ let simB = null, simN = 0;   // simB — уявний маяк { k, t: тип, l
 const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const simId = () => "SIM" + Date.now().toString(36) + (++simN);
 function simClean() { simB = null; sensSeen = 0; sensLast = ""; sensNear = 0; toastQ.length = 0; for (const k in evAcc) delete evAcc[k]; jSel = nSel = null; jOpen = nOpen = false; jKey = nKey = ""; lastTrader = null; payReq = null; cart = []; drawGoods();
-  ["handCard", "rwBox", "suitBox", "joinCard", "joinBox", "roleBox", "payAsk", "payDone", "bill", "simRes", "res"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
+  ["handCard", "rwBox", "suitBox", "joinCard", "joinBox", "roleBox", "tScan", "payAsk", "payDone", "bill", "simRes", "res"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
 function simFresh() { const f = S.faction, g = S.game, t = S.t, d = S.emiDone; S = Object.assign(fresh(), simKeep(), { sim: true, faction: f, game: g, t, emiDone: d || {}, bal: 3000 }); simClean(); log("Симулятор: новий тестовий гравець"); save(); draw(); }
 function simStart() { if (S.sim || !isOrg()) return; flushAcc();
   try { localStorage.setItem(SIM_SNAP, JSON.stringify(S)); } catch { return alert("Не вистачає пам'яті браузера, щоб зберегти твій стан. Симулятор не увімкнено."); }

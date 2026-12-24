@@ -387,7 +387,8 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;color:var(--dim
 #camX{position:relative;width:100%;max-width:320px}
 button.bigscan{font:inherit;color:inherit}
 .packbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:#0004;font-size:13px;color:var(--dim)}.packbar span{flex:1}.packbar .btn{min-height:36px;padding:4px 12px}.packbar.ok{color:var(--ok)}
-.note-body img.pcov{display:block;width:auto;max-width:100%;max-height:44vh;margin:2px auto 8px}.note-body img.pcov[hidden]{display:none}@media (orientation:landscape) and (max-height:540px){.note-body img.pcov{float:left;max-width:40%;max-height:46vh;margin:0 14px 6px 0}.note-body .pcov:not([hidden])~audio{width:54%!important;margin-top:12vh}}.note-body audio{width:100%;margin:6px 0}.note-body img.pimg{width:100%;height:auto;display:block;margin:6px 0;border:1px solid var(--line)}
+.aud{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.apl{flex:none;width:56px;height:56px;padding:0;background:none;border:0;cursor:pointer}.apl svg{width:100%;height:100%;display:block}.apl circle{fill:none;stroke:#d2c7b4;stroke-width:2.6}.apl path{fill:#d2c7b4}.apl .as,.aud.play .ap{display:none}.aud.play .as{display:block}.awv{flex:1;min-width:0;height:60px;cursor:pointer;touch-action:none}.awv rect{fill:#5a544a}.awv rect.on{fill:#d2c7b4}.atm{flex:none;min-width:32px;text-align:right;font:500 13px Oswald,sans-serif;color:var(--dim)}
+.note-body img.pcov{display:block;width:auto;max-width:100%;max-height:44vh;margin:2px auto 8px}.note-body img.pcov[hidden]{display:none}@media (orientation:landscape) and (max-height:540px){.note-body img.pcov{float:left;max-width:40%;max-height:46vh;margin:0 14px 6px 0}.note-body .pcov:not([hidden])~.aud{padding-top:10vh}}.note-body audio{width:100%;margin:6px 0}.note-body img.pimg{width:100%;height:auto;display:block;margin:6px 0;border:1px solid var(--line)}
 .req{color:var(--or);font-size:11px;letter-spacing:.6px;margin-left:6px;text-transform:uppercase}
 .packbar.reg{flex-wrap:wrap;border:1px solid var(--or);border-radius:6px;background:color-mix(in srgb,var(--or) 6%,transparent);animation:packGlow 1.6s ease-in-out infinite}
 .packbar.reg.ok{border-color:var(--ok);animation:none;background:#4caf5014}
@@ -1146,7 +1147,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.49"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.50"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1922,10 +1923,24 @@ function drawJ() {
 $("nCat").onclick = e => { const b = e.target.closest("[data-n]"); if (!b) return; nCat = b.dataset.n; $("nCat").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawN(); };
 $("nItems").onclick = e => { const b = e.target.closest("[data-nid]"); if (b) { nSel = b.dataset.nid; nOpen = true; S.notes[nSel].read = true; save(); drawN(); } };
 $("nDet").onclick = e => { if (e.target.closest(".back")) { nOpen = false; drawN(); return; }
-  const pb = e.target.closest("[data-play]"); if (pb) { const n = S.notes[pb.dataset.play]; pb.textContent = "На грі тут грає запис";
+  const pb = e.target.closest("[data-play]"); if (pb) { const n = S.notes[pb.dataset.play]; $("aTm").textContent = "приклад";
     if (!n.heard) { n.heard = true; S.st.audio++; save(); draw(); } } };
 $("nDet").addEventListener("play", e => { const id = e.target.dataset && e.target.dataset.aid, n = id && S.notes[id]; if (n && !n.heard) { n.heard = true; S.st.audio++; save(); draw(); } }, true);
 const noteBg = id => { const n = NOTES[id], k = Object.keys(TH_IMG); let s = 0; for (const ch of id) s = (s * 31 + ch.charCodeAt(0)) >>> 0; return "url(" + TH_IMG[n && TH_IMG[n.bg] ? n.bg : k[s % k.length]] + ")"; };
+// програвач записів: кругла кнопка й смужка звуку. Смужка — справжня гучність запису; дотик до неї перемотує.
+const AUD_N = 90, audPk = {};
+const audTm = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+const audFake = id => { let x = 7; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return Array.from({ length: AUD_N }, (_, i) => { x = (x * 1103515245 + 12345) >>> 0; return .12 + .75 * (x >>> 16 & 255) / 255 * (.45 + .55 * Math.abs(Math.sin(i * .31))); }); };
+const audWave = p => p.map((v, i) => { const h = Math.max(2.5, v * 56); return `<rect x="${i * 4 + .8}" y="${(30 - h / 2).toFixed(1)}" width="2.4" height="${h.toFixed(1)}" rx="1.2"/>`; }).join("");
+const audBar = at => `<div class="aud"><button type="button" id="aPlay" class="apl" aria-label="Слухати" ${at}><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5"/><path class="ap" d="M19.5 15.8v16.4a1.6 1.6 0 0 0 2.4 1.4l13-8.2a1.6 1.6 0 0 0 0-2.8l-13-8.2a1.6 1.6 0 0 0-2.4 1.4z"/><path class="as" d="M17.5 15.5h4.6v17h-4.6zM26 15.5h4.6v17H26z"/></svg></button><svg class="awv" id="aWv" viewBox="0 0 360 60" preserveAspectRatio="none">${audWave(audPk[nSel] || audFake(nSel))}</svg><span class="atm" id="aTm"></span></div>`;
+function audInit(a, u, id) { const b = $("aPlay"), w = $("aWv"), box = b.parentElement; let last = -1, raf = 0;
+  const len = () => isFinite(a.duration) && a.duration > 0 ? a.duration : 0, paint = () => { const d = len(), k = d ? Math.round(a.currentTime / d * AUD_N) : 0; if (k !== last) { last = k; [...w.children].forEach((r, i) => r.classList.toggle("on", i < k)); } $("aTm") && b.isConnected && ($("aTm").textContent = d ? audTm(a.paused && !a.currentTime ? d : a.currentTime) : ""); };
+  const loop = () => { paint(); raf = !a.paused && b.isConnected ? requestAnimationFrame(loop) : 0; }, st = () => { box.classList.toggle("play", !a.paused); b.setAttribute("aria-label", a.paused ? "Слухати" : "Пауза"); if (!a.paused && !raf) loop(); else paint(); };
+  b.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); }; ["play", "pause", "loadedmetadata", "seeked"].forEach(t => a.addEventListener(t, st)); a.addEventListener("ended", () => { a.currentTime = 0; st(); });
+  const seek = e => { const r = w.getBoundingClientRect(), d = len(); if (d) { a.currentTime = Math.max(0, Math.min(.995, (e.clientX - r.left) / r.width)) * d; paint(); } }; let dn = false;
+  w.onpointerdown = e => { dn = true; try { w.setPointerCapture(e.pointerId); } catch {} seek(e); }; w.onpointermove = e => { if (dn) seek(e); }; w.onpointerup = w.onpointercancel = () => { dn = false; };
+  if (!audPk[id]) fetch(u).then(r => r.arrayBuffer()).then(q => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 22050).decodeAudioData(q)).then(q => { const c = q.getChannelData(0), n = c.length / AUD_N, p = []; for (let i = 0; i < AUD_N; i++) { let m = 0, k = 0; for (let j = Math.floor(i * n); j < (i + 1) * n; j += 3) { m += c[j] * c[j]; k++; } p.push(Math.sqrt(m / (k || 1))); }
+    const mx = Math.max(...p) || 1; audPk[id] = p.map(v => Math.pow(v / mx, .75)); if (w.isConnected) { w.innerHTML = audWave(audPk[id]); last = -1; paint(); } }).catch(() => {}); st(); }
 function drawN() {
   const ids = Object.keys(S.notes).filter(id => NOTES[id] && (nCat === "all" || NOTES[id].t === nCat));
   $("nItems").innerHTML = ids.map(id => { const n = NOTES[id];
@@ -1933,12 +1948,12 @@ function drawN() {
     || `<div class="note">Порожньо. Записи знаходять на полігоні: QR на КПК загиблих, документах, касетах.</div>`;
   const n = NOTES[nSel];
   const key = [nOpen, nSel].join("|"); if (key === nKey && nOpen) return; nKey = key;
-  $("nList").hidden = nOpen && !!n; $("nDet").hidden = !(nOpen && n);
+  $("nList").hidden = nOpen && !!n; $("nDet").hidden = !(nOpen && n); { const a = $("pAud"); if (a) a.pause(); }
   if (nOpen && n) $("nDet").innerHTML = `<div class="hero ph" style="--p:${noteBg(nSel)}"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">${n.img ? `<img class="pcov" id="pCov" alt="" hidden>` : ""}
-    ${n.file ? (n.t === "audio" ? `<audio controls preload="none" id="pAud" data-aid="${nSel}"></audio>` : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `<div class="audio"><button class="btn am" style="min-height:36px;padding:6px 12px" data-play="${nSel}">▶</button><div class="wave"></div></div><div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
+    ${n.file ? (n.t === "audio" ? `<audio preload="metadata" id="pAud" data-aid="${nSel}"></audio>` + audBar("") : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `${audBar(`data-play="${nSel}"`)}<div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
     ${n.b.map(([w, t]) => `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`).join("")}</div><div class="backbar"><button class="btn back">← До нотаток</button></div>`;
   if (nOpen && n && n.img) packFile(n.img).then(u => { const c = $("pCov"); if (c && u) { c.src = u; c.hidden = false; } });
-  if (nOpen && n && n.file) packFile(n.file).then(u => { const a = $("pAud"), im = $("pImg"); if (a) a.src = u || ""; if (im) im.src = u || ""; if (!u) $("nDet").querySelector(".note-body").insertAdjacentHTML("afterbegin", `<p class="err">Файл не знайдено. Завантаж матеріали гри в Архіві.</p>`); });
+  if (nOpen && n && n.file) packFile(n.file).then(u => { const a = $("pAud"), im = $("pImg"); if (a) { a.src = u || ""; if (u) audInit(a, u, nSel); } if (im) im.src = u || ""; if (!u) $("nDet").querySelector(".note-body").insertAdjacentHTML("afterbegin", `<p class="err">Файл не знайдено. Завантаж матеріали гри в Архіві.</p>`); });
 }
 // ---------- матеріали гри (пакет) ----------
 const packUrl = f => new URL(PACK_DIR + f, location.href).href;
@@ -2434,7 +2449,7 @@ fillSync();
 // ---------- свайпи між екранами ----------
 // вліво — наступний екран, вправо — попередній; у підекранах і деталях свайп вправо = «Назад»
 { let sx = 0, sy = 0, st = 0, on = false;
-  const NOSWIPE = "#mapSvg, .mapwrap, .mapbar, #dkhit, .layers, input, textarea, select, .dead, .sale, .goods, .backbar";
+  const NOSWIPE = "#mapSvg, .awv, .mapwrap, .mapbar, #dkhit, .layers, input, textarea, select, .dead, .sale, .goods, .backbar";
   const scr = $("scr");
   const goBack = () => { if (cur === "journal" && jOpen) { jOpen = false; drawJ(); return true; }
     if (cur === "notes" && nOpen) { nOpen = false; drawN(); return true; }

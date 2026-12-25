@@ -671,6 +671,19 @@ html body #v-detector #sConn{display:block;flex:none;height:auto;min-height:56px
 #fN{font:600 13px Oswald,sans-serif;fill:#ff6a55}#fDb{font:600 21px Oswald,sans-serif;fill:#fff}#fDbU{font:500 9px Oswald,sans-serif;fill:#8f8672}
 .fli{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin-top:6px;padding:6px 14px;border:1px solid var(--line2);border-radius:12px;background:#14110f;color:var(--fg);font:500 16px Oswald,sans-serif;text-align:left;cursor:pointer}.fli span{flex:1}.fli em{font-style:normal;color:var(--dim);font-size:14px}.fli.on{border-color:var(--or);background:var(--orbg)}
 @media (orientation:landscape) and (max-height:540px){#v-find .hero{display:none}.fnd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}.fdl svg{max-width:min(100%,72vh)}}
+
+/* v1.65: архів, ремонт */
+#packBar.ok{display:none}
+#nCat{display:flex;gap:8px;padding:12px 14px 2px;overflow-x:auto;scrollbar-width:none;border:0}#nCat::-webkit-scrollbar{display:none}#nCat:empty{display:none}#nCat button{flex:none;min-height:44px;padding:4px 16px;border:1px solid var(--line2);border-radius:22px;background:#14110f;color:#b9b1a4;font:500 16px Oswald,sans-serif;cursor:pointer}#nCat button i{font-style:normal;opacity:.65;margin-left:3px}#nCat button.on{background:var(--chip);border-color:var(--chip);color:#16130f}
+#nItems{display:flex;flex-direction:column;gap:8px}
+.nrow{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:9px 14px 9px 10px;border:1px solid var(--line2);border-radius:14px;background:#14110ff2;color:var(--fg);text-align:left;text-shadow:none;cursor:pointer}.nic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:11px;background:#25201b;color:#b9b1a4}.nic svg,.nemp svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.nrow .t{flex:1;min-width:0}.nrow b{display:block;font:500 17px/1.25 Oswald,sans-serif}.nrow small{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:#a39b8e}.nrow em{flex:none;font-style:normal;font-size:13px;color:var(--dim)}
+.nrow.new{border-color:var(--or)}.nrow.new .nic{background:var(--or);color:#16130f}.nrow.new em{padding:3px 9px;border-radius:10px;background:var(--or);color:#16130f;font:500 13px Oswald,sans-serif}
+.nemp{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6vh;padding:24px 18px;border-radius:16px;background:#14110fe0;text-align:center}.nemp svg{width:48px;height:48px;color:var(--dim)}.nemp b{font:500 20px Oswald,sans-serif}.nemp p{margin:0;max-width:300px;font-size:15px;line-height:1.45;color:#b9b1a4}.nemp .btn{min-height:52px;min-width:200px;margin-top:8px;border-radius:14px;font-size:18px}
+html body .scr #v-notes:has(#nDet:not([hidden]))::before{display:none}#nDet:not([hidden]){display:flex;flex-direction:column;flex:1 0 auto!important}#nDet .note-body{font-size:17px;line-height:1.55;text-shadow:none}#nDet .hero h2{font-size:23px}#nDet .hero .sub{font-size:14px;letter-spacing:0;text-transform:none}
+.nbub{width:fit-content;max-width:84%;margin:0 0 8px;padding:9px 14px;border-radius:4px 16px 16px 16px;background:#211d18}.nbub b{display:block;font:500 14px Oswald,sans-serif;color:var(--or2)}.nbub.r{margin-left:auto;border-radius:16px 4px 16px 16px;background:#30291f}
+.backbar.nbk{display:flex;gap:8px}.nbk .btn,.backbar.nbk .btn.back{width:auto;min-height:52px;border-radius:14px}.backbar.nbk .btn.back{flex:1;font:500 17px Oswald,sans-serif}.nbk .btn:not(.back){flex:none;width:64px;font-size:28px;line-height:1}.nbk .btn:disabled{opacity:.35}
+.psr{display:flex;gap:8px}.psr .psu{flex:1}#homeRep{flex:none;width:92px;padding:4px;border-radius:16px;font-size:17px}#homeRep[hidden],#suitRep[hidden]{display:none}#suitRep{width:100%;min-height:52px;margin-top:10px;border-radius:14px;font-size:18px}.suitc{border-radius:14px;padding:12px 14px}.suitc .bar{height:10px;border-radius:5px}.suitc .bar::after{display:none}
+@media (orientation:landscape) and (max-height:540px){#nCat{padding-top:8px}.nrow{min-height:56px;padding-top:5px;padding-bottom:5px}.nemp{margin-top:0;padding:12px}#homeRep{width:84px}}
 </style>
   <section class="view on" id="v-state">
    <div class="pad ph">
@@ -683,7 +696,7 @@ html body #v-detector #sConn{display:block;flex:none;height:auto;min-height:56px
     <div class="p2">
      <button class="pb" type="button" data-hist="hp"><span>Здоров'я</span><b id="hpTx"></b><i class="bar hp" id="hpWrap"><i id="hpBar"></i></i></button>
      <button class="pb" type="button" data-hist="rad"><span>Радіація</span><b id="radTx"></b><i class="bar rdb"><i id="radBar"></i></i></button></div>
-    <button class="pb psu" type="button" data-hist="suit"><img id="bkSuitImg" alt="" hidden><span class="t"><b id="bkSuitN">Без костюма</b><small id="bkSuitD"></small><i class="bar sb" id="bkSuitBw" hidden><i id="bkSuitBar"></i></i></span><em id="bkSuitP"></em></button>
+    <div class="psr"><button class="pb psu" type="button" data-hist="suit"><img id="bkSuitImg" alt="" hidden><span class="t"><b id="bkSuitN">Без костюма</b><small id="bkSuitD"></small><i class="bar sb" id="bkSuitBw" hidden><i id="bkSuitBar"></i></i></span><em id="bkSuitP"></em></button><button class="btn am" id="homeRep" type="button" hidden>Ремонт</button></div>
     <button class="hq" id="homeQuest" type="button" data-go="journal" hidden><span class="hql">Завдання</span><b id="hqN"></b><span id="hqS"></span></button>
     <div class="chips" id="chips"></div>
     <div class="pa"><button class="btn am" id="homeScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 12h8"/></svg>Сканувати</button><button class="btn" id="homeId" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 17h2v3h-2zM14 19h1v1h-1z"/></svg>Мій QR</button></div>
@@ -888,10 +901,10 @@ html body #v-detector #sConn{display:block;flex:none;height:auto;min-height:56px
    <div class="hero"><h2 id="hTitle"></h2><div class="sub" id="hSub"></div></div>
    <div class="pad">
     <div id="histExtra" hidden>    <div class="suitc" id="suitCard">
-     <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><b id="suitN" style="font:500 15px Oswald,sans-serif"></b><span style="display:flex;gap:8px;align-items:center"><b id="suitDur" style="font:500 15px Oswald,sans-serif"></b><button class="btn" id="suitRep" style="min-height:36px;padding:4px 10px;font-size:13px">Ремонт</button></span></div>
+     <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><b id="suitN" style="font:500 19px Oswald,sans-serif"></b><b id="suitDur" style="font:600 22px Oswald,sans-serif"></b></div>
      <div class="bar sb" style="margin-top:6px"><i id="suitBar"></i></div>
-     <div class="note" id="suitTx" style="margin-top:4px;font-size:12px"></div>
-     <div class="idq" id="suitBox" hidden><div id="suitQr"></div><div class="note">Покажи цей QR торговцю — він порахує ціну ремонту.</div></div>
+     <div class="note" id="suitTx" style="margin-top:6px;font-size:14px"></div>
+     <button class="btn am" id="suitRep" type="button">Ремонт</button>
     </div>
 </div>
     <div id="hList"></div>
@@ -990,9 +1003,9 @@ html body #v-detector #sConn{display:block;flex:none;height:auto;min-height:56px
   </section>
   <section class="view" id="v-notes">
    <div id="nList">
-    <div class="hero"><h2>Архів</h2><div class="sub">Листи, документи, аудіо, відео</div></div>
+    <div class="hero"><h2>Архів</h2><div class="sub" id="nSub"></div></div>
     <div class="packbar" id="packBar"><span id="packTx">Матеріали гри не завантажено</span><button class="btn am" id="packBtn" type="button">Завантажити</button></div>
-    <div class="seg" id="nCat"><button class="on" data-n="all">Усі</button><button data-n="msg">Листи</button><button data-n="doc">Документи</button><button data-n="audio">Аудіо</button></div>
+    <div class="ncat" id="nCat" role="group" aria-label="Що показати"></div>
     <div class="pad" id="nItems"></div>
    </div>
    <div id="nDet" hidden></div>
@@ -1269,7 +1282,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.64"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.65"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -2064,9 +2077,10 @@ function drawJ() {
   const hb = $("handBtn"); if (hb) hb.onclick = () => { $("handBox").hidden = false; qrInto($("handQr"), mk("HAND", `${MY_ID}.${jSel}.${csName()}`)); };
 }
 // ---------- нотатки ----------
-$("nCat").onclick = e => { const b = e.target.closest("[data-n]"); if (!b) return; nCat = b.dataset.n; $("nCat").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawN(); };
-$("nItems").onclick = e => { const b = e.target.closest("[data-nid]"); if (b) { nSel = b.dataset.nid; nOpen = true; S.notes[nSel].read = true; save(); drawN(); } };
-$("nDet").onclick = e => { const om = e.target.closest("[data-omap]"), oo = om && (S.orders || {})[om.dataset.omap]; if (oo) return mapGo(oo.x, oo.y); if (e.target.closest(".back")) { nOpen = false; drawN(); return; }
+$("nCat").onclick = e => { const b = e.target.closest("[data-n]"); if (!b) return; nCat = b.dataset.n; drawN(); };
+const nGo = id => { nSel = id; nOpen = true; S.notes[id].read = true; save(); drawN(); $("v-notes").scrollTop = 0; };
+$("nItems").onclick = e => { if (e.target.closest("[data-nscan]")) return scanLive(d => scanIn(d)); const b = e.target.closest("[data-nid]"); if (b) nGo(b.dataset.nid); };
+$("nDet").onclick = e => { const st = e.target.closest("[data-nid]"); if (st) return nGo(st.dataset.nid); const om = e.target.closest("[data-omap]"), oo = om && (S.orders || {})[om.dataset.omap]; if (oo) return mapGo(oo.x, oo.y); if (e.target.closest(".back")) { nOpen = false; drawN(); return; }
   const pb = e.target.closest("[data-play]"); if (pb) { const n = S.notes[pb.dataset.play]; $("aTm").textContent = "приклад";
     if (!n.heard) { n.heard = true; S.st.audio++; save(); draw(); } } };
 $("nDet").addEventListener("play", e => { const id = e.target.dataset && e.target.dataset.aid, n = id && S.notes[id]; if (n && !n.heard) { n.heard = true; S.st.audio++; save(); draw(); } }, true);
@@ -2085,17 +2099,28 @@ function audInit(a, u, id) { const b = $("aPlay"), w = $("aWv"), box = b.parentE
   w.onpointerdown = e => { dn = true; try { w.setPointerCapture(e.pointerId); } catch {} seek(e); }; w.onpointermove = e => { if (dn) seek(e); }; w.onpointerup = w.onpointercancel = () => { dn = false; };
   if (!audPk[id]) fetch(u).then(r => r.arrayBuffer()).then(q => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 22050).decodeAudioData(q)).then(q => { const c = q.getChannelData(0), n = c.length / AUD_N, p = []; for (let i = 0; i < AUD_N; i++) { let m = 0, k = 0; for (let j = Math.floor(i * n); j < (i + 1) * n; j += 3) { m += c[j] * c[j]; k++; } p.push(Math.sqrt(m / (k || 1))); }
     const mx = Math.max(...p) || 1; audPk[id] = p.map(v => Math.pow(v / mx, .75)); if (w.isConnected) { w.innerHTML = audWave(audPk[id]); last = -1; paint(); } }).catch(() => {}); st(); }
-function drawN() { ordNotes();
-  const ids = Object.keys(S.notes).filter(id => NOTES[id] && (nCat === "all" || NOTES[id].t === nCat)).sort((a, b) => /^ORD/.test(b) - /^ORD/.test(a) || (/^ORD/.test(a) ? S.notes[b].n - S.notes[a].n : 0));   // найновіші накази вгорі
-  $("nItems").innerHTML = ids.map(id => { const n = NOTES[id];
-    return `<button class="item ph ${id === nSel ? "sel" : ""} ${S.notes[id].read ? "" : "unread"}" data-nid="${id}" style="--p:${noteBg(id)}"><span class="ic"><b>${NOTE_T[n.t]}</b></span><span><div class="tt">${n.n}</div><div class="ss">${n.s}</div></span></button>`; }).join("")
-    || `<div class="note">Порожньо. Записи знаходять на полігоні: QR на КПК загиблих, документах, касетах.</div>`;
+const N_T = [["ord", "Накази"], ["msg", "Листи"], ["doc", "Документи"], ["audio", "Аудіо"]], nKind = id => /^ORD/.test(id) ? "ord" : NOTES[id].t;
+const N_I = { ord: '<path d="M4 10v4h3l9 5V5l-9 5zM19 9.500v5"/>', msg: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>', doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>', audio: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.500" cy="12" r="2"/><circle cx="15.500" cy="12" r="2"/><path d="M10.500 12h3"/>' };
+const nPl = (n, a, b, c) => n + " " + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c);
+// непрочитані вгорі, далі від найновішого
+const nAll = () => Object.keys(S.notes).filter(id => NOTES[id]).reverse();
+const nList = () => { const l = nAll().filter(id => nCat === "all" || nKind(id) === nCat); return [...l.filter(id => !S.notes[id].read), ...l.filter(id => S.notes[id].read)]; };
+let nOrd = [];
+function drawN() { ordNotes(); const all = nAll(), nw = all.filter(id => !S.notes[id].read).length, cats = N_T.filter(([k]) => all.some(id => nKind(id) === k)); if (nCat !== "all" && !cats.some(c => c[0] === nCat)) nCat = "all";
+  $("nSub").textContent = all.length ? nPl(all.length, "запис", "записи", "записів") + (nw ? ` · ${nPl(nw, "новий", "нові", "нових")}` : "") : "Поки порожньо";
+  const ch = cats.length < 2 ? "" : [["all", "Усі"], ...cats].map(([k, t]) => `<button type="button" class="${k === nCat ? "on" : ""}" aria-pressed="${k === nCat}" data-n="${k}">${t} <i>${k === "all" ? all.length : all.filter(id => nKind(id) === k).length}</i></button>`).join("");
+  if ($("nCat").innerHTML !== ch) $("nCat").innerHTML = ch;
+  const ids = nList(); if (!nOpen) nOrd = ids;
+  const h = ids.map(id => { const n = NOTES[id], q = S.notes[id], k = nKind(id); return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${k === "ord" ? n.n.replace(/^Наказ: /, "") : n.n}</b><small>${n.s}</small></span><em>${q.read ? k === "audio" && !q.heard ? "не прослухано" : q.at && k !== "ord" ? esc(q.at) : "" : "Нове"}</em></button>`; }).join("")
+    || `<div class="nemp"><svg viewBox="0 0 24 24">${N_I.doc}</svg><b>Записів ще немає</b><p>Шукай на полігоні QR на КПК загиблих, документах і касетах. Відскануй, і запис з'явиться тут.</p><button class="btn am" type="button" data-nscan>Сканувати</button></div>`;
+  if ($("nItems").dataset.h !== h) { $("nItems").innerHTML = h; $("nItems").dataset.h = h; }
   const n = NOTES[nSel];
   const key = [nOpen, nSel].join("|"); if (key === nKey && nOpen) return; nKey = key;
   $("nList").hidden = nOpen && !!n; $("nDet").hidden = !(nOpen && n); { const a = $("pAud"); if (a) a.pause(); }
+  const nx = nOrd.indexOf(nSel), nb = (d, t) => { const id = nOrd[nx + d]; return nOrd.length < 2 ? "" : `<button class="btn" type="button" ${id && nx >= 0 ? `data-nid="${id}"` : "disabled"} aria-label="${t}">${d < 0 ? "‹" : "›"}</button>`; }, who = n && n.t === "msg" && n.b.find(x => x[0]) && !/^ORD/.test(nSel) ? n.b.find(x => x[0])[0] : "";
   if (nOpen && n) $("nDet").innerHTML = `<div class="hero ph" style="--p:${noteBg(nSel)}"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">${n.img ? `<img class="pcov" id="pCov" alt="" hidden>` : ""}
     ${n.file ? (n.t === "audio" ? `<audio preload="metadata" id="pAud" data-aid="${nSel}"></audio>` + audBar("") : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `${audBar(`data-play="${nSel}"`)}<div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
-    ${n.b.map(([w, t]) => `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`).join("")}</div><div class="backbar"><button class="btn back">← До нотаток</button></div>`;
+    ${n.b.map(([w, t], i) => who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`).join("")}</div><div class="backbar nbk">${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`;
   if (nOpen && n && n.img) packFile(n.img).then(u => { const c = $("pCov"); if (c && u) { c.src = u; c.hidden = false; } });
   if (nOpen && n && n.file) packFile(n.file).then(u => { const a = $("pAud"), im = $("pImg"); if (a) { a.src = u || ""; if (u) audInit(a, u, nSel); } if (im) im.src = u || ""; if (!u) $("nDet").querySelector(".note-body").insertAdjacentHTML("afterbegin", `<p class="err">Файл не знайдено. Завантаж матеріали гри в Архіві.</p>`); });
 }
@@ -2115,7 +2140,7 @@ async function packDownload() {
   } catch { if (packLoaded) packUi("Матеріали гри збережено", true); else packUi("Не вдалося завантажити. Перевір інтернет і спробуй ще раз."); }
   b.disabled = b2.disabled = false; }
 $("packBtn").onclick = $("regPackBtn").onclick = packDownload;
-packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Не завантажено", packLoaded)).then(packFresh);
+packRestore().then(() => packUi(packLoaded ? $("packTx").textContent : "Матеріали гри не завантажено", packLoaded)).then(packFresh);
 // матеріали вже є, але вийшла новіша версія — КПК довантажує її сам, коли є інтернет
 async function packFresh() { if (!packLoaded || !navigator.onLine) return; try { const r = await fetch(packUrl("manifest.json") + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok && ((await r.json()).version || 0) > packV) await packDownload(); } catch {} }
 addEventListener("online", packFresh);
@@ -2266,8 +2291,7 @@ $("killNo").onclick = () => { $("killAsk").hidden = true; };
 $("killYes").onclick = () => { $("killAsk").hidden = true; if (S.dead) return; S.hp = 0; die("Убитий у бою"); save(); draw(); };
 
 // ---------- костюм ----------
-$("suitRep").onclick = () => { if (!S.suit) return; const b = $("suitBox"); b.hidden = !b.hidden;
-  if (!b.hidden) qrInto($("suitQr"), reprCode()); };
+$("suitRep").onclick = $("homeRep").onclick = () => { if (S.suit) qrShow({ h: "Ремонт костюма", t: `${SUITS[S.suit.k].n} · ${Math.floor(S.suit.dur)} %`, n: "Покажи торговцю, він порахує ціну. Потім натисни «Сканувати» в Профілі й наведи камеру на його QR." }, [{ raw: reprCode() }]); };
 let histK = "hp";
 const HIST = { hp: ["Здоров'я", "За що знімалось і як лікувалось", 1], rad: ["Радіація", "Звідки набралась і чим знімалась", -1], suit: ["Екіпіювання", "Знос, ремонт і зміни костюма", 1] };
 document.addEventListener("click", e => { const b = e.target.closest("[data-hist]"); if (!b) return; histK = b.dataset.hist; drawHist(); tab("hist"); });
@@ -2285,14 +2309,14 @@ $("wpClose").onclick = () => $("wpnPick").hidden = true;
 function drawSuit() { drawWpn(); const su0 = S.suit, d0 = su0 && SUITS[su0.k], ib = $("bkSuitImg");
   $("coinImg").src = COIN_IMG; $("bkBal").textContent = S.bal; document.querySelectorAll("[data-cid]").forEach(e => e.textContent = (e.closest(".bcard") ? "" : "•••• ") + MY_ID); document.querySelectorAll("[data-ccs]").forEach(e => e.textContent = S.prof.cs || "Без позивного"); $("cFac").textContent = S.faction || "Вільні";
   ib.hidden = !d0; if (d0) { ib.src = SUIT_IMG[su0.k]; ib.style.filter = su0.dur <= 0 ? "grayscale(1) brightness(.5)" : su0.dur < 50 ? "saturate(.55) brightness(.8) sepia(.35) hue-rotate(-20deg)" : "none"; }
-  $("bkSuitN").textContent = d0 ? d0.n : "Без костюма"; $("bkSuitD").textContent = d0 ? (su0.dur <= 0 ? "Зламаний, захисту немає" : su0.dur < 50 ? "Потребує ремонту" : "") : "Костюми продають торговці";
+  $("bkSuitN").textContent = d0 ? d0.n : "Без костюма"; $("bkSuitD").textContent = d0 ? (su0.dur <= 0 ? "Зламаний, захисту немає" : "") : "Костюми продають торговці";
   $("bkSuitBw").hidden = !d0; if (d0) { $("bkSuitBar").style.width = Math.max(0, Math.min(100, su0.dur)) + "%"; $("bkSuitBw").classList.toggle("low", su0.dur < 50); }
   $("bkSuitP").textContent = d0 ? Math.floor(su0.dur) + " %" : ""; $("pFac").textContent = S.faction || "Вільні";
   if (cur === "hist") drawHist(); const su = S.suit, d = su && SUITS[su.k];
-  $("suitN").textContent = d ? d.n : "Немає костюма"; $("suitRep").hidden = !d || su.dur >= 100;
+  $("suitN").textContent = d ? d.n : "Немає костюма"; $("suitRep").hidden = $("homeRep").hidden = !d || su.dur >= 100;
   $("suitDur").textContent = d ? Math.floor(su.dur) + " %" : "—"; $("suitBar").style.width = (d ? su.dur : 0) + "%";
   $("suitBar").parentElement.classList.toggle("low", !!d && su.dur < 50);
-  if (!d) { $("suitTx").textContent = "Костюми продають торговці: QR-картка під пломбою."; $("suitBox").hidden = true; return; }
+  if (!d) { $("suitTx").textContent = "Костюми продають торговці: QR-картка під пломбою."; return; }
   const sp = suitP(), f = x => Math.round(x);
   $("suitTx").textContent = `Аномалії −${f(sp.a)} % · радіація −${f(sp.r)} %${d.e ? ` · викид −${f(sp.e)} %` : ""}` +
     (su.dur <= 0 ? " · зламаний, не захищає" : su.dur < 50 ? " · зношений, захист слабшає" : ""); }
@@ -2851,7 +2875,7 @@ let simB = null, simN = 0;   // simB — уявний маяк { k, t: тип, l
 const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const simId = () => "SIM" + Date.now().toString(36) + (++simN);
 function simClean() { simB = null; sensSeen = 0; sensLast = ""; sensNear = 0; toastQ.length = 0; for (const k in evAcc) delete evAcc[k]; jSel = nSel = null; jOpen = nOpen = false; jKey = nKey = ""; lastTrader = null; payReq = null; cart = []; drawGoods();
-  ["handCard", "rwBox", "suitBox", "joinCard", "joinBox", "roleBox", "mrkBox", "ordBox", "tScan", "payAsk", "payDone", "bill", "simRes", "resBox"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
+  ["handCard", "rwBox", "joinCard", "joinBox", "roleBox", "mrkBox", "ordBox", "tScan", "payAsk", "payDone", "bill", "simRes", "resBox"].forEach(id => $(id).hidden = true); $("simRep").innerHTML = ""; $("sMain").textContent = "—"; $("sPlace").textContent = "Чисто"; detSet(null); }
 function simFresh() { const f = S.faction, g = S.game, t = S.t, d = S.emiDone; S = Object.assign(fresh(), simKeep(), { sim: true, faction: f, game: g, t, emiDone: d || {}, bal: 3000 }); simClean(); log("Симулятор: новий тестовий гравець"); save(); draw(); }
 function simStart() { if (S.sim || !isOrg()) return; flushAcc();
   try { localStorage.setItem(SIM_SNAP, JSON.stringify(S)); } catch { return alert("Не вистачає пам'яті браузера, щоб зберегти твій стан. Симулятор не увімкнено."); }

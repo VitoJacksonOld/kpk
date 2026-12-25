@@ -55,9 +55,9 @@ h1,h2,h3{font-family:Oswald,"Roboto Condensed",sans-serif;font-weight:500;margin
 .scr.dthm #v-old #v-old #bkMoney{background:var(--iM) right 16px center/54px no-repeat,#14110f}
 .scr.dthm #v-old .blk[data-hist=hp]{background:var(--iH) right 12px top 12px/48px no-repeat,#14110f}
 .scr.dthm #v-old .blk[data-hist=rad]{background:var(--iR) right 12px top 12px/48px no-repeat,#14110f}
-.scr.dthm #v-scan{background:linear-gradient(#0a0908e6,#0a0908c4),var(--pHero) center/cover}
+.scr.dthm #v-old{background:linear-gradient(#0a0908e6,#0a0908c4),var(--pHero) center/cover}
 .scr.dthm #v-notes,.scr.dthm #v-journal{background:linear-gradient(#0a0908e6,#0a0908c4),var(--pMHero) center/cover}
-.scr.dthm #v-scan,.scr.dthm #v-notes,.scr.dthm #v-journal{text-shadow:0 1px 3px #000}
+.scr.dthm #v-old,.scr.dthm #v-notes,.scr.dthm #v-journal{text-shadow:0 1px 3px #000}
 .scr.dthm #v-old .suitblk{background:linear-gradient(90deg,#0a0908e6,#0a090870 55%,#0a090820),var(--pSuit) right center/cover}
 .scr.dthm #v-old .blk .bl,.scr.dthm #v-old .blk .bv,.scr.dthm #v-old .blk b,.scr.dthm #v-old .blk .sbt,.scr.dthm #v-old .hero h2,.scr.dthm #v-old .hero .sub{text-shadow:0 1px 4px #000,0 0 2px #000}
 .scr.dthm #v-more>.hero{min-height:78px;background:linear-gradient(90deg,#0a0908d8,#0a090860 55%,#0a090818),var(--pMHero) center var(--mhp,68%)/cover}
@@ -123,7 +123,7 @@ h1,h2,h3{font-family:Oswald,"Roboto Condensed",sans-serif;font-weight:500;margin
 /* нічний режим: усе темно-червоне, щоб очі не втрачали звички до темряви; яскравість — --nb */
 .scr.night{filter:url(#nightF) brightness(var(--nb,.75))}
 /* де показано QR — повна яскравість, щоб інший телефон його прочитав */
-.scr.night:has(#v-scan.on,.sale:not([hidden]) .sqr,.view.on .idq:not([hidden]) img,.view.on .qrbig img,.view.on #sumQr img){filter:url(#nightF)}
+.scr.night:has(.sale:not([hidden]) .sqr,.view.on .idq:not([hidden]) img,.view.on .qrbig img,.view.on #sumQr img){filter:url(#nightF)}
 .scr.night .top .key{color:#fff}
 .sig{display:inline-flex;gap:1px;align-items:flex-end;height:10px}
 .sig i{width:2px;background:var(--faint)}.sig i:nth-child(1){height:3px}.sig i:nth-child(2){height:5px}.sig i:nth-child(3){height:7px}.sig i:nth-child(4){height:10px}
@@ -427,10 +427,10 @@ button.bigscan{font:inherit;color:inherit}
 .scr.dthm #v-state .blk[data-hist=rad]{background:var(--iR) right 12px top 12px/48px no-repeat,#14110fa6}
 .scr.dthm #v-state .suitblk{background:linear-gradient(90deg,#0a0908b0,#0a090860)}
 /* Сканер і Архів: фото цілком по ширині, без обрізання */
-.scr.tw #v-scan,.scr.tw #v-notes{background:#0a0908;position:relative}
-.scr.tw #v-scan::before,.scr.tw #v-notes::before{content:"";position:absolute;left:0;right:0;top:var(--bt,0px);aspect-ratio:var(--har,1.6);background:var(--pHero) var(--bpx,50%) top/var(--bsz,100%) auto no-repeat;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent);opacity:.78;pointer-events:none;z-index:0}
+.scr.tw #v-old,.scr.tw #v-notes{background:#0a0908;position:relative}
+.scr.tw #v-old::before,.scr.tw #v-notes::before{content:"";position:absolute;left:0;right:0;top:var(--bt,0px);aspect-ratio:var(--har,1.6);background:var(--pHero) var(--bpx,50%) top/var(--bsz,100%) auto no-repeat;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent);opacity:.78;pointer-events:none;z-index:0}
 .scr.tw #v-notes::before{opacity:.5}
-.scr.tw #v-scan>*,.scr.tw #v-notes>*{position:relative;z-index:1}
+.scr.tw #v-old>*,.scr.tw #v-notes>*{position:relative;z-index:1}
 @media (orientation:landscape) and (max-height:540px){
  html body #sensWarn{grid-column:2;grid-row:3;padding:3px 8px;font-size:11px;letter-spacing:.3px;white-space:nowrap}
  html body #v-state .blocks{grid-template-rows:auto auto auto!important;align-content:start!important}
@@ -472,7 +472,7 @@ button.bigscan{font:inherit;color:inherit}
 .srow{display:grid;grid-template-columns:22px 1fr;gap:0 6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.srow i{font-style:normal;color:var(--ok)}.srow.bad i,.srow.bad small{color:#ff8a76}.srow.warn i,.srow.warn small{color:#e8a33a}.srow small{grid-column:2;color:var(--dim)}
 /* v1.29: без нижнього фото у «Ще», фото Сканера/Архіву нижче, без дубль-напису про датчик, більша аватарка */
 html body .scr.dp #v-more,html body .scr.db #v-more{background:none!important}
-html body .scr.tw #v-scan::before,html body .scr.tw #v-notes::before{top:var(--bt,58px)}
+html body .scr.tw #v-old::before,html body .scr.tw #v-notes::before{top:var(--bt,58px)}
 html body #v-state .note{display:none!important}
 html body #v-state #bkMoney .bl{display:none!important}
 #bkVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:inherit;z-index:0;pointer-events:none}
@@ -556,11 +556,11 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
  #v-old .suitblk .sbt b{font-size:clamp(13px,4vh,16px)!important}#v-old .suitblk .sbt span{font-size:12px}
  #v-old .wpnbtn .wl{font-size:10px}#v-old .wpnbtn .wi img{max-height:clamp(30px,10vh,46px)}
  #v-old .blk[data-hist=hp],#v-old .blk[data-hist=rad]{background-size:34px!important}
- #v-scan .hero,#v-more .hero{padding:4px 12px!important;min-height:0!important}#v-scan .hero h2,#v-more .hero h2{font-size:17px}#v-scan .hero .sub,#v-more .hero .sub{font-size:10px}
- #v-scan>.pad{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;padding:8px 14px}
- #v-scan #res{grid-column:1/3}
- #v-scan .bigscan{grid-column:1;grid-row:1/span 3;width:clamp(120px,40vh,170px);height:clamp(120px,40vh,170px);margin:0}
- #v-scan #myQrBox{grid-column:2}#v-scan #myQrBox .idq img{width:96px;height:96px}#v-scan #myQrBox .idq{padding:6px}#v-scan #myQrBox .grp{display:none}#v-scan .note{grid-column:2;text-align:left!important}#v-scan details.more{grid-column:2}
+ #v-old .hero,#v-more .hero{padding:4px 12px!important;min-height:0!important}#v-old .hero h2,#v-more .hero h2{font-size:17px}#v-old .hero .sub,#v-more .hero .sub{font-size:10px}
+ #v-old>.pad{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;padding:8px 14px}
+ #v-old #res{grid-column:1/3}
+ #v-old .bigscan{grid-column:1;grid-row:1/span 3;width:clamp(120px,40vh,170px);height:clamp(120px,40vh,170px);margin:0}
+ #v-old #myQrBox{grid-column:2}#v-old #myQrBox .idq img{width:96px;height:96px}#v-old #myQrBox .idq{padding:6px}#v-old #myQrBox .grp{display:none}#v-old .note{grid-column:2;text-align:left!important}#v-old details.more{grid-column:2}
  #v-more>.pad{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 10px;align-content:start;padding:8px 12px}
  #v-more .mrow{min-height:0;padding:6px 10px}#v-more .mrow[hidden]{display:none}
  #v-more #svcBox{grid-column:1/3}
@@ -659,6 +659,20 @@ html body .scr #v-old #v-old #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!
 .scr.fthm .pb.psu{background:linear-gradient(#0a0908b8,#0a0908b8),var(--emb) 88% 50%/auto 90% no-repeat,#120c0b}
 @media (orientation:portrait) and (max-height:700px){#v-state>.ph{gap:6px;padding-top:6px}.pib{width:42px;height:42px}.ptop .threat{font-size:14px}.pb{padding:6px 12px 8px;gap:3px}.p2 .pb>b{font-size:24px}.pb>span:first-child{font-size:12px}.pb .bar{height:7px}.psu{min-height:54px;padding:4px 12px}.psu img{width:38px;height:44px}.pa .btn{min-height:46px}#v-state #killed{min-height:42px}.pdots{padding:2px 0 4px}.bcard{max-width:min(400px,44vh)}}
 @media (orientation:landscape) and (max-height:540px){#v-state>.ph{display:grid;grid-template-columns:290px minmax(0,1fr);grid-auto-rows:min-content;gap:6px 12px;align-content:start}#v-state>.ph>*{grid-column:2}#v-state>.ph>.bcard{grid-column:1;grid-row:1/4;align-self:start;margin:0}#v-state>.ph>.p2{grid-column:1;grid-row:4/7;align-self:start}#v-state .hev{display:none}.bcard{max-width:290px!important}.pib{width:40px;height:40px}.ptop .threat{font-size:13px}.pb{padding:5px 12px 7px;gap:2px}.p2 .pb>b{font-size:22px}.pb>span:first-child{font-size:11px}.pb .bar{height:6px}.psu{min-height:50px;padding:4px 12px}.psu img{width:36px;height:40px}.pa .btn{min-height:44px}#v-state #killed{min-height:40px}.pdots{padding:2px 0 4px}}
+
+/* v1.62: без другого фото за панеллю */
+html body .scr #v-scan::before{content:none!important}html body .scr #v-scan{background:#0a0908}/* v1.62: Сканер */
+#v-scan.on{display:flex;flex-direction:column}#v-scan>.sc{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;padding-top:10px;padding-bottom:10px}#v-scan>.sc>*{margin:0;flex:none}
+#v-scan #res{border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.35;white-space:pre-line}
+#v-scan .scp{position:relative;flex:1 0 240px;display:flex;flex-direction:column;justify-content:flex-end;padding:0;border-radius:20px;overflow:hidden;border:1px solid color-mix(in srgb,var(--or) 60%,#2a2420);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--or) 22%,#14110f),#0a0908 78%);color:var(--fg);cursor:pointer}
+.scr.thp .scp{background:linear-gradient(0deg,#0a0908d9,#0a090800 60%),var(--blkimg) center/cover!important}.scr.fthm .scp{background:var(--emb) 50% 38%/auto 46% no-repeat,radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--or) 26%,#14110f),#0a0908 78%)!important}.scr.dthm .scp{background:linear-gradient(0deg,#0a0908d0,#0a090800 55%),var(--pHero) var(--cx,50%) 0/var(--cw,cover) no-repeat,#14110f!important}
+.sfr{position:absolute;inset:22px 22px 108px}.sfr i{position:absolute;left:0;top:0;width:34px;height:34px;border:solid #fff;border-width:3px 0 0 3px;border-radius:8px 0 0 0;opacity:.85}.sfr i:nth-child(2){left:auto;right:0;transform:scaleX(-1)}.sfr i:nth-child(3){top:auto;bottom:0;transform:scaleY(-1)}.sfr i:nth-child(4){left:auto;top:auto;right:0;bottom:0;transform:scale(-1)}
+.sgo{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin:12px;min-height:72px;border-radius:14px;background:var(--or);color:#0d0b09;font:600 24px Oswald,sans-serif;letter-spacing:.5px}.sgo svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.scp:active .sgo{filter:brightness(1.15)}
+#scHist:empty{display:none}#scHist h3{margin:0 0 2px;font:500 14px Oswald,sans-serif;color:var(--dim)}.shr{display:flex;align-items:center;gap:10px;min-height:34px;font-size:15px;border-bottom:1px solid var(--line)}.shr b{flex:none;width:16px;text-align:center;color:var(--ok)}.shr.no b{color:#ff7a66}.shr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shr em{flex:none;font-style:normal;font-size:13px;color:var(--dim)}
+.sls details.more{margin:6px 0 0}.sls summary{min-height:36px;display:flex;align-items:center}
+.cambt{position:relative;display:flex;gap:10px;width:100%;max-width:360px}.cambt .btn{flex:1;min-height:56px;border-radius:16px;font-size:18px}.cambt .btn[aria-pressed=true]{background:var(--chip);color:#16130f}.camtx{font-size:18px}
+@media (orientation:portrait) and (max-height:700px){#v-scan .scp{flex-basis:190px}.sgo{min-height:60px;font-size:21px}.sfr{inset:16px 16px 90px}}
+@media (orientation:landscape) and (max-height:540px){#v-scan .hero{display:none}#v-scan>.sc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 14px}#v-scan .scp{grid-column:1;grid-row:1/3;min-height:200px}#v-scan #res{grid-column:2;grid-row:1;font-size:15px}#v-scan .sls{grid-column:2;grid-row:2}.sgo{min-height:56px;font-size:20px;margin:10px}.sfr{inset:14px 14px 80px}}
 </style>
   <section class="view on" id="v-state">
    <div class="pad ph">
@@ -981,14 +995,12 @@ html body .scr #v-old #v-old #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!
   #res{white-space:pre-line}
   </style>
   <section class="view" id="v-scan">
-   <div class="hero"><h2>Сканер</h2><div class="sub">Наведи камеру на QR</div></div>
-   <div class="pad">
-    <div class="card" id="res" hidden></div>
-    <button class="bigscan" id="scanBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M7 12h10"/></svg>Навести на QR</button>
-    <p class="note" style="text-align:center;margin:0">Аптечки, препарати, костюми, записи, рахунки, перекази. Натисни кнопку — відкриється камера.</p>
-    <div id="myQrBox"><div class="grp" style="margin:6px 0 4px">Мій ID-QR</div><div class="idq" style="margin-top:0"><div id="pfIdQr"></div><div class="note">Покажи цей QR тому, хто переказує тобі гроші, або лідеру, щоб вступити у фракцію.</div></div></div>
-    <details class="more"><summary>Ввести код вручну</summary><div class="row"><input class="f" id="manual" placeholder="MARS|MED50|0001|…" style="flex:1"><button class="btn" id="go">OK</button></div></details>
-    
+   <div class="hero"><h2>Сканер</h2></div>
+   <div class="pad sc">
+    <div class="card" id="res" role="status" hidden></div>
+    <button class="scp" id="scanBtn" type="button"><span class="sfr" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sgo"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 12h8"/></svg>Сканувати</span></button>
+    <div class="sls"><div id="scHist"></div>
+    <details class="more"><summary>Ввести код вручну</summary><div class="row"><input class="f" id="manual" placeholder="MARS|MED50|0001|…" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="go" type="button">OK</button></div></details></div>
    </div>
   </section>
 
@@ -1106,7 +1118,7 @@ html body .scr #v-old #v-old #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!
   </section>
 
   <div id="killAsk" class="kask" hidden><div class="kbox"><h3>Підтвердити смерть?</h3><p>КПК покаже, що ти загинув. Це можна скасувати лише воскресінням.</p><div class="row"><button class="btn rd" id="killYes" type="button" style="flex:1">Так</button><button class="btn" id="killNo" type="button" style="flex:1">Ні</button></div></div></div>
-  <div id="camScan" hidden><video id="camVid" playsinline muted></video><div class="camfr"></div><div class="camtx" id="camTx">Наведи камеру на QR</div><button class="btn" id="camX" type="button">Закрити</button></div>
+  <div id="camScan" hidden><video id="camVid" playsinline muted></video><div class="camfr"></div><div class="camtx" id="camTx">Наведи камеру на QR</div><div class="cambt"><button class="btn" id="camL" type="button" aria-pressed="false" hidden>Ліхтарик</button><button class="btn" id="camX" type="button">Закрити</button></div></div>
    <div id="wpnPick" hidden><div class="wpbox"><div class="wph">Обери зброю</div><div class="wpg" id="wpGrid"></div><button class="btn" id="wpClose">Закрити</button></div></div>
    <div id="useFx" hidden><img id="useImg" alt=""><b id="useTx"></b><span id="useSub"></span></div>
    <nav class="bnav" id="bnav" aria-label="Розділи КПК">
@@ -1141,13 +1153,13 @@ html body .scr #v-old #v-old #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!
   <div class="sale" id="mqBox" hidden>
    <div class="sk2">Мапа для гравців</div>
    <div id="mqQr" class="sqr"></div>
-   <div class="note" style="text-align:center;max-width:320px">Для гравців без інтернету: «Сканер» → «Навести на QR». Один код підходить усім.</div>
+   <div class="note" style="text-align:center;max-width:320px">Для гравців без інтернету: «Сканер» → «Сканувати». Один код підходить усім.</div>
    <div class="row sab"><button class="btn am" id="mqOk" type="button" style="flex:1">Готово</button></div>
   </div>
   <div class="sale" id="roleBox" hidden>
    <div class="sk2">Роль для гравця</div><div class="paw" id="roleT"></div>
    <div id="roleQr" class="sqr"></div>
-   <div class="note" style="text-align:center;max-width:320px">Гравець відкриває «Сканер» → «Навести на QR». Не залишай цей екран без нагляду: роль отримає кожен, хто відсканує код.</div>
+   <div class="note" style="text-align:center;max-width:320px">Гравець відкриває «Сканер» → «Сканувати». Не залишай цей екран без нагляду: роль отримає кожен, хто відсканує код.</div>
    <div class="row sab"><button class="btn am" id="roleOk" type="button" style="flex:1">Готово</button></div>
   </div>
   <div class="sale" id="payAsk" hidden>
@@ -1253,7 +1265,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.61"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.62"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1579,10 +1591,10 @@ function applyTheme() {
 }
 const FOCUS = { les: [.26, .08, .1], prip: [.33, .14, .17], duga: [.47, .2, .4], vilni: [.22, .09, .12], orb: [.4, .08, .11], azs: [.7, 0, 0] };
 function heroFit() { const s = $("scr"), f = s.classList.contains("dthm") && FOCUS[S.theme]; if (!f) return; const top = (W, H, y) => { const w = Math.max(W, H * 16 / 9), h = w * 9 / 16; return [w, -Math.max(0, Math.min(h - H, y * h))]; };
-  for (const c of [$("pCard"), $("mCard")]) if (c.clientWidth) { const W = c.clientWidth, w = Math.max(W, c.clientHeight * 16 / 9); c.style.setProperty("--cw", w + "px"); c.style.setProperty("--cx", Math.max(W - w, Math.min(0, W * .56 - w * f[0])) + "px"); }
+  for (const c of [$("pCard"), $("mCard"), $("scanBtn")]) if (c.clientWidth) { const W = c.clientWidth, w = Math.max(W, c.clientHeight * 16 / 9); c.style.setProperty("--cw", w + "px"); c.style.setProperty("--cx", Math.max(W - w, Math.min(0, W * .56 - w * f[0])) + "px"); }
   const q = document.querySelector("#v-more>.hero"); if (q.clientWidth) { const W = q.clientWidth, [w, y] = top(W, q.clientHeight, f[2]), x = Math.max(0, W * .74 - w * f[0]); for (const [k, v] of [["--mw", w], ["--my", y], ["--mx", x], ["--mx0", x + 2], ["--mx1", Math.max(x + 70, W * .55)]]) q.style.setProperty(k, v + "px"); }
   for (const id of ["v-scan", "v-notes"]) { const v = $(id), h = v.querySelector(".hero"); if (h && h.offsetHeight) v.style.setProperty("--bt", h.offsetHeight + "px"); } }
-if (window.ResizeObserver) { const o = new ResizeObserver(() => heroFit()); [$("pCard"), $("mCard"), document.querySelector("#v-more>.hero"), document.querySelector("#v-scan .hero"), document.querySelector("#v-notes .hero")].forEach(e => o.observe(e)); }
+if (window.ResizeObserver) { const o = new ResizeObserver(() => heroFit()); [$("pCard"), $("mCard"), $("scanBtn"), document.querySelector("#v-more>.hero"), document.querySelector("#v-scan .hero"), document.querySelector("#v-notes .hero")].forEach(e => o.observe(e)); }
 const AV_IMG = {
  a1: "data:image/webp;base64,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",
  a2: "data:image/webp;base64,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",
@@ -1698,13 +1710,16 @@ function useCode(raw) {
 }
 let fxT = 0;
 function useFx(ic, tx, sub) { if (simQuiet || !MED_IMG[ic]) return; $("useImg").src = MED_IMG[ic]; $("useTx").textContent = tx; $("useSub").textContent = sub; $("useFx").hidden = false; clearTimeout(fxT); fxT = setTimeout(() => $("useFx").hidden = true, 1800); }
-function showRes(r) { $("deadRes").textContent = S.dead ? (r.e || "") : ""; const b = $("res"); b.hidden = false; b.style.borderLeftColor = r.e ? "var(--red)" : "var(--ok)"; b.style.color = r.e ? "#ff8a76" : "var(--fg)"; b.textContent = r.e || r.ok;  if (r.ic && MED_IMG[r.ic]) { const im = new Image(); im.src = MED_IMG[r.ic]; im.style.cssText = "height:56px;float:left;margin:0 12px 4px 0"; b.prepend(im); } }
+let scRec = false;   // записуємо лише те, що гравець сам відсканував або ввів
+function scNote(r) { scRec = false; S.scans = [{ t: hhmmNow(), ok: !r.e, x: String(r.e || r.ok || "").split("\n")[0].slice(0, 90) }, ...(S.scans || [])].slice(0, 3); save(); drawScans(); }
+function drawScans() { const L = S.scans || []; $("scHist").innerHTML = L.length ? "<h3>Останні скани</h3>" + L.map(x => `<div class="shr ${x.ok ? "" : "no"}"><b>${x.ok ? "✓" : "✕"}</b><span>${esc(x.x)}</span><em>${esc(x.t)}</em></div>`).join("") : ""; }
+function showRes(r) { if (scRec) scNote(r); $("deadRes").textContent = S.dead ? (r.e || "") : ""; const b = $("res"); b.hidden = false; b.style.borderLeftColor = r.e ? "var(--red)" : "var(--ok)"; b.style.color = r.e ? "#ff8a76" : "var(--fg)"; b.textContent = r.e || r.ok;  if (r.ic && MED_IMG[r.ic]) { const im = new Image(); im.src = MED_IMG[r.ic]; im.style.cssText = "height:56px;float:left;margin:0 12px 4px 0"; b.prepend(im); } }
 $("go").onclick = () => scanIn($("manual").value);
 // ---- живий сканер камерою (фото з галереї не приймається) ----
 // Спершу вбудований розпізнавач телефона, якщо він є; далі jsQR на зменшеному кадрі: так шум камери згладжується, а кадр обробляється за частки секунди.
 let camStream = null, camTimer = 0, camCb = null, camDet = null;
 try { if ("BarcodeDetector" in window) BarcodeDetector.getSupportedFormats().then(f => { if (f.includes("qr_code")) camDet = new BarcodeDetector({ formats: ["qr_code"] }); }).catch(() => {}); } catch {}
-function camStop() { clearTimeout(camTimer); camTimer = 0; if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $("camVid").srcObject = null; $("camScan").hidden = true; }
+function camStop() { clearTimeout(camTimer); camTimer = 0; if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; $("camVid").srcObject = null; $("camScan").hidden = true; $("camL").hidden = true; $("camL").setAttribute("aria-pressed", "false"); }
 const camOk = t => { const p = t.split("|"); return p[0] !== "MARS" || p.length !== 4 || p[1] === "CMD" || p[3].length > 60 || sig(p[1] + p[2]) === p[3]; };
 async function scanLive(cb) {
   camStop(); camCb = cb; $("camTx").textContent = "Наведи камеру на QR"; $("camScan").hidden = false;
@@ -1712,7 +1727,7 @@ async function scanLive(cb) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
     const me = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
     if ($("camScan").hidden || camStream) { me.getTracks().forEach(t => t.stop()); return; }
-    camStream = me; const v = $("camVid"); v.srcObject = camStream; await v.play();
+    camStream = me; { const tk = me.getVideoTracks()[0]; $("camL").hidden = !(tk && tk.getCapabilities && tk.getCapabilities().torch); } const v = $("camVid"); v.srcObject = camStream; await v.play();
     const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); let n = 0, odd = 0;
     // три види кадру по черзі: центр, увесь кадр, центр ближче
     const js = () => { const W = v.videoWidth, H = v.videoHeight, m = Math.min(W, H), k = n++ % 3, sw = k === 1 ? W : m * (k ? .55 : .85), sh = k === 1 ? H : sw, z = Math.min(1, (k === 1 ? 640 : 460) / Math.max(sw, sh));
@@ -1726,6 +1741,7 @@ async function scanLive(cb) {
     tick();
   } catch { camStop(); camCb = null; showRes({ e: "Камера недоступна. Дозволь доступ до камери в налаштуваннях браузера й відкрий КПК через захищене з'єднання (https)." }); tab("scan"); }
 }
+$("camL").onclick = async () => { const tk = camStream && camStream.getVideoTracks()[0], on = $("camL").getAttribute("aria-pressed") !== "true"; if (!tk) return; try { await tk.applyConstraints({ advanced: [{ torch: on }] }); $("camL").setAttribute("aria-pressed", String(on)); } catch { $("camL").hidden = true; } };
 $("camX").onclick = () => { camStop(); camCb = null; };
 $("scanBtn").onclick = () => scanLive(d => scanIn(d));
 $("reScan").onclick = () => scanLive(d => scanIn(d));
@@ -1833,7 +1849,7 @@ async function orgKeyImport(txt) { let j; try { j = JSON.parse(txt.trim()); } ca
     if (!(await crypto.subtle.verify(ECS, vk, await crypto.subtle.sign(ECS, sk, d), d))) return "Ключ не підходить до цієї гри"; } catch { return "Ключ пошкоджено або не підходить"; }
   localStorage.setItem(ORGK, JSON.stringify({ kty: j.kty, crv: j.crv, x: j.x, y: j.y, d: j.d })); return "";
 }
-async function scanIn(raw) { raw = String(raw).trim();
+async function scanIn(raw) { raw = String(raw).trim(); scRec = true;
   if (/^MARS\|CMD\|/.test(raw)) { const c = await cmdOpen(raw); showRes(c ? useCmd(c) : { e: c === false ? "ПІДРОБКА: підпис організатора не збігається" : "Не вдалося перевірити код (потрібен захищений адрес https)" }); return; }
   const q = raw.split("|");
   if (q[0] === "MARS" && q.length === 4) {
@@ -2000,7 +2016,7 @@ const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead:
 let cur = "state";
 function fitEv() { const e = $("homeEv"), h = e.clientHeight; [...e.children].forEach((c, i) => c.hidden = (i + 1) * 30 > h); }
 window.addEventListener("resize", () => setTimeout(fitEv, 50));
-function tab(v, dir) { if (simQuiet) return; if (v === "sim" && !isOrg()) v = "state"; camStop(); const prev = cur; cur = v; const top = PARENT[v] || v; document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+function tab(v, dir) { if (arguments[0] !== "scan") $("res").hidden = true; if (simQuiet) return; if (v === "sim" && !isOrg()) v = "state"; camStop(); const prev = cur; cur = v; const top = PARENT[v] || v; document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   document.querySelectorAll("#bnav button").forEach(b => b.classList.toggle("on", b.dataset.v === top));
   document.querySelector(`.mrow[data-go="${v}"]`)?.classList.remove("new");
   if (v === top || !document.querySelector("#v-more .mrow.new")) document.querySelector(`#bnav [data-v="${top}"]`)?.classList.remove("new");
@@ -2107,7 +2123,7 @@ function payMake(r, a) { S.payN++; S.bal -= a; if (r.bill) S.used.push(`BILL:${r
   const o = { n: S.payN, code: mk("PAY", `${MY_ID}.${S.payN}.${a}.${r.to}.${r.bill || 0}.${pTx(S.prof.cs, 20)}`), to: r.to, name: r.name, amt: a, what: r.what, t: hhmm(), sent: 0 };
   hist(-a, (r.what ? r.what + " · " : "Кому: ") + (r.name ? r.name + " (" + r.to + ")" : r.to)); S.outs = [o, ...(S.outs || [])].slice(0, 20); ppl(r.to, r.name); return o; }
 let payReq = null, payShown = 0;
-function payOpen(r) { if (S.dead) return showRes({ e: "Мертві не платять" }); payReq = r; $("paT").textContent = r.bill ? "Рахунок на оплату" : "Переказ"; $("paWho").textContent = r.name ? r.name + " · " + r.to : "Гравець " + r.to; $("paWhat").textContent = r.what || "";
+function payOpen(r) { scRec = false; if (S.dead) return showRes({ e: "Мертві не платять" }); payReq = r; $("paT").textContent = r.bill ? "Рахунок на оплату" : "Переказ"; $("paWho").textContent = r.name ? r.name + " · " + r.to : "Гравець " + r.to; $("paWhat").textContent = r.what || "";
   $("paFix").hidden = !r.amt; $("paFix").textContent = r.amt + " ₴"; $("paEd").hidden = !!r.amt; $("payAmt").value = r.amt || ""; $("payErr").textContent = ""; payCalc(); $("payAsk").hidden = false; if (!r.amt) setTimeout(() => $("payAmt").focus(), 60); }
 function payCalc() { const a = Math.floor(+$("payAmt").value) || 0; $("payMk").textContent = a > 0 ? `Заплатити ${a} ₴` : "Заплатити"; $("paLeft").textContent = `На рахунку ${S.bal} ₴` + (a > 0 && a <= S.bal ? `, залишиться ${S.bal - a} ₴` : ""); $("payErr").textContent = a > S.bal ? payErr(a) : ""; }
 $("payAmt").oninput = payCalc;
@@ -2251,7 +2267,7 @@ function drawWpn() { $("bkWpnIc").innerHTML = wIcon(S.prof.weapon || ""); }
 function setWpn(w) { S.prof.weapon = w; log("Зброя: " + (w || "не обрано")); $("wpnPick").hidden = true; save(); fillProf(); draw(); }
 $("bkWpnBtn").onclick = () => { $("wpGrid").innerHTML = Object.keys(WIMG).map(k => `<button class="wpc ${S.prof.weapon === k ? "on" : ""}" data-w="${k}"><img src="${WIMG[k]}" alt=""><span>${k}</span></button>`).join("") + `<button class="wpc none ${S.prof.weapon ? "" : "on"}" data-w=""><b>—</b><span>Без зброї</span></button>`; $("wpnPick").hidden = false; };
 $("wpGrid").onclick = e => { const b = e.target.closest("[data-w]"); if (b) setWpn(b.dataset.w); };
-$("homeScan").onclick = () => tab("scan");
+$("homeScan").onclick = () => { tab("scan"); $("scanBtn").click(); };
 $("homeId").onclick = () => qrShow({ h: "Мій ID-QR", t: csName(), n: "Покажи лідеру, організатору або тому, хто переказує тобі гроші." }, [{ raw: idCode() }]);
 $("wpClose").onclick = () => $("wpnPick").hidden = true;
 function drawSuit() { drawWpn(); const su0 = S.suit, d0 = su0 && SUITS[su0.k], ib = $("bkSuitImg");
@@ -2349,7 +2365,7 @@ function marksTake(id, map) { const [pid, f, cs, body] = id.split("~"), fac = FA
 // вікно з одним або кількома QR: заголовок, рядок під ним, пояснення
 let qrC = [], qrI = 0, qrO = {}; function qrDraw() { const c = qrC[qrI], many = qrC.length > 1; $("mrkH").textContent = qrO.h; $("mrkT").textContent = (c.n ? mkPl(c.n) : qrO.t || "") + (many ? ` · код ${qrI + 1} з ${qrC.length}` : ""); $("mrkN").textContent = qrO.n + (many ? " Треба відсканувати всі коди." : ""); $("mrkNx").hidden = !many; qrInto($("mrkQr"), c.raw); }
 function qrShow(o, codes) { qrO = o; qrC = codes; qrI = 0; qrDraw(); $("mrkBox").hidden = false; return o; }
-$("mkSend").onclick = () => { if (!S.faction || S.faction === "Вільні") return mMsg("Ти ще не у фракції, тому лідера немає"); const C = marksCodes(); if (C.length) qrShow({ h: "Мітки для лідера", n: "Лідер відкриває «Сканер» → «Навести на QR», і мітки з'являються на його мапі." }, C); };
+$("mkSend").onclick = () => { if (!S.faction || S.faction === "Вільні") return mMsg("Ти ще не у фракції, тому лідера немає"); const C = marksCodes(); if (C.length) qrShow({ h: "Мітки для лідера", n: "Лідер відкриває «Сканер» → «Сканувати», і мітки з'являються на його мапі." }, C); };
 $("mrkNx").onclick = () => { qrI = (qrI + 1) % qrC.length; qrDraw(); }; $("mrkOk").onclick = () => { $("mrkBox").hidden = true; };
 const mv = { x: 0, y: 0, w: 0, h: 0, el: 390, eh: 600 }, layers = { base: 1, trade: 1, shelter: 1, quest: 1, zone: 1, marks: 1 };
 let mCur = null, mapHold = 0, mr = 0, mLk = "", mapKey = "", mSel = null;
@@ -2728,7 +2744,7 @@ function leaderScan(raw) { const p = String(raw || "").trim().split("|"), c = $(
   const fail = m => { c.style.borderLeftColor = "var(--red)"; c.innerHTML = `<span style="color:#ff8a76">${esc(m)}</span>`; };
   if (!fac) return fail("Ти не лідер фракції і не заступник");
   if (p[0] === "MARS" && p[1] === "MRK") { const r = useCode(raw); return r.e ? fail(r.e) : c.hidden = true; }
-  if (p[0] !== "MARS" || p[1] !== "ID" || p.length !== 4) return fail("Це не код гравця. Підходять його ID-QR («Сканер» → «Мій ID-QR») і мітки з мапи");
+  if (p[0] !== "MARS" || p[1] !== "ID" || p.length !== 4) return fail("Це не код гравця. Підходять його ID-QR («Профіль» → «Мій QR») і мітки з мапи");
   if (sig(p[1] + p[2]) !== p[3]) return fail("ПІДРОБКА: підпис не збігається");
   const [pid, ...nm] = p[2].split("."), full = nm.join("."), cs = idName(full), g = (full.match(/~(\d)$/) || [])[1], now = g === undefined ? "" : FACS[+g]; if (pid === MY_ID) return fail("Це твій власний ID");
   const head = `<div style="font:500 18px Oswald,sans-serif;color:#fff">${esc(cs)} <span class="note">· ID ${esc(pid)}</span></div>`;
@@ -2750,7 +2766,7 @@ $("ldList").onclick = e => { const h = e.target.closest("[data-lm]"), a = e.targ
   if (d === "kick" && !confirm(`Виключити ${nm} з фракції ${cmdFac()}?`)) return;
   const fresh = d === "kick" || m.out === 1; if (fresh) { m.out = mk("KICK", `${m.id}~${facN()}~${ldNo()}`); m.dep = false; if (d === "kick") m.at = hhmm(); if (d === "kick") log(`Виключено з фракції: ${nm} (${m.id})`); sqTouch(m); drawLead(); } if (!m.out) return;
   const o = qrShow({ h: "Виключення з фракції", t: nm, n: "Без інтернету гравець має відсканувати цей QR. Доти його КПК показує стару фракцію." }, [{ raw: m.out }]); if (fresh) ldSend(m.out, [m.id], o); };
-$("ldMap").onclick = () => { const C = marksCodes("FMP", S.marks || []), n = $("ldNote"); if (!C.length) { n.textContent = "На твоїй мапі ще немає міток. Постав їх у вкладці «Мапа» й повертайся."; return; } qrShow({ h: "Мапа для фракції", n: "Бійці відкривають «Сканер» → «Навести на QR», і твої мітки з'являються на їхній мапі. Код підходить усім у фракції." }, C); };
+$("ldMap").onclick = () => { const C = marksCodes("FMP", S.marks || []), n = $("ldNote"); if (!C.length) { n.textContent = "На твоїй мапі ще немає міток. Постав їх у вкладці «Мапа» й повертайся."; return; } qrShow({ h: "Мапа для фракції", n: "Бійці відкривають «Сканер» → «Сканувати», і твої мітки з'являються на їхній мапі. Код підходить усім у фракції." }, C); };
 const ordRaw = o => mk("ORD", `${MY_ID}~${facN()}~${mkCln(S.prof.cs).slice(0, 20)}~${o.n}~${o.at}${o.x === undefined ? "" : `@${o.x},${o.y}`}~${o.t}`), ordO = o => ({ h: "Наказ фракції", t: o.t + (o.x === undefined ? "" : ` · ${cellOf(o.x, o.y) || "місце на мапі"}`), n: "Боєць сканує QR у «Сканері», і наказ з'являється в його Архіві." });
 let ordXY = null; const ordPosDraw = () => { $("ordPosT").textContent = ordXY ? "Місце: " + (cellOf(...ordXY) ? "квадрат " + cellOf(...ordXY) : "поза сіткою") : "Вказати місце на мапі"; $("ordPosX").hidden = !ordXY; $("ordPos").classList.toggle("am", !!ordXY); };
 $("ldOrd").onclick = () => { ordXY = null; ordPosDraw(); $("ordTx").value = ""; $("ordErr").textContent = ""; $("ordBox").hidden = false; $("ordTx").focus(); }; $("ordNo").onclick = () => { $("ordBox").hidden = true; };
@@ -2953,7 +2969,7 @@ function drawAch() {
 function draw() {
   if (simQuiet) return;
   drawSync(); drawOrg(); drawRate();
-  if (idKey !== csName()) { idKey = csName(); qrInto($("pfIdQr"), idCode()); }
+  drawScans();
   $("mBal").textContent = S.bal + " ₴ на рахунку"; $("mAch").textContent = `${Object.keys(S.ach).length} з ${achTotal()} · бонуси діють до кінця гри`;
   $("mJrn").textContent = Object.keys(S.quests).filter(id => id === STORY[S.faction]).length ? "Сюжетне завдання фракції" : "Сюжетне завдання ще не отримано"; $("mProf").textContent = (S.prof.cs || "Заповни профіль") + (S.prof.spec ? " · " + S.prof.spec : "");
   { const f = cmdFac(); $("leadRow").hidden = !f; if (f) { $("ldRowT").textContent = S.leader ? "Лідер фракції" : "Заступник лідера"; $("mLead").textContent = `${f} · у списку: ${sqIn().length}`; if (cur === "lead") drawLead(); } else if (cur === "lead") tab("more"); }

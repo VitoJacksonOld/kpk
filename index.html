@@ -1250,7 +1250,7 @@ html body .scr #v-notes:has(#nDet:not([hidden]))::before{display:none}#nDet:not(
   </div>
   <div id="reanim" style="margin-top:14px;padding:12px;border:1px solid var(--or);background:#ef8f2214;max-width:320px" hidden>
    <div style="font:500 16px Oswald,sans-serif;color:var(--or2)">Напарник може підняти тебе: <span id="reT"></span></div>
-   <div style="font-size:12px;opacity:.8;margin:4px 0 8px">Армійською аптечкою встанеш із 60 % здоров'я, науковою зі 100 %.</div>
+   <div style="font-size:12px;opacity:.8;margin:4px 0 8px">Синьою (армійською) або жовтою (науковою) аптечкою. Встанеш із 15 % здоров'я.</div>
    <div class="row" style="justify-content:center"><button class="btn am" id="reScan" type="button">Сканувати аптечку</button></div>
    <div id="deadRes" style="font-size:13px;margin-top:6px;color:#ff8a76"></div>
   </div></div>
@@ -1296,7 +1296,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.70"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.71"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1470,7 +1470,7 @@ function die(why) { S.dead = true; S.why = why; S.revive = 0; S.reviveStart = 0;
   if (S.place === "anomNear") st.darv = 1; if (/радіації/.test(why)) st.zagar = 1;
   st.alive = 0; st.low = 0; st.high = 0; st.anomMid = 0; log("☠ " + why);
   if (S.suit) { if (S.suit.dur <= 0) breakSuit(); else { S.suit.dur = Math.max(0, S.suit.dur - DEATH_WEAR); log(`Костюм пошкоджено: −${DEATH_WEAR} %`); evt("suit", "Смерть: костюм пошкоджено", -DEATH_WEAR); } } flushAcc(); evt("hp", "☠ " + why, 0); deathTone(); }
-const RAD_IN = { radWeak: 8, radMid: 20, radStrong: 60 };        // набір дози, % за хвилину
+const RAD_IN = { radWeak: 30, radMid: 50, radStrong: 80 };        // набір дози, % за хвилину
 const RAD_HURT = [2, 3, 5, 8, 12, 18, 27, 40];                   // шкода здоров'ю, % за хвилину: доза 20–29, 30–39 … 90–99
 const radHurt = r => r < 20 ? 0 : RAD_HURT[Math.min(7, Math.floor(r / 10) - 2)];
 function step() {
@@ -1497,23 +1497,23 @@ function step() {
   st.wasSafe = safe ? 1 : 0;
   st.anomMid = S.place === "anomMid" ? st.anomMid + 1 : 0;
   if (S.place.startsWith("rad")) st.radSec++;
-  // аномалії: слабка −10 %/хв, середня −50 %/хв, впритул — миттєва смерть
+  // аномалії: слабка −30 %/хв, середня −70 %/хв, впритул — миттєва смерть
   if (S.place === "anomNear") { S.hp = 0; die("Загинув в аномалії"); return; }
   const sp = suitP(), aTot = Math.min(PROT_CAP, pk.anom + sp.a), rTot = Math.min(PROT_CAP, pk.rad + sp.r), eTot = Math.min(PROT_CAP, pk.emi + sp.e);
-  const aBase = S.place === "anomMid" ? 50 / 60 : S.place === "anomWeak" ? 10 / 60 : 0;
+  const aBase = S.place === "anomMid" ? 70 / 60 : S.place === "anomWeak" ? 30 / 60 : 0;
   // знос: 1 % міцності за кожен поглинутий костюмом % здоров'я, 0,5 % — за % радіації
   if (aBase) { const dm = aBase * (1 - aTot / 100); S.hp -= dm; acc("hp", S.place === "anomMid" ? "Аномалія (середня)" : "Аномалія (слабка)", -dm); WEARC = "Знос від аномалії"; wear(aBase * sp.a / 100); }
-  // радіація за хвилину: слабка 8 %, середня 20 %, центр плями 60 %
+  // радіація за хвилину: слабка 30 %, середня 50 %, центр плями 80 %
   const rBase = (RAD_IN[S.place] || 0) / 60;
   if (rBase) { const dr = rBase * (1 - rTot / 100); S.rad += dr; acc("rad", "Радіоактивна пляма", dr); WEARC = "Знос від радіації"; wear(rBase * sp.r / 100 * .5); }
   // викид просто неба: +100 %/хв — з нуля смерть за 1 хв
   let emiHit = false;
-  if (e && e.on && !safe) { if (S.anabio === S.emiStart) st.khimOut = 1; else { emiHit = true; const de = 100 / 60 * (1 - eTot / 100); S.rad += de; acc("rad", "Викид просто неба", de); WEARC = "Знос від викиду"; wear(50 / 60 * sp.e / 100 * .5); } }
+  if (e && e.on && !safe && !gapRun) { if (S.anabio === S.emiStart) st.khimOut = 1; else { emiHit = true; const de = 100 / 60 * (1 - eTot / 100); S.rad += de; acc("rad", "Викид просто неба", de); WEARC = "Знос від викиду"; wear(50 / 60 * sp.e / 100 * .5); } }
   if (S.vodkaUntil - S.t > 3600) S.vodkaUntil = S.t + 3600;   // після стрибка ігрового часу залишок не може перевищувати тривалість
   if (S.vodkaUntil > S.t) { const d = Math.min(S.rad, 5 / 60 * pk.vodka); S.rad -= d; st.vodkaRm += d; acc("rad", "Горілка", -d); }
   S.rad = Math.max(0, S.rad);
   if (S.rad >= pk.thr) { const dh = radHurt(S.rad) / 60 * (1 - pk.dmg / 100); S.hp -= dh; acc("hp", "Висока доза радіації", -dh); }
-  if (ownBase() && S.hp < 100) { const hh = Math.min(100 - S.hp, 5 / 180 * pk.heal); S.hp += hh; acc("hp", "Лікування на базі", hh); }
+  if (ownBase() && S.hp < 100) { const hh = Math.min(100 - S.hp, 10 / 60 * pk.heal); S.hp += hh; acc("hp", "Лікування на базі", hh); }
   if (S.t % 60 === 0) flushAcc();
   S.hp = Math.min(100, S.hp);
   if (S.hp > 0 && S.hp < 5) st.low = 1; if (S.rad >= 95 && S.rad < 100) st.high = 1;
@@ -1530,7 +1530,17 @@ function autoGame() { const d = new Date(); d.setHours(0, 0, 0, 0); const a = Ma
     ["vodkaUntil", "sciUntil"].forEach(k => { if (S[k]) S[k] = Math.max(0, S[k] + sh); });
     if (S.dead) S.deadAt += sh; if (S.reviveStart) S.reviveStart = (S.reviveStart + sh) || 1;
     if (S.emiStart) { const v = (S.emiStart + sh) || 1; if (S.t - v < EMI_PRE + EMI_WARN + (S.emiOn || EMI_ON)) emiMove(v); else { S.emiStart = 0; S.emiOn = 0; } } } }
-function gameTick() { autoGame(); S.speed = 1; const gap = gtime() - S.t; if (gap > 0 && gap <= 5) for (let i = 0; i < gap; i++) step(); else if (gap > 5 || gap < 0) S.t += gap; }
+// згорнутий КПК: пропущений час рахується секунда за секундою. До 90 с — як звичайно. Довше телефон спав, і де був гравець, невідомо:
+// чекаємо першого сигналу датчика. Та сама зона → рахується весь час; інша або датчик мовчить → у старій зоні лише 60 с, решта як чисто.
+// Викид за час сну не вбиває: датчик не міг сказати, чи гравець в укритті. Понад 6 год — це вже інша сесія, не рахується.
+let gapRun = false, gapW = null;
+function gapSteps(n, p) { const o = S.place; S.place = p; for (let i = 0; i < n; i++) step(); S.place = o; }
+function gameTick(nk) { autoGame(); S.speed = 1; const gap = gtime() - S.t; if (!gap) return; if (gap < 0 || gap > 21600) { S.t += gap; gapW = null; return; }
+  if (gap <= 90) { gapW = null; for (let i = 0; i < gap; i++) step(); return; }
+  if (!gapW) gapW = { p: S.place, t: Date.now() + 15000 }; const p = gapW.p, risk = /^(anom|rad|base)/.test(p);
+  if (risk && nk === undefined && (sensWant || S.sensAuto) && Date.now() < gapW.t) return;
+  gapW = null; const n = !risk || (nk && nk.slice(0, 4) === p.slice(0, 4)) ? gap : 60, d0 = S.dead; gapRun = true; try { gapSteps(n, p); gapSteps(gap - n, "clear"); } finally { gapRun = false; }
+  if (S.dead && !d0) S.deadAt = S.t; }   // помер, поки телефон спав: час на реанімацію йде від моменту, коли це стало видно
 setInterval(() => {
   if (simQuiet) return;
   if (S.sim) { simTick(); for (let i = 0; i < S.speed; i++) step(); } else gameTick();
@@ -1644,6 +1654,7 @@ const profImg = p => p.photo || (p.avatar ? avUrl(p.avatar) : "");
 function avGrid(el, getSel, onPick) { el.innerHTML = AVATARS.map(a => `<button type="button" data-av="${a.id}" class="${getSel() === a.id ? "on" : ""}" style="background-image:url('${avUrl(a.id)}')" aria-label="Аватар ${a.id.slice(1)}"></button>`).join("");
   el.onclick = e => { const b = e.target.closest("[data-av]"); if (!b) return; onPick(b.dataset.av); avGrid(el, getSel, onPick); }; }
 const csName = () => S.prof.cs ? S.prof.cs + ((S.prof.old || []).length ? " «" + S.prof.old[S.prof.old.length - 1] + "»" : "") : "Без позивного";
+const REANIM_HP = 15;   // скільки здоров'я після реанімації будь-якою аптечкою
 const canReanim = () => S.dead && S.t - S.deadAt < P().reanim && !/радіації|викид/.test(S.why);
 const sig = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase().slice(0, 5); };
 const mk = (kind, id) => `MARS|${kind}|${id}|${sig(kind + id)}`;
@@ -1718,7 +1729,7 @@ function useCode(raw) {
     if (+bill && isTr()) { const d = new Date().toDateString(); if (!S.till || S.till.d !== d) S.till = { d, sum: 0, n: 0 }; S.till.sum += +amt; S.till.n++; S.sales = [{ t: hhmm(), a: +amt, w: b && (b.list || "").replace(/\n/g, ", ") || b && b.what || "", who }, ...(S.sales || [])].slice(0, 30); }
     log(`Отримано ${amt} ₴ від ${who}`); findTone(); billPaid(+amt, who); payFx(+amt, who); save(); draw();
     return { ok: `Отримано ${amt} ₴\nВід: ${who}` }; }
-  if (S.dead) { const sci = k === "SCI", hp = sci ? 100 : 60; S.used.push(key); S.dead = false; S.hp = hp; S.revive = 0; S.reviveStart = 0; S.st.reanim++; S.st.meds++; evt("hp", `Напарник підняв тебе (${sci ? "наукова" : "армійська"} аптечка)`, hp);
+  if (S.dead) { const sci = k === "SCI", hp = REANIM_HP; S.used.push(key); S.dead = false; S.hp = hp; S.revive = 0; S.reviveStart = 0; S.st.reanim++; S.st.meds++; evt("hp", `Напарник підняв тебе (${sci ? "наукова" : "армійська"} аптечка)`, hp);
     if (sci) { const r = S.rad; S.rad = 0; if (r) evt("rad", name, -r, k); S.st.sci = 1; S.st.sciN++; if (S.ach.sci) S.sciUntil = S.t + 600; }
     log("Напарник підняв тебе"); reviveTone(); save(); draw(); return { ok: `${name} №${id}\nНапарник підняв тебе · здоров'я ${hp} %` }; }
   if (p[1] === "ANABIO" && !emiPhase()) return { e: "Анабіотик діє лише на оголошений викид. Збережи його до тривоги." };
@@ -1807,7 +1818,10 @@ let sensDev = null, sensCh = null, sensLog = [], sensLast = "", sensWant = false
 function sensUi(st, hint) { $("sStat").textContent = st; if (hint !== undefined) $("sHint").textContent = hint; $("sConn").textContent = sensWant ? "Відключити датчик" : "Під'єднати датчик"; const bt = sensWant ? "Відключити датчик" : "Під'єднати датчик"; $("regSensBtn").textContent = bt; $("regSensSt").textContent = st + (hint ? ". " + hint : ""); try { draw(); } catch {} }
 function sensMsg(txt) {
   sensLast = txt; sensLog.unshift(hhmm() + "  " + txt); sensLog.length = Math.min(sensLog.length, 8); $("sLog").textContent = sensLog.join("\n");
-  const p = txt.split("|"); if (cur === "find") fIn(p); sensApply(p); if (p.length === 4 && BKIND[p[0]]) detSet(+p[3], BKIND[p[0]]); else detSet(null);
+  const p = txt.split("|"); if (cur === "find") fIn(p);
+  // у фоні таймери сплять, а датчик пише далі: час до цієї миті дораховуємо зі старою зоною
+  if (!S.sim) { const nk = cur === "find" ? "clear" : sensPlace(p); gameTick(nk); if (nk === "clear" && sensSeen && Date.now() - sensSeen > 6000) sensSet("clear"); }
+  sensApply(p); if (p.length === 4 && BKIND[p[0]]) detSet(+p[3], BKIND[p[0]]); else detSet(null);
 
   if (p.length === 4 && BKIND[p[0]]) { const r = +p[3], pc = Math.max(0, Math.min(100, Math.round((r + 90) / 50 * 100)));
     $("sMain").textContent = BKIND[p[0]] + " · рівень " + p[1] + " · №" + p[2]; $("sBar").style.width = pc + "%"; $("sRssi").textContent = "Сигнал " + r + " дБм · " + (pc > 80 ? "дуже близько" : pc > 45 ? "поруч" : "далеко"); }
@@ -1829,7 +1843,7 @@ function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.
 let sensNear = 0;
 function sensApply(p) { let k = cur === "find" && !S.sim ? "clear" : sensPlace(p);   // шукаючи маячки, організатор не отримує шкоди
   if (k === "anomNear") { if (++sensNear < 2) k = "anomMid"; } else sensNear = 0; if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
-setInterval(() => { if (sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { detSet(null); sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
+setInterval(() => { if (sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { if (!S.sim) gameTick(); detSet(null); sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
 async function sensConnect(auto) { auto = auto === true;
   if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
   sensWant = true; sensUi("Пошук датчика…", "Увімкни Bluetooth і геолокацію на телефоні.");
@@ -1849,7 +1863,7 @@ async function sensConnect(auto) { auto = auto === true;
     sensUi("На зв'язку: " + sensDev.name, ""); S.sensAuto = true; save(); sensPush();
   } catch (e) { sensWant = false; sensDev = null; if (auto && e && e.name === "AutoNone") return sensUi("Не підключено", navigator.bluetooth.getDevices ? "Натисни «Під'єднати датчик» один раз — далі КПК підключатиметься сам." : "Цей браузер не вміє підключатись сам: натискай «Під'єднати датчик» після оновлення сторінки."); if (auto || S.sensAuto) { sensUi("Датчик не знайдено, пробую ще…", ""); setTimeout(() => { if (!sensWant && S.sensAuto) sensConnect(true); }, 6000); return; } sensUi("Не вдалося підключитись", e && e.name === "NotFoundError" ? "Датчик не обрано або не знайдено." : String(e && e.message || e)); }
 }
-function sensDrop() { sensCfgCh = null; detSet(null); sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); if (S.sensAuto) setTimeout(() => { if (!sensWant && S.sensAuto) sensConnect(true); }, 6000); } }
+function sensDrop() { if (!S.sim) gameTick(); sensCfgCh = null; detSet(null); sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; if (sensWant && sensTry < 5) { sensTry++; sensUi("Втрачено зв'язок, повтор " + sensTry + "…"); setTimeout(() => sensConnect(), 2000); } else { sensWant = false; sensUi("Не підключено"); if (S.sensAuto) setTimeout(() => { if (!sensWant && S.sensAuto) sensConnect(true); }, 6000); } }
 function sensOff() { S.sensAuto = false; save(); detSet(null); sensWant = false; sensSeen = 0; sensSet("clear"); $("sPlace").textContent = "Чисто"; $("sMain").textContent = "—"; $("sBar").style.width = "0"; try { sensDev && sensDev.gatt.connected && sensDev.gatt.disconnect(); } catch {} sensDev = null; sensUi("Не підключено", ""); }
 if (typeof S.sensOff !== "number") S.sensOff = -17; S.sensOff = Math.max(-35, Math.min(-17, S.sensOff));
 $("sOff").value = S.sensOff; $("sOffV").textContent = S.sensOff;
@@ -1859,6 +1873,16 @@ $("dbtn").onclick = () => $("sConn").onclick();
 $("dbtn").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("dbtn").onclick(); } });
 new MutationObserver(() => { const t = $("sConn").textContent.trim(), on = t.indexOf("Відключити") === 0; $("dbt").textContent = t.toUpperCase(); $("dbl").setAttribute("fill", on ? "#4cff2e" : "#ff3d2a"); $("dblg").setAttribute("fill", on ? "#4cff2e" : "#ff3d2a"); }).observe($("sConn"), { childList: true, characterData: true, subtree: true });
 $("sensWarn").onclick = () => { if (S.sim) return tab("sim"); tab("detector"); };
+// тримати КПК живим, коли він згорнутий: доки датчик під'єднано, грає нечутний звук (40 Гц, −55 дБ), і Android не присипляє сторінку
+let kaEl = null;
+function kaWav() { const r = 8000, n = r * 10, b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, r, true); b.setUint32(28, r * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, "data"); b.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.round(60 * Math.sin(2 * Math.PI * 40 * i / r)), true); return URL.createObjectURL(new Blob([b], { type: "audio/wav" })); }
+function kaSync() { const on = sensWant && !S.sim; if (!on) { if (kaEl && !kaEl.paused) kaEl.pause(); return; }
+  if (!kaEl) { kaEl = new Audio(kaWav()); kaEl.loop = true; } if (!kaEl.paused) return;
+  kaEl.play().then(() => { try { const m = navigator.mediaSession; m.metadata = new MediaMetadata({ title: "КПК працює", artist: "Рахує здоров'я й радіацію" }); ["play", "pause", "stop"].forEach(a => { try { m.setActionHandler(a, () => kaEl.play().catch(() => {})); } catch {} }); } catch {} }).catch(() => {}); }
+document.addEventListener("pointerdown", kaSync, { passive: true }); setInterval(kaSync, 5000);
+document.addEventListener("visibilitychange", () => { if (!S.sim && !document.hidden) { gameTick(); draw(); } kaSync(); });
 // після перезавантаження сторінки — підключитись до раніше обраного датчика самостійно
 setTimeout(() => { if (S.sensAuto && !sensWant && navigator.bluetooth) sensConnect(true); }, 1500);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.sensAuto && !sensWant && !(sensDev && sensDev.gatt && sensDev.gatt.connected) && navigator.bluetooth) sensConnect(true); });
@@ -1885,6 +1909,7 @@ async function orgKeyImport(txt) { let j; try { j = JSON.parse(txt.trim()); } ca
 async function scanIn(raw) { raw = String(raw).trim();
   if (/^MARS\|CMD\|/.test(raw)) { const c = await cmdOpen(raw); showRes(c ? useCmd(c) : { e: c === false ? "ПІДРОБКА: підпис організатора не збігається" : "Не вдалося перевірити код (потрібен захищений адрес https)" }); return; }
   const q = raw.split("|");
+  if (S.dead && !(q[0] === "MARS" && (q[1] === "MED75" || q[1] === "SCI"))) return showRes({ e: canReanim() ? "Тебе піднімуть лише синя або жовта аптечка чи команда організатора" : "Мертвий може сканувати лише команди організатора. Відродишся на своїй базі." });
   if (q[0] === "MARS" && q.length === 4) {
     if (q[1] === "ID" || q[1] === "BILL") { const r = payRead(q); if (r.e || S.dead) { return showRes(r.e ? r : { e: "Мертві не платять" }); } return payOpen(r); }
     if (PRN.includes(q[1]) || q[3].length > 60) { const v = await prnOpen(q);
@@ -2029,8 +2054,8 @@ function detSet(r, label) { const lv = r === null ? 0 : detLevel(r);
   const pl = (PLACES.find(x => x.k === S.place) || {}).n; $("dZone").textContent = r === null ? "" : (pl ? "Зона: " + pl : ""); }
 detSet(null);
 function detSt() { const on = S.sim || !!(sensDev && sensDev.gatt && sensDev.gatt.connected), p = S.place, a = p.startsWith("anom"), r = p.startsWith("rad");
-  const [t, x, c] = !on ? ["Датчик не під'єднано", sensWant ? "З'єднуюсь…" : "Увімкни датчик і натисни «Під'єднати датчик».", ""] : p === "anomWeak" ? ["Аномалія неподалік", "−10 % здоров'я за хвилину. Далі не йди.", "bad"] : a ? ["Аномалія поруч", "−50 % здоров'я за хвилину. Відходь негайно!", "bad"] :
-    r ? ["Радіоактивна пляма", "Радіація росте. Виходь із плями.", "warn"] : ownBase() ? ["Своя база", "Лікування +5 % за 3 хв.", "good"] : isBase(p) ? ["Чужа база", "Тут не відродишся.", "warn"] : p === "shelter" ? ["Укриття", "", "good"] : ["Чисто", "Загроз поруч немає.", "good"];
+  const [t, x, c] = !on ? ["Датчик не під'єднано", sensWant ? "З'єднуюсь…" : "Увімкни датчик і натисни «Під'єднати датчик».", ""] : p === "anomWeak" ? ["Аномалія неподалік", "−30 % здоров'я за хвилину. Далі не йди.", "bad"] : a ? ["Аномалія поруч", "−70 % здоров'я за хвилину. Відходь негайно!", "bad"] :
+    r ? ["Радіоактивна пляма", "Радіація росте. Виходь із плями.", "warn"] : ownBase() ? ["Своя база", "Лікування +10 % за хвилину.", "good"] : isBase(p) ? ["Чужа база", "Тут не відродишся.", "warn"] : p === "shelter" ? ["Укриття", "", "good"] : ["Чисто", "Загроз поруч немає.", "good"];
   if ($("dStT").textContent !== t) $("dStT").textContent = t; if ($("dStS").textContent !== x) $("dStS").textContent = x; $("dSt").className = "dst " + c; $("sConn").classList.toggle("am", !sensWant); }
 
 // повзунок чутливості + джерело на приладі (зліва МІН = менш чутливо)
@@ -2921,7 +2946,7 @@ function simStart() { if (S.sim || !isOrg()) return; flushAcc();
   try { localStorage.setItem(SIM_SNAP, JSON.stringify(S)); } catch { return alert("Не вистачає пам'яті браузера, щоб зберегти твій стан. Симулятор не увімкнено."); }
   simFresh(); }
 function simStop() { let o = null; try { o = JSON.parse(localStorage.getItem(SIM_SNAP)); } catch {}
-  S = Object.assign(fresh(), o || {}, simKeep(), { sim: false, speed: 1, place: "clear" }); S.st = Object.assign(fresh().st, S.st || {}); simClean(); try { localStorage.removeItem(SIM_SNAP); } catch {} save(); draw(); }
+  S = Object.assign(fresh(), o || {}, simKeep(), { sim: false, speed: 1, place: "clear" }); S.t = gtime(); S.st = Object.assign(fresh().st, S.st || {}); simClean(); try { localStorage.removeItem(SIM_SNAP); } catch {} save(); draw(); }
 // пресети зон рахуються з чинних порогів, тож перевіряють і самі пороги
 function simPreset(k) { const T = TH(), o = +S.sensOff || 0, m = (a, b) => Math.floor((a + b) / 2) + o;
   if (k === "anomWeak") return ["A", 1, m(T.aW, T.aM)]; if (k === "anomMid") return ["A", 1, m(T.aM, T.aN)]; if (k === "anomNear") return ["A", 1, T.aN + o + 5];
@@ -3005,18 +3030,18 @@ async function simRun() { const bak = JSON.stringify(S), b0 = simB, l0 = sensLas
     await T("Горілка: −5 % за хвилину, разом до 60 хв", () => { S.rad = 40; ok(mk("VODKA", simId())); eq("Тривалість, хв", (S.vodkaUntil - S.t) / 60, 10); run(60); eq("Радіація", S.rad, 35); for (let i = 0; i < 8; i++) ok(mk("VODKA", simId())); eq("Разом, хв", (S.vodkaUntil - S.t) / 60, 60); });
     await T("Повторний і підроблений код відхиляються", () => { const c = mk("MED50", simId()); ok(c); no(c, "Код спрацював двічі"); no(mk("MED50", simId()).slice(0, -1) + "#", "Прийнято код із чужим підписом"); });
     await T("Пороги датчика дають правильні зони", () => { for (const [k, n] of SIM_PL) { const p = simPreset(k); if (!p) continue; const z = sensPlace([p[0], p[1], 1, p[2]].map(String)); yes(z === k, `«${n}» при ${p[2]} дБм визначено як «${(PLACES.find(x => x.k === z) || {}).n}». Перевір пороги у вкладці «Гра»`); } });
-    await T("Аномалії: −10 %, −50 % за хвилину, впритул смерть", () => { S.place = "anomWeak"; run(60); eq("Слабка", S.hp, 90); S.hp = 100; S.place = "anomMid"; run(60); eq("Середня", S.hp, 50); S.place = "anomNear"; run(1); yes(S.dead, "Впритул гравець не загинув"); });
-    await T("Радіація: слабка +8 %, середня +20 %, центр +60 %", () => { for (const [k, n, w] of [["radWeak", "Слабка", 8], ["radMid", "Середня", 20], ["radStrong", "Центр", 60]]) { S.hp = 100; S.rad = 0; S.place = k; run(60); eq(n, S.rad, w); } });
+    await T("Аномалії: −30 %, −70 % за хвилину, впритул смерть", () => { S.place = "anomWeak"; run(60); eq("Слабка", S.hp, 70); S.hp = 100; S.place = "anomMid"; run(60); eq("Середня", S.hp, 30); S.place = "anomNear"; run(1); yes(S.dead, "Впритул гравець не загинув"); });
+    await T("Радіація: слабка +30 %, середня +50 %, центр +80 %", () => { for (const [k, n, w] of [["radWeak", "Слабка", 30], ["radMid", "Середня", 50], ["radStrong", "Центр", 80]]) { S.hp = 100; S.rad = 0; S.place = k; run(60); eq(n, S.rad, w); } });
     await T("Радіація шкодить з 20 % і дужче з кожним десятком", () => { S.rad = 19; run(60); eq("При 19 %", S.hp, 100); for (let i = 0; i < 8; i++) { S.hp = 100; S.rad = 25 + i * 10; run(60); eq(`При ${25 + i * 10} %`, S.hp, 100 - RAD_HURT[i]); } S.hp = 100; S.rad = 99.9; S.place = "radStrong"; run(2); yes(S.dead, "Гравець живий при 100 %"); });
-    await T("Своя база лікує, чужа ні", () => { S.hp = 50; S.place = "base:Вільні"; run(180); eq("Своя", S.hp, 55); S.hp = 50; S.place = "base:Бандити"; run(180); eq("Чужа", S.hp, 50); });
+    await T("Своя база лікує, чужа ні", () => { S.hp = 50; S.place = "base:Вільні"; run(180); eq("Своя", S.hp, 80); S.hp = 50; S.place = "base:Бандити"; run(180); eq("Чужа", S.hp, 50); });
     await T("Викид: попередження за 5 хв за розкладом", () => { const d = new Date(); d.setHours(0, 0, 0, 0); S.game = { st: "run", seq: 0, id: "auto", a: Math.floor(d / 1000), p: 0, q: 0 }; S.cfg.emis = [{ c: 720, on: 600 }]; S.t = 43200 - 302; run(1); yes(!emiPhase(), "Попередження прийшло зарано"); run(2); const e = emiPhase(); yes(e && e.w !== undefined, "Попередження не з'явилось"); eq("До викиду, с", e.w, 300, 1); run(301); yes(emiPhase() && emiPhase().on, "Викид не почався вчасно"); });
     const emi = () => { S.emiOn = 600; S.emiStart = S.t - 330; };
     await T("Викид просто неба вбиває за 1 хвилину", () => { emi(); run(58); yes(!S.dead, "Загинув раніше"); run(4); yes(S.dead && S.zombie, "Не загинув за хвилину"); });
     await T("Укриття й база рятують, відмітка діє до кінця", () => { S.place = "shelter"; emi(); run(5); S.place = "clear"; run(400); eq("Радіація", S.rad, 0); yes(!S.dead, "Гравець загинув"); run(200); yes(!S.emiStart && S.st.emiSurv === 1, "Викид не зарахувався як пережитий"); });
     await T("Анабіотик рятує від викиду", () => { no(mk("ANABIO", simId()), "Подіяв без викиду"); emi(); ok(mk("ANABIO", simId())); run(300); yes(!S.dead && S.rad < 1, "Анабіотик не захистив"); });
-    await T("Реанімація армійською й науковою аптечкою за 1:30", () => { S.hp = 0; die("Убитий у бою"); run(30); no(mk("MED50", simId()), "Підняла звичайна аптечка"); ok(mk("MED75", simId())); yes(!S.dead, "Не підняло"); eq("Армійська", S.hp, 60); S.hp = 0; S.rad = 40; die("Убитий у бою"); run(30); ok(mk("SCI", simId())); yes(!S.dead, "Наукова не підняла"); eq("Наукова", S.hp, 100); eq("Радіація", S.rad, 0); S.hp = 0; die("Убитий у бою"); run(91); no(mk("MED75", simId()), "Підняло після 1:30"); });
+    await T("Реанімація армійською й науковою аптечкою за 1:30", () => { S.hp = 0; die("Убитий у бою"); run(30); no(mk("MED50", simId()), "Підняла звичайна аптечка"); ok(mk("MED75", simId())); yes(!S.dead, "Не підняло"); eq("Армійська", S.hp, 15); S.hp = 0; S.rad = 40; die("Убитий у бою"); run(30); ok(mk("SCI", simId())); yes(!S.dead, "Наукова не підняла"); eq("Наукова", S.hp, 15); eq("Радіація", S.rad, 0); S.hp = 0; die("Убитий у бою"); run(91); no(mk("MED75", simId()), "Підняло після 1:30"); });
     await T("Відродження на своїй базі за 15 хв", () => { S.hp = 0; die("Убитий у бою"); run(95); S.place = "base:Бандити"; run(60); yes(!S.reviveStart, "Відлік почався на чужій базі"); S.place = "base:Вільні"; run(1); S.place = "clear"; run(890); yes(S.dead, "Ожив зарано"); run(15); yes(!S.dead && S.hp === 100 && S.rad === 0, "Не відродився"); });
-    await T("Костюм захищає, зношується, псується від смерті", () => { ok(mk("SUIT", "EXO-" + simId())); S.place = "anomWeak"; run(60); eq("Здоров'я", S.hp, 94); yes(S.suit.dur < 100, "Немає зносу"); S.suit.dur = 100; S.place = "clear"; S.hp = 0; die("Убитий у бою"); eq("Міцність", S.suit.dur, 65); });
+    await T("Костюм захищає, зношується, псується від смерті", () => { ok(mk("SUIT", "EXO-" + simId())); S.place = "anomWeak"; run(60); eq("Здоров'я", S.hp, 82); yes(S.suit.dur < 100, "Немає зносу"); S.suit.dur = 100; S.place = "clear"; S.hp = 0; die("Убитий у бою"); eq("Міцність", S.suit.dur, 65); });
     await T("Рахунок торговця: оплата, повтор, нестача грошей", () => { S.bal = 1000; const c = mk("BILL", "TEST.600.77.торговець Тест.Аптечка ×2").split("|"), r = payRead(c); if (r.e) throw r.e; yes(!payErr(r.amt), payErr(r.amt)); const o = payMake(r, r.amt); eq("Після оплати", S.bal, 400, 0); yes(payRead(c).e, "Той самий рахунок можна сплатити двічі"); yes(payErr(600), "Дозволено платити без грошей"); yes(useCode(o.code).e, "Платник зарахував власну оплату");
       S.trader = true; S.bill = { n: 5, amt: 600, what: "Аптечка", paid: 0 }; const pc = mk("PAY", `TEST.9.600.${MY_ID}.5.Тест`); ok(pc); eq("Каса торговця", S.bal, 1000, 0); eq("Прийнято сьогодні", S.till.sum, 600, 0); no(pc, "Оплату зараховано двічі"); });
     await T("Друковані картки: підпис організатора", async () => { const c = (await prnSign("MED50", "T1-0001")).split("|"); yes(await prnOpen(c) === true, "Справжня картка не пройшла"); const f = c.slice(); f[2] = "T1-0002"; yes(await prnOpen(f) === false, "Прийнято підробку"); yes(await prnOpen(mk("MED50", "T1-0001").split("|")) === null, "Прийнято код без підпису"); });
@@ -3103,8 +3128,8 @@ function draw() {
   if (S.log[0] !== seenLog) { seenLog = S.log[0]; mark("state"); }
   requestAnimationFrame(fitEv); const hk = `${S.hist.length}|${S.hist[0]?.t}|${S.hist[0]?.what}`; if (hk !== seenHist) { seenHist = hk; mark("money"); }
   const e = emiPhase(), pl = PLACES.find(p => p.k === S.place);
-  const t = S.place === "anomMid" ? "⚠ Аномалія поруч: −50 % за хвилину" : S.place === "anomWeak" ? "⚠ Аномалія неподалік: −10 % за хвилину" : S.place.startsWith("rad") ? "☢ Радіоактивна пляма" :
-    ownBase() ? "✚ Своя база: лікування +5 % за 3 хв" : isBase(S.place) ? `Чужа база — тут не відродишся (тобі: ${reviveWhere()})` : S.place === "shelter" ? "Укриття" : "Загроз поруч немає";
+  const t = S.place === "anomMid" ? "⚠ Аномалія поруч: −70 % за хвилину" : S.place === "anomWeak" ? "⚠ Аномалія неподалік: −30 % за хвилину" : S.place.startsWith("rad") ? "☢ Радіоактивна пляма" :
+    ownBase() ? "✚ Своя база: лікування +10 % за хвилину" : isBase(S.place) ? `Чужа база — тут не відродишся (тобі: ${reviveWhere()})` : S.place === "shelter" ? "Укриття" : "Загроз поруч немає";
   const th = $("threat"); { const h = S.rad >= P().thr ? radHurt(S.rad) : 0; th.textContent = !h ? t : t.startsWith("Загроз") ? `☢ Радіація: −${h} % здоров'я за хвилину` : t + ` · доза −${h} %/хв`; }
   th.className = "threat " + (S.place.startsWith("anom") || S.rad >= P().thr ? "bad" : S.place.startsWith("rad") || (isBase(S.place) && !ownBase()) ? "warn" : ownBase() || S.place === "shelter" ? "good" : "");
   const chips = [];

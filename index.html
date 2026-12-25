@@ -1288,7 +1288,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.66"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.67"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1343,21 +1343,21 @@ const NOTES = {
  N06: { t: "audio", n: "Касета без підпису", s: "Сховок у трубі", b: [["Жіночий голос", "Якщо ти це слухаєш — я не повернулася. Карта в ящику з-під патронів."]] },
  N04: { t: "msg", n: "Перехоплене повідомлення", s: "Ефір біля радіовежі", b: [["Невідомий", "Вантаж пройде через північний пост о шостій. Охорона — двоє."], ["Невідомий", "Після цього повідомлення КПК знищити."]] },
 };
-// a — аномалії, r — радіація, e — викид (%); price — ціна в торговця
+// a — аномалії, r — радіація, e — викид (%); price — ціна в торговця; rep — ремонт 1 % міцності
 const SUITS = {
- JACK: { n: "Куртка новачка", a: 10, r: 10, e: 0, price: 1000 },
- STALK: { n: "Сталкерський комбінезон", a: 20, r: 20, e: 0, price: 3000 },
- MIL: { n: "Військовий бронекостюм", a: 30, r: 10, e: 0, price: 6000 },
- SCI: { n: "Науковий костюм", a: 15, r: 50, e: 30, price: 6000 },
- EXO: { n: "Екзоскелет", a: 40, r: 30, e: 0, price: 15000 },
+ JACK: { n: "Куртка новачка", a: 10, r: 10, e: 0, price: 1000, rep: 26 },
+ STALK: { n: "Сталкерський комбінезон", a: 20, r: 20, e: 0, price: 3000, rep: 48 },
+ MIL: { n: "Військовий бронекостюм", a: 30, r: 10, e: 0, price: 6000, rep: 96 },
+ SCI: { n: "Науковий костюм", a: 15, r: 50, e: 30, price: 6000, rep: 98 },
+ EXO: { n: "Екзоскелет", a: 40, r: 30, e: 0, price: 15000, rep: 130 },
 };
 const REVIVE_SEC = 900;
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const PROT_CAP = 60, DEATH_WEAR = 35, REPAIR_K = .7;
+const PROT_CAP = 60, DEATH_WEAR = 35;
 // нижче 50 % міцності захист слабшає пропорційно; на нулі — не захищає
 const suitK = () => !S.suit ? 0 : S.suit.dur >= 50 ? 1 : S.suit.dur / 50;
 const suitP = () => { const k = suitK(), d = S.suit && SUITS[S.suit.k]; return d ? { a: d.a * k, r: d.r * k, e: d.e * k } : { a: 0, r: 0, e: 0 }; };
-const repairCost = (k, dur, disc = 0) => Math.ceil(SUITS[k].price * (100 - dur) / 100 * REPAIR_K * (1 - disc / 100) / 10) * 10;
+const repairCost = (k, dur, disc = 0) => Math.ceil(SUITS[k].rep * (100 - dur) * (1 - disc / 100) - 1e-6);
 const reprCode = () => mk("REPR", `${MY_ID}.${S.suit.k}.${Math.floor(S.suit.dur)}.${P().repDisc}.${csName()}`);
 const breakSuit = () => { if (S.suit) { log(`Костюм «${SUITS[S.suit.k].n}» зруйновано`); evt("suit", "Костюм зруйновано", 0); S.suit = null; } };
 // на 0 % костюм ще можна відремонтувати; зникає від наступного удару (урон, радіація, викид, смерть)

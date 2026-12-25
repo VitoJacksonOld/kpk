@@ -596,6 +596,16 @@ html body .scr.fthm #v-state .suitblk{background:linear-gradient(#0a0908a8,#0a09
 @media (orientation:landscape) and (min-height:541px){html body #v-state .blocks{grid-template-rows:minmax(76px,.8fr) minmax(80px,.3fr) minmax(110px,1.05fr)!important}html body #v-state .sw .suitblk{min-height:110px!important}}
 @media (orientation:landscape) and (max-height:540px){html body #v-state .blocks{grid-template-rows:52px 50px 84px!important;align-content:start!important}html body #v-state #bkMoney{min-height:0!important;padding:4px 12px!important}html body #v-state .blk[data-hist]{min-height:0!important}html body #v-state .sw .suitblk{min-height:84px!important;padding:6px 12px!important}html body #v-state .suitblk .sbt{gap:4px}html body #v-state .suitblk .sbt b{font-size:16px!important}html body #v-state .suitblk .sbt span{font-size:12px!important}html body #v-state .suitblk .bar.sb{height:9px}html body #v-state .suitblk .sbt::before{font-size:10px}html body #v-state .bar.hp,html body #v-state .bar.rdb{height:9px!important}html body #v-state .blk[data-hist=hp],html body #v-state .blk[data-hist=rad]{padding:3px 12px 5px!important;gap:1px!important}html body #v-state .blk[data-hist=hp] .bv,html body #v-state .blk[data-hist=rad] .bv{font-size:20px!important}html body #v-state .blk[data-hist=hp] .bl,html body #v-state .blk[data-hist=rad] .bl{font-size:10px!important}}
 
+/* v1.60: досягнення */
+.acsum{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;padding:4px 2px 12px}.acsum b{font:600 38px/1 Oswald,sans-serif;color:#fff}.acsum span{font:500 16px Oswald,sans-serif;color:var(--dim)}.acsum small{grid-column:1/3;font-size:13px;color:var(--dim)}
+.acbar{height:10px;background:#0a0908;border:1px solid var(--line2);border-radius:6px;overflow:hidden}.acbar i{display:block;height:100%;background:#e9e4da;transition:width .4s}
+.acf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}.acf button{min-height:44px;border:1px solid var(--line2);border-radius:22px;background:none;color:var(--dim);font:500 14px Oswald,sans-serif;cursor:pointer;padding:4px}.acf button.on{background:var(--chip);color:#16130f;border-color:var(--chip)}
+.ag{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:6px;padding:8px 12px;background:#14110f;border:1px solid var(--line2);border-radius:12px;color:var(--fg);text-align:left;cursor:pointer}.ag .t{flex:1;min-width:0}.ag .t b{display:block;font:500 16px Oswald,sans-serif}.ag .t .acbar{height:5px;margin-top:6px}.ag em{flex:none;font:500 15px Oswald,sans-serif;font-style:normal;color:var(--dim)}.ag::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.ag.op::after{transform:rotate(225deg) translate(-2px,-2px)}.ag.full em{color:var(--ok)}
+.aic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);color:var(--dim)}.aic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ac{display:flex;gap:12px;margin-top:6px;padding:11px 12px;background:#0f0d0b;border:1px solid var(--line);border-radius:12px}.ac .b{flex:1;min-width:0}.ac .h{display:flex;gap:8px;align-items:baseline}.ac .h b{flex:1;font:500 17px/1.2 Oswald,sans-serif;color:var(--fg)}.ac .h em{flex:none;font:500 13px Oswald,sans-serif;font-style:normal;color:var(--dim);white-space:nowrap}.ac p{margin:3px 0 0;font-size:14px;line-height:1.35;color:#b9b1a4}.ac .acbar{height:7px;margin-top:8px}.ac .bo{margin-top:7px;font-size:13px;color:var(--or2)}.ac .bo.no{color:var(--dim)}
+.ac.on{border-color:color-mix(in srgb,var(--ok) 55%,#201c18)}.ac.on .aic{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,#0f0d0b);color:var(--ok)}.ac.on .h em{color:var(--ok)}.ac.off{opacity:.6}.ac .nw{background:var(--or);color:#16130f;border-radius:8px;padding:1px 7px;font-size:11px;letter-spacing:.5px}
+.apk{display:flex;align-items:center;gap:12px;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#0f0d0b}.apk div{flex:1;min-width:0}.apk b{font:500 16px Oswald,sans-serif}.apk small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--dim)}.apk em{flex:none;max-width:46%;text-align:right;font:600 17px Oswald,sans-serif;font-style:normal;color:var(--dim)}.apk.up{border-color:color-mix(in srgb,var(--or) 45%,#201c18)}.apk.up em{color:var(--or2)}
+.acqr{display:flex;flex-direction:column;align-items:center;gap:8px}.acqr #sumQr{background:#fff;padding:10px}.acqr #sumQr img{display:block;width:min(240px,60vw);height:auto;image-rendering:pixelated}.acqr .note{text-align:center;max-width:320px}
 /* v1.58: гортання сторінок торговця */
 .trL{animation:trL .2s ease-out}.trR{animation:trR .2s ease-out}@keyframes trL{from{transform:translateX(36px);opacity:.2}}@keyframes trR{from{transform:translateX(-36px);opacity:.2}}@media (prefers-reduced-motion:reduce){.trL,.trR{animation:none}}
 /* v1.57: місце наказу; смужки стану всі білі */
@@ -1019,14 +1029,6 @@ html body .scr #v-state #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!impor
   <style>
   .perks{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin-top:8px}
   .perks span{color:var(--dim)}.perks b{font-weight:500;text-align:right}.perks b.up{color:var(--or2)}
-  #achList .item{cursor:pointer;flex-wrap:wrap}
-  #achList .item>span:not(.ic){flex:1 1 0}
-  #achList .item .ds{display:none;width:100%;padding:6px 0 2px 32px;font-size:13px;color:var(--dim)}
-  #achList .item.sel .ds{display:block}
-  #achList .item .bn{color:var(--or2)}
-  .cond{font-size:12px;line-height:1.35;color:var(--faint);margin-top:2px}.cond b{color:var(--dim);font-weight:500}
-  #achList .item.lock .cond{color:var(--dim)}
-  #achList .item.lock .tt{color:var(--dim)}#achList .item.lock .ic{border-style:dashed}
   .toast{position:absolute;left:10px;right:10px;top:96px;z-index:6;display:flex;gap:12px;align-items:center;padding:12px 14px;background:linear-gradient(90deg,#2b1b0b,#15110d);border:1px solid var(--or);box-shadow:0 8px 24px #000a,inset 3px 0 0 var(--or);transform:translateY(-12px);opacity:0;pointer-events:none;transition:.3s}
   .toast.on{transform:none;opacity:1}
   .toast .ic{flex:none;width:28px;height:28px;transform:rotate(45deg);background:var(--or);display:grid;place-items:center}.toast .ic b{transform:rotate(-45deg);color:#16130f;font:600 15px Oswald,sans-serif}
@@ -1034,14 +1036,18 @@ html body .scr #v-state #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!impor
   .toast .n{font:500 17px Oswald,sans-serif;color:#fff;line-height:1.2}.toast .p{font-size:13px;color:var(--or2)}
   </style>
   <section class="view" id="v-ach">
-   <div class="hero"><h2>Досягнення</h2><div class="sub">Кожне дає бонус · <em>діють до кінця гри</em></div></div>
-   <div class="seg"><button class="on" data-a="got">Отримані <span id="nGot">0</span></button><button data-a="lock">Закриті <span id="nLock">0</span></button></div>
-   <div class="pad">
-    <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Активні бонуси</div><div class="perks" id="perks"></div></div>
+   <div class="hero"><h2>Досягнення</h2><div class="sub">Виконуй умови, отримуй бонуси до кінця гри</div></div>
+   <div class="trs" id="acTabs"><button type="button" data-at="list" class="on">Досягнення</button><button type="button" data-at="perk">Мої бонуси</button><button type="button" data-at="sum">Підсумок</button></div>
+   <div class="pad" id="ac-list">
+    <div class="acsum"><div><b id="acN">0</b><span id="acOf"></span></div><div class="acbar"><i id="acBar"></i></div><small id="acPts"></small></div>
+    <div class="acf" id="acF"><button type="button" data-af="all" class="on">Усі</button><button type="button" data-af="got">Отримані <span id="nGot">0</span></button><button type="button" data-af="lock">Лишилось <span id="nLock">0</span></button></div>
     <div id="achList"></div>
-    <div class="grp">Підсумок гри</div>
-    <div class="card" style="margin-top:0"><div class="perks" id="sum"></div>
-     <div class="idq" style="border:0;padding:10px 0 0;background:none"><div id="sumQr"></div><div class="note">Наприкінці гри покажи цей QR організатору — він збере таблицю всіх гравців.</div></div></div>
+   </div>
+   <div class="pad" id="ac-perk" hidden><div id="perks"></div></div>
+   <div class="pad" id="ac-sum" hidden>
+    <div class="card" style="margin-top:0"><div class="perks" id="sum" style="margin-top:0;font-size:15px;gap:8px 10px"></div></div>
+    <div class="grp">QR для організатора</div>
+    <div class="acqr"><div id="sumQr"></div><div class="note">Покажи цей код організатору наприкінці гри, і він додасть тебе в загальну таблицю.</div></div>
    </div>
      <div class="backbar"><button class="btn" data-go="state">← Назад</button></div>
   </section>
@@ -1226,7 +1232,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.59"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.60"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1317,19 +1323,19 @@ const QUESTS = {
 
 // ---------- досягнення і перки ----------
 const ACH = [
- { id: "first", g: "Виживання", n: "Перший раз у Зоні", c: "Протриматися 2 години поспіль без смерті", p: "Лікування на базі +5 %", ok: () => S.st.alive >= 7200, pr: () => [Math.floor(S.st.alive / 60), 120, "хв"] },
- { id: "wolf", g: "Виживання", n: "Старий вовк", c: "Протриматися 5 годин поспіль без смерті", p: "Урон −3 %", ok: () => S.st.alive >= 18000, pr: () => [Math.floor(S.st.alive / 60), 300, "хв"] },
- { id: "hair", g: "Виживання", n: "На волосинку", c: "Опуститися нижче 5 % здоров'я, вижити й піднятися до 50 %", p: "Аптечки +5 %", ok: () => S.st.low && S.hp >= 50 && !S.dead },
- { id: "unkill", g: "Виживання", n: "Невбиваний", c: "Використати 8 аптечок і жодного разу не загинути за гру", p: "Урон −2 %", ok: () => S.st.meds >= 8 && S.deaths === 0, pr: () => [S.st.meds, 8] },
- { id: "dance", g: "Аномалії", n: "Танець з аномалією", c: "Простояти 2 хвилини поспіль біля середньої аномалії й вижити (без захисту не вийде)", p: "Урон від аномалій −5 %", ok: () => S.st.anomMid >= 120 && !S.dead, pr: () => [S.st.anomMid, 120, "с"] },
+ { id: "first", g: "Виживання", n: "Перший раз у Зоні", c: "Прожити 2 години без смерті", p: "Лікування на базі +5 %", ok: () => S.st.alive >= 7200, pr: () => [Math.floor(S.st.alive / 60), 120, "хв"] },
+ { id: "wolf", g: "Виживання", n: "Старий вовк", c: "Прожити 5 годин без смерті", p: "Урон −3 %", ok: () => S.st.alive >= 18000, pr: () => [Math.floor(S.st.alive / 60), 300, "хв"] },
+ { id: "hair", g: "Виживання", n: "На волосинку", c: "Мати менше 5 % здоров'я, не загинути й вилікуватися до 50 %", p: "Аптечки +5 %", ok: () => S.st.low && S.hp >= 50 && !S.dead, pr: () => [S.st.low ? 1 : 0, 2, "кроки"] },
+ { id: "unkill", g: "Виживання", n: "Невбиваний", c: "Використати 8 аптечок і не загинути жодного разу за гру", p: "Урон −2 %", no: () => S.deaths > 0, ok: () => S.st.meds >= 8 && S.deaths === 0, pr: () => [S.st.meds, 8] },
+ { id: "dance", g: "Аномалії", n: "Танець з аномалією", c: "Простояти 2 хвилини поспіль біля середньої аномалії. Без захисного костюма не вийде", p: "Урон від аномалій −5 %", ok: () => S.st.anomMid >= 120 && !S.dead, pr: () => [S.st.anomMid, 120, "с"] },
  { id: "walker", g: "Аномалії", n: "Обхідник", c: "Підійти до аномалій 20 разів", p: "Урон від аномалій −5 %", ok: () => S.st.anomIn >= 20, pr: () => [S.st.anomIn, 20] },
  { id: "darwin", g: "Аномалії", n: "Дарвінівська премія", c: "Загинути в аномалії впритул", p: "Відродження на 5 % швидше", ok: () => S.st.darv },
- { id: "glow", g: "Радіація", n: "Світлячок", c: "Набрати 95 % дози, вижити й збити її нижче 30 %", p: "Радіація шкодить здоров'ю з 25 %, а не з 20 %", ok: () => S.st.high && S.rad < 30 && !S.dead },
- { id: "liq", g: "Радіація", n: "Ліквідатор", c: "Провести загалом 60 хвилин у радіоактивних плямах", p: "Накопичення радіації −5 %", ok: () => S.st.radSec >= 3600, pr: () => [Math.floor(S.st.radSec / 60), 60, "хв"] },
+ { id: "glow", g: "Радіація", n: "Світлячок", c: "Набрати 95 % радіації, не загинути й знизити її до 30 %", p: "Радіація шкодить здоров'ю з 25 %, а не з 20 %", ok: () => S.st.high && S.rad < 30 && !S.dead, pr: () => [S.st.high ? 1 : 0, 2, "кроки"] },
+ { id: "liq", g: "Радіація", n: "Ліквідатор", c: "Провести в радіації 60 хвилин загалом", p: "Накопичення радіації −5 %", ok: () => S.st.radSec >= 3600, pr: () => [Math.floor(S.st.radSec / 60), 60, "хв"] },
  { id: "tan", g: "Радіація", n: "Променевий загар", c: "Померти від радіації", p: "Горілка діє на 5 % сильніше", ok: () => S.st.zagar },
  { id: "made", g: "Викиди", n: "Встиг!", c: "Забігти в укриття чи на базу, коли до викиду менше 15 секунд", p: "Доза від викиду −5 %", ok: () => S.st.vstyg },
- { id: "chem", g: "Викиди", n: "Хімія життя", c: "Пережити викид просто неба на анабіотику", p: "Доза від викиду −5 %", ok: () => S.st.khim },
- { id: "vet", g: "Викиди", n: "Ветеран викидів", c: "Пережити всі викиди гри, не загинувши в жодному (у демо — 3)", p: "Попередження про викид на 30 с раніше", ok: () => S.st.emiSurv >= 3, pr: () => [S.st.emiSurv, 3] },
+ { id: "chem", g: "Викиди", n: "Хімія життя", c: "Вколоти анабіотик і пережити викид без укриття", p: "Доза від викиду −5 %", ok: () => S.st.khim },
+ { id: "vet", g: "Викиди", n: "Ветеран викидів", c: "Пережити 3 викиди", p: "Попередження про викид на 30 с раніше", ok: () => S.st.emiSurv >= 3, pr: () => [S.st.emiSurv, 3] },
  { id: "medic", g: "Медицина й горілка", n: "Фельдшер", c: "Використати 15 аптечок", p: "Аптечки +5 %", ok: () => S.st.meds >= 15, pr: () => [S.st.meds, 15] },
  { id: "sci", g: "Медицина й горілка", n: "Науковий підхід", c: "Використати 3 наукові аптечки", p: "Кожна наукова аптечка: 10 хв радіація −5 %", ok: () => S.st.sciN >= 3, pr: () => [S.st.sciN, 3] },
  { id: "cure", g: "Медицина й горілка", n: "Лікування по-сталкерськи", c: "Зняти горілкою загалом 50 % радіації", p: "Горілка діє на 10 % сильніше", ok: () => S.st.vodkaRm >= 50, pr: () => [Math.floor(S.st.vodkaRm), 50, "%"] },
@@ -1345,8 +1351,8 @@ const ACH = [
  { id: "skin", g: "Спорядження", n: "Залізна шкура", c: "Щоб костюм загалом поглинув 150 % урону", p: "Знос костюма −5 %", ok: () => S.st.absorbed >= 150, pr: () => [Math.floor(S.st.absorbed), 150, "%"] },
  { id: "fix", g: "Спорядження", n: "Постійний клієнт", c: "Відремонтувати костюм 3 рази", p: "Ремонт костюмів −5 %", ok: () => S.st.repairs >= 3, pr: () => [S.st.repairs, 3] },
  { id: "phoenix", g: "Смерть і повернення", n: "Фенікс", c: "Відродитися на базі 8 разів", p: "Відродження на 1 хв швидше", ok: () => S.st.rev >= 8, pr: () => [S.st.rev, 8] },
- { id: "loyal", g: "Смерть і повернення", n: "Вірний своїм", c: "Відродитися 5 разів і щоразу лише на рідній базі (Вільні — на Маяку)", p: "Лікування на базі +10 %", ok: () => S.st.homeRev >= 5 && S.st.homeRev === S.st.rev, pr: () => [S.st.homeRev, 5] },
- { id: "legend", g: "Профіль", n: "Людина з легендою", c: "Заповнити профіль повністю: фото, спеціалізація, звідки прийшов і легенда від 100 символів", p: "Відродження на 30 с швидше", ok: () => { const p = S.prof; return !!(p.locked && p.photo && p.spec && p.from && p.bio.length >= 100); } },
+ { id: "loyal", g: "Смерть і повернення", n: "Вірний своїм", c: "Відродитися 5 разів і щоразу лише на рідній базі (Вільні — на Маяку)", p: "Лікування на базі +10 %", no: () => S.st.homeRev !== S.st.rev, ok: () => S.st.homeRev >= 5 && S.st.homeRev === S.st.rev, pr: () => [S.st.homeRev, 5] },
+ { id: "legend", g: "Профіль", n: "Людина з легендою", c: "Заповнити профіль: фото, спеціалізація, звідки прийшов і легенда від 100 символів", p: "Відродження на 30 с швидше", ok: () => { const p = S.prof; return !!(p.locked && p.photo && p.spec && p.from && p.bio.length >= 100); }, pr: () => { const p = S.prof; return [[p.photo, p.spec, p.from, (p.bio || "").length >= 100].filter(Boolean).length, 4]; } },
  { id: "hSmoke", hid: 1, g: "Приховані", n: "Останні секунди", c: "Сховатися від викиду в останні 5 секунд", p: "Без бонусу — лише повага", ok: () => S.st.vstyg5 },
  { id: "hCat", hid: 1, g: "Приховані", n: "Дев'ять життів", c: "Померти 25 разів за гру", p: "Без бонусу — лише повага", ok: () => S.deaths >= 25 },
  { id: "hBroke", hid: 1, g: "Приховані", n: "Все пропито", c: "Заробити понад 5000 ₴ і лишитися з нулем на рахунку", p: "Без бонусу — лише повага", ok: () => S.st.earned >= 5000 && S.bal === 0 },
@@ -1979,7 +1985,7 @@ function tab(v, dir) { if (simQuiet) return; if (v === "sim" && !isOrg()) v = "s
   document.querySelector(`.mrow[data-go="${v}"]`)?.classList.remove("new");
   if (v === top || !document.querySelector("#v-more .mrow.new")) document.querySelector(`#bnav [data-v="${top}"]`)?.classList.remove("new");
   const vw = $("v-" + v); if (vw) { vw.scrollTop = 0; if (dir && prev !== v) { vw.classList.remove("in-l", "in-r"); void vw.offsetWidth; vw.classList.add(dir > 0 ? "in-l" : "in-r"); } }
-  if (v === "map") { gpsOn(); compOn(); drawMap(true); if (Date.now() - mapFt > 30000) mapFetch(); } else { gpsOff(); compOff(); mEd = false; mPick = null; } $("dead").classList.toggle("on", S.dead && v !== "sim"); if (v === "lead") { ldKey = ""; drawLead(); $("ldSy").textContent = sqMsg; if (Date.now() - sqAt > 10000) sqSync(); } if (v === "game") gRender(); if (v === "sim" || prev === "sim") draw(); if (v === "detector") detScale(); }
+  if (v === "map") { gpsOn(); compOn(); drawMap(true); if (Date.now() - mapFt > 30000) mapFetch(); } else { gpsOff(); compOff(); mEd = false; mPick = null; } $("dead").classList.toggle("on", S.dead && v !== "sim"); if (v === "ach") acEnter(); if (v === "lead") { ldKey = ""; drawLead(); $("ldSy").textContent = sqMsg; if (Date.now() - sqAt > 10000) sqSync(); } if (v === "game") gRender(); if (v === "sim" || prev === "sim") draw(); if (v === "detector") detScale(); }
 const shift = d => S.prof.reg && cur !== "game" && tab(TABS[(TABS.indexOf(PARENT[cur] || cur) + d + TABS.length) % TABS.length]);
 $("bnav").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v === "scan" && cur === "scan") return $("scanBtn").click();
   const d = TABS.indexOf(b.dataset.v) - TABS.indexOf(PARENT[cur] || cur); tab(b.dataset.v, d || 0); };
@@ -2127,7 +2133,7 @@ const hm = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec % 3600 / 60
 const sumData = () => ({ who: csName(), fac: S.faction, alive: S.st.aliveTotal, deaths: S.deaths, reanim: S.st.reanim, earned: S.st.earned, ach: Object.keys(S.ach).length, quests: Object.values(S.quests).filter(q => q.done).length, notes: noteN() });
 let sumKey = "";
 function drawSum() { const d = sumData(), row = (n, v) => `<span>${n}</span><b>${v}</b>`;
-  $("sum").innerHTML = row("Час живим", hm(d.alive)) + row("Смертей", d.deaths) + row("Піднімали напарники", d.reanim) + row("Зароблено", d.earned + " ₴") + row("Досягнень", `${d.ach}/${ACH.length}`) + row("Завдань виконано", d.quests) + row("Записів знайдено", d.notes);
+  $("sum").innerHTML = row("Час живим", hm(d.alive)) + row("Смертей", d.deaths) + row("Піднімали напарники", d.reanim) + row("Зароблено", d.earned + " ₴") + row("Досягнень", `${d.ach} з ${ACH.length}`) + row("Завдань виконано", d.quests) + row("Записів знайдено", d.notes);
   const k = [FACS.indexOf(d.fac), d.deaths, d.reanim, d.earned, d.quests, d.notes, Math.floor(d.alive / 60), Object.keys(S.ach).join("+") || "-", d.who].join(".");
   if (k !== sumKey) { sumKey = k; qrInto($("sumQr"), sumCode()); } }
 const sumCode = () => { const d = sumData(); return mk("SUM", `${MY_ID}.${[FACS.indexOf(d.fac), d.deaths, d.reanim, d.earned, d.quests, d.notes, Math.floor(d.alive / 60), Object.keys(S.ach).join("+") || "-", d.who].join(".")}`); };
@@ -2581,6 +2587,7 @@ fillSync();
   scr.addEventListener("touchend", e => { if (!on) return; on = false; if (Date.now() - mapHold < 400) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 700 || S.dead) return;
     if (cur === "trade") { const q = TRT.indexOf(trCur) + (dx < 0 ? 1 : -1); if (q >= 0 && q < TRT.length) { document.activeElement?.blur?.(); return trTab(TRT[q], dx < 0 ? 1 : -1); } }
+    if (cur === "ach") { const q = ACT.indexOf(acPg) + (dx < 0 ? 1 : -1); if (ACT[q]) return acTab(ACT[q], dx < 0 ? 1 : -1); }
     if (cur === "map" && !(mapDir & (dx > 0 ? 1 : 2))) return;
     if (dx > 0 && goBack()) return;
     const N = navs(), top = PARENT[cur] || cur, i = N.indexOf(top); if (i < 0) return;
@@ -2886,28 +2893,35 @@ $("simTest").onclick = async () => { const b = $("simTest"); b.disabled = true; 
   $("simRep").innerHTML = `<div class="card" style="border-left-color:${bad ? "var(--red)" : "var(--ok)"}">Працює: ${good} · помилок: ${bad} · зауважень: ${wr}</div>` + [0, 2, 1].flatMap(k => o.filter(x => x[1] === k)).map(([n, k, m]) => `<div class="srow ${k === 0 ? "bad" : k === 2 ? "warn" : ""}"><i>${k === 1 ? "✓" : k === 2 ? "!" : "×"}</i><span>${esc(n)}</span>${m ? `<small>${esc(m)}</small>` : ""}</div>`).join(""); };
 
 // ---------- вкладка досягнень ----------
-let achMode = "got", achSel = null;
-document.querySelector("#v-ach .seg").onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; achMode = b.dataset.a;
-  document.querySelectorAll("#v-ach .seg button").forEach(x => x.classList.toggle("on", x === b)); drawAch(); };
-$("achList").onclick = e => { const b = e.target.closest("[data-id]"); if (b) { achSel = achSel === b.dataset.id ? null : b.dataset.id; drawAch(); } };
-const prog = a => { const [c, m, u] = a.pr(); return `${Math.min(c, m)}/${m}${u ? " " + u : ""}`; };
+// три сторінки: перелік, діючі бонуси, підсумок гри з QR для організатора
+let acPg = "list", acF = "all", acKey = "", acPKey = ""; const acOpen = new Set(), acNew = new Set(), ACT = ["list", "perk", "sum"];
+const ACI = { "Виживання": "M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z", "Аномалії": "M13 3L6 13h5l-1 8 7-11h-5z", "Радіація": "M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 7L6.500 3A10 10 0 0 0 2 11h5M15 7l2.500-4A10 10 0 0 1 22 11h-5M9.500 16.500L7 21a10 10 0 0 0 10 0l-2.500-4.500", "Викиди": "M12 3v6M8 6l4 4 4-4M4 20a8 8 0 0 1 16 0M2 20h20", "Медицина й горілка": "M9 4h6v5h5v6h-5v5H9v-5H4V9h5z", "Гроші": "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M10 7v10M10 12l5-5M11.500 10.500L15 17", "Знахідки": "M6 3h9l4 4v14H6zM9 11h7M9 15h7", "Спорядження": "M8 3L3 7l2 4 2-1v11h10V10l2 1 2-4-5-4a4 4 0 0 1-8 0z", "Смерть і повернення": "M4 12a8 8 0 1 0 3-6.200M4 4v5h5", "Профіль": "M12 8m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0", "Приховані": "M6 11h12v10H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const acIc = g => `<span class="aic"><svg viewBox="0 0 24 24"><path d="${ACI[g] || ACI["Знахідки"]}"/></svg></span>`, acPc = a => { if (!a.pr) return 0; const [c, m] = a.pr(); return Math.max(0, Math.min(1, c / m)); };
+const acProg = a => { const [c, m, u] = a.pr(), v = Math.max(0, Math.min(c, m)); return u === "кроки" ? `крок ${v} з ${m}` : `${v} з ${m}${u ? " " + u : ""}`; };
+const acNone = a => /^Без бонусу/.test(a.p);
+function acCard(a) { const on = S.ach[a.id], hid = a.hid && !on, off = !on && a.no && a.no();
+  return `<div class="ac ${on ? "on" : off ? "off" : ""}">${on ? '<span class="aic"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>' : acIc(a.g)}<div class="b"><div class="h"><b>${hid ? "Прихований секрет" : a.n}</b>${on ? `<em>${acNew.has(a.id) ? '<span class="nw">НОВЕ</span> ' : ""}о ${esc(String(on))}</em>` : !hid && !off && a.pr ? `<em>${acProg(a)}</em>` : ""}</div><p>${hid ? "Умову побачиш, коли виконаєш її" : a.c}</p>${off ? '<div class="bo no">У цій грі вже не вийде</div>' : `${!on && !hid && a.pr ? `<div class="acbar"><i style="width:${Math.round(acPc(a) * 100)}%"></i></div>` : ""}${hid ? "" : acNone(a) ? '<div class="bo no">Без бонусу, але з очками в рейтингу</div>' : `<div class="bo">Бонус: ${a.p[0].toLowerCase() + a.p.slice(1)}</div>`}`}</div></div>`; }
+function acTab(t, dir) { acPg = t; ACT.forEach(x => { const p = $("ac-" + x); p.hidden = x !== t; p.classList.remove("trL", "trR"); if (x === t && dir) p.classList.add(dir > 0 ? "trL" : "trR"); }); document.querySelectorAll("[data-at]").forEach(b => b.classList.toggle("on", b.dataset.at === t)); $("v-ach").scrollTop = 0; }
+// при відкритті: що з'явилось відтоді, як гравець заходив сюди востаннє
+function acEnter() { acNew.clear(); const seen = S.achSeen || []; for (const id in S.ach) if (!seen.includes(id)) acNew.add(id); S.achSeen = Object.keys(S.ach); save(); acTab("list"); acKey = ""; drawAch(); }
+$("acTabs").onclick = e => { const b = e.target.closest("[data-at]"); if (b) acTab(b.dataset.at); };
+$("acF").onclick = e => { const b = e.target.closest("[data-af]"); if (!b) return; acF = b.dataset.af; document.querySelectorAll("[data-af]").forEach(x => x.classList.toggle("on", x === b)); drawAch(); };
+$("achList").onclick = e => { const b = e.target.closest("[data-ag]"); if (!b) return; const g = b.dataset.ag; acOpen.has(g) ? acOpen.delete(g) : acOpen.add(g); drawAch(); };
 function drawAch() {
-  const got = ACH.filter(a => S.ach[a.id]), lock = ACH.filter(a => !S.ach[a.id]);
-  $("nGot").textContent = got.length; $("nLock").textContent = lock.length;
-  const list = achMode === "got" ? got : lock; let g = "", h = "";
-  for (const a of list) { if (a.g !== g) { g = a.g; h += `<div class="grp">${g}</div>`; }
-    const on = !!S.ach[a.id];
-    h += `<button class="item ${on ? "" : "lock"} ${achSel === a.id ? "sel" : ""}" data-id="${a.id}"><span class="ic"><b>${on ? "★" : a.hid ? "◈" : "?"}</b></span><span><div class="tt">${a.n}</div><div class="ss bn">${on || !a.hid ? a.p : "Бонус прихований"}</div><div class="cond">${!on && a.hid ? "Умова прихована — дізнаєшся, коли виконаєш" : a.c}${!on && a.pr ? ` · <b>${prog(a)}</b>` : ""}</div></span>${on ? `<div class="ds">Отримано о ${S.ach[a.id]}</div>` : ""}</button>`; }
-  $("achList").innerHTML = h || `<div class="note" style="margin-top:12px">${achMode === "got" ? "Ще жодного. Виживай, лікуйся, торгуй — і вони прийдуть." : "Усі досягнення отримано!"}</div>`;
-  const pk = P(), row = (n, v, up) => `<span>${n}</span><b class="${up ? "up" : ""}">${v}</b>`;
-  $("perks").innerHTML = [
-    row("Урон від аномалій", pk.anom ? `−${pk.anom} %` : "—", pk.anom), row("Інший урон", pk.dmg ? `−${pk.dmg} %` : "—", pk.dmg),
-    row("Накопичення радіації", pk.rad ? `−${pk.rad} %` : "—", pk.rad), row("Доза шкодить здоров'ю з", pk.thr + " %", pk.thr > 20),
-    row("Доза від викиду", pk.emi ? `−${pk.emi} %` : "—", pk.emi), row("Попередження про викид", pk.warn ? "на 30 с раніше" : "—", pk.warn),
-    row("Сила аптечок", pk.med ? `+${pk.med} %` : "—", pk.med), row("Горілка", `${Math.round(5 * pk.vodka * 10) / 10} %/хв · ${pk.vodkaDur / 60} хв`, pk.vodka > 1 || pk.vodkaDur > 600),
-    row("Лікування на базі", pk.heal > 1 ? `+${Math.round((pk.heal - 1) * 100)} %` : "—", pk.heal > 1), row("Відродження", mmss(pk.revive), pk.revive < REVIVE_SEC),
-    row("Знос костюма", pk.wear ? `−${pk.wear} %` : "—", pk.wear),
-    row("Ремонт костюма", pk.repDisc ? `−${pk.repDisc} %` : "—", pk.repDisc), row("Час на реанімацію", mmss(pk.reanim), pk.reanim > 90)].join("");
+  const got = ACH.filter(a => S.ach[a.id]), lock = ACH.filter(a => !S.ach[a.id]), can = lock.filter(a => !(a.no && a.no()));
+  $("nGot").textContent = got.length; $("nLock").textContent = lock.length; $("acN").textContent = got.length; $("acOf").textContent = " з " + ACH.length; $("acBar").style.width = got.length / ACH.length * 100 + "%"; $("acPts").textContent = `Кожне досягнення дає +${PTS.ach} очок у рейтингу` + (got.length ? `. У тебе вже ${(got.length * PTS.ach).toLocaleString("uk")}` : "");
+  let h = "";
+  if (acF === "got") h = [...got].sort((a, b) => acNew.has(b.id) - acNew.has(a.id)).map(acCard).join("") || '<div class="note" style="margin-top:14px;text-align:center">Поки що жодного. Заглянь в «Усі»: там видно, що вже близько.</div>';
+  else if (acF === "lock") h = [...lock].sort((a, b) => !!(a.no && a.no()) - !!(b.no && b.no()) || !!a.hid - !!b.hid || acPc(b) - acPc(a)).map(acCard).join("") || '<div class="note" style="margin-top:14px;text-align:center">Усі досягнення отримано!</div>';
+  else { const nw = got.filter(a => acNew.has(a.id)), near = can.filter(a => !a.hid && acPc(a) > 0).sort((a, b) => acPc(b) - acPc(a)).slice(0, 3), first = near.length ? near : can.filter(a => ["first", "legend", "coin"].includes(a.id));
+    if (nw.length) h += '<div class="grp">Щойно отримано</div>' + nw.map(acCard).join("");
+    if (first.length) h += `<div class="grp">${near.length ? "Найближчі до тебе" : "З чого почати"}</div>` + first.map(acCard).join("");
+    h += '<div class="grp">Усі за темами</div>'; for (const g of [...new Set(ACH.map(a => a.g))]) { const L = ACH.filter(a => a.g === g), n = L.filter(a => S.ach[a.id]).length, op = acOpen.has(g); h += `<button type="button" class="ag ${op ? "op" : ""} ${n === L.length ? "full" : ""}" data-ag="${g}" aria-expanded="${op}">${acIc(g)}<span class="t"><b>${g}</b><span class="acbar" style="display:block"><i style="width:${n / L.length * 100}%"></i></span></span><em>${n} з ${L.length}</em></button>${op ? L.map(acCard).join("") : ""}`; } }
+  if (h !== acKey) { acKey = h; $("achList").innerHTML = h; }
+  const pk = P(), R = [["Урон від аномалій", `−${pk.anom} %`, pk.anom, "dance walker"], ["Урон від усього іншого", `−${pk.dmg} %`, pk.dmg, "wolf unkill"], ["Радіація набирається повільніше", `−${pk.rad} %`, pk.rad, "liq sci"], ["Радіація шкодить лише", `з ${pk.thr} %`, pk.thr > 20, "glow"], ["Доза від викиду", `−${pk.emi} %`, pk.emi, "made chem"], ["Попередження про викид", "на 30 с раніше", pk.warn, "vet"], ["Аптечки лікують краще", `+${pk.med} %`, pk.med, "hair medic"], ["Горілка", `${Math.round(5 * pk.vodka * 10) / 10} %/хв, ${pk.vodkaDur / 60} хв`, pk.vodka > 1 || pk.vodkaDur > 600, "tan cure bar"], ["Лікування на базі", `+${Math.round((pk.heal - 1) * 100)} %`, pk.heal > 1, "first loyal rich50"], ["Час відродження", mmss(pk.revive), pk.revive < REVIVE_SEC, "darwin phoenix legend"], ["Костюм зношується повільніше", `−${pk.wear} %`, pk.wear, "fash skin"], ["Ремонт костюма дешевший", `−${pk.repDisc} %`, pk.repDisc, "arch listen fix"], ["Час на реанімацію", mmss(pk.reanim), pk.reanim > 90, "breath"]];
+  const nm = (ids, f) => ids.split(" ").map(i => ACH.find(a => a.id === i)).filter(a => a && f(a)).map(a => `«${a.n}»`).join(", "), up = R.filter(r => r[2]), dn = R.filter(r => !r[2]);
+  const q = '<div class="grp" style="margin-top:0">Діють зараз</div>' + (up.map(([n, v, , i]) => `<div class="apk up"><div><b>${n}</b><small>За: ${nm(i, a => S.ach[a.id]) || "наукову аптечку, тимчасово"}</small></div><em>${v}</em></div>`).join("") || '<div class="note">Поки що жодного бонусу. Нижче видно, за що їх дають.</div>') + (dn.length ? '<div class="grp">Можна отримати</div>' + dn.map(([n, , , i]) => `<div class="apk"><div><b>${n}</b><small>Дає: ${nm(i, () => true)}</small></div></div>`).join("") : "");
+  if (q !== acPKey) { acPKey = q; $("perks").innerHTML = q; }
 }
 
 // ---------- малювання ----------

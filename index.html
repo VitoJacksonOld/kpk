@@ -1296,7 +1296,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.68"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.69"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -2269,7 +2269,7 @@ function drawProf() { const p = S.prof;
   const sh = [["journal", Object.values(S.quests).filter(q => q.done).length, "Завдання"], ["ach", `${Object.keys(S.ach).length}<i>/${achTotal()}</i>`, "Досягнення"], ["notes", noteN(), "Записи"], ["rate", myPts().total, pc ? "Рейтинг, #" + pc : "Рейтинг"], ["", mn < 60 ? mn + "<i> хв</i>" : Math.floor(mn / 60) + "<i> год</i> " + mn % 60 + "<i> хв</i>", "Живий у Зоні"], ["", S.deaths || 0, "Смерті"]]
     .map(([g, v, t]) => g ? `<button type="button" data-go="${g}"><b>${v}</b><small>${t}</small></button>` : `<div><b>${v}</b><small>${t}</small></div>`).join("");
   if ($("cardSt").dataset.h !== sh) { $("cardSt").innerHTML = sh; $("cardSt").dataset.h = sh; }
-  const ab = cr("Спеціалізація", p.spec) + cr("Зброя", p.weapon) + cr("Звідки прийшов у Зону", p.from) + cr("Легенда", p.bio);
+  const ab = cr("Спеціалізація", p.spec) + cr("Звідки прийшов у Зону", p.from) + cr("Легенда", p.bio);
   $("cardRows").innerHTML = (ab || `<div class="r"><span class="no">Про тебе поки нічого не записано. Додай спеціалізацію й легенду, їх побачать під час перевірки.</span></div>`) + cr("Де відродишся", S.faction === "Вільні" ? "На будь-якій базі, крім МСОП і Бандитів" : "База " + reviveWhere());
   avGrid($("pfAvs"), () => S.prof.avatar && !S.prof.photo ? S.prof.avatar : "", id => { S.prof.avatar = id; S.prof.photo = ""; save(); draw(); });
   $("bnav").hidden = !p.reg; if (!p.reg && cur !== "reg") tab("reg");

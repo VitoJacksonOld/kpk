@@ -684,6 +684,16 @@ html body .scr #v-notes:has(#nDet:not([hidden]))::before{display:none}#nDet:not(
 .backbar.nbk{display:flex;gap:8px}.nbk .btn,.backbar.nbk .btn.back{width:auto;min-height:52px;border-radius:14px}.backbar.nbk .btn.back{flex:1;font:500 17px Oswald,sans-serif}.nbk .btn:not(.back){flex:none;width:64px;font-size:28px;line-height:1}.nbk .btn:disabled{opacity:.35}
 .psr{display:flex;gap:8px}.psr .psu{flex:1}#homeRep{flex:none;width:92px;padding:4px;border-radius:16px;font-size:17px}#homeRep[hidden],#suitRep[hidden]{display:none}#suitRep{width:100%;min-height:52px;margin-top:10px;border-radius:14px;font-size:18px}.suitc{border-radius:14px;padding:12px 14px}.suitc .bar{height:10px;border-radius:5px}.suitc .bar::after{display:none}
 @media (orientation:landscape) and (max-height:540px){#nCat{padding-top:8px}.nrow{min-height:56px;padding-top:5px;padding-bottom:5px}.nemp{margin-top:0;padding:12px}#homeRep{width:84px}}
+
+/* v1.66: особова справа */
+.pcd{display:flex;flex-direction:column;gap:10px}
+.pid{display:flex;gap:14px;padding:12px;border:1px solid color-mix(in srgb,var(--or) 55%,#201c18);border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--or) 12%,#14110f),#12100e 75%)}.pph{flex:none;width:clamp(112px,34vw,150px);aspect-ratio:.8;border-radius:12px;background:#0c0b0a center top/cover no-repeat}.pin{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}.pin h2{margin:0;font-size:25px;line-height:1.15;color:#fff;overflow-wrap:anywhere}
+.pfa{display:flex;align-items:center;gap:9px}.pfa img{flex:none;width:38px;height:42px;object-fit:contain}.pfa img[hidden]{display:none}.pfa b{display:block;font:500 18px/1.2 Oswald,sans-serif;color:var(--or2)}.pfa small{display:block;font-size:14px;color:#b9b1a4}.pfa small:empty{display:none}.pno{margin-top:auto}.pno small{display:block;font-size:13px;color:var(--dim)}.pno b{font:600 25px/1.1 Oswald,sans-serif;letter-spacing:3px;color:#fff}
+.pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pst>*{min-width:0;min-height:66px;padding:8px 6px;border:1px solid var(--line2);border-radius:14px;background:#14110f;color:var(--fg);text-align:center;font:inherit}.pst button{cursor:pointer;border-color:color-mix(in srgb,var(--or) 40%,#201c18)}.pst b{display:block;font:600 23px/1.2 Oswald,sans-serif;color:#fff;white-space:nowrap}.pst i{font:500 14px Oswald,sans-serif;color:var(--dim)}.pst small{display:block;margin-top:3px;font-size:13px;color:#b9b1a4}
+.pab{padding:2px 14px;border:1px solid var(--line2);border-radius:14px;background:#14110f}.pab .r{padding:9px 0}.pab .r+.r{border-top:1px solid var(--line)}.pab small{display:block;font-size:13px;color:var(--dim)}.pab span{display:block;margin-top:2px;font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}.pab .r.s{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.pab .r.s small{font-size:14px}.pab .r.s span{margin:0;text-align:right}.pab .no{color:#b9b1a4;font-size:15px}
+.pbk{padding-bottom:0!important;background:linear-gradient(transparent,#0f0d0c 9px)!important}.pbk .btn{background-color:#14110f}.pbk .btn.am{background:color-mix(in srgb,var(--or) 16%,#12100e)}.pbk .row{gap:8px;flex-wrap:nowrap}.pbk .row .btn{flex:1;min-height:52px;border-radius:14px;font:500 18px Oswald,sans-serif}
+@media (orientation:portrait) and (max-height:700px){.pst>*{min-height:56px;padding:5px 4px}.pst b{font-size:20px}.pin h2{font-size:21px}.pbk .pdots{padding:5px 0 7px}}
+@media (orientation:landscape) and (max-height:540px){#v-card .hero{display:none}.pcd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.pcd .pab{grid-column:1/3}.pph{width:104px}.pst>*{min-height:58px;padding:5px 4px}.pst b{font-size:19px}.pin h2{font-size:20px}.pbk .row .btn{min-height:44px}.pbk .pdots{padding:4px 0}}
 </style>
   <section class="view on" id="v-state">
    <div class="pad ph">
@@ -884,18 +894,14 @@ html body .scr #v-notes:has(#nDet:not([hidden]))::before{display:none}#nDet:not(
    </div>
   </section>
   <section class="view" id="v-card">
-   <div class="hero"><h2>Особова справа</h2><div class="sub">Покажи при перевірці</div></div>
-   <div class="pad">
-    <div class="idcard">
-     <div class="big" id="cardAva"></div>
-     <h2 id="cardName"></h2><div class="fac" id="cardFac"></div>
-     <div class="idrows" id="cardRows"></div>
-    </div>
-    <div class="card"><div class="perks" id="pfInfo" style="margin-top:0;font-size:15px;gap:7px 10px"></div></div>
-    <div class="row" style="margin-top:10px"><button class="btn" data-go="profedit" style="flex:1">Редагувати профіль</button></div>
-    <button class="pdots" type="button" data-go="state" aria-label="Профіль"><i class="on"></i><i></i></button>
+   <div class="hero"><h2>Особова справа</h2></div>
+   <div class="pad pcd">
+    <div class="pid"><div class="pph" id="cardAva"></div><div class="pin"><h2 id="cardName"></h2><div class="pfa"><img id="cardEmb" alt="" hidden><span><b id="cardFac"></b><small id="cardRole"></small></span></div><div class="pno"><small>ID</small><b id="cardId"></b></div></div></div>
+    <div class="pst" id="cardSt"></div>
+    <div class="pab" id="cardRows"></div>
    </div>
-   <div class="backbar"><button class="btn" data-go="state">← Назад</button></div>
+   <div class="backbar pbk"><div class="row"><button class="btn am" id="cardQr" type="button">Мій QR</button><button class="btn" id="cardEd" data-go="profedit" type="button">Редагувати</button></div>
+    <button class="pdots" type="button" data-go="state" aria-label="Профіль"><i class="on"></i><i></i></button></div>
   </section>
   <section class="view" id="v-hist">
    <div class="hero"><h2 id="hTitle"></h2><div class="sub" id="hSub"></div></div>
@@ -1282,7 +1288,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.65"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.66"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -2050,7 +2056,7 @@ function tab(v, dir) { if (simQuiet) return; if ((v === "sim" || v === "find") &
 const shift = d => { const N = TABS(); if (S.prof.reg) tab(N[(N.indexOf(PARENT[cur] || cur) + d + N.length) % N.length]); };
 $("bnav").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return;
   const N = TABS(), d = N.indexOf(b.dataset.v) - N.indexOf(PARENT[cur] || cur); tab(b.dataset.v, d || 0); };
-document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) tab(b.dataset.go); setTimeout(fitEv, 60); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b && b.dataset.go === "profedit") { const c = b.id === "cardEd"; PARENT.profedit = c ? "state" : "more"; document.querySelector("#v-profedit .backbar [data-go]").dataset.go = c ? "card" : "more"; } if (b) tab(b.dataset.go); setTimeout(fitEv, 60); });
 addEventListener("keydown", e => { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase(); if (k === "q" || k === "й") shift(-1); if (k === "e" || k === "у") shift(1); });
 const mark = v => { if (simQuiet || v === cur) return; const top = PARENT[v] || v; if (top !== cur) document.querySelector(`#bnav [data-v="${top}"]`)?.classList.add("new"); document.querySelector(`.mrow[data-go="${v}"]`)?.classList.add("new"); };
@@ -2249,14 +2255,18 @@ $("tsNo").onclick = () => { $("tScan").hidden = $("handCard").hidden = $("rwBox"
 function drawProf() { const p = S.prof;
   $("pfName").textContent = csName(); $("pfSub").innerHTML = `${S.faction}${p.spec ? " · " + p.spec : ""} · <em>ID ${MY_ID}</em>`;
   const im = profImg(p); $("ava").style.backgroundImage = im ? `url("${im}")` : ""; $("ava").firstChild.style.display = im ? "none" : "";
-  $("cardAva").style.backgroundImage = im ? `url("${im}")` : ""; $("cardName").textContent = csName(); $("cardFac").textContent = S.faction + (S.leader ? " · лідер" : cmdFac() ? " · заступник лідера" : "") + " · ID " + MY_ID;
-  const cr = (k, v, raw) => v ? `<div class="r"><div class="k">${k}</div><div class="v">${raw ? v : esc(v)}</div></div>` : "";
-  $("cardRows").innerHTML = cr("Спеціалізація", p.spec) + cr("Звідки прийшов у Зону", p.from) + cr("Історія", p.bio) || `<div class="note">Додаткової інформації немає.</div>`;
+  $("cardAva").style.backgroundImage = im ? `url("${im}")` : ""; $("cardName").textContent = csName(); $("cardFac").textContent = S.faction; $("cardId").textContent = MY_ID;
+  { const r = [S.leader ? "Лідер фракції" : cmdFac() ? "Заступник лідера" : "", S.trader ? "Торговець" : ""].filter(Boolean).join(" · "), t = THEMES.find(x => x.f === S.faction && FTH[x.id] && FTH[x.id].emb), e = $("cardEmb"); $("cardRole").textContent = r; e.hidden = !t; if (t && e.dataset.f !== t.id) { e.src = FTH[t.id].emb; e.dataset.f = t.id; } }
+  const cr = (k, v) => v ? `<div class="r${v.length < 24 ? " s" : ""}"><small>${k}</small><span>${esc(v)}</span></div>` : "", mn = Math.floor((S.st.aliveTotal || 0) / 60), pc = S.lb && S.lb.me && S.lb.me.place;
+  const sh = [["journal", Object.values(S.quests).filter(q => q.done).length, "Завдання"], ["ach", `${Object.keys(S.ach).length}<i>/${achTotal()}</i>`, "Досягнення"], ["notes", noteN(), "Записи"], ["rate", myPts().total, pc ? "Рейтинг, #" + pc : "Рейтинг"], ["", mn < 60 ? mn + "<i> хв</i>" : Math.floor(mn / 60) + "<i> год</i> " + mn % 60 + "<i> хв</i>", "Живий у Зоні"], ["", S.deaths || 0, "Смерті"]]
+    .map(([g, v, t]) => g ? `<button type="button" data-go="${g}"><b>${v}</b><small>${t}</small></button>` : `<div><b>${v}</b><small>${t}</small></div>`).join("");
+  if ($("cardSt").dataset.h !== sh) { $("cardSt").innerHTML = sh; $("cardSt").dataset.h = sh; }
+  const ab = cr("Спеціалізація", p.spec) + cr("Зброя", p.weapon) + cr("Звідки прийшов у Зону", p.from) + cr("Легенда", p.bio);
+  $("cardRows").innerHTML = (ab || `<div class="r"><span class="no">Про тебе поки нічого не записано. Додай спеціалізацію й легенду, їх побачать під час перевірки.</span></div>`) + cr("Де відродишся", S.faction === "Вільні" ? "На будь-якій базі, крім МСОП і Бандитів" : "База " + reviveWhere());
   avGrid($("pfAvs"), () => S.prof.avatar && !S.prof.photo ? S.prof.avatar : "", id => { S.prof.avatar = id; S.prof.photo = ""; save(); draw(); });
   $("bnav").hidden = !p.reg; if (!p.reg && cur !== "reg") tab("reg");
   $("pfCs").disabled = false; $("pfLockNote").textContent = (p.old || []).length ? "Попередній позивний лишається поруч у лапках: «" + p.old[p.old.length - 1] + "»." : "Якщо змінити позивний, старий лишиться поруч у лапках.";
-  const row = (n, v) => `<span>${n}</span><b>${v}</b>`;
-  $("pfInfo").innerHTML = row("Фракція", S.faction + (S.leader ? " · лідер" : cmdFac() ? " · заступник лідера" : "")) + row("ID для переказів", MY_ID) + row("Досягнень цієї гри", `${Object.keys(S.ach).length}/${achTotal()}`) + row("Завдань виконано", Object.values(S.quests).filter(q => q.done).length); }
+}
 function wicUp() { $("regWeaponIc").innerHTML = wIcon($("regWeapon").value); $("pfWeaponIc").innerHTML = wIcon($("pfWeapon").value); }
 $("regWeapon").onchange = $("pfWeapon").onchange = wicUp;
 function fillProf() { const p = S.prof; $("pfCs").value = p.cs; $("pfSpec").value = p.spec; $("pfWeapon").value = p.weapon || ""; wicUp(); $("pfFrom").value = p.from; $("pfBio").value = p.bio; $("pfCnt").textContent = p.bio.length + "/300"; }
@@ -2304,7 +2314,7 @@ function setWpn(w) { S.prof.weapon = w; log("Зброя: " + (w || "не обр�
 $("bkWpnBtn").onclick = () => { $("wpGrid").innerHTML = Object.keys(WIMG).map(k => `<button class="wpc ${S.prof.weapon === k ? "on" : ""}" data-w="${k}"><img src="${WIMG[k]}" alt=""><span>${k}</span></button>`).join("") + `<button class="wpc none ${S.prof.weapon ? "" : "on"}" data-w=""><b>—</b><span>Без зброї</span></button>`; $("wpnPick").hidden = false; };
 $("wpGrid").onclick = e => { const b = e.target.closest("[data-w]"); if (b) setWpn(b.dataset.w); };
 $("homeScan").onclick = () => scanLive(d => scanIn(d));
-$("homeId").onclick = () => qrShow({ h: "Мій ID-QR", t: csName(), n: "Покажи лідеру, організатору або тому, хто переказує тобі гроші." }, [{ raw: idCode() }]);
+$("cardQr").onclick = $("homeId").onclick = () => qrShow({ h: "Мій ID-QR", t: csName(), n: "Покажи лідеру, організатору або тому, хто переказує тобі гроші." }, [{ raw: idCode() }]);
 $("wpClose").onclick = () => $("wpnPick").hidden = true;
 function drawSuit() { drawWpn(); const su0 = S.suit, d0 = su0 && SUITS[su0.k], ib = $("bkSuitImg");
   $("coinImg").src = COIN_IMG; $("bkBal").textContent = S.bal; document.querySelectorAll("[data-cid]").forEach(e => e.textContent = (e.closest(".bcard") ? "" : "•••• ") + MY_ID); document.querySelectorAll("[data-ccs]").forEach(e => e.textContent = S.prof.cs || "Без позивного"); $("cFac").textContent = S.faction || "Вільні";
@@ -2649,6 +2659,7 @@ fillSync();
   const scr = $("scr");
   const goBack = () => { if (cur === "journal" && jOpen) { jOpen = false; drawJ(); return true; }
     if (cur === "notes" && nOpen) { nOpen = false; drawN(); return true; }
+    if (cur === "profedit") { tab(document.querySelector("#v-profedit .backbar [data-go]").dataset.go, -1); return true; }
     if (PARENT[cur]) { tab(PARENT[cur], -1); return true; } return false; };
   scr.addEventListener("touchstart", e => { const t = e.touches[0], r = scr.getBoundingClientRect();
     // мапа: видно всю ширину — гортається свайпом; наближена — палець рухає мапу, а гортає лише тоді, коли вона вже вперлась у край

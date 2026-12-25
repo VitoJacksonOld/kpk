@@ -120,11 +120,6 @@ h1,h2,h3{font-family:Oswald,"Roboto Condensed",sans-serif;font-weight:500;margin
 /* статус-рядок */
 .top{display:flex;gap:8px;align-items:center;padding:5px 10px;font-size:11px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase;background:#0c0b0a;border-bottom:1px solid var(--line)}
 .top b{color:var(--fg);font-weight:500}.top .sp{flex:1}
-/* нічний режим: усе темно-червоне, щоб очі не втрачали звички до темряви; яскравість — --nb */
-.scr.night{filter:url(#nightF) brightness(var(--nb,.75))}
-/* де показано QR — повна яскравість, щоб інший телефон його прочитав */
-.scr.night:has(.sale:not([hidden]) .sqr,.view.on .idq:not([hidden]) img,.view.on .qrbig img,.view.on #sumQr img){filter:url(#nightF)}
-.scr.night .top .key{color:#fff}
 .sig{display:inline-flex;gap:1px;align-items:flex-end;height:10px}
 .sig i{width:2px;background:var(--faint)}.sig i:nth-child(1){height:3px}.sig i:nth-child(2){height:5px}.sig i:nth-child(3){height:7px}.sig i:nth-child(4){height:10px}
 .sig.on i{background:var(--fg)}
@@ -496,7 +491,7 @@ html body .scr.thp #v-state #bkMoney,html body .scr.fthm #v-state #bkMoney{backg
 </head>
 <body>
 <div class="wrap">
- <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nightF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix values=".42 .5 .16 0 0 .05 .07 .02 0 0 .03 .035 .01 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="gamma" exponent=".72"/></feComponentTransfer></filter></svg><div class="dev"><div class="scr" id="scr">
+<div class="dev"><div class="scr" id="scr">
   <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><span id="ver" style="font:500 11px Oswald,sans-serif;letter-spacing:.5px;color:var(--dim);margin-left:6px;opacity:.85"></span><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span id="batPct" style="font:500 11px Oswald,sans-serif;color:var(--dim);margin-right:4px"></span><span class="batt" id="batt"><i id="batI"></i></span></div>
   <div class="gbar" id="gbar" hidden></div>
   <div id="sensWarn" hidden role="button">⚠ ДАТЧИК НЕ ПІДКЛЮЧЕНО — натисни, щоб підключити</div>
@@ -645,7 +640,6 @@ html body .scr #v-old #v-old #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!
 #v-state.on{display:flex;flex-direction:column}#v-state>.ph{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;padding-top:8px;padding-bottom:4px}#v-state>.ph>*{margin:0;flex:none}#v-state .ph>[hidden]{display:none}
 .ptop{display:flex;gap:8px;align-items:stretch}.ptop .threat{flex:1;min-width:0;margin:0;padding:6px 12px;border-radius:12px;font-size:15px;line-height:1.25}
 .pib{flex:none;width:48px;height:48px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line2);background:#1b1815;color:var(--fg);cursor:pointer}.pib[hidden]{display:none}.pib svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.pib .i1,.pib.on .i0{display:none}.pib.on .i1{display:block}.pib.on{background:var(--chip);color:#16130f;border-color:var(--chip)}.pib:active{transform:scale(.94)}
-.nbr{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:22px;background:#14110f}.nbr[hidden]{display:none}.nbr span{font:500 14px Oswald,sans-serif;color:var(--dim)}.nbr input{flex:1;min-width:0;height:40px;accent-color:#e9e4da}
 .bcard{max-width:min(400px,48vh)}#v-state .bcard{margin:0 auto;font:inherit;color:inherit;text-align:left;cursor:pointer}#v-state .bcard .money{display:flex;align-items:center;gap:10px}#v-state .bcard .money b{font:inherit}.bcard #coinImg{height:1em;width:auto}
 .bcard>#bkVid{position:absolute;z-index:0;object-position:50% 20%}.bcard>.vsh{display:none}.bcard>#bkVid:not([hidden])+.vsh{display:block;position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,#0a0908e0,#0a090800 72%)}
 .p2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -670,13 +664,19 @@ html body .scr #v-old #v-old #bkMoney img#coinImg{height:clamp(30px,4.8vh,42px)!
 #v-detector #sHint{font-size:14px}
 html body #v-detector #sConn{display:block;flex:none;height:auto;min-height:56px;border-radius:16px;font:500 19px Oswald,sans-serif;letter-spacing:.3px;text-transform:none}
 @media (orientation:landscape) and (max-height:540px){#v-detector .pad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;gap:8px 16px;height:100%;box-sizing:border-box}#v-detector .det2{grid-column:1;grid-row:1/4}#v-detector .dst{grid-column:2;grid-row:1}#v-detector #sConn{grid-column:2;grid-row:2}#v-detector #sHint{grid-column:2;grid-row:3;text-align:left}}
+
+/* v1.64: пошук маячків */
+.scr:has(#v-find.on) #sensWarn:not(.simon){display:none}
+.fnd{display:flex;flex-direction:column;gap:10px}.fdl svg{display:block;width:100%;max-width:min(360px,44vh);margin:0 auto}.fst{display:flex;flex-direction:column;gap:8px}.fst .btn{width:100%;min-height:52px;border-radius:14px;font-size:17px}.fst .btn[hidden]{display:none}
+#fN{font:600 13px Oswald,sans-serif;fill:#ff6a55}#fDb{font:600 21px Oswald,sans-serif;fill:#fff}#fDbU{font:500 9px Oswald,sans-serif;fill:#8f8672}
+.fli{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin-top:6px;padding:6px 14px;border:1px solid var(--line2);border-radius:12px;background:#14110f;color:var(--fg);font:500 16px Oswald,sans-serif;text-align:left;cursor:pointer}.fli span{flex:1}.fli em{font-style:normal;color:var(--dim);font-size:14px}.fli.on{border-color:var(--or);background:var(--orbg)}
+@media (orientation:landscape) and (max-height:540px){#v-find .hero{display:none}.fnd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}.fdl svg{max-width:min(100%,72vh)}}
 </style>
   <section class="view on" id="v-state">
    <div class="pad ph">
     <div class="ptop"><div class="threat" id="threat"></div>
      <button class="pib" id="fsTop" type="button" aria-label="На весь екран"><svg class="i0" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="i1" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
-     <button class="pib" id="night" type="button" aria-label="Нічний режим"><svg class="i0" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><svg class="i1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M18.700 5.300L17 7M7 17l-1.700 1.700"/></svg></button></div>
-    <label class="nbr" id="nbr" hidden><span>Яскравість</span><input type="range" id="nightB" min="35" max="100" step="5"></label>
+</div>
     <div class="card" id="emiCard" hidden></div>
     <button class="bcard" type="button" data-go="money" id="pCard" aria-label="Рахунок"><video id="bkVid" muted loop playsinline preload="auto" hidden></video><i class="vsh"></i>
      <span class="money"><img id="coinImg" alt="К"><b id="bkBal">0</b></span><span class="cnum"><i>••••</i><i>••••</i><b data-cid></b></span><span class="cft"><span data-ccs></span><span id="pFac"></span></span></button>
@@ -762,6 +762,7 @@ html body #v-detector #sConn{display:block;flex:none;height:auto;min-height:56px
    <div class="hero"><h2>Гра</h2><div class="sub">Розклад викидів, пороги, інструменти · лише організатор</div></div>
    <div class="pad">
     <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Наступний викид</div><div id="gSt" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="note" id="gTm"></div></div>
+    <button class="btn am" data-go="find" id="gFind" type="button" style="width:100%;margin-top:8px;min-height:50px">Пошук маячків</button>
     <button class="btn" data-go="sim" id="gSim" style="width:100%;margin-top:8px;min-height:50px">Симулятор полігону</button>
     <div class="grp">Викиди за розкладом</div>
     <div class="note" style="margin-top:0">Вкажи час викиду годинником (наприклад 14:30) і скільки хвилин він триває. Попередження гравцям завжди за 5 хв до цього часу. Викиди йдуть за годинником телефону, без команд організатора.</div>
@@ -783,6 +784,17 @@ html body #v-detector #sConn{display:block;flex:none;height:auto;min-height:56px
     <div id="gRoles"></div>
     <div class="card" id="gOutBox" hidden><div class="lbl" id="gOutT" style="margin:0 0 8px"></div><div class="note" id="gSendSt" style="margin:0 0 8px"></div><div id="gOut" class="qrbig"></div><div class="note">Запасний варіант: гравець скануває цей QR на екрані смерті або кнопкою «Сканувати» в Профілі. Працює один раз і тільки для нього.</div></div>
    </div>
+  </section>
+  <section class="view" id="v-find">
+   <div class="hero"><h2>Пошук маячків</h2></div>
+   <div class="pad fnd">
+    <div class="fdl"><svg id="fSvg" viewBox="-110 -110 220 220" role="img" aria-label="Напрямок на маячок"><circle r="104" fill="#0c0b0a" stroke="#3a342c" stroke-width="2"/><g id="fRing"><g id="fSec"></g><circle r="66" fill="none" stroke="#2b2620"/><circle r="100" fill="none" stroke="#2b2620"/><text y="-86" text-anchor="middle" id="fN">Пн</text></g><path d="M0-108l6 9H-6z" fill="#e9e4da"/><g id="fArr" opacity="0"><path d="M0-78L24-26L0-38L-24-26Z" fill="var(--or)" stroke="#0c0b0a" stroke-width="3" stroke-linejoin="round"/></g><circle r="25" fill="#0c0b0a"/><text id="fDb" y="7" text-anchor="middle">—</text><text id="fDbU" y="19" text-anchor="middle">дБм</text></svg></div>
+    <div class="fst"><div class="dst" id="fBox" role="status"><b id="fT"></b><span id="fS"></span></div>
+    <button class="btn am" id="fConn" type="button" hidden>Під'єднати датчик</button>
+    <button class="btn" id="fNew" type="button">Шукати напрямок заново</button>
+    <div id="fList"></div></div>
+   </div>
+   <div class="backbar"><button class="btn" data-go="game">← Назад</button></div>
   </section>
   <section class="view" id="v-sim">
    <div class="hero"><h2>Симулятор полігону</h2><div class="sub">Перевірка КПК без маяків · лише організатор</div></div>
@@ -1251,13 +1263,13 @@ const wIcon = w => WIMG[w] ? `<img src="${WIMG[w]}" alt="">` : "";
 const freshProf = () => ({ cs: "", locked: false, reg: false, avatar: "a1", weapon: "", spec: "", from: "", bio: "", photo: "" });
 const fresh = () => ({ prof: freshProf(), hp: 100, rad: 0, dead: false, why: "", revive: 0, place: "clear", speed: 1, sim: false, faction: "Вільні",
   bal: 0, used: [], vodkaUntil: 0, anabio: 0, poured: 0, hist: [], ev: [], log: [], emiStart: 0, emiOn: 0, emiDone: {}, cfg: null, game: null, trader: false, sheltered: false, t: 0,
-  org: false, orgPlayers: {}, sync: { url: "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec", key: "", game: "МАРС-5", auto: true, last: "", status: "" }, syncQ: [], suit: null, ach: {}, sciUntil: 0, deaths: 0, deadAt: 0, night: false, notes: {}, quests: {}, payN: 0, demoN: 0,
+  org: false, orgPlayers: {}, sync: { url: "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec", key: "", game: "МАРС-5", auto: true, last: "", status: "" }, syncQ: [], suit: null, ach: {}, sciUntil: 0, deaths: 0, deadAt: 0, notes: {}, quests: {}, payN: 0, demoN: 0,
   st: { alive: 0, anomMid: 0, anomIn: 0, radSec: 0, meds: 0, vodka: 0, vodkaRm: 0, exch: 0, rev: 0, homeRev: 0, emiSurv: 0, low: 0, high: 0, darv: 0, zagar: 0, vstyg: 0, vstyg5: 0, khim: 0, khimOut: 0, sci: 0, wasSafe: 0, aliveTotal: 0, earned: 0, reanim: 0, sciN: 0, given: 0, qDone: 0, audio: 0, suits: [], absorbed: 0, repairs: 0, emiDeaths: 0 } });
 let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.63"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.64"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1768,7 +1780,7 @@ let sensDev = null, sensCh = null, sensLog = [], sensLast = "", sensWant = false
 function sensUi(st, hint) { $("sStat").textContent = st; if (hint !== undefined) $("sHint").textContent = hint; $("sConn").textContent = sensWant ? "Відключити датчик" : "Під'єднати датчик"; const bt = sensWant ? "Відключити датчик" : "Під'єднати датчик"; $("regSensBtn").textContent = bt; $("regSensSt").textContent = st + (hint ? ". " + hint : ""); try { draw(); } catch {} }
 function sensMsg(txt) {
   sensLast = txt; sensLog.unshift(hhmm() + "  " + txt); sensLog.length = Math.min(sensLog.length, 8); $("sLog").textContent = sensLog.join("\n");
-  const p = txt.split("|"); sensApply(p); if (p.length === 4 && BKIND[p[0]]) detSet(+p[3], BKIND[p[0]]); else detSet(null);
+  const p = txt.split("|"); if (cur === "find") fIn(p); sensApply(p); if (p.length === 4 && BKIND[p[0]]) detSet(+p[3], BKIND[p[0]]); else detSet(null);
 
   if (p.length === 4 && BKIND[p[0]]) { const r = +p[3], pc = Math.max(0, Math.min(100, Math.round((r + 90) / 50 * 100)));
     $("sMain").textContent = BKIND[p[0]] + " · рівень " + p[1] + " · №" + p[2]; $("sBar").style.width = pc + "%"; $("sRssi").textContent = "Сигнал " + r + " дБм · " + (pc > 80 ? "дуже близько" : pc > 45 ? "поруч" : "далеко"); }
@@ -1788,7 +1800,8 @@ function sensPlace(p) {
 const radCore = () => S.place === "radStrong";
 function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.place.startsWith("anom")) S.st.anomIn++; S.place = k; draw(); save(); }
 let sensNear = 0;
-function sensApply(p) { let k = sensPlace(p); if (k === "anomNear") { if (++sensNear < 2) k = "anomMid"; } else sensNear = 0; if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
+function sensApply(p) { let k = cur === "find" && !S.sim ? "clear" : sensPlace(p);   // шукаючи маячки, організатор не отримує шкоди
+  if (k === "anomNear") { if (++sensNear < 2) k = "anomMid"; } else sensNear = 0; if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
 setInterval(() => { if (sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { detSet(null); sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
 async function sensConnect(auto) { auto = auto === true;
   if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
@@ -2010,17 +2023,17 @@ function knobPut(v) { v = Math.round(Math.max(-35, Math.min(-17, v))); if (v ===
     if (e.textContent.length * 29 > 620) { e.setAttribute("textLength", 620); e.setAttribute("lengthAdjust", "spacingAndGlyphs"); } };
   new MutationObserver(upd).observe($("sMain"), { childList: true, characterData: true, subtree: true }); upd(); })();
 const TABS = () => [...document.querySelectorAll("#bnav button")].filter(b => !b.hidden).map(b => b.dataset.v);
-const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", detector: "more", events: "more", trade: "more", hist: "state", card: "state", sim: "game" };
+const PARENT = { journal: "more", rate: "more", org: "more", sync: "more", lead: "more", money: "state", ach: "more", profedit: "more", themes: "more", detector: "more", events: "more", trade: "more", hist: "state", card: "state", sim: "game", find: "game" };
 ["rate", "ach", "profedit", "lead", "events", "org", "sync", "trade"].forEach(v => document.querySelector(`#v-${v} .backbar [data-go="state"]`)?.setAttribute("data-go", "more"));
 let cur = "state";
 function fitEv() { const e = $("homeEv"), h = e.clientHeight; [...e.children].forEach((c, i) => c.hidden = (i + 1) * 30 > h); }
 window.addEventListener("resize", () => setTimeout(fitEv, 50));
-function tab(v, dir) { if (simQuiet) return; if (v === "sim" && !isOrg()) v = "state"; camStop(); const prev = cur; cur = v; const top = PARENT[v] || v; document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+function tab(v, dir) { if (simQuiet) return; if ((v === "sim" || v === "find") && !isOrg()) v = "state"; camStop(); const prev = cur; cur = v; const top = PARENT[v] || v; document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   document.querySelectorAll("#bnav button").forEach(b => b.classList.toggle("on", b.dataset.v === top));
   document.querySelector(`.mrow[data-go="${v}"]`)?.classList.remove("new");
   if (v === top || !document.querySelector("#v-more .mrow.new")) document.querySelector(`#bnav [data-v="${top}"]`)?.classList.remove("new");
   const vw = $("v-" + v); if (vw) { vw.scrollTop = 0; if (dir && prev !== v) { vw.classList.remove("in-l", "in-r"); void vw.offsetWidth; vw.classList.add(dir > 0 ? "in-l" : "in-r"); } }
-  if (v === "map") { gpsOn(); compOn(); drawMap(true); if (Date.now() - mapFt > 30000) mapFetch(); } else { gpsOff(); compOff(); mEd = false; mPick = null; } $("dead").classList.toggle("on", S.dead && v !== "sim"); if (v === "ach") acEnter(); if (v === "lead") { ldKey = ""; drawLead(); $("ldSy").textContent = sqMsg; if (Date.now() - sqAt > 10000) sqSync(); } if (v === "game") gRender(); if (v === "sim" || prev === "sim") draw(); if (v === "detector") detScale(); }
+  if (v === "map") { gpsOn(); compOn(); drawMap(true); if (Date.now() - mapFt > 30000) mapFetch(); } else { gpsOff(); compOff(); mEd = false; mPick = null; } $("dead").classList.toggle("on", S.dead && v !== "sim" && v !== "find"); if (v === "ach") acEnter(); if (v === "lead") { ldKey = ""; drawLead(); $("ldSy").textContent = sqMsg; if (Date.now() - sqAt > 10000) sqSync(); } if (v === "game") gRender(); if (v === "find") fStart(); else clearInterval(fTm); if (v === "sim" || prev === "sim") draw(); if (v === "detector") detScale(); }
 const shift = d => { const N = TABS(); if (S.prof.reg) tab(N[(N.indexOf(PARENT[cur] || cur) + d + N.length) % N.length]); };
 $("bnav").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return;
   const N = TABS(), d = N.indexOf(b.dataset.v) - N.indexOf(PARENT[cur] || cur); tab(b.dataset.v, d || 0); };
@@ -2781,7 +2794,7 @@ $("leave").onclick = () => { const b = $("leave"); $("pfErr").textContent = "";
   if (Date.now() - leaveArm < 3000) { leaveArm = 0; b.textContent = "Покинути фракцію"; log(`Покинув фракцію ${S.faction}`); S.faction = "Вільні"; S.deputy = ""; save(); draw(); return; }
   leaveArm = Date.now(); b.textContent = "Натисни ще раз — стати Вільним"; setTimeout(() => { if (Date.now() - leaveArm >= 2900) b.textContent = "Покинути фракцію"; }, 3000); };
 
-// ---------- нічний режим ----------
+// ---------- оформлення й повний екран ----------
 $("thGrid").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; if (!themesFor().some(t => t.id === b.dataset.th)) return; S.theme = b.dataset.th; save(); draw(); };
 const fsOn = () => !!(document.fullscreenElement || navigator.standalone || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches);
 const goFs = () => { try { if (!fsOn() && document.fullscreenEnabled) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); } catch (e) {} };
@@ -2789,13 +2802,51 @@ $("fsBtn").onclick = $("fsTop").onclick = () => { if (document.fullscreenElement
 $("fsBtn").hidden = $("fsTop").hidden = !document.fullscreenEnabled || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches;
 if (localStorage.getItem("kpk-fs") !== "off") document.addEventListener("click", function once() { document.removeEventListener("click", once); goFs(); }, { once: true });
 $("simpleBtn").onclick = () => { S.simple = !S.simple; save(); draw(); };
-$("night").onclick = () => { S.night = !S.night; save(); nightDraw(); };
-function nightDraw() { const b = S.nightB || 75; $("scr").classList.toggle("night", !!S.night); $("scr").style.setProperty("--nb", b / 100); $("night").classList.toggle("on", !!S.night); $("nbr").hidden = !S.night; if (document.activeElement !== $("nightB")) $("nightB").value = b; }
-$("nightB").oninput = e => { S.nightB = +e.target.value; nightDraw(); }; $("nightB").onchange = () => { save(); $("nightB").blur(); };
 const fsDraw = () => $("fsTop").classList.toggle("on", !!document.fullscreenElement); document.addEventListener("fullscreenchange", fsDraw); fsDraw();
+// ---------- пошук маячків (лише організатор) ----------
+// Датчик міряє тільки силу сигналу. Напрямок рахує КПК: датчик на грудях, організатор обертається,
+// тіло заступає сигнал ззаду, тож найсильніший він там, де маячок попереду. Сила за 12 секторами → хвиля з одним піком → стрілка.
+const FW = 45000; let fB = {}, fSel = null, fPin = false, fRaf = 0, fTm = 0, fShow = 0;
+const fName = k => { const [t, l, n] = k.split("|"); return t === "B" ? "База: " + (SENS_FAC[l - 1] || "?") + " · №" + n : (BKIND[t] || "Маячок") + " · №" + n; };
+const fOn = () => !!(sensDev && sensDev.gatt && sensDev.gatt.connected), fComp = () => Date.now() - compAt < 3000;
+function fIn(p) { const now = Date.now(); if (p.length !== 4 || !BKIND[p[0]]) return; const k = p.slice(0, 3).join("|"), r = +p[3]; if (!isFinite(r)) return;
+  const b = fB[k] = fB[k] || { s: [], a: [], brg: null }; b.r = r; b.t = now; b.s.push([now, r]); b.s = b.s.filter(x => now - x[0] < 12000);
+  if (fComp()) { b.a.push([now, compT, r]); b.a = b.a.filter(x => now - x[0] < FW); fCalc(b, now); }
+  if (!fPin && (!fSel || !fB[fSel] || now - fB[fSel].t > 4000)) fSel = k; fDraw(); }
+function fBins(b) { const m = Array.from({ length: 12 }, () => []); b.a.forEach(x => m[Math.floor(((x[1] + 15) % 360) / 30) % 12].push(x)); return m.map(l => l.length ? l.reduce((q, x) => q + x[2], 0) / l.length : null); }
+function fCalc(b, now) { const m = fBins(b), I = m.map((v, i) => v === null ? -1 : i).filter(i => i >= 0); b.cov = I.length; if (I.length < 10) return;
+  // найменші квадрати: r = a + c·cos θ + d·sin θ
+  const M = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; I.forEach(i => { const t = i * Math.PI / 6, f = [1, Math.cos(t), Math.sin(t)]; f.forEach((x, r) => { f.forEach((y, c) => M[r][c] += x * y); M[r][3] += x * m[i]; }); });
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (j !== i) { const q = M[j][i] / M[i][i]; for (let c = i; c < 4; c++) M[j][c] -= q * M[i][c]; }
+  const [a, c, d] = M.map((r, i) => r[3] / r[i]), amp = Math.hypot(c, d), er = Math.sqrt(I.reduce((q, i) => { const t = i * Math.PI / 6; return q + (m[i] - a - c * Math.cos(t) - d * Math.sin(t)) ** 2; }, 0) / I.length);
+  b.flat = amp < 1.8 || amp < er * .9; b.brg = b.flat ? null : (Math.atan2(d, c) * 180 / Math.PI + 360) % 360; b.at = now; b.r0 = a; }
+function fTrend(b) { const now = Date.now(), av = (f, t) => { const l = b.s.filter(x => now - x[0] >= f && now - x[0] < t); return l.length > 1 ? l.reduce((q, x) => q + x[1], 0) / l.length : null; }, a = av(0, 3000), o = av(6000, 11000); return a === null || o === null ? "" : a - o > 3 ? " Сигнал сильнішає." : o - a > 3 ? " Сигнал слабшає." : ""; }
+const fNear = r => r >= -45 ? "Дуже близько, дивись навколо." : r >= -65 ? "Уже поруч." : "Ще далеко.";
+function fDraw() { if (cur !== "find") return; const now = Date.now(), b = fSel && fB[fSel], live = b && now - b.t < 5000; let t, x, c = "";
+  $("fConn").hidden = !!S.sim || sensWant; $("fDb").textContent = live ? String(Math.round(b.r)).replace("-", "−") : "—"; $("fDbU").textContent = live ? "дБм" : "";
+  if (S.sim) [t, x] = ["Увімкнено симулятор", "Справжній датчик зараз не читається. Заверши симуляцію."];
+  else if (!fOn()) [t, x] = sensWant ? ["З'єднуюсь із датчиком…", ""] : ["Датчик не під'єднано", "Без датчика КПК не чує маячків."];
+  else if (!live) [t, x] = ["Маячків не чути", "Пройдись територією, доки тут з'явиться сигнал."];
+  else if (!fComp()) [t, x, c] = ["Компас телефона мовчить", fNear(b.r) + fTrend(b) + " Стрілки не буде, йди туди, де сигнал сильніший.", "warn"];
+  else if (!b.at) [t, x] = [`Обернись на місці: ${Math.round(Math.min(10, b.cov || 0) * 10)} %`, "Притисни датчик до грудей, телефон тримай перед собою. Повільно, повне коло за 20–30 секунд."];
+  else if (b.flat) [t, x, c] = ["Напрямок не зрозумілий", "Сигнал звідусіль однаковий. " + fNear(b.r) + " Відійди на кілька кроків і обернись ще раз.", "warn"];
+  else { const d = ((b.brg - compT) % 360 + 540) % 360 - 180, q = Math.abs(d); t = q < 25 ? "Іди прямо" : q > 150 ? "Маячок позаду" : d > 0 ? "Маячок праворуч" : "Маячок ліворуч"; c = "good";
+    x = fNear(b.r) + fTrend(b) + (now - b.at > 40000 || Math.abs(b.r - b.r0) > 14 ? " Обернись ще раз, щоб уточнити стрілку." : ""); }
+  if ($("fT").textContent !== t) $("fT").textContent = t; if ($("fS").textContent !== x) $("fS").textContent = x; $("fBox").className = "dst " + c; $("fNew").hidden = !(live && b.at);
+  const m = live ? fBins(b) : [], v = m.filter(q => q !== null), lo = Math.min(...v), hi = Math.max(...v), P = (a, r) => { const w = a * Math.PI / 180; return (Math.sin(w) * r).toFixed(1) + " " + (-Math.cos(w) * r).toFixed(1); };
+  $("fSec").innerHTML = m.map((q, i) => { if (q === null) return ""; const k = hi - lo < 1 ? .5 : (q - lo) / (hi - lo), r = 70 + 30 * k; return `<path d="M${P(i * 30 - 13, 66)}L${P(i * 30 - 13, r)}A${r} ${r} 0 0 1 ${P(i * 30 + 13, r)}L${P(i * 30 + 13, 66)}A66 66 0 0 0 ${P(i * 30 - 13, 66)}Z" fill="#e9e4da" opacity="${(.25 + .6 * k).toFixed(2)}"/>`; }).join("");
+  const L = Object.keys(fB).filter(k => now - fB[k].t < 60000).sort((a, z) => fB[z].t - fB[a].t).slice(0, 6), h = L.length ? "<div class=\"grp\">Почуті маячки</div>" + L.map(k => { const a = Math.round((now - fB[k].t) / 1000); return `<button type="button" class="fli ${k === fSel ? "on" : ""}" data-fk="${esc(k)}"><span>${esc(fName(k))}</span><em>${Math.round(fB[k].r)} дБм${a > 4 ? " · " + a + " с тому" : ""}</em></button>`; }).join("") : "";
+  if ($("fList").innerHTML !== h && !$("fList").matches(":active")) $("fList").innerHTML = h; }
+function fLoop() { fRaf = 0; if (cur !== "find") return; const b = fSel && fB[fSel], ok = b && b.brg !== null && Date.now() - b.t < 5000 && fComp(); $("fRing").setAttribute("transform", `rotate(${(-compT).toFixed(1)})`); $("fArr").setAttribute("opacity", ok ? 1 : 0);
+  if (ok) { const d = ((b.brg - compT - fShow) % 360 + 540) % 360 - 180; fShow = (fShow + d * .2) % 360; $("fArr").setAttribute("transform", `rotate(${fShow.toFixed(1)})`); } fRaf = requestAnimationFrame(fLoop); }
+function fStart() { fB = {}; fSel = null; fPin = false; if (!S.sim) { sensNear = 0; sensSet("clear"); } compOn(); clearInterval(fTm); fTm = setInterval(fDraw, 500); fDraw(); if (!fRaf) fRaf = requestAnimationFrame(fLoop); }
+$("gFind").addEventListener("click", async () => { try { const D = window.DeviceOrientationEvent; if (D && D.requestPermission) await D.requestPermission(); } catch {} });
+$("fNew").onclick = () => { const b = fB[fSel]; if (b) { b.a = []; b.at = 0; b.cov = 0; b.brg = null; } fDraw(); };
+$("fConn").onclick = () => sensConnect();
+$("fList").onclick = e => { const b = e.target.closest("[data-fk]"); if (!b) return; fSel = b.dataset.fk; fPin = true; fDraw(); };
 // ---------- симулятор полігону (лише організатор) ----------
 // Працює на окремому тестовому гравцеві: справжній стан лежить у kpk-sim-snap і повертається після завершення.
-const SIM_SNAP = "kpk-sim-snap", SIM_KEEP = ["compOff", "cfg", "map", "mapD", "pubV", "theme", "night", "nightB", "simple", "sensOff", "sensAuto", "sync", "syncQ", "prof", "payN", "lb", "org", "orgPlayers"];
+const SIM_SNAP = "kpk-sim-snap", SIM_KEEP = ["compOff", "cfg", "map", "mapD", "pubV", "theme", "simple", "sensOff", "sensAuto", "sync", "syncQ", "prof", "payN", "lb", "org", "orgPlayers"];
 let simB = null, simN = 0;   // simB — уявний маяк { k, t: тип, l: рівень, r: дБм }
 const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const simId = () => "SIM" + Date.now().toString(36) + (++simN);
@@ -2976,7 +3027,7 @@ function draw() {
   if (cur === "map") drawMap();
   drawSuit();
   checkAch(); drawAch(); drawJ(); drawN(); drawSum();
-  nightDraw(); applyTheme(); drawThemes(); drawGame();
+  applyTheme(); drawThemes(); drawGame();
   const ra = canReanim(); $("reanim").hidden = !ra; if (ra) $("reT").textContent = mmss(P().reanim - (S.t - S.deadAt));
   $("clock").textContent = hhmm(); $("link").classList.add("on");
   $("who").textContent = csName() + " · " + S.faction; drawProf(); $("heroFac").textContent = S.faction;
@@ -3011,7 +3062,7 @@ function draw() {
       c = /Загинув|Смертельна|вичерпано/.test(m) ? "bad" : /використано|Відродився/.test(m) ? "ok" : "",
       ic = c === "bad" ? "×" : c === "ok" ? "+" : "!";
       return `<div class="item ${c} ${i === 0 ? "sel" : ""}"><span class="ic"><b>${ic}</b></span><span><div class="tt">${m}</div><div class="ss">${tm}</div></span></div>`; }).join("") || `<div class="note">Подій ще немає.</div>`;
-  $("dead").classList.toggle("on", S.dead && cur !== "sim"); $("dSim").hidden = !S.sim; $("why").textContent = S.why;
+  $("dead").classList.toggle("on", S.dead && cur !== "sim" && cur !== "find"); $("dSim").hidden = !S.sim; $("why").textContent = S.why;
   if (S.dead && dIdKey !== idCode()) { dIdKey = idCode(); $("dId").textContent = MY_ID; qrInto($("dIdQr"), dIdKey); }
   { const ph = !S.dead ? "" : S.reviveStart ? "cnt" : canReanim() ? "down" : S.zombie ? "zomb" : "walk", rv = P().revive, d = $("dead");
     d.classList.toggle("zomb", ph === "zomb"); d.classList.toggle("cnt", ph === "cnt");

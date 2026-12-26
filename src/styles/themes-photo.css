@@ -67,7 +67,7 @@
 }
 @media (orientation: landscape) and (max-height: 540px) {
   html body #sensWarn {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 3;
     padding: 3px 8px;
     font-size: 11px;

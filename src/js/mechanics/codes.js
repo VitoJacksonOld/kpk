@@ -1,4 +1,4 @@
-const REANIM_HP = 15; // скільки здоров'я після реанімації будь-якою аптечкою
+const REANIM_HP = { MED75: 15, SCI: 30 }; // скільки здоров'я після підняття: синя (армійська) і жовта (наукова) аптечки
 const canReanim = () => S.dead && S.t - S.deadAt < P().reanim && !/радіації|викид/.test(S.why);
 const sig = s => {
   let h = 2166136261;
@@ -245,7 +245,7 @@ function useCode(raw) {
   }
   if (S.dead) {
     const sci = k === "SCI",
-      hp = REANIM_HP;
+      hp = REANIM_HP[k];
     S.used.push(key);
     S.dead = false;
     S.hp = hp;

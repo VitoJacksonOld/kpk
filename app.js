@@ -2,7 +2,7 @@
 {
 // ===== src/js/core/config.js
 // ---------- налаштування збірки ----------
-const KPK_VER = "1.76";
+const KPK_VER = "1.77";
 const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і накази
 const GAME_KEY = "MARS7777777"; // ключ гри: той самий, що у властивостях Google-скрипта. Перед грою замінити в обох місцях
 const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec";
@@ -1389,7 +1389,7 @@ const csName = () =>
   S.prof.cs ? S.prof.cs + ((S.prof.old || []).length ? " «" + S.prof.old[S.prof.old.length - 1] + "»" : "") : "Без позивного";
 
 // ===== src/js/mechanics/codes.js
-const REANIM_HP = 15; // скільки здоров'я після реанімації будь-якою аптечкою
+const REANIM_HP = { MED75: 15, SCI: 30 }; // скільки здоров'я після підняття: синя (армійська) і жовта (наукова) аптечки
 const canReanim = () => S.dead && S.t - S.deadAt < P().reanim && !/радіації|викид/.test(S.why);
 const sig = s => {
   let h = 2166136261;
@@ -1636,7 +1636,7 @@ function useCode(raw) {
   }
   if (S.dead) {
     const sci = k === "SCI",
-      hp = REANIM_HP;
+      hp = REANIM_HP[k];
     S.used.push(key);
     S.dead = false;
     S.hp = hp;
@@ -7547,7 +7547,7 @@ async function simRun() {
       run(30);
       ok(mk("SCI", simId()));
       yes(!S.dead, "Наукова не підняла");
-      eq("Наукова", S.hp, 15);
+      eq("Наукова", S.hp, 30);
       eq("Радіація", S.rad, 0);
       S.hp = 0;
       die("Убитий у бою");

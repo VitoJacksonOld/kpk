@@ -194,7 +194,7 @@ async function simRun() {
       run(30);
       ok(mk("SCI", simId()));
       yes(!S.dead, "Наукова не підняла");
-      eq("Наукова", S.hp, 15);
+      eq("Наукова", S.hp, 30);
       eq("Радіація", S.rad, 0);
       S.hp = 0;
       die("Убитий у бою");

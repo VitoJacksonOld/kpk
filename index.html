@@ -1298,7 +1298,7 @@ let S = fresh();
 let simQuiet = false;   // true — триває автоперевірка: без звуку, малювання, збереження й переходів
 const save = () => { if (simQuiet) return; try { localStorage.setItem("kpk-mars-demo", JSON.stringify(S)); } catch {} };
 try { if (/[?&]new\b/.test(location.search)) { ["kpk-mars-demo", "kpk-mars-id", "kpk-org-key", "kpk-sim-snap"].forEach(k => localStorage.removeItem(k)); history.replaceState(null, "", location.pathname); } } catch {}
-const KPK_VER = "1.73"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
+const KPK_VER = "1.74"; try { $("ver").textContent = "v" + KPK_VER; } catch (e) {}
 try { const s = JSON.parse(localStorage.getItem("kpk-mars-demo")); if (s) { const f = fresh(); S = Object.assign(f, s); S.place = "clear"; if (S.sync && S.sync.url && S.sync.url.indexOf("AKfycbyaGJh5yndAhlTMYchG0n9L5098_6aHelhTUqvIqZTa6CY56jGKQx2XGFjgaqpmmAPNQw")>=0) S.sync.url = fresh().sync.url; if (S.sync) S.sync.key = ""; S.st = Object.assign(fresh().st, s.st || {}); S.ach = s.ach || {}; S.notes = s.notes || {}; S.quests = s.quests || {}; S.prof = Object.assign(freshProf(), s.prof || {}); S.sync = Object.assign(fresh().sync, s.sync || {}); if (!S.sync.url || /AKfycbzkl-tZ|AKfycbyzL8pq/.test(S.sync.url)) S.sync.url = fresh().sync.url; S.syncQ = s.syncQ || []; S.org = !!s.org; S.orgPlayers = s.orgPlayers || {}; if (S.prof.locked) S.prof.reg = true; } } catch {}
 
 // ---------- звук ----------
@@ -1827,7 +1827,7 @@ function sensMsg(txt) {
   sensLast = txt; sensLog.unshift(hhmm() + "  " + txt); sensLog.length = Math.min(sensLog.length, 8); $("sLog").textContent = sensLog.join("\n");
   const p = txt.split("|"); if (cur === "find") fIn(p);
   // у фоні таймери сплять, а датчик пише далі: час до цієї миті дораховуємо зі старою зоною
-  if (!S.sim) { const nk = cur === "find" ? "clear" : sensPlace(p); gameTick(nk); if (nk === "clear" && sensSeen && Date.now() - sensSeen > 6000) sensSet("clear"); }
+  if (!S.sim) { const nk = cur === "find" ? "clear" : sensPlace(p); gameTick(nk); if (nk === "clear" && sensSeen && Date.now() - sensSeen > SENS_OUT) sensSet("clear"); }
   sensApply(p); if (p.length === 4 && BKIND[p[0]]) detSet(+p[3], BKIND[p[0]]); else detSet(null);
 
   if (p.length === 4 && BKIND[p[0]]) { const r = +p[3], pc = Math.max(0, Math.min(100, Math.round((r + 90) / 50 * 100)));
@@ -1835,7 +1835,7 @@ function sensMsg(txt) {
   else { $("sMain").textContent = "—"; $("sBar").style.width = "0"; $("sRssi").textContent = "Поруч нічого немає"; }
 }
 const SENS_FAC = ["Вільні", "Бандити", "Долг", "Воля", "МСОП"];
-let sensSeen = 0;
+let sensSeen = 0; const SENS_OUT = 2000;   // мс без сигналу маячка, після яких гравець уже поза зоною
 function sensPlace(p) {
   if (p.length !== 4 || !BKIND[p[0]]) return "clear"; const r = +p[3] - (+S.sensOff || 0), l = +p[1], T = TH();
   if (p[0] === "A") return r >= T.aN ? "anomNear" : r >= T.aM ? "anomMid" : r >= T.aW ? "anomWeak" : "clear";
@@ -1850,7 +1850,7 @@ function sensSet(k) { if (S.place === k) return; if (k.startsWith("anom") && !S.
 let sensNear = 0;
 function sensApply(p) { let k = cur === "find" && !S.sim ? "clear" : sensPlace(p);   // шукаючи маячки, організатор не отримує шкоди
   if (k === "anomNear") { if (++sensNear < 2) k = "anomMid"; } else sensNear = 0; if (k !== "clear") { sensSeen = Date.now(); sensSet(k); } else if (p.length === 4) { sensSeen = Date.now(); sensSet("clear"); } $("sPlace").textContent = (PLACES.find(x => x.k === S.place) || {}).n || ""; }
-setInterval(() => { if (sensSeen && Date.now() - sensSeen > 6000 && S.place !== "clear") { if (!S.sim) gameTick(); detSet(null); sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 1000);
+setInterval(() => { if (sensSeen && Date.now() - sensSeen > SENS_OUT && S.place !== "clear") { if (!S.sim) gameTick(); detSet(null); sensSet("clear"); $("sPlace").textContent = "Чисто"; } }, 250);
 async function sensConnect(auto) { auto = auto === true;
   if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
   sensWant = true; sensUi("Пошук датчика…", "Увімкни Bluetooth і геолокацію на телефоні.");

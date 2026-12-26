@@ -1,0 +1,118 @@
+/* v1.55: лідер фракції */
+.ld2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ld2 .btn {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.15;
+}
+.ld2 svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ldm {
+  border: 1px solid var(--line2);
+  background: #14110f;
+  margin-top: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ldm > button.h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+.ldm .h b {
+  display: block;
+  font:
+    500 17px Oswald,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.ldm .h small {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+}
+.ldm .h > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.ldm em {
+  flex: none;
+  font:
+    500 11px Oswald,
+    sans-serif;
+  font-style: normal;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--or);
+  color: var(--or2);
+}
+.ldm.out {
+  opacity: 0.7;
+}
+.ldm.out em {
+  border-color: #7a2a22;
+  color: #ff8a7a;
+}
+.ldm .a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 10px 10px;
+}
+.ldm .a .btn {
+  flex: 1 1 30%;
+  min-height: 44px;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+.ldsy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 4px;
+}
+.ldsy .note {
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+}
+.ldsy .btn {
+  flex: none;
+  min-height: 40px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+#ordTx {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 17px;
+  line-height: 1.35;
+  resize: none;
+}

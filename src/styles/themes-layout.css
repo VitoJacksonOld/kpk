@@ -1,0 +1,37 @@
+/* v1.29: без нижнього фото у «Ще», фото Сканера/Архіву нижче, без дубль-напису про датчик, більша аватарка */
+html body .scr.dp #v-more,
+html body .scr.db #v-more {
+  background: none !important;
+}
+html body .scr.tw #v-notes::before {
+  top: var(--bt, 58px);
+}
+html body #v-state .note {
+  display: none !important;
+}
+#bkVid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+}
+#bkVid[hidden] {
+  display: none;
+}
+/* v1.33: фото теми всередині картки купонів, компактніша шапка профілю */
+html body .scr.dthm #v-state::before {
+  display: none !important;
+}
+html body #v-state > .hero {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  min-height: 0 !important;
+}
+html body #v-state .hero h2 {
+  font-size: 17px;
+}

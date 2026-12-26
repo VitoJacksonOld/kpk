@@ -1,0 +1,21 @@
+  <section class="view" id="v-profedit">
+   <div class="hero"><h2>Редагувати профіль</h2><div class="sub">Позивний фіксується після першого збереження</div></div>
+   <div class="pad">
+    <div class="grp" style="margin-top:0">Аватар</div>
+    <div class="avs" id="pfAvs" style="margin-bottom:8px"></div>
+    <div class="row"><label class="btn" for="photo" style="flex:1">Своє фото</label><input id="photo" type="file" accept="image/*" hidden><button class="btn" id="photoDel">Прибрати</button></div>
+    <div class="grp">Позивний</div>
+    <input class="f" id="pfCs" maxlength="20" placeholder="Наприклад: Шуруп">
+    <div class="note" id="pfLockNote">Після збереження позивний фіксується — змінити його зможе лише організатор.</div>
+    <div class="grp">Спеціалізація</div>
+    <select class="f" id="pfSpec"></select>
+    <div class="grp">Звідки прийшов у Зону</div>
+    <input class="f" id="pfFrom" maxlength="40" placeholder="Наприклад: колишній військовий з Житомира">
+    <div class="grp">Легенда</div>
+    <textarea class="f" id="pfBio" maxlength="300" placeholder="Коротко: хто ти, навіщо прийшов, кого шукаєш."></textarea><div class="cnt" id="pfCnt">0/300</div>
+    <div class="row" style="margin-top:8px"><button class="btn am" id="pfSave" style="flex:1">Зберегти</button></div>
+    <div class="ok" id="pfOk"></div><div class="err" id="pfErr"></div>
+    <div class="row" style="margin-top:10px"><button class="btn rd" id="leave" style="flex:1">Покинути фракцію</button></div>
+   </div>
+     <div class="backbar"><button class="btn" data-go="state">← Назад</button></div>
+  </section>

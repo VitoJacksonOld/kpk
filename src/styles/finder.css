@@ -1,0 +1,90 @@
+/* v1.64: пошук маячків */
+.scr:has(#v-find.on) #sensWarn:not(.simon) {
+  display: none;
+}
+.fnd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fdl svg {
+  display: block;
+  width: 100%;
+  max-width: min(360px, 44vh);
+  margin: 0 auto;
+}
+.fst {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fst .btn {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 17px;
+}
+.fst .btn[hidden] {
+  display: none;
+}
+#fN {
+  font:
+    600 13px Oswald,
+    sans-serif;
+  fill: #ff6a55;
+}
+#fDb {
+  font:
+    600 21px Oswald,
+    sans-serif;
+  fill: #fff;
+}
+#fDbU {
+  font:
+    500 9px Oswald,
+    sans-serif;
+  fill: #8f8672;
+}
+.fli {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: #14110f;
+  color: var(--fg);
+  font:
+    500 16px Oswald,
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.fli span {
+  flex: 1;
+}
+.fli em {
+  font-style: normal;
+  color: var(--dim);
+  font-size: 14px;
+}
+.fli.on {
+  border-color: var(--or);
+  background: var(--orbg);
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #v-find .hero {
+    display: none;
+  }
+  .fnd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 14px;
+  }
+  .fdl svg {
+    max-width: min(100%, 72vh);
+  }
+}

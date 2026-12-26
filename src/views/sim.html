@@ -1,0 +1,34 @@
+  <section class="view" id="v-sim">
+   <div class="hero"><h2>Симулятор полігону</h2><div class="sub">Перевірка КПК без маяків · лише організатор</div></div>
+   <div class="pad">
+    <div id="simOff">
+     <p class="note" style="margin-top:0">Симулятор дає тестового гравця: повне здоров'я, 3000 ₴, твоя фракція. Далі можна заходити в зони, запускати викид, сканувати коди й прискорювати час. Усі екрани КПК працюють по-справжньому.</p>
+     <p class="note">Твій справжній стан зберігається окремо й повернеться, коли завершиш. У рейтинг і таблицю під час симуляції нічого не йде.</p>
+     <button class="btn am" id="simGo" style="width:100%;min-height:54px">Увімкнути симулятор</button>
+    </div>
+    <div id="simBox" hidden>
+     <div class="simst" id="simSt"></div>
+     <div class="card" id="simRes" style="margin-top:8px;white-space:pre-line" hidden></div>
+     <div class="grp">Автоперевірка</div>
+     <button class="btn am" id="simTest" style="width:100%;min-height:50px">Перевірити всі функції</button>
+     <div id="simRep"></div>
+     <div class="grp">Де гравець</div>
+     <div class="places" id="simPl"></div>
+     <div id="simSig" hidden><div class="note" id="simSigT" style="margin-top:8px"></div><input type="range" id="simR" min="-95" max="-25" step="1" style="width:100%"></div>
+     <div class="grp">Час</div>
+     <div class="sg3" id="simSp"></div>
+     <div class="sg3" id="simSk" style="margin-top:6px"></div>
+     <div class="grp">Викид</div>
+     <div class="sg3" id="simEm"></div>
+     <div class="grp">Стан гравця</div>
+     <div class="sg3" id="simHp"></div>
+     <div class="grp">Коди <small>(ніби відсканував)</small></div>
+     <div id="simCo"></div>
+     <div class="grp">Фракція й роль</div>
+     <select class="f" id="simFac"></select>
+     <div class="sg3" id="simRo" style="margin-top:6px"></div>
+     <div class="row" style="margin-top:16px"><button class="btn" id="simNew" style="flex:1">Почати заново</button><button class="btn rd" id="simEnd" style="flex:1">Завершити</button></div>
+    </div>
+   </div>
+   <div class="backbar"><button class="btn" data-go="game">← Назад</button></div>
+  </section>

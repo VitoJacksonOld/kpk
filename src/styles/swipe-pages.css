@@ -1,0 +1,25 @@
+/* v1.58: гортання сторінок торговця */
+.trL {
+  animation: trL 0.2s ease-out;
+}
+.trR {
+  animation: trR 0.2s ease-out;
+}
+@keyframes trL {
+  from {
+    transform: translateX(36px);
+    opacity: 0.2;
+  }
+}
+@keyframes trR {
+  from {
+    transform: translateX(-36px);
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trL,
+  .trR {
+    animation: none;
+  }
+}

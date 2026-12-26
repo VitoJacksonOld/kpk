@@ -1,0 +1,355 @@
+/* фото-теми: фон екрана звичайний, а фото лежить у блоках профілю */
+/* тема «Дуга» (Вільні): фото в шапці, великих блоках і рядках меню «Ще» */
+.scr.dthm {
+  background: #0a0908;
+}
+.scr.dthm #v-notes,
+.scr.dthm #v-journal {
+  background:
+    linear-gradient(#0a0908e6, #0a0908c4),
+    var(--pMHero) center/cover;
+}
+.scr.dthm #v-notes,
+.scr.dthm #v-journal {
+  text-shadow: 0 1px 3px #000;
+}
+.scr.dthm #v-more > .hero {
+  min-height: 78px;
+  background:
+    linear-gradient(90deg, #0a0908d8, #0a090860 55%, #0a090818),
+    var(--pMHero) center var(--mhp, 68%) / cover;
+}
+.scr.dthm #v-more .mrow {
+  background: #1a1714;
+}
+.scr.dthm #v-more .mrow[data-go="journal"] {
+  background:
+    linear-gradient(90deg, #1a1714 38%, #1a171400),
+    var(--rJ) right center/auto 100% no-repeat,
+    #1a1714;
+}
+.scr.dthm #v-more .mrow[data-go="rate"] {
+  background:
+    linear-gradient(90deg, #1a1714 38%, #1a171400),
+    var(--rR) right center/auto 100% no-repeat,
+    #1a1714;
+}
+.scr.dthm #v-more .mrow[data-go="ach"] {
+  background:
+    linear-gradient(90deg, #1a1714 38%, #1a171400),
+    var(--rA) right center/auto 100% no-repeat,
+    #1a1714;
+}
+.scr.dthm #v-more .mrow[data-go="detector"] {
+  background:
+    linear-gradient(90deg, #1a1714 38%, #1a171400),
+    var(--rD) right center/auto 100% no-repeat,
+    #1a1714;
+}
+.scr.dthm #v-more .mrow[data-go="themes"] {
+  background:
+    linear-gradient(90deg, #1a1714 38%, #1a171400),
+    var(--rT) right center/auto 100% no-repeat,
+    #1a1714;
+}
+.scr.dthm #v-more .mrow[data-go="profedit"] {
+  background:
+    linear-gradient(90deg, #1a1714 38%, #1a171400),
+    var(--rP) right center/auto 100% no-repeat,
+    #1a1714;
+}
+.scr.dthm #v-more .mrow[data-go="trade"] {
+  background:
+    linear-gradient(90deg, #1a1714 38%, #1a171400),
+    var(--rS) right center/auto 100% no-repeat,
+    #1a1714;
+}
+.scr.dp #v-more,
+.scr.db #v-more {
+  background:
+    linear-gradient(#0a0908, #0a090800 var(--bfade, 38%)),
+    var(--pBot) center bottom/100% auto no-repeat;
+}
+.scr.dthm #v-more .mrow .tt,
+.scr.dthm #v-more .mrow .ss {
+  text-shadow: 0 1px 3px #000;
+}
+/* фракційні теми: фон екрана звичайний, емблема лежить у великих блоках */
+.scr.fthm {
+  background: #0a0908;
+}
+.hero.ph {
+  background: linear-gradient(#0b0a0955, #0b0a09e8) !important;
+}
+.plat {
+  border: 1px solid var(--line2);
+  padding: 10px;
+  margin: 10px 0;
+}
+.plok {
+  color: var(--ok);
+  font:
+    500 14px Oswald,
+    sans-serif;
+}
+.btn.pl {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+  line-height: 50px;
+  padding: 0;
+}
+#v-detector {
+  overflow: hidden;
+}
+#v-detector > .hero,
+#v-detector > .backbar {
+  display: none;
+}
+#v-detector .pad {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px 8px;
+}
+#v-detector .det2 {
+  flex: 1 1 0;
+  min-height: 0;
+}
+#v-detector .det2 svg {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+#v-detector #sHint {
+  flex: none;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: #ff9a8a;
+}
+#v-detector #sHint:empty {
+  display: none;
+}
+#v-detector #sConn {
+  display: none;
+}
+#v-detector #sConn {
+  flex: none;
+  height: 62px;
+  font:
+    600 22px Oswald,
+    sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.det2 {
+  filter: drop-shadow(0 6px 14px #000a);
+}
+.det2 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.det2 .dtx {
+  font-family: Oswald, sans-serif;
+  letter-spacing: 2px;
+  fill: #c2b18a;
+  font-weight: 500;
+}
+.det2 #dls {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  fill: #1c2410;
+  opacity: 0.85;
+}
+.det2 .dbf {
+  transition: transform 0.08s;
+}
+.det2 #dbtn:active .dbf {
+  transform: translateY(5px);
+}
+.det2 #dbtn:focus {
+  outline: none;
+}
+.det2 #dnum {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  fill: #1c2410;
+  letter-spacing: 1px;
+  opacity: 0.9;
+}
+.det2 .dor {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  fill: #ff9a1f;
+  letter-spacing: 1px;
+}
+.det2 #dneedle {
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+#sensWarn {
+  padding: 11px 12px;
+  background: #b3261a;
+  color: #fff;
+  font:
+    700 15px Oswald,
+    sans-serif;
+  text-align: center;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: swp 1.2s ease-in-out infinite;
+  border-bottom: 2px solid #ff8a76;
+}
+@keyframes swp {
+  0%,
+  100% {
+    background: #b3261a;
+  }
+  50% {
+    background: #e5392a;
+  }
+}
+.gbar {
+  padding: 7px 12px;
+  font:
+    500 13px Oswald,
+    sans-serif;
+  text-align: center;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.gbar.wait {
+  background: #2a2418;
+  color: var(--or2);
+}
+.gbar.pause {
+  background: #3b2c10;
+  color: #ffd27a;
+}
+.gbar.end {
+  background: #3a1814;
+  color: #ff8a76;
+}
+.mrow.lock {
+  filter: grayscale(1);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.gbtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.gbtns .btn {
+  min-height: 52px;
+  font-size: 16px;
+}
+.gbtns .btn:disabled {
+  opacity: 0.35;
+}
+.qrbig {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  padding: 10px;
+}
+.qrbig img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  image-rendering: pixelated;
+}
+.emr {
+  display: grid;
+  grid-template-columns: 1fr 1fr 44px;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: end;
+}
+.emr label {
+  font-size: 11px;
+  color: var(--dim);
+}
+.emr input {
+  width: 100%;
+}
+.thf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+}
+.thf label {
+  font-size: 12px;
+  color: var(--dim);
+  display: block;
+}
+.thf input {
+  width: 100%;
+}
+.thg {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.thg button {
+  aspect-ratio: 16/10;
+  background: #0c0b0a center/cover no-repeat;
+  border: 1px solid var(--line2);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  text-align: left;
+}
+.thg button.on {
+  border-color: var(--or);
+  box-shadow: inset 0 0 0 2px var(--or);
+}
+.thg button span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 7px;
+  font:
+    500 13px Oswald,
+    sans-serif;
+  background: #000b;
+  color: var(--fg);
+}
+.thg button i {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #000;
+}
+.scr {
+  padding-top: env(safe-area-inset-top, 0);
+}
+.bnav {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.scr.simple::after {
+  display: none;
+}
+.scr.simple .hero {
+  background: #14110f !important;
+}
+.scr::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 40%, transparent 60%, #0007);
+}

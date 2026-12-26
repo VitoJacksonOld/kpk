@@ -1,0 +1,18 @@
+textarea.f {
+  width: 100%;
+  min-height: 96px;
+  background: #0c0b0a;
+  border: 1px solid var(--line2);
+  border-radius: 3px;
+  padding: 10px;
+  font-size: 15px;
+  resize: vertical;
+}
+input.f:disabled {
+  opacity: 0.6;
+}
+.cnt {
+  font-size: 11px;
+  color: var(--faint);
+  text-align: right;
+}

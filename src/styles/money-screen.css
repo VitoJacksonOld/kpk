@@ -1,0 +1,56 @@
+.money {
+  font:
+    500 44px Oswald,
+    sans-serif;
+  color: #fff;
+  text-align: center;
+  margin: 6px 0 2px;
+}
+.idq {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: #0006;
+}
+.idq > div:first-child {
+  flex: none;
+}
+.idq img {
+  display: block;
+  background: #fff;
+  padding: 6px;
+  width: 120px;
+  height: 120px;
+  image-rendering: pixelated;
+}
+#rwQr img,
+#handQr img {
+  width: 150px;
+  height: 150px;
+}
+@media (max-width: 380px) {
+  .idq {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.tx {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0;
+  font-size: 14px;
+}
+.tx span {
+  color: var(--dim);
+}
+.plus {
+  color: var(--ok);
+}
+.minus {
+  color: #ff7a66;
+}

@@ -1,0 +1,40 @@
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+}
+.places button {
+  text-align: left;
+  font-size: 14px;
+}
+table.org {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.org th {
+  font:
+    500 12px Oswald,
+    sans-serif;
+  color: var(--dim);
+  text-align: left;
+  border-bottom: 1px solid var(--line2);
+  padding: 6px 4px;
+}
+table.org td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+}
+table.org tr.me td {
+  color: var(--or2);
+}
+table.org td.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#v-sim button.on {
+  border-color: var(--or);
+  color: var(--or2);
+  background: linear-gradient(90deg, #ef8f2226, #ef8f2208);
+  box-shadow: inset 3px 0 0 var(--or);
+}

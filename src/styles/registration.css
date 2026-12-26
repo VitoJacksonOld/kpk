@@ -1,0 +1,93 @@
+/* реєстрація, аватарки, особова справа */
+.avs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.avs button {
+  aspect-ratio: 4/5;
+  background: #0c0b0a center top/cover no-repeat;
+  border: 1px solid var(--line2);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+}
+.avs button.on {
+  border-color: var(--or);
+  box-shadow: inset 0 0 0 2px var(--or);
+}
+.avs button span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-size: 10px;
+  text-align: center;
+  background: #000a;
+  color: var(--dim);
+  padding: 1px 0;
+}
+.bnav[hidden] {
+  display: none;
+}
+#v-reg .intro {
+  font-size: 14px;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+#useFx {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0c0b09e8;
+  pointer-events: none;
+  animation: fxIn 0.25s ease-out;
+}
+#useFx[hidden] {
+  display: none;
+}
+#useFx img {
+  height: 150px;
+  width: auto;
+  animation: fxPulse 1s ease-in-out infinite;
+}
+#useFx b {
+  font:
+    600 44px Oswald,
+    sans-serif;
+  color: var(--ok);
+}
+#useFx span {
+  font:
+    500 14px Oswald,
+    sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+@keyframes fxIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fxPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+.sw {
+  grid-column: span 2;
+  position: relative;
+}

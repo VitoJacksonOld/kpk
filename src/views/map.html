@@ -1,0 +1,17 @@
+  <section class="view" id="v-map">
+   <div class="mapwrap">
+    <div class="mapnote" id="mapNote"></div>
+    <svg id="mapSvg" viewBox="0 0 1000 1500"><g id="mRot"><g id="mBg"></g><g id="mDyn"></g><g id="mCur"></g></g><g id="mLbl"></g></svg>
+    <button class="mcomp" id="mComp" type="button" aria-label="Компас"></button>
+    <div class="msheet" id="msheet" hidden></div>
+    <div class="mapbtns"><button id="mzRu" type="button" aria-label="Лінійка: виміряти відстань"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button><button id="mzEd" type="button" aria-label="Редагувати мапу" hidden>✎</button><button id="mzN" type="button" aria-label="Мапа північчю вгору" hidden><svg viewBox="-16 -16 32 32" width="32" height="32"><path d="M0-14L6 2H-6Z" fill="#e0412f"/><path d="M0 14L6 2H-6Z" fill="#d9cdb4"/></svg></button><button id="mzIn" aria-label="Наблизити">+</button><button id="mzOut" aria-label="Віддалити">−</button><button class="me" id="mzMe" aria-label="Де я">◎</button></div>
+   </div>
+   <div class="mghost" id="mGhost" hidden></div>
+   <div class="mapbar">
+   <div class="mkbar" id="mkBar"></div>
+   <div class="medb" id="pickBar" hidden><button class="btn" id="pickNo" type="button">Скасувати</button><button class="btn am" id="pickOk" type="button" style="flex:2">Поставити тут</button></div>
+   <div class="medb" id="ruBar" hidden><button class="btn" id="ruBk" type="button">Крок назад</button><button class="btn" id="ruCl" type="button">Стерти</button><button class="btn am" id="ruOk" type="button">Готово</button></div>
+   <div class="medb" id="medBar" hidden><button class="btn" id="medQr" type="button">QR</button><button class="btn am" id="medPub" type="button">Опублікувати</button><button class="btn" id="medOk" type="button">Вийти</button></div>
+   <div class="layers" id="layers"><button class="on" data-l="base">Бази</button><button class="on" data-l="trade">Торговці</button><button class="on" data-l="shelter">Укриття</button><button class="on" data-l="quest">Завдання</button><button class="on" data-l="marks">Мітки</button><button class="on" data-l="zone">Відомі аномалії</button><button type="button" id="mkSend" hidden>Передати лідеру</button></div>
+   </div>
+  </section>

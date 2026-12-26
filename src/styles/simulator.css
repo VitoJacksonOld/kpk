@@ -1,0 +1,75 @@
+/* v1.37: симулятор */
+#sensWarn.simon {
+  background: #1d4468 !important;
+  border-bottom-color: #7fc0ff;
+  animation: none;
+}
+#dSim {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  min-height: 40px;
+}
+.simst {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line2);
+  border: 1px solid var(--line2);
+}
+.simst > div {
+  background: #14110f;
+  padding: 6px 8px;
+  min-width: 0;
+}
+.simst span {
+  display: block;
+  font-size: 11px;
+  color: var(--dim);
+}
+.simst b {
+  font:
+    500 15px Oswald,
+    sans-serif;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.sg3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.sg3 .btn,
+#v-sim .places .btn {
+  min-height: 46px;
+  padding: 6px 8px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.srow {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 0 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.srow i {
+  font-style: normal;
+  color: var(--ok);
+}
+.srow.bad i,
+.srow.bad small {
+  color: #ff8a76;
+}
+.srow.warn i,
+.srow.warn small {
+  color: #e8a33a;
+}
+.srow small {
+  grid-column: 2;
+  color: var(--dim);
+}

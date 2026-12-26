@@ -1,0 +1,94 @@
+/* ---- свайпи ---- */
+@keyframes inL {
+  from {
+    opacity: 0.3;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes inR {
+  from {
+    opacity: 0.3;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.view.in-l {
+  animation: inL 0.22s ease-out;
+}
+.view.in-r {
+  animation: inR 0.22s ease-out;
+}
+.swipehint {
+  position: absolute;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 8px 14px;
+  background: #1b1815f0;
+  border: 1px solid var(--line2);
+  color: var(--fg);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+/* ---- торговець: каталог ---- */
+.goods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.goods button {
+  min-height: 64px;
+  padding: 8px 10px;
+  text-align: left;
+  background: #1d1a16;
+  border: 1px solid var(--line2);
+  color: var(--fg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.goods button b {
+  font:
+    500 15px Oswald,
+    sans-serif;
+  line-height: 1.2;
+}
+.goods button span {
+  color: var(--or2);
+  font:
+    500 14px Oswald,
+    sans-serif;
+  margin-top: 2px;
+}
+.sale[hidden] {
+  display: none;
+}
+.sale {
+  overflow: auto;
+  position: absolute;
+  inset: 29px 0 0;
+  z-index: 7;
+  background: #0f0d0c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 16px 14px;
+}
+.sale .sk2 {
+  font:
+    500 22px Oswald,
+    sans-serif;
+  color: #fff;
+  text-align: center;
+}

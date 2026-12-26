@@ -1,0 +1,90 @@
+.dead {
+  position: absolute;
+  inset: 29px 0 0;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: radial-gradient(circle, #2a0c07, #080303 75%);
+  color: #e8cfc6;
+}
+.dead.on {
+  display: flex;
+}
+.dead .sk {
+  width: 64px;
+  height: 64px;
+  transform: rotate(45deg);
+  border: 2px solid var(--red);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 24px #e0412f66;
+}
+.dead .sk b {
+  transform: rotate(-45deg);
+  font:
+    600 34px Oswald,
+    sans-serif;
+  color: var(--red);
+}
+.dead h2 {
+  font-size: 30px;
+  letter-spacing: 6px;
+  color: #fff;
+  margin: 22px 0 4px;
+}
+.zb {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid #7a2a20;
+  background: #e0412f12;
+  max-width: 330px;
+}
+.zb li::before {
+  content: "› ";
+  color: var(--red);
+}
+.zb b {
+  color: var(--or2);
+  font-weight: 500;
+}
+.dead.zomb {
+  background: radial-gradient(circle, #1d2410, #060803 75%);
+  color: #cfe0b5;
+}
+.dead.zomb .sk {
+  border-color: #8fb33a;
+  box-shadow: 0 0 24px #8fb33a55;
+}
+.dead.zomb .sk b {
+  color: #8fb33a;
+}
+.dead.cnt {
+  background: radial-gradient(circle, #2a1d0b, #080603 75%);
+}
+.dead.cnt .sk {
+  border-color: var(--or);
+  box-shadow: 0 0 24px #ef8f2255;
+}
+.dead.cnt .sk b {
+  color: var(--or);
+}
+.prog {
+  width: 240px;
+  height: 8px;
+  border: 1px solid #e8cfc655;
+  margin-top: 14px;
+  overflow: hidden;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  background: var(--or);
+}

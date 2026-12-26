@@ -1,0 +1,35 @@
+  <section class="view" id="v-detector">
+   <div class="pad">
+    <div class="dst" id="dSt" role="status"><b id="dStT"></b><span id="dStS"></span></div>
+    <div class="det2"><svg viewBox="0 100 840 1145" id="dsvg" preserveAspectRatio="xMidYMid meet">
+     <defs><clipPath id="dclip"><rect width="840" height="1243" rx="50"/></clipPath>
+      <radialGradient id="dgG"><stop offset="0" stop-color="#e6ffd0"/><stop offset=".45" stop-color="#52e03a"/><stop offset="1" stop-color="#1f7a16"/></radialGradient>
+      <radialGradient id="dgY"><stop offset="0" stop-color="#fff6c0"/><stop offset=".45" stop-color="#ffd21f"/><stop offset="1" stop-color="#8a6a08"/></radialGradient>
+      <radialGradient id="dgR"><stop offset="0" stop-color="#ffd0c8"/><stop offset=".45" stop-color="#ff3d2a"/><stop offset="1" stop-color="#7a120a"/></radialGradient>
+      <linearGradient id="dhn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6e72"/><stop offset=".15" stop-color="#4a4c50"/><stop offset="1" stop-color="#222325"/></linearGradient>
+      <filter id="dglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter></defs>
+     <g clip-path="url(#dclip)"><image href="img/detector.jpg" width="840" height="1470"/>
+      <text x="430" y="413" text-anchor="middle" class="dtx" font-size="31">РІВЕНЬ СИГНАЛУ</text>
+      <text x="430" y="462" text-anchor="middle" class="dtx" font-size="30" id="dlbl">ДАТЧИК НЕ ПІДКЛЮЧЕНО</text>
+      <g id="dneedle" style="transform-origin:427px 558px;transform:rotate(-59deg)"><path d="M422 585 L427 300 L432 585 Z" fill="#d9d3bf" stroke="#1d1a12" stroke-width="2"/></g>
+      <text x="313" y="754" text-anchor="middle" id="dnum" font-size="72">---</text>
+      <text x="313" y="806" text-anchor="middle" id="dls" font-size="27">ДЖЕРЕЛА НЕМАЄ</text>
+      <circle cx="753" cy="678" r="24" fill="#10190c" stroke="#0a0a0a" stroke-width="3"/><g id="dlg" style="opacity:0;transition:opacity .2s"><circle cx="753" cy="678" r="34" fill="#4cff2e" filter="url(#dglow)" opacity=".75"/><circle cx="753" cy="678" r="20" fill="url(#dgG)"/></g><circle cx="753" cy="743" r="24" fill="#1c1706" stroke="#0a0a0a" stroke-width="3"/><g id="dly" style="opacity:0;transition:opacity .2s"><circle cx="753" cy="743" r="34" fill="#ffd21f" filter="url(#dglow)" opacity=".75"/><circle cx="753" cy="743" r="20" fill="url(#dgY)"/></g><circle cx="753" cy="810" r="24" fill="#1c0b08" stroke="#0a0a0a" stroke-width="3"/><g id="dlr" style="opacity:0;transition:opacity .2s"><circle cx="753" cy="810" r="34" fill="#ff3d2a" filter="url(#dglow)" opacity=".75"/><circle cx="753" cy="810" r="20" fill="url(#dgR)"/></g>
+      <g id="dbtn" role="button" tabindex="0" style="cursor:pointer;-webkit-tap-highlight-color:transparent">
+       <rect x="92" y="1272" width="666" height="140" rx="14" fill="#0c0c0d" stroke="#2a2a2e" stroke-width="5"/>
+       <g class="dbf"><rect x="124" y="1290" width="602" height="104" rx="16" fill="url(#dhn)" stroke="#0a0a0a" stroke-width="5"/>
+        <rect x="132" y="1297" width="586" height="90" rx="11" fill="#17140f" stroke="#3a3426" stroke-width="2"/>
+        <path d="M140 1304 H710" stroke="#ffffff" stroke-opacity=".12" stroke-width="2"/>
+        <circle cx="160" cy="1342" r="17" fill="#120706" stroke="#050505" stroke-width="4"/><circle id="dbl" cx="160" cy="1342" r="11" fill="#ff3d2a" opacity=".95"/><circle id="dblg" cx="160" cy="1342" r="22" fill="#ff3d2a" filter="url(#dglow)" opacity=".55"/>
+        <text x="445" y="1358" text-anchor="middle" class="dor" font-size="46" id="dbt">ПІД'ЄДНАТИ ДАТЧИК</text>
+        <g fill="#2b2b2e" stroke="#0a0a0a" stroke-width="2"><circle cx="146" cy="1306" r="5"/><circle cx="704" cy="1306" r="5"/><circle cx="146" cy="1378" r="5"/><circle cx="704" cy="1378" r="5"/></g></g>
+      </g>
+      <text id="dsrc" x="425" y="1380" font-size="1" style="display:none"></text>
+      <text x="765" y="1058" text-anchor="end" class="dtx" font-size="27" id="dkv">0 дБм</text>
+      <g id="dknob" style="transform:translateX(210px)"><rect x="-60" y="1083" width="120" height="84" rx="12" fill="url(#dhn)" stroke="#0e0e0e" stroke-width="4"/><g stroke="#0e0e0e" stroke-width="5" stroke-linecap="round"><line x1="-16" y1="1101" x2="-16" y2="1149"/><line x1="0" y1="1101" x2="0" y2="1149"/><line x1="16" y1="1101" x2="16" y2="1149"/></g><g stroke="#8a8d92" stroke-width="2" opacity=".6"><line x1="-12" y1="1101" x2="-12" y2="1149"/><line x1="4" y1="1101" x2="4" y2="1149"/><line x1="20" y1="1101" x2="20" y2="1149"/></g></g>
+      <rect id="dkhit" x="130" y="1050" width="660" height="170" fill="transparent" style="cursor:grab;touch-action:none"/>
+     </g></svg></div>
+    <div class="note" id="sHint"></div>
+    <button class="btn am" id="sConn" style="width:100%">Під'єднати датчик</button>
+   </div>
+  </section>

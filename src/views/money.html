@@ -1,0 +1,14 @@
+  <section class="view" id="v-money">
+   <div class="hero"><h2>Рахунок</h2><div class="sub">Перекази й оплата</div></div>
+   <div class="pad">
+    <div class="bcard" id="mCard"><svg class="nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a7 7 0 0 1 0 7M10 6a11 11 0 0 1 0 12M14 3.5a15.500 15.500 0 0 1 0 17"/></svg>
+     <div class="money" id="bal">0 ₴</div><div class="cnum"><i>••••</i><i>••••</i><b data-cid></b></div><div class="cft"><span data-ccs></span><span id="cFac"></span></div></div>
+    <div class="gbtns"><button class="btn am" id="mPay" type="button">Заплатити</button><button class="btn" id="mGet" type="button">Отримати</button></div>
+    <p class="note" style="text-align:center">Платиш: скануєш QR людини чи торговця. Отримуєш: показуєш свій QR.</p>
+    <div id="mPpl"></div>
+    <details class="more"><summary>Ввести ID отримувача вручну</summary><div class="row"><input class="f" id="mId" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="Наприклад: K7F2A" style="flex:1;text-transform:uppercase"><button class="btn" id="mIdGo" type="button">Далі</button></div><div class="err" id="mIdErr"></div></details>
+    <div id="mOut"></div>
+    <div class="grp">Історія операцій</div><div id="hist"></div>
+   </div>
+     <div class="backbar"><button class="btn" data-go="state">← Назад</button></div>
+  </section>

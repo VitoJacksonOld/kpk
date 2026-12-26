@@ -1,0 +1,16 @@
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.codes button {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.codes small {
+  color: var(--dim);
+}
+#res {
+  white-space: pre-line;
+}

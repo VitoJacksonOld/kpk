@@ -1,0 +1,74 @@
+.perks {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.perks span {
+  color: var(--dim);
+}
+.perks b {
+  font-weight: 500;
+  text-align: right;
+}
+.perks b.up {
+  color: var(--or2);
+}
+.toast {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 96px;
+  z-index: 6;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: linear-gradient(90deg, #2b1b0b, #15110d);
+  border: 1px solid var(--or);
+  box-shadow:
+    0 8px 24px #000a,
+    inset 3px 0 0 var(--or);
+  transform: translateY(-12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s;
+}
+.toast.on {
+  transform: none;
+  opacity: 1;
+}
+.toast .ic {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  transform: rotate(45deg);
+  background: var(--or);
+  display: grid;
+  place-items: center;
+}
+.toast .ic b {
+  transform: rotate(-45deg);
+  color: #16130f;
+  font:
+    600 15px Oswald,
+    sans-serif;
+}
+.toast .k {
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--or);
+}
+.toast .n {
+  font:
+    500 17px Oswald,
+    sans-serif;
+  color: #fff;
+  line-height: 1.2;
+}
+.toast .p {
+  font-size: 13px;
+  color: var(--or2);
+}

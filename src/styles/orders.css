@@ -1,0 +1,44 @@
+/* v1.57: місце наказу; смужки стану всі білі */
+.mkbar[hidden] {
+  display: none;
+}
+.ordp {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+.ordp #ordPos {
+  flex: 1;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.ordp svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.ordp #ordPosX {
+  flex: none;
+  width: 52px;
+  padding: 0;
+  font-size: 22px;
+}
+.ordp #ordPosX[hidden] {
+  display: none;
+}
+html body .scr .bar.hp i,
+html body .scr .bar.rdb i,
+html body .scr .bar.sb i,
+html body .scr .bar.hp.low i,
+html body .scr .bar.sb.low i {
+  background: #e9e4da !important;
+  box-shadow: none !important;
+}

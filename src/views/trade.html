@@ -1,0 +1,26 @@
+  <section class="view" id="v-trade">
+   <div class="hero trh"><button class="btn" data-go="more" id="trBack" type="button" aria-label="Назад">←</button><div style="flex:1;min-width:0"><h2 id="trName">Торговець</h2></div><div class="trk"><span>У касі</span><b id="trBal">0 ₴</b></div></div>
+   <div class="trs" id="trTabs"><button type="button" data-tt="sell" class="on">Продаж</button><button type="button" data-tt="cash">Каса</button><button type="button" data-tt="price">Прайс</button></div>
+   <div class="pad" id="tp-sell">
+    <div id="tOther" hidden><div class="row" style="margin:0"><input class="f" id="amt" type="number" inputmode="numeric" min="1" placeholder="Інша сума, ₴" style="flex:1"><button class="btn am" id="tAdd" type="button">Додати</button></div><div class="sg4" id="tQ" style="margin-bottom:10px"></div></div>
+    <div class="goods" id="goods"></div>
+    <div class="err" id="tErr"></div>
+   </div>
+   <div class="pad" id="tp-cash" hidden>
+    <div class="card" style="margin-top:0"><div class="perks" id="tKasa" style="margin-top:0"></div></div>
+    <button class="btn" id="tOut" type="button" style="width:100%;min-height:52px;margin-top:8px">Виплатити гравцю</button>
+    <div class="note">Скануєш ID-QR гравця, вводиш суму. Гроші підуть із твоєї каси.</div>
+    <div class="grp">Останні оплати</div><div id="tSales"></div>
+    <details class="more"><summary>Поповнити або зняти з каси</summary><div class="row" style="margin-top:8px"><input class="f" id="kAmt" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴" style="flex:1"><button class="btn" id="credit" type="button">Поповнити</button><button class="btn" id="pay" type="button">Зняти</button></div><div class="ok" id="tOk"></div></details>
+   </div>
+   <div class="pad" id="tp-price" hidden>
+    <div class="note" style="margin-top:0">Впиши нову ціну й натисни «Зберегти». Ціни діють лише на цьому телефоні.</div>
+    <div id="tPrice"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="tPrAdd" type="button" style="flex:1">+ Додати</button><button class="btn" id="tPrDef" type="button" style="flex:1">Стандартний прайс</button></div>
+    <input type="hidden" id="trId" value="T1">
+   </div>
+   <div class="backbar tbar" id="tBar">
+    <div class="ti"><span id="tItems"></span><b id="tTot">0 ₴</b><button class="btn" id="tClr" type="button" aria-label="Скинути">×</button></div>
+    <div class="row"><button class="btn" id="trScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg>Сканувати гравця</button><button class="btn am" id="tBill" type="button">Взяти оплату</button></div>
+   </div>
+  </section>

@@ -1,0 +1,113 @@
+/* ---- одна рука: нижня навігація ---- */
+.bnav {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--line2);
+  background: linear-gradient(#1b1815, #0e0c0b);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  position: relative;
+  z-index: 3;
+}
+.bnav button {
+  flex: 1;
+  position: relative;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font:
+    500 12px Oswald,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 58px;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+}
+.bnav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bnav button.on {
+  color: #fff;
+}
+.bnav button.on::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 24%;
+  right: 24%;
+  height: 2px;
+  background: var(--or);
+  box-shadow: 0 0 10px var(--or);
+}
+.bnav .dot {
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 9px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--or);
+  display: none;
+}
+.bnav button.new .dot {
+  display: block;
+}
+.bnav button:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: -2px;
+}
+.hero {
+  padding: 10px 14px 9px;
+}
+.hero h2 {
+  font-size: 20px;
+}
+.backbar {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 14px 8px;
+  background: linear-gradient(transparent, #0f0d0c 35%);
+  z-index: 2;
+}
+.backbar .btn {
+  width: 100%;
+}
+.view.on {
+  display: flex;
+  flex-direction: column;
+}
+.view.on > * {
+  flex: none;
+}
+.backbar {
+  margin-top: auto;
+}
+#jDet:not([hidden]),
+#nDet:not([hidden]) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.backbar .btn.back {
+  display: block;
+  background: #211e1a;
+  border: 1px solid var(--line2);
+  padding: 10px;
+  color: var(--fg);
+  min-height: 48px;
+  font:
+    400 15px "Roboto Condensed",
+    sans-serif;
+}
+.view {
+  scrollbar-width: thin;
+}

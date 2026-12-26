@@ -1,0 +1,21 @@
+  <section class="view" id="v-more">
+   <div class="hero"><h2>Ще</h2><div class="sub">Журнал, рейтинг, досягнення, профіль</div></div>
+   <div class="pad">
+    <button class="mrow" data-go="lead" id="leadRow" hidden><span class="ic"><b>♛</b></span><span><div class="tt" id="ldRowT">Лідер фракції</div><div class="ss" id="mLead"></div></span><span class="ar">›</span><i class="dot"></i></button>
+    <button class="mrow" data-go="journal"><span class="ic"><b>!</b></span><span><div class="tt">Журнал</div><div class="ss" id="mJrn"></div></span><span class="ar">›</span><i class="dot"></i></button>
+    <button class="mrow" data-go="rate"><span class="ic"><b>#</b></span><span><div class="tt">Рейтинг сталкерів</div><div class="ss" id="mRate"></div></span><span class="ar">›</span><i class="dot"></i></button>
+    <button class="mrow" data-go="ach"><span class="ic"><b>★</b></span><span><div class="tt">Досягнення</div><div class="ss" id="mAch"></div></span><span class="ar">›</span><i class="dot"></i></button>
+    <button class="mrow" data-go="detector" id="detRow"><span class="ic"><b>◎</b></span><span><div class="tt">Детектор аномалій</div><div class="ss">Стрілка й сила сигналу від датчика</div></span><span class="ar">›</span></button>
+    <button class="mrow" data-go="themes"><span class="ic"><b>Ф</b></span><span><div class="tt">Оформлення КПК</div><div class="ss" id="mTheme"></div></span><span class="ar">›</span></button>
+    <button class="mrow" data-go="profedit"><span class="ic"><b>✎</b></span><span><div class="tt">Редагувати профіль</div><div class="ss" id="mProf"></div></span><span class="ar">›</span><i class="dot"></i></button>
+    <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss" id="trSs">Оплата, виплати, ремонт, завдання</div></span><span class="ar">›</span></button>
+    <details class="more" id="svcBox"><summary>Службове</summary>
+     <div class="note" id="svcSt"></div>
+     <div class="grp">Пароль організатора</div>
+     <input class="f" id="svcPass" type="password" autocomplete="off" placeholder="Пароль" autocapitalize="off">
+     <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--dim)"><input type="checkbox" id="svcShow" style="width:20px;height:20px"> Показати пароль</label>
+     <div class="row" style="margin-top:6px"><button class="btn am" id="svcLogin" style="flex:1">Увійти</button><button class="btn" id="svcDel" style="flex:1">Вийти</button></div>
+     <details class="more"><summary>Або вставити ключ файлом</summary><textarea class="f" id="svcKey" rows="3" placeholder="Ключ організатора"></textarea><button class="btn" id="svcImp" style="width:100%;margin-top:6px">Імпортувати ключ</button></details>
+    </details>
+   </div>
+  </section>

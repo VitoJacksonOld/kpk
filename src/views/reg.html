@@ -1,0 +1,33 @@
+  <section class="view" id="v-reg">
+   <div class="hero"><h2>Реєстрація сталкера</h2><div class="sub">Один раз, перед входом у Зону</div></div>
+   <div class="pad">
+    <div class="plat" id="plat">
+     <div class="plok" id="platOk" hidden>Браузер підходить для датчика ✓</div>
+     <div id="platAsk">
+      <div class="lbl" style="margin:0 0 6px">Відкрий КПК у правильному браузері</div>
+      <div class="note" style="margin:0 0 8px">Для зв'язку з датчиком потрібен браузер із Bluetooth: на iPhone це Bluefy, на Android — Chrome.</div>
+      <div class="gbtns" style="margin-top:0"><button class="btn" id="platIos" type="button">iPhone</button><button class="btn" id="platAnd" type="button">Android</button></div>
+      <div id="platIosBox" hidden><a class="btn am pl" href="https://apps.apple.com/app/id1492822055" target="_blank" rel="noopener">1. Завантажити Bluefy</a><a class="btn am pl" id="platBf" href="#">2. Відкрити КПК у Bluefy</a><button class="btn pl" id="platCp1" type="button">Скопіювати посилання</button><div class="note">Якщо кнопка 2 не відкриває Bluefy: відкрий Bluefy, встав посилання в адресний рядок.</div></div>
+      <div id="platAndBox" hidden><a class="btn am pl" id="platCr" href="#">Відкрити КПК у Chrome</a><button class="btn pl" id="platCp2" type="button">Скопіювати посилання</button></div>
+     </div>
+    </div>
+    <p class="intro">Це побачить кожен, кому покажеш особову справу.</p>
+    <div class="grp" style="margin-top:0">Аватар</div>
+    <div class="avs" id="regAvs"></div>
+    <div class="grp">Позивний</div>
+    <input class="f" id="regCs" maxlength="20" placeholder="Наприклад: Шуруп">
+        <div class="grp">Фракція</div>
+    <select class="f" id="regFac"></select>
+    <details class="more"><summary>Додатково (необов'язково)</summary>
+    <div class="grp">Спеціалізація <small style="color:var(--dim)">(необов'язково)</small></div>
+    <select class="f" id="regSpec"></select>
+    <div class="grp">Історія <small style="color:var(--dim)">(необов'язково)</small></div>
+    <textarea class="f" id="regBio" maxlength="300" placeholder="Коротко: хто ти, навіщо прийшов, кого шукаєш."></textarea><div class="cnt" id="regCnt">0/300</div>
+    </details>
+    <div class="grp">Матеріали гри <span class="req">обов'язково</span></div>
+    <div class="plat" id="regSens"><div class="lbl" style="margin:0 0 6px">Датчик (Bluetooth)</div><div class="note" style="margin:0 0 8px" id="regSensSt">Не підключено. Увімкни датчик і Bluetooth на телефоні.</div><button class="btn am" id="regSensBtn" type="button" style="width:100%;min-height:50px">Підключити датчик</button></div>
+    <div class="packbar reg" id="regPack"><span id="regPackTx">Не завантажено</span><button class="btn am" id="regPackBtn" type="button">Завантажити матеріали гри</button></div>
+    <div class="err" id="regErr"></div>
+    <div class="row" style="margin-top:8px"><button class="btn am" id="regGo" disabled style="flex:1;min-height:54px">Увійти в Зону</button></div>
+   </div>
+  </section>

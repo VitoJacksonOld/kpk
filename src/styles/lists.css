@@ -1,0 +1,98 @@
+/* стан */
+.bar.hp,
+.bar.rdb {
+  height: 20px;
+}
+#killWrap {
+  margin-top: auto;
+  padding-top: 14px;
+}
+#killed {
+  width: 100%;
+  min-height: 54px;
+  font:
+    500 17px Oswald,
+    sans-serif;
+}
+.suitc {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: #0006;
+}
+/* ще */
+.mrow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  background: #1a1714;
+  border: 1px solid var(--line);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+.mrow .ic {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--dim);
+  display: grid;
+  place-items: center;
+}
+.mrow .ic b {
+  transform: rotate(-45deg);
+  font:
+    600 13px Oswald,
+    sans-serif;
+  color: var(--dim);
+}
+.mrow .tt {
+  font:
+    500 17px Oswald,
+    sans-serif;
+}
+.mrow .ss {
+  font-size: 12px;
+  color: var(--dim);
+}
+.mrow > span:nth-child(2) {
+  flex: 1;
+}
+.mrow .ar {
+  color: var(--faint);
+  font-size: 20px;
+}
+.mrow .dot {
+  position: absolute;
+  left: 34px;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--or);
+  display: none;
+}
+.mrow.new .dot {
+  display: block;
+}
+/* журнал/нотатки: перемикач */
+#nCat {
+  padding-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+#nCat button {
+  min-height: 36px;
+  font-size: 13px;
+  background: none;
+}
+#nCat button.on {
+  background: #2a2520;
+  color: var(--or2);
+  border-color: var(--or);
+}

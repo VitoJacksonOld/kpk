@@ -1,0 +1,14 @@
+  <section class="view" id="v-lead">
+   <div class="hero"><h2 id="ldT">Лідер фракції</h2><div class="sub" id="leadSub"></div></div>
+   <div class="pad">
+    <button class="bigscan" id="leadScan" type="button" style="width:100%;height:104px;margin:0"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M7 12h10"/></svg>Сканувати гравця</button>
+    <div class="note" id="ldNote" style="text-align:center;margin:6px 0 0">Новачка приймеш, свого додаси у список, мітки бійця стануть на твою мапу.</div>
+    <div class="card" id="joinCard" hidden></div>
+    <div class="ld2"><button class="btn" id="ldMap" type="button"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Передати мапу</button><button class="btn" id="ldOrd" type="button"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l8 5V5L8 10zM19 9a4 4 0 0 1 0 6"/></svg>Дати наказ</button></div>
+    <div class="grp">Фракція: <b id="ldN" style="color:var(--fg)">0</b></div>
+    <div class="ldsy"><span class="note" id="ldSy"></span><button class="btn" id="ldSyB" type="button">Синхронізувати</button></div>
+    <div id="ldList"></div>
+    <div id="ldOrders"></div>
+   </div>
+   <div class="backbar"><button class="btn" data-go="state">← Назад</button></div>
+  </section>

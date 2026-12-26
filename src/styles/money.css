@@ -1,0 +1,103 @@
+/* v1.38: рахунки й перекази */
+.tx b {
+  white-space: nowrap;
+}
+.tx span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#who {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.paw {
+  font:
+    500 24px Oswald,
+    sans-serif;
+  color: #fff;
+  text-align: center;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.paa {
+  font:
+    600 44px Oswald,
+    sans-serif;
+  color: var(--or2);
+  text-align: center;
+  line-height: 1.2;
+}
+.okm {
+  font:
+    600 24px Oswald,
+    sans-serif;
+  color: var(--ok);
+}
+.sab {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.sab .btn {
+  min-height: 54px;
+  font-size: 17px;
+}
+.sqr {
+  margin: 12px auto;
+  line-height: 0;
+}
+.sqr img {
+  width: min(64vw, 42vh, 270px) !important;
+  height: auto !important;
+  background: #fff;
+  padding: 10px;
+  image-rendering: pixelated;
+}
+.sg4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.sg4 .btn {
+  min-height: 46px;
+  padding: 4px;
+}
+.ppl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ppl .btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.goods button {
+  position: relative;
+}
+.goods button.on {
+  border-color: var(--or);
+}
+.goods button i {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  font:
+    600 15px Oswald,
+    sans-serif;
+  color: var(--or2);
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .sale {
+    padding: 8px 14px;
+  }
+  .sqr img {
+    width: min(40vw, 46vh) !important;
+  }
+  .paa {
+    font-size: 30px;
+  }
+}

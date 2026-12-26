@@ -1,0 +1,15 @@
+390 Воля [57, 0]
+ QR Мій ID-QR
+ редагування v-profedit
+ назад у v-card
+  journal v-journal
+  ach v-ach
+  notes v-notes
+  rate v-rate
+ крапки v-state
+ з «Ще» назад у v-more
+390 Долг [0, 0]
+390 Вільні [0, 0]
+360 Воля [204, 0]
+740 Вільні [176, 0]
+errors []

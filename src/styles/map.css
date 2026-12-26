@@ -1,0 +1,333 @@
+/* мапа */
+#v-map.on {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+#v-map > .mapwrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+#mapSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  background: #0d0c0a;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#mapSvg text {
+  paint-order: stroke;
+  stroke: #0b0a09;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#mapSvg image {
+  pointer-events: none;
+}
+.mapbtns {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+}
+.mapbtns button {
+  width: 48px;
+  height: 48px;
+  background: #1b1815e8;
+  border: 1px solid var(--line2);
+  color: var(--fg);
+  font:
+    500 22px Oswald,
+    sans-serif;
+  cursor: pointer;
+}
+.mapbtns button.me {
+  color: var(--or2);
+  border-color: var(--or);
+}
+.layers[hidden] {
+  display: none !important;
+}
+.layers {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  background: #12100e;
+  scrollbar-width: none;
+}
+.layers #mkSend {
+  margin-left: auto;
+  color: var(--fg);
+}
+.layers button {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 12px;
+  background: none;
+  border: 1px solid var(--line2);
+  color: var(--dim);
+  font:
+    500 13px Oswald,
+    sans-serif;
+  cursor: pointer;
+}
+.layers button.on {
+  border-color: var(--or);
+  color: var(--or2);
+  background: var(--orbg);
+}
+.msheet {
+  position: absolute;
+  left: 10px;
+  right: 68px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 10px 12px;
+  background: #1b1815f0;
+  border: 1px solid var(--line2);
+  border-left: 3px solid var(--or);
+}
+.msheet b {
+  font:
+    500 17px Oswald,
+    sans-serif;
+  color: #fff;
+  display: block;
+}
+.msheet span {
+  font-size: 13px;
+  color: var(--dim);
+}
+.msheet .mkr {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 6px;
+  flex-wrap: wrap;
+}
+.msheet .mkr button {
+  flex: 1 1 40%;
+  padding: 0 4px;
+  min-width: 64px;
+  min-height: 40px;
+  background: none;
+  border: 1px solid var(--line2);
+  color: var(--dim);
+  font:
+    500 13px Oswald,
+    sans-serif;
+  cursor: pointer;
+}
+.msheet .mkr button.on {
+  border-color: #8f86ff;
+  color: #c9c4ff;
+  background: #8f86ff22;
+}
+.msheet input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+.msheet .mkf {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.msheet .mkf button {
+  flex: 1;
+  min-height: 44px;
+}
+.msheet .mkd {
+  min-height: 40px;
+  background: none;
+  border: 1px solid #7a2a22;
+  color: #ff8a7a;
+  font:
+    500 14px Oswald,
+    sans-serif;
+  cursor: pointer;
+}
+.mkbar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px 0;
+  background: #12100e;
+  border-top: 1px solid var(--line);
+}
+.mkbar button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 54px;
+  padding: 4px 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: #1b1815;
+  border: 1px solid var(--line2);
+  color: var(--fg);
+  font:
+    500 12px Oswald,
+    sans-serif;
+  cursor: pointer;
+}
+.mkbar button {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.mghost {
+  position: fixed;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  z-index: 60;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px #000);
+}
+.mghost.no {
+  opacity: 0.45;
+}
+.mghost svg {
+  width: 100%;
+  height: 100%;
+}
+.mghost[hidden] {
+  display: none;
+}
+.mkbar button[hidden],
+.mapbtns button[hidden] {
+  display: none;
+}
+.mkbar svg {
+  width: 28px;
+  height: 28px;
+}
+.mapbar {
+  background: #12100e;
+}
+.mapbar .layers {
+  border-top: 0;
+}
+.medb {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+}
+.medb[hidden] {
+  display: none;
+}
+.medb button {
+  flex: 1;
+  min-height: 46px;
+  padding: 4px 6px;
+}
+.medb #medPub {
+  flex: 2.4;
+}
+.mcomp {
+  position: absolute;
+  left: 8px;
+  bottom: 24px;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  background: none;
+  border: 0;
+  z-index: 1;
+  cursor: pointer;
+}
+.mcomp svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.msheet.atop {
+  top: 8px;
+  bottom: auto;
+}
+.mapwrap.ed .mcomp {
+  display: none;
+}
+.mapwrap.ed {
+  box-shadow: inset 0 0 0 2px var(--or);
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .mapbar {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--line);
+  }
+  .mkbar {
+    flex: 1;
+    border: 0;
+    padding: 5px 6px 5px 10px;
+  }
+  .mkbar button {
+    min-height: 42px;
+    font-size: 11px;
+    gap: 0;
+  }
+  .mkbar svg {
+    width: 20px;
+    height: 20px;
+  }
+  .msheet {
+    max-width: 300px;
+  }
+  .msheet.rt {
+    left: auto;
+  }
+  .medb,
+  .mapbar .layers {
+    padding: 5px 10px 5px 0;
+  }
+  .medb button {
+    min-height: 42px;
+    padding: 2px 8px;
+    font-size: 13px;
+    flex: none !important;
+  }
+  .mcomp {
+    width: 70px;
+    height: 70px;
+  }
+  .mapbtns {
+    gap: 4px;
+  }
+  .mapbtns button {
+    width: 42px;
+    height: 42px;
+  }
+}
+.mapnote {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 20px);
+  box-sizing: border-box;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: #12100ed9;
+  font-size: 13px;
+  text-align: center;
+  color: var(--fg);
+  pointer-events: none;
+  z-index: 1;
+}

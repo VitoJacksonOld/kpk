@@ -1,0 +1,27 @@
+  <section class="view" id="v-game">
+   <div class="hero"><h2>Гра</h2><div class="sub">Розклад викидів, пороги, інструменти · лише організатор</div></div>
+   <div class="pad">
+    <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Наступний викид</div><div id="gSt" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="note" id="gTm"></div></div>
+    <button class="btn am" data-go="find" id="gFind" type="button" style="width:100%;margin-top:8px;min-height:50px">Пошук маячків</button>
+    <button class="btn" data-go="sim" id="gSim" style="width:100%;margin-top:8px;min-height:50px">Симулятор полігону</button>
+    <div class="grp">Викиди за розкладом</div>
+    <div class="note" style="margin-top:0">Вкажи час викиду годинником (наприклад 14:30) і скільки хвилин він триває. Попередження гравцям завжди за 5 хв до цього часу. Викиди йдуть за годинником телефону, без команд організатора.</div>
+    <div id="gEm"></div>
+    <button class="btn" id="gEmAdd" style="width:100%;margin-top:6px">+ Додати викид</button>
+    <div class="grp">Пороги датчика, дБм</div>
+    <div class="note" style="margin-top:0">Чим ближче до 0, тим ближче до маяка треба підійти. Одні й ті самі для всіх гравців.</div>
+    <div class="thf" id="gTh"></div>
+    <div class="row" style="margin-top:10px"><button class="btn am" id="gSave" style="flex:1;min-height:50px">Зберегти</button><button class="btn" id="gPub" style="flex:1;min-height:50px">Опублікувати гравцям</button></div>
+    <div class="note" id="gPubMsg" style="min-height:20px"></div>
+    <div class="grp">Інструменти для гравця</div>
+    <div class="row"><button class="btn am" id="gScanP" style="flex:1">Сканувати ID гравця</button></div>
+    <input class="f" id="gPid" maxlength="8" placeholder="або введи ID вручну" autocomplete="off" style="margin-top:6px;text-transform:uppercase">
+    <div class="gbtns" style="margin-top:8px"><button class="btn" id="gHeal">Лікувати</button><button class="btn" id="gRev">Воскресити</button></div>
+    <select class="f" id="gAch" style="margin-top:8px"></select>
+    <button class="btn" id="gAchGo" style="width:100%;margin-top:6px">Видати досягнення</button>
+    <div class="grp">Роздати ролі</div>
+    <div class="note" style="margin-top:0">Натисни «QR» біля ролі: гравець сканує його кнопкою «Сканувати» в Профілі і одразу отримує роль. Або «Копіювати», щоб надіслати код у месенджері.</div>
+    <div id="gRoles"></div>
+    <div class="card" id="gOutBox" hidden><div class="lbl" id="gOutT" style="margin:0 0 8px"></div><div class="note" id="gSendSt" style="margin:0 0 8px"></div><div id="gOut" class="qrbig"></div><div class="note">Запасний варіант: гравець скануває цей QR на екрані смерті або кнопкою «Сканувати» в Профілі. Працює один раз і тільки для нього.</div></div>
+   </div>
+  </section>

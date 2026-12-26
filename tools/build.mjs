@@ -63,6 +63,7 @@ const hash = f =>
 const assets = [
   "manifest.webmanifest",
   "lib/qr.js",
+  "media/controller.mp3",
   ...files("icons"),
   ...files("fonts").filter(f => f.endsWith(".woff2")),
   ...files("img"),

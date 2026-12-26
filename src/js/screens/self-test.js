@@ -173,6 +173,20 @@ async function simRun() {
       run(200);
       yes(!S.emiStart && S.st.emiSurv === 1, "Викид не зарахувався як пережитий");
     });
+    await T("Контролер: −30 % за удар, пси-захист костюма, зомбований", () => {
+      psiHit();
+      eq("Без костюма", S.hp, 70);
+      S.suit = { k: "SCI", dur: 100 };
+      psiHit();
+      eq("Науковий", S.hp, 55);
+      S.suit = null;
+      psiHit();
+      psiHit();
+      yes(S.dead && S.zombie, "Не став зомбованим");
+      run(5);
+      no(mk("SCI", simId()), "Зомбованого підняла аптечка");
+      eq("Загибелі під викидом", S.st.emiDeaths || 0, 0);
+    });
     await T("Анабіотик рятує від викиду", () => {
       no(mk("ANABIO", simId()), "Подіяв без викиду");
       emi();

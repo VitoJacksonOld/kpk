@@ -37,7 +37,7 @@ async function sensPush() {
   }
 }
 setInterval(sensPush, 60000);
-const BKIND = { A: "Аномалія", R: "Радіація", B: "База", S: "Укриття" };
+const BKIND = { A: "Аномалія", R: "Радіація", B: "База", S: "Укриття", P: "Контролер" };
 let sensDev = null,
   sensCh = null,
   sensLast = "",
@@ -57,6 +57,14 @@ function sensMsg(txt) {
   sensLast = txt;
   const p = txt.split("|");
   if (cur === "find") fIn(p);
+  if (p[0] === "P") {
+    // хвиля контролера приходить окремо від зони й саму зону не змінює
+    if (!S.sim) {
+      gameTick();
+      psiWave(p[2]);
+    }
+    return;
+  }
   // у фоні таймери сплять, а датчик пише далі: час до цієї миті дораховуємо зі старою зоною
   if (!S.sim) {
     const nk = cur === "find" ? "clear" : sensPlace(p);

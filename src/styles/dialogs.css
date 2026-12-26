@@ -5,7 +5,8 @@
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-y: auto; /* на малому екрані правила зомбі довші за екран */
   text-align: center;
   padding: 24px;
   background: radial-gradient(circle, #2a0c07, #080303 75%);
@@ -13,6 +14,9 @@
 }
 .dead.on {
   display: flex;
+}
+.dead > * {
+  flex-shrink: 0;
 }
 .dead .sk {
   width: 64px;

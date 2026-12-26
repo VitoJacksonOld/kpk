@@ -1,5 +1,5 @@
 const REANIM_HP = { MED75: 15, SCI: 30 }; // скільки здоров'я після підняття: синя (армійська) і жовта (наукова) аптечки
-const canReanim = () => S.dead && S.t - S.deadAt < P().reanim && !/радіації|викид/.test(S.why);
+const canReanim = () => S.dead && S.t - S.deadAt < P().reanim && !/радіації|викид|контролер/.test(S.why);
 const sig = s => {
   let h = 2166136261;
   for (const c of s) {
@@ -143,7 +143,7 @@ function useCode(raw) {
     return {
       ok:
         `${d.n}
-Аномалії −${d.a} % · радіація −${d.r} %${d.e ? ` · викид −${d.e} %` : ""}` +
+Аномалії −${d.a} % · радіація −${d.r} %${d.e ? ` · викид −${d.e} %` : ""}${d.p ? ` · пси −${d.p} %` : ""}` +
         (old
           ? `
 Замість: ${old}`

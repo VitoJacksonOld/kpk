@@ -5034,7 +5034,8 @@ input.f:disabled {
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-y: auto; /* на малому екрані правила зомбі довші за екран */
   text-align: center;
   padding: 24px;
   background: radial-gradient(circle, #2a0c07, #080303 75%);
@@ -5042,6 +5043,9 @@ input.f:disabled {
 }
 .dead.on {
   display: flex;
+}
+.dead > * {
+  flex-shrink: 0;
 }
 .dead .sk {
   width: 64px;
@@ -5158,4 +5162,49 @@ table.org td.n {
   color: var(--or2);
   background: linear-gradient(90deg, #ef8f2226, #ef8f2208);
   box-shadow: inset 3px 0 0 var(--or);
+}
+
+/* ===== src/styles/psi.css */
+/* пси-удар контролера: один плавний спалах поверх екрана, натискати не заважає */
+#psiFx {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(circle at 50% 45%, #4b1791eb 0, #2a0a55f0 60%, #0a0214f7 100%);
+  pointer-events: none;
+  animation: psi 2.2s ease-out forwards;
+}
+#psiFx[hidden] {
+  display: none;
+}
+#psiFx b {
+  font:
+    600 40px Oswald,
+    sans-serif;
+  letter-spacing: 3px;
+  text-shadow: 0 0 24px #b67bff;
+}
+#psiFx span {
+  font:
+    500 24px Oswald,
+    sans-serif;
+  color: #ff9d8c;
+}
+@keyframes psi {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }

@@ -2,7 +2,7 @@
 {
 // ===== src/js/core/config.js
 // ---------- налаштування збірки ----------
-const KPK_VER = "1.78";
+const KPK_VER = "1.79";
 const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і накази
 const GAME_KEY = "MARS7777777"; // ключ гри: той самий, що у властивостях Google-скрипта. Перед грою замінити в обох місцях
 const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec";
@@ -276,12 +276,13 @@ const NOTES = {
   },
 };
 // a — аномалії, r — радіація, e — викид (%); price — ціна в торговця; rep — ремонт 1 % міцності
+// захист у %: a — аномалії, r — радіація, e — викид, p — пси-удар контролера
 const SUITS = {
-  JACK: { n: "Куртка новачка", a: 10, r: 10, e: 0, price: 3000, rep: 26 },
-  STALK: { n: "Сталкерський комбінезон", a: 20, r: 20, e: 0, price: 5000, rep: 48 },
-  MIL: { n: "Військовий бронекостюм", a: 30, r: 10, e: 0, price: 10000, rep: 96 },
-  SCI: { n: "Науковий костюм", a: 15, r: 50, e: 30, price: 10000, rep: 98 },
-  EXO: { n: "Екзоскелет", a: 40, r: 30, e: 0, price: 15000, rep: 130 },
+  JACK: { n: "Куртка новачка", a: 10, r: 10, e: 0, p: 0, price: 3000, rep: 26 },
+  STALK: { n: "Сталкерський комбінезон", a: 20, r: 20, e: 0, p: 10, price: 5000, rep: 48 },
+  MIL: { n: "Військовий бронекостюм", a: 30, r: 10, e: 0, p: 40, price: 10000, rep: 96 },
+  SCI: { n: "Науковий костюм", a: 15, r: 50, e: 30, p: 50, price: 10000, rep: 98 },
+  EXO: { n: "Екзоскелет", a: 40, r: 30, e: 0, p: 20, price: 15000, rep: 130 },
 };
 
 // ===== src/js/mechanics/suit.js
@@ -294,7 +295,7 @@ const suitK = () => (!S.suit ? 0 : S.suit.dur >= 50 ? 1 : S.suit.dur / 50);
 const suitP = () => {
   const k = suitK(),
     d = S.suit && SUITS[S.suit.k];
-  return d ? { a: d.a * k, r: d.r * k, e: d.e * k } : { a: 0, r: 0, e: 0 };
+  return d ? { a: d.a * k, r: d.r * k, e: d.e * k, p: d.p * k } : { a: 0, r: 0, e: 0, p: 0 };
 };
 const repairCost = (k, dur, disc = 0) => Math.ceil(SUITS[k].rep * (100 - dur) * (1 - disc / 100) - 1e-6);
 const reprCode = () => mk("REPR", `${MY_ID}.${S.suit.k}.${Math.floor(S.suit.dur)}.${P().repDisc}.${csName()}`);
@@ -766,8 +767,8 @@ function die(why) {
   S.why = why;
   S.revive = 0;
   S.reviveStart = 0;
-  S.zombie = /викид/.test(why);
-  if (S.zombie) S.st.emiDeaths = (S.st.emiDeaths || 0) + 1;
+  S.zombie = /викид|контролер/.test(why);
+  if (/викид/.test(why)) S.st.emiDeaths = (S.st.emiDeaths || 0) + 1;
   S.deaths++;
   S.deadAt = S.t;
   setTimeout(() => {
@@ -1052,6 +1053,35 @@ setInterval(() => {
   draw();
   save();
 }, 1000);
+
+// ===== src/js/mechanics/psi.js
+// ---------- контролер: пси-удар ----------
+// Маячок контролера «б'є» раз на 10 с і чутний 2 с. Датчик за ці 2 с ловить хвилю кілька разів, тому повтори від того самого маячка 6 с не рахуються.
+const PSI_HIT = 30, // % здоров'я за одну хвилю без захисту
+  PSI_REPEAT = 6000,
+  PSI_SND = "media/controller.mp3";
+const psiAt = {};
+function psiWave(id) {
+  const now = Date.now();
+  if (now - (psiAt[id] || -1e9) < PSI_REPEAT) return;
+  psiAt[id] = now;
+  // шукаючи маячки, організатор не отримує шкоди; на базі й в укритті гравець захищений, як і від аномалій
+  if (S.dead || !S.prof.reg || cur === "find" || S.place === "shelter" || isBase(S.place)) return;
+  psiHit();
+}
+function psiHit() {
+  const dm = PSI_HIT * (1 - Math.min(PROT_CAP, suitP().p) / 100);
+  S.hp = Math.max(0, S.hp - dm);
+  evt("hp", "Пси-удар контролера", -dm);
+  log("Пси-удар контролера: −" + Math.round(dm) + " %");
+  psiFx(dm);
+  if (S.hp < 0.01) {
+    S.hp = 0;
+    die("Розум підкорив контролер");
+  }
+  draw();
+  save();
+}
 
 // ===== src/js/core/identity.js
 // ---------- коди (демо: підпис спрощений) ----------
@@ -1390,7 +1420,7 @@ const csName = () =>
 
 // ===== src/js/mechanics/codes.js
 const REANIM_HP = { MED75: 15, SCI: 30 }; // скільки здоров'я після підняття: синя (армійська) і жовта (наукова) аптечки
-const canReanim = () => S.dead && S.t - S.deadAt < P().reanim && !/радіації|викид/.test(S.why);
+const canReanim = () => S.dead && S.t - S.deadAt < P().reanim && !/радіації|викид|контролер/.test(S.why);
 const sig = s => {
   let h = 2166136261;
   for (const c of s) {
@@ -1534,7 +1564,7 @@ function useCode(raw) {
     return {
       ok:
         `${d.n}
-Аномалії −${d.a} % · радіація −${d.r} %${d.e ? ` · викид −${d.e} %` : ""}` +
+Аномалії −${d.a} % · радіація −${d.r} %${d.e ? ` · викид −${d.e} %` : ""}${d.p ? ` · пси −${d.p} %` : ""}` +
         (old
           ? `
 Замість: ${old}`
@@ -1773,6 +1803,38 @@ $("resAg").onclick = () => {
   scanLive(codeCb || (d => scanIn(d)));
 };
 
+// ===== src/js/screens/psi-fx.js
+// ---------- пси-удар: крик контролера, вібрація й спалах на екрані ----------
+let psiBuf = null,
+  psiT = 0;
+async function psiLoad() {
+  if (psiBuf || !ac) return;
+  try {
+    psiBuf = await ac.decodeAudioData(await (await fetch(PSI_SND)).arrayBuffer());
+  } catch {}
+}
+addEventListener("pointerdown", psiLoad);
+function psiScream() {
+  if (ac && ac.state === "running" && psiBuf) {
+    const b = ac.createBufferSource();
+    b.buffer = psiBuf;
+    b.connect(ac.destination);
+    b.start();
+  } else new Audio(PSI_SND).play().catch(() => {});
+}
+function psiFx(dm) {
+  if (simQuiet) return;
+  psiScream();
+  try {
+    navigator.vibrate && navigator.vibrate([500, 120, 500]);
+  } catch {}
+  $("psiTx").textContent = "−" + Math.round(dm) + " % здоров'я";
+  const b = $("psiFx");
+  b.hidden = false;
+  clearTimeout(psiT);
+  psiT = setTimeout(() => (b.hidden = true), 2200);
+}
+
 // ===== src/js/link/camera.js
 // ---- живий сканер камерою (фото з галереї не приймається) ----
 // Спершу вбудований розпізнавач телефона, якщо він є; далі jsQR на зменшеному кадрі: так шум камери згладжується, а кадр обробляється за частки секунди.
@@ -1990,7 +2052,7 @@ async function sensPush() {
   }
 }
 setInterval(sensPush, 60000);
-const BKIND = { A: "Аномалія", R: "Радіація", B: "База", S: "Укриття" };
+const BKIND = { A: "Аномалія", R: "Радіація", B: "База", S: "Укриття", P: "Контролер" };
 let sensDev = null,
   sensCh = null,
   sensLast = "",
@@ -2010,6 +2072,14 @@ function sensMsg(txt) {
   sensLast = txt;
   const p = txt.split("|");
   if (cur === "find") fIn(p);
+  if (p[0] === "P") {
+    // хвиля контролера приходить окремо від зони й саму зону не змінює
+    if (!S.sim) {
+      gameTick();
+      psiWave(p[2]);
+    }
+    return;
+  }
   // у фоні таймери сплять, а датчик пише далі: час до цієї миті дораховуємо зі старою зоною
   if (!S.sim) {
     const nk = cur === "find" ? "clear" : sensPlace(p);
@@ -4216,7 +4286,7 @@ function drawSuit() {
   const sp = suitP(),
     f = x => Math.round(x);
   $("suitTx").textContent =
-    `Аномалії −${f(sp.a)} % · радіація −${f(sp.r)} %${d.e ? ` · викид −${f(sp.e)} %` : ""}` +
+    `Аномалії −${f(sp.a)} % · радіація −${f(sp.r)} %${d.e ? ` · викид −${f(sp.e)} %` : ""}${d.p ? ` · пси −${f(sp.p)} %` : ""}` +
     (su.dur <= 0 ? " · зламаний, не захищає" : su.dur < 50 ? " · зношений, захист слабшає" : "");
 }
 
@@ -7062,6 +7132,12 @@ function simEmi(w) {
     else S.emiStart = v;
     return simSay({ ok: "Викид почався, триває 10 хв. Просто неба смерть за 1 хв." });
   }
+  if (w === "psi") {
+    if (S.dead) return simSay({ e: "Гравець мертвий. Спершу натисни «Оживити»." });
+    const h = S.hp;
+    psiHit();
+    return simSay({ ok: `Пси-удар: −${Math.round(h - S.hp)} % здоров'я` + (S.dead ? ". Гравець зомбований" : "") });
+  }
   if (!S.emiStart) return simSay({ e: "Викиду зараз немає" });
   emiMove(S.t - pre - (S.emiOn || EMI_ON) || 1);
   step();
@@ -7247,6 +7323,7 @@ $("simEm").innerHTML = [
   ["warn", "Оголосити (за 5 хв)"],
   ["on", "Почати зараз"],
   ["end", "Завершити"],
+  ["psi", "Удар контролера"],
 ]
   .map(([k, n]) => sBtn(n, `data-se="${k}"`))
   .join("");
@@ -7525,6 +7602,20 @@ async function simRun() {
       yes(!S.dead, "Гравець загинув");
       run(200);
       yes(!S.emiStart && S.st.emiSurv === 1, "Викид не зарахувався як пережитий");
+    });
+    await T("Контролер: −30 % за удар, пси-захист костюма, зомбований", () => {
+      psiHit();
+      eq("Без костюма", S.hp, 70);
+      S.suit = { k: "SCI", dur: 100 };
+      psiHit();
+      eq("Науковий", S.hp, 55);
+      S.suit = null;
+      psiHit();
+      psiHit();
+      yes(S.dead && S.zombie, "Не став зомбованим");
+      run(5);
+      no(mk("SCI", simId()), "Зомбованого підняла аптечка");
+      eq("Загибелі під викидом", S.st.emiDeaths || 0, 0);
     });
     await T("Анабіотик рятує від викиду", () => {
       no(mk("ANABIO", simId()), "Подіяв без викиду");

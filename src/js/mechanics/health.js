@@ -29,8 +29,8 @@ function die(why) {
   S.why = why;
   S.revive = 0;
   S.reviveStart = 0;
-  S.zombie = /викид/.test(why);
-  if (S.zombie) S.st.emiDeaths = (S.st.emiDeaths || 0) + 1;
+  S.zombie = /викид|контролер/.test(why);
+  if (/викид/.test(why)) S.st.emiDeaths = (S.st.emiDeaths || 0) + 1;
   S.deaths++;
   S.deadAt = S.t;
   setTimeout(() => {

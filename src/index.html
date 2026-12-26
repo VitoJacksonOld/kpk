@@ -50,6 +50,7 @@
   <div id="camScan" hidden><video id="camVid" playsinline muted></video><div class="camfr"></div><div class="camtx" id="camTx">Наведи камеру на QR</div><div class="cambt"><button class="btn" id="camL" type="button" aria-pressed="false" hidden>Ліхтарик</button><button class="btn" id="camM" type="button">Ввести код</button><button class="btn" id="camX" type="button">Закрити</button></div></div>
    <div class="kask rsk" id="codeBox" hidden><div class="kbox"><h3>Ввести код вручну</h3><input class="f" id="manual" placeholder="MARS|MED50|0001|…" autocomplete="off" style="width:100%;box-sizing:border-box"><div class="row"><button class="btn" id="codeNo" type="button">Скасувати</button><button class="btn am" id="go" type="button">Готово</button></div></div></div>
    <div class="kask rsk" id="resBox" role="alertdialog" aria-labelledby="res" hidden><div class="kbox"><div class="rsi" id="resI"></div><div id="res"></div><div class="row"><button class="btn" id="resAg" type="button">Сканувати ще</button><button class="btn" id="resCd" type="button" hidden>Ввести код</button><button class="btn am" id="resOk" type="button">Готово</button></div></div></div>
+   <div id="psiFx" hidden><b>ПСИ-УДАР</b><span id="psiTx"></span></div>
    <div id="useFx" hidden><img id="useImg" alt=""><b id="useTx"></b><span id="useSub"></span></div>
    <nav class="bnav" id="bnav" aria-label="Розділи КПК">
    <button data-v="state" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg><span>Профіль</span><i class="dot"></i></button>
@@ -138,7 +139,7 @@
   </div>
   <div id="reanim" style="margin-top:14px;padding:12px;border:1px solid var(--or);background:#ef8f2214;max-width:320px" hidden>
    <div style="font:500 16px Oswald,sans-serif;color:var(--or2)">Напарник може підняти тебе: <span id="reT"></span></div>
-   <div style="font-size:12px;opacity:.8;margin:4px 0 8px">Синьою (армійською) або жовтою (науковою) аптечкою. Встанеш із 15 % здоров'я.</div>
+   <div style="font-size:12px;opacity:.8;margin:4px 0 8px">Синьою (армійською) або жовтою (науковою) аптечкою. Синя дає 15 % здоров'я, жовта 30 %.</div>
    <div class="row" style="justify-content:center"><button class="btn am" id="reScan" type="button">Сканувати аптечку</button></div>
    <div id="deadRes" style="font-size:13px;margin-top:6px;color:#ff8a76"></div>
   </div></div>

@@ -7,7 +7,7 @@ const suitK = () => (!S.suit ? 0 : S.suit.dur >= 50 ? 1 : S.suit.dur / 50);
 const suitP = () => {
   const k = suitK(),
     d = S.suit && SUITS[S.suit.k];
-  return d ? { a: d.a * k, r: d.r * k, e: d.e * k } : { a: 0, r: 0, e: 0 };
+  return d ? { a: d.a * k, r: d.r * k, e: d.e * k, p: d.p * k } : { a: 0, r: 0, e: 0, p: 0 };
 };
 const repairCost = (k, dur, disc = 0) => Math.ceil(SUITS[k].rep * (100 - dur) * (1 - disc / 100) - 1e-6);
 const reprCode = () => mk("REPR", `${MY_ID}.${S.suit.k}.${Math.floor(S.suit.dur)}.${P().repDisc}.${csName()}`);

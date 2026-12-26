@@ -34,7 +34,8 @@
   "achievements-screen.css",
   "profile-edit.css",
   "dialogs.css",
-  "dead.css"
+  "dead.css",
+  "psi.css"
  ],
  "scripts": [
   "core/config.js",
@@ -49,11 +50,13 @@
   "mechanics/perks.js",
   "mechanics/health.js",
   "mechanics/clock.js",
+  "mechanics/psi.js",
   "core/identity.js",
   "screens/themes.js",
   "screens/avatars.js",
   "mechanics/codes.js",
   "screens/scan-result.js",
+  "screens/psi-fx.js",
   "link/camera.js",
   "link/qr.js",
   "screens/trader-cash.js",

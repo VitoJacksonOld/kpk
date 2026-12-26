@@ -115,6 +115,12 @@ function simEmi(w) {
     else S.emiStart = v;
     return simSay({ ok: "Викид почався, триває 10 хв. Просто неба смерть за 1 хв." });
   }
+  if (w === "psi") {
+    if (S.dead) return simSay({ e: "Гравець мертвий. Спершу натисни «Оживити»." });
+    const h = S.hp;
+    psiHit();
+    return simSay({ ok: `Пси-удар: −${Math.round(h - S.hp)} % здоров'я` + (S.dead ? ". Гравець зомбований" : "") });
+  }
   if (!S.emiStart) return simSay({ e: "Викиду зараз немає" });
   emiMove(S.t - pre - (S.emiOn || EMI_ON) || 1);
   step();
@@ -300,6 +306,7 @@ $("simEm").innerHTML = [
   ["warn", "Оголосити (за 5 хв)"],
   ["on", "Почати зараз"],
   ["end", "Завершити"],
+  ["psi", "Удар контролера"],
 ]
   .map(([k, n]) => sBtn(n, `data-se="${k}"`))
   .join("");

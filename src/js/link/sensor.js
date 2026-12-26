@@ -247,7 +247,7 @@ function setSensOff(v) {
   sensOffT = setTimeout(sensPush, 600);
   if (sensLast) sensApply(sensLast.split("|"));
 }
-$("sConn").onclick = $("dbtn").onclick = () => (sensWant ? sensOff() : sensConnect());
+$("sConn").onclick = $("dbtn").onclick = $("regSensBtn").onclick = () => (sensWant ? sensOff() : sensConnect());
 $("dbtn").addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();

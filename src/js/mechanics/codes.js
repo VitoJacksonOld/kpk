@@ -44,6 +44,7 @@ function useCode(raw) {
   if (k === "ORD") return ordTake(id, key);
   if (k === "KICK") return kickTake(id, key);
   if (k === "DEP") return depTake(id, key);
+  if (S.dead && !S.sim) gameTick("clear"); // дорахувати пропущений час, поки гравець ще мертвий: інакше база «долікує» за нього після підняття
   if (S.dead && k !== "PAY" && !((k === "MED75" || k === "SCI") && canReanim()))
     return {
       e: canReanim() ? "Підняти тебе можна армійською або науковою аптечкою" : "Мертвий датчик не приймає кодів. Спершу відродись на базі.",

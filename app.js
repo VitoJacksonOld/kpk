@@ -2,7 +2,7 @@
 {
 // ===== src/js/core/config.js
 // ---------- налаштування збірки ----------
-const KPK_VER = "1.75";
+const KPK_VER = "1.76";
 const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і накази
 const GAME_KEY = "MARS7777777"; // ключ гри: той самий, що у властивостях Google-скрипта. Перед грою замінити в обох місцях
 const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec";
@@ -1435,6 +1435,7 @@ function useCode(raw) {
   if (k === "ORD") return ordTake(id, key);
   if (k === "KICK") return kickTake(id, key);
   if (k === "DEP") return depTake(id, key);
+  if (S.dead && !S.sim) gameTick("clear"); // дорахувати пропущений час, поки гравець ще мертвий: інакше база «долікує» за нього після підняття
   if (S.dead && k !== "PAY" && !((k === "MED75" || k === "SCI") && canReanim()))
     return {
       e: canReanim() ? "Підняти тебе можна армійською або науковою аптечкою" : "Мертвий датчик не приймає кодів. Спершу відродись на базі.",
@@ -2199,7 +2200,7 @@ function setSensOff(v) {
   sensOffT = setTimeout(sensPush, 600);
   if (sensLast) sensApply(sensLast.split("|"));
 }
-$("sConn").onclick = $("dbtn").onclick = () => (sensWant ? sensOff() : sensConnect());
+$("sConn").onclick = $("dbtn").onclick = $("regSensBtn").onclick = () => (sensWant ? sensOff() : sensConnect());
 $("dbtn").addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();

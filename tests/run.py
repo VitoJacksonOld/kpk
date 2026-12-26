@@ -11,7 +11,7 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8766), functools.partial(Qui
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 def norm(t):   # час, випадкові ID й підписи щоразу інші
     t = "\n".join(l for l in t.splitlines() if not re.search(r"\[agent-proxy\]|script\.goo|README|If a host|llowed", l))
-    t = re.sub(r"\b\d{1,2}:\d\d(:\d\d)?\b", "ЧЧ:ХХ", t); t = re.sub(r"MARS\|[^\s'\"]+", "MARS|…", t); t = re.sub(r"\|[0-9A-Z]{4,6}(?=\s|$)", "|ПІДПИС", t); t = re.sub(r"№SIM\w+|через мс: \d+|vodkaUntil-t -\d+|selftest s [\d.]+|версія V[\d.]+", "…", t); return re.sub(r"\b(?=[A-Z2-9]*[A-Z])[A-HJ-NP-Z2-9]{5}\b", "ІДЕНТ", t) + "\n"
+    t = re.sub(r"\b\d{1,2}:\d\d(:\d\d)?\b", "ЧЧ:ХХ", t); t = re.sub(r"MARS\|[^\s'\"]+", "MARS|…", t); t = re.sub(r"\|[0-9A-Z]{4,6}(?=\s|$)", "|ПІДПИС", t); t = re.sub(r"№SIM\w+|через мс: \d+|vodkaUntil-t -\d+|selftest s [\d.]+|версія V[\d.]+|\bv\d\.\d\d\b", "…", t); return re.sub(r"\b(?=[A-Z2-9]*[A-Z])[A-HJ-NP-Z2-9]{5}\b", "ІДЕНТ", t) + "\n"
 args = [a for a in sys.argv[1:] if a != "--save"]; bad = 0
 for f in sorted(D.glob("*.py")):
     if f.stem in ("run", "start") or args and f.stem not in args: continue

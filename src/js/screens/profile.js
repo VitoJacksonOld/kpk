@@ -36,7 +36,7 @@ function drawProf() {
     $("cardSt").innerHTML = sh;
     $("cardSt").dataset.h = sh;
   }
-  const ab = cr("Спеціалізація", p.spec) + cr("Звідки прийшов у Зону", p.from) + cr("Легенда", p.bio);
+  const ab = cr("Спеціалізація", p.spec) + cr("Легенда", p.bio);
   $("cardRows").innerHTML =
     (ab ||
       `<div class="r"><span class="no">Про тебе поки нічого не записано. Додай спеціалізацію й легенду, їх побачать під час перевірки.</span></div>`) +
@@ -62,7 +62,6 @@ function fillProf() {
   const p = S.prof;
   $("pfCs").value = p.cs;
   $("pfSpec").value = p.spec;
-  $("pfFrom").value = p.from;
   $("pfBio").value = p.bio;
   $("pfCnt").textContent = p.bio.length + "/300";
 }
@@ -88,7 +87,6 @@ $("pfSave").onclick = () => {
   }
   p.locked = true;
   p.spec = $("pfSpec").value;
-  p.from = $("pfFrom").value.trim();
   p.bio = $("pfBio").value.trim();
   log("Профіль оновлено");
   save();

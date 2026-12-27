@@ -11,13 +11,11 @@ const regDraw = () =>
 regDraw();
 $("regBio").oninput = () => ($("regCnt").textContent = $("regBio").value.length + "/300");
 $("regGo").onclick = () => {
-  const cs = $("regCs").value.trim().replace(/[|.]/g, ""),
-    from = "";
+  const cs = $("regCs").value.trim().replace(/[|.]/g, "");
   if (!packLoaded) return ($("regErr").textContent = "Спершу завантаж матеріали гри (потрібен інтернет)");
   if (cs.length < 2) return ($("regErr").textContent = "Вкажи позивний (від 2 символів)");
   const p = S.prof;
   p.cs = cs;
-  p.from = from;
   p.spec = $("regSpec").value;
   p.bio = $("regBio").value.trim();
   p.avatar = regAv;

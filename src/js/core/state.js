@@ -15,7 +15,7 @@ const PLACES = [
   { k: "base:МСОП", n: "База МСОП" },
   { k: "shelter", n: "Укриття" },
 ];
-const freshProf = () => ({ cs: "", locked: false, reg: false, avatar: "a1", spec: "", from: "", bio: "", photo: "" });
+const freshProf = () => ({ cs: "", locked: false, reg: false, avatar: "a1", spec: "", bio: "", photo: "" });
 const fresh = () => ({
   prof: freshProf(),
   hp: 100,
@@ -116,6 +116,7 @@ try {
     S.prof = Object.assign(freshProf(), s.prof || {});
     ["org", "orgPlayers", "sync", "syncQ", "demoN"].forEach(k => delete S[k]);
     delete S.prof.weapon;
+    delete S.prof.from;
     if (S.prof.locked) S.prof.reg = true;
   }
 } catch {}

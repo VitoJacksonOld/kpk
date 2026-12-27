@@ -256,15 +256,15 @@ const ACH = [
     id: "legend",
     g: "Профіль",
     n: "Людина з легендою",
-    c: "Заповнити профіль: фото, спеціалізація, звідки прийшов і легенда від 100 символів",
+    c: "Заповнити профіль: фото, спеціалізація й легенда від 100 символів",
     p: "Відродження на 30 с швидше",
     ok: () => {
       const p = S.prof;
-      return !!(p.locked && p.photo && p.spec && p.from && p.bio.length >= 100);
+      return !!(p.locked && p.photo && p.spec && p.bio.length >= 100);
     },
     pr: () => {
       const p = S.prof;
-      return [[p.photo, p.spec, p.from, (p.bio || "").length >= 100].filter(Boolean).length, 4];
+      return [[p.photo, p.spec, (p.bio || "").length >= 100].filter(Boolean).length, 3];
     },
   },
   {

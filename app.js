@@ -2,7 +2,7 @@
 {
 // ===== src/js/core/config.js
 // ---------- налаштування збірки ----------
-const KPK_VER = "1.80";
+const KPK_VER = "1.81";
 const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і накази
 const GAME_KEY = "MARS7777777"; // ключ гри: той самий, що у властивостях Google-скрипта. Перед грою замінити в обох місцях
 const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec";
@@ -25,7 +25,7 @@ const PLACES = [
   { k: "base:МСОП", n: "База МСОП" },
   { k: "shelter", n: "Укриття" },
 ];
-const freshProf = () => ({ cs: "", locked: false, reg: false, avatar: "a1", spec: "", from: "", bio: "", photo: "" });
+const freshProf = () => ({ cs: "", locked: false, reg: false, avatar: "a1", spec: "", bio: "", photo: "" });
 const fresh = () => ({
   prof: freshProf(),
   hp: 100,
@@ -126,6 +126,7 @@ try {
     S.prof = Object.assign(freshProf(), s.prof || {});
     ["org", "orgPlayers", "sync", "syncQ", "demoN"].forEach(k => delete S[k]);
     delete S.prof.weapon;
+    delete S.prof.from;
     if (S.prof.locked) S.prof.reg = true;
   }
 } catch {}
@@ -628,15 +629,15 @@ const ACH = [
     id: "legend",
     g: "Профіль",
     n: "Людина з легендою",
-    c: "Заповнити профіль: фото, спеціалізація, звідки прийшов і легенда від 100 символів",
+    c: "Заповнити профіль: фото, спеціалізація й легенда від 100 символів",
     p: "Відродження на 30 с швидше",
     ok: () => {
       const p = S.prof;
-      return !!(p.locked && p.photo && p.spec && p.from && p.bio.length >= 100);
+      return !!(p.locked && p.photo && p.spec && p.bio.length >= 100);
     },
     pr: () => {
       const p = S.prof;
-      return [[p.photo, p.spec, p.from, (p.bio || "").length >= 100].filter(Boolean).length, 4];
+      return [[p.photo, p.spec, (p.bio || "").length >= 100].filter(Boolean).length, 3];
     },
   },
   {
@@ -4038,7 +4039,7 @@ function drawProf() {
     $("cardSt").innerHTML = sh;
     $("cardSt").dataset.h = sh;
   }
-  const ab = cr("Спеціалізація", p.spec) + cr("Звідки прийшов у Зону", p.from) + cr("Легенда", p.bio);
+  const ab = cr("Спеціалізація", p.spec) + cr("Легенда", p.bio);
   $("cardRows").innerHTML =
     (ab ||
       `<div class="r"><span class="no">Про тебе поки нічого не записано. Додай спеціалізацію й легенду, їх побачать під час перевірки.</span></div>`) +
@@ -4064,7 +4065,6 @@ function fillProf() {
   const p = S.prof;
   $("pfCs").value = p.cs;
   $("pfSpec").value = p.spec;
-  $("pfFrom").value = p.from;
   $("pfBio").value = p.bio;
   $("pfCnt").textContent = p.bio.length + "/300";
 }
@@ -4090,7 +4090,6 @@ $("pfSave").onclick = () => {
   }
   p.locked = true;
   p.spec = $("pfSpec").value;
-  p.from = $("pfFrom").value.trim();
   p.bio = $("pfBio").value.trim();
   log("Профіль оновлено");
   save();
@@ -4159,13 +4158,11 @@ const regDraw = () =>
 regDraw();
 $("regBio").oninput = () => ($("regCnt").textContent = $("regBio").value.length + "/300");
 $("regGo").onclick = () => {
-  const cs = $("regCs").value.trim().replace(/[|.]/g, ""),
-    from = "";
+  const cs = $("regCs").value.trim().replace(/[|.]/g, "");
   if (!packLoaded) return ($("regErr").textContent = "Спершу завантаж матеріали гри (потрібен інтернет)");
   if (cs.length < 2) return ($("regErr").textContent = "Вкажи позивний (від 2 символів)");
   const p = S.prof;
   p.cs = cs;
-  p.from = from;
   p.spec = $("regSpec").value;
   p.bio = $("regBio").value.trim();
   p.avatar = regAv;

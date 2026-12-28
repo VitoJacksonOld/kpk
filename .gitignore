@@ -3,3 +3,4 @@ node_modules/
 __pycache__/
 *KEEP_SECRET*
 org_pass*
+firmware/*/build/

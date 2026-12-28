@@ -7,7 +7,7 @@
   .skin .dev { container-type: size; padding: 0 !important; background: #000 !important; overflow: hidden; }
   .skin #fr { display: block; inset: 0 auto auto 0; width: 100cqh; height: 100cqw; transform-origin: 0 0; transform: translateY(100cqh) rotate(-90deg); }
   .skin .dev > .scr, .skin .dev:has(#v-state.on.tac, #v-reg.on) > .scr { inset: 0 !important; width: auto; height: auto; margin: 2.7cqh 7.95cqh 2.7cqh calc(var(--tc) * 1cqh) !important; padding: 0; grid-template: 32px minmax(0, 1fr) / minmax(0, 1fr) 78px !important; border-radius: 8px; overflow: hidden; }
-  .skin .dev:has(#v-state.on.tac, #v-reg.on) > .scr { margin-left: 7.95cqh !important; }
+  .skin .dev:has(#v-reg.on) > .scr { margin-left: 7.95cqh !important; }
   .skin .scr:has(#v-state.on.tac, #v-reg.on) { grid-template-columns: minmax(0, 1fr) !important; } .skin .scr:has(#v-reg.on) > .bnav { display: none; }
   /* верхній рядок */
   .skin .scr > .top { grid-area: 1 / 1; height: 32px; box-sizing: border-box; padding: 0 12px; } .skin .top #who { display: none; } #ntBell { margin-block: -4px; }

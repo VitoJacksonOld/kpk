@@ -67,7 +67,7 @@
 #tacMap > .mapwrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .skin #v-state.tac > .ph { gap: 6px; padding: 6px 0 6px; }
 .skin #v-state.tac > .ph > :not(#tacMap) { margin-inline: 8px; }
-.skin #v-state.tac :is(.bcard, .hev, .pdots, .chips, #homeId, #homeRep, #chB, #bkSuitImg, .psu .t small) { display: none !important; }
+.skin #v-state.tac :is(.bcard, .pdots, .chips, #homeId, #homeRep, #chB, #bkSuitImg, .psu .t small) { display: none !important; }
 .skin #v-state.tac #tacMap { display: block; flex: 1 1 0; min-height: 200px; border-block: 1px solid var(--s-line); }
 .skin #v-state.tac #mzRu { display: none; }
 .skin #v-state.tac #char { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -139,3 +139,10 @@ body.skin:has(#v-state.on.tac) .dev { padding-top: 6px; }
 }
 @media (orientation: portrait) and (min-height: 761px) { .skin #v-state .bcard #coinImg { height: 50px; } }
 @media (orientation: portrait) and (max-height: 845px) { .skin #v-state.tac #tacMap { min-height: 150px; } }
+/* тактичний режим: хронологія під кнопками, останні події рядками по 30 px (скільки вміститься — рахує fitEv) */
+body.skin #v-state.tac .hev:not(:empty) { display: block !important; border: 0; flex: 0 0 90px; height: 90px; margin: 0 8px; }
+@media (orientation: portrait) and (max-height: 760px) { body.skin #v-state.tac .hev:not(:empty) { flex-basis: 60px; height: 60px; } }
+@media (orientation: portrait) and (max-height: 665px) { body.skin #v-state.tac .hev:not(:empty) { flex-basis: 30px; height: 30px; } }
+@media (orientation: portrait) { body.skin #v-state.tac #emiCard:not([hidden]) ~ .hev:not(:empty) { flex-basis: 30px; height: 30px; } }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { body.skin #v-state.tac > .ph > .hev:not(:empty) { grid-row: 6 !important; contain: size; height: auto; min-height: 0; margin-right: 0; } }
+@media (orientation: portrait) and (max-height: 665px) { body.skin #v-state.tac #emiCard:not([hidden]) ~ .hev:not(:empty) { display: none !important; } }

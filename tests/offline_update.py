@@ -14,8 +14,9 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(tar
 ok = lambda n, c, x="": print("OK  " if c else "FAIL", n, x)
 nxt = tempfile.mkdtemp(); shutil.copytree(ROOT, nxt, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "firmware", "flash", "tests"))
 ver = re.search(r'KPK_VER = "([\d.]+)"', open(ROOT + "/app.js").read())[1]
+build = re.search(r'app\.js\?v=([\d.]+)', open(ROOT + "/index.html").read())[1]
 for f in ("index.html", "app.js", "app.css", "sw.js"):
-    t = open(f"{nxt}/{f}").read().replace(f'"{ver}"', '"9.99"').replace(f"v={ver}", "v=9.99"); open(f"{nxt}/{f}", "w").write(t)
+    t = open(f"{nxt}/{f}").read().replace(f'KPK_VER = "{ver}"', 'KPK_VER = "9.99"').replace(build, "9.99"); open(f"{nxt}/{f}", "w").write(t)
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 844}); g = c.new_page(); errs = []; g.on("pageerror", lambda e: errs.append(e.message))
     v = lambda: g.inner_text("#ver").lower()

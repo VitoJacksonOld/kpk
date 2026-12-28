@@ -37,9 +37,22 @@ const code = order.scripts.filter(f => !PREVIEW || f !== "core/start.js").map(f 
 if (PREVIEW) code.push(["src/preview/hooks.js", read("src/preview/hooks.js")]);
 const js = `// ${note}\n{\n${code.map(([f, t]) => `// ===== ${f}\n${t}`).join("\n")}}\n`;
 const css = `/* ${note} */\n${order.styles.map(f => `/* ===== src/styles/${f} */\n${read("src/styles/" + f)}`).join("\n")}`;
+// номер збірки рахується з вмісту: телефони бачать оновлення, хоча гравцям завжди показано v6. Лише цифри й крапка — так його читає sw.js
+const page = files("src/views").map(read).join("") + read("src/index.html") + read("src/sw.js");
+const build =
+  version +
+  "." +
+  parseInt(
+    crypto
+      .createHash("sha1")
+      .update(js + css + page)
+      .digest("hex")
+      .slice(0, 8),
+    16,
+  );
 let html = read("src/index.html")
   .replace(/^ *\{\{view:(\w+)\}\}\n/gm, (_, v) => read(`src/views/${v}.html`))
-  .replaceAll("{{version}}", version);
+  .replaceAll("{{version}}", build);
 
 if (PREVIEW)
   html = html
@@ -48,13 +61,13 @@ if (PREVIEW)
       /<link rel="stylesheet"/,
       m =>
         read("src/preview/head.html")
-          .replaceAll("{{version}}", version)
+          .replaceAll("{{version}}", build)
           .replace(/\n<link.*\n/, "\n") + m,
     )
-    .replace(/(<link rel="stylesheet" href="app[^\n]*\n)/, `$1<link rel="stylesheet" href="preview.css?v=${version}">\n`)
+    .replace(/(<link rel="stylesheet" href="app[^\n]*\n)/, `$1<link rel="stylesheet" href="preview.css?v=${build}">\n`)
     .replace(/<body([^>]*)>/, '<body$1><div id="probe" role="toolbar" aria-label="Показова версія"></div>')
     .replace(/<script src="lib/, m => read("src/preview/start.html") + m)
-    .replace("</body>", `<script src="preview.js?v=${version}"></script>\n</body>`);
+    .replace("</body>", `<script src="preview.js?v=${build}"></script>\n</body>`);
 
 // ---- перевірки
 try {
@@ -113,14 +126,16 @@ const assets = [
   ...files("img"),
 ];
 const sw = read("src/sw.js")
-  .replace('"{{version}}"', JSON.stringify(version))
+  .replace('"{{version}}"', JSON.stringify(build))
   .replace('"{{assets}}"', JSON.stringify(Object.fromEntries(assets.map(f => [f, hash(f)])), null, 1));
 
 write("app.js", js);
 write("app.css", css);
 write("index.html", html);
 write("sw.js", sw);
-console.log(`КПК ${version}: index.html ${kb(html)}, app.js ${kb(js)}, app.css ${kb(css)}, файлів для офлайну ${assets.length + 3}`);
+console.log(
+  `КПК v${version}, збірка ${build}: index.html ${kb(html)}, app.js ${kb(js)}, app.css ${kb(css)}, файлів для офлайну ${assets.length + 3}`,
+);
 
 function fail() {
   console.error("Збірку зупинено:\n - " + [...new Set(problems)].join("\n - "));

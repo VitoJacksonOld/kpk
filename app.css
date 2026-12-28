@@ -5624,7 +5624,7 @@ body.skin { --orbg: color-mix(in srgb, var(--s-acc) 13%, var(--s-panel)); --shin
 #tacMap > .mapwrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .skin #v-state.tac > .ph { gap: 6px; padding: 6px 0 6px; }
 .skin #v-state.tac > .ph > :not(#tacMap) { margin-inline: 8px; }
-.skin #v-state.tac :is(.bcard, .hev, .pdots, .chips, #homeId, #homeRep, #chB, #bkSuitImg, .psu .t small) { display: none !important; }
+.skin #v-state.tac :is(.bcard, .pdots, .chips, #homeId, #homeRep, #chB, #bkSuitImg, .psu .t small) { display: none !important; }
 .skin #v-state.tac #tacMap { display: block; flex: 1 1 0; min-height: 200px; border-block: 1px solid var(--s-line); }
 .skin #v-state.tac #mzRu { display: none; }
 .skin #v-state.tac #char { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -5696,6 +5696,13 @@ body.skin:has(#v-state.on.tac) .dev { padding-top: 6px; }
 }
 @media (orientation: portrait) and (min-height: 761px) { .skin #v-state .bcard #coinImg { height: 50px; } }
 @media (orientation: portrait) and (max-height: 845px) { .skin #v-state.tac #tacMap { min-height: 150px; } }
+/* тактичний режим: хронологія під кнопками, останні події рядками по 30 px (скільки вміститься — рахує fitEv) */
+body.skin #v-state.tac .hev:not(:empty) { display: block !important; border: 0; flex: 0 0 90px; height: 90px; margin: 0 8px; }
+@media (orientation: portrait) and (max-height: 760px) { body.skin #v-state.tac .hev:not(:empty) { flex-basis: 60px; height: 60px; } }
+@media (orientation: portrait) and (max-height: 665px) { body.skin #v-state.tac .hev:not(:empty) { flex-basis: 30px; height: 30px; } }
+@media (orientation: portrait) { body.skin #v-state.tac #emiCard:not([hidden]) ~ .hev:not(:empty) { flex-basis: 30px; height: 30px; } }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { body.skin #v-state.tac > .ph > .hev:not(:empty) { grid-row: 6 !important; contain: size; height: auto; min-height: 0; margin-right: 0; } }
+@media (orientation: portrait) and (max-height: 665px) { body.skin #v-state.tac #emiCard:not([hidden]) ~ .hev:not(:empty) { display: none !important; } }
 
 /* ===== src/styles/look/factions.css */
 /* ==== вигляд за фракцією: корпус, кольори, форма, місце, малюнок ==== */
@@ -6005,7 +6012,8 @@ body.skin #v-state:not(.tac) #char .psu .t:has(#bkSuitBw[hidden]) b { min-height
   .skin .dead { justify-content: safe center; } .skin .sale { justify-content: safe center; } .skin .sale:not([hidden]) { align-content: safe center; }
   .skin .top #zone { display: none; } html body.skin #sensWarn:not([hidden]), body.skin #gbar:not([hidden]) { margin-left: 92px; max-width: calc(100% - 92px - 152px); }
   .skin .view .hero { align-items: center !important; } .skin .view .hero h2, .skin .view .hero .sub { padding: 0 !important; margin: 0 !important; line-height: 40px !important; }
-  body.skin #v-state.tac > .ph { height: 100%; box-sizing: border-box; grid-template-rows: 44px; align-content: start; } body.skin #v-state.tac > .ph > #tacMap { grid-row: 1 / 9 !important; position: absolute !important; left: 270px; right: 0; top: 0; bottom: 0; height: auto !important; width: auto; } body.skin #v-state.tac { position: relative; overflow: hidden; }
+  body.skin #v-state.tac > .ph { height: 100%; box-sizing: border-box; grid-template-rows: 44px repeat(4, auto) minmax(0, 1fr); align-content: stretch; }
+  body.skin #v-state.tac > .ph:has(> #emiCard:not([hidden])) > .hq { display: none; } body.skin #v-state.tac > .ph > #tacMap { grid-row: 1 / 9 !important; position: absolute !important; left: 270px; right: 0; top: 0; bottom: 0; height: auto !important; width: auto; } body.skin #v-state.tac { position: relative; overflow: hidden; }
   body.skin #v-state:not(.tac) > .ph:has(> #emiCard:not([hidden])) > .two { display: none; } body.skin #v-state:not(.tac) > .ph > #emiCard:not([hidden]) { grid-area: 2 / 2 / 4 / 3 !important; overflow: auto; }
   body.skin #v-state:not(.tac) > .ph:has(> .hq[hidden]) > .two { grid-area: 2 / 2 / 4 / 3 !important; }
   body.skin #v-state:not(.tac) > .ph:has(> .chips:not(:empty)) > .hq { display: none; } body.skin #v-state:not(.tac) > .ph > .chips:not(:empty) { grid-area: 2 / 2 !important; margin: 0; align-content: center; } body.skin #v-state:not(.tac) > .ph:has(> .chips:not(:empty)) > .two { grid-area: 3 / 2 !important; } body.skin #v-state:not(.tac) > .ph:has(> #emiCard:not([hidden])) > .chips { display: none !important; }

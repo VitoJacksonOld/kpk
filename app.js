@@ -136,11 +136,14 @@ try {
 try {
   $("ver").textContent = "v" + KPK_VER;
 } catch (e) {}
+// зона, у якій КПК закрили або система вивантажила його з пам'яті: перший gameTick дораховує в ній час, як після сну
+let bootP = "";
 try {
   const s = JSON.parse(localStorage.getItem("kpk-mars-demo"));
   if (s) {
     const f = fresh();
     S = Object.assign(f, s);
+    if (s.sensAuto && !s.sim && /^(anom|rad)/.test(s.place || "")) bootP = s.place;
     S.place = "clear";
     S.st = Object.assign(fresh().st, s.st || {});
     S.ach = s.ach || {};
@@ -1027,7 +1030,7 @@ function autoGame() {
   }
 }
 // згорнутий КПК: пропущений час рахується секунда за секундою. До 90 с — як звичайно. Довше телефон спав, і де був гравець, невідомо:
-// чекаємо першого сигналу датчика. Та сама зона → рахується весь час; інша або датчик мовчить → у старій зоні лише 60 с, решта як чисто.
+// чекаємо першого сигналу датчика. Та сама зона (рівень може бути іншим) → рахується весь час; інша або датчик мовчить → у старій зоні лише 60 с, решта як чисто.
 // Викид за час сну вбиває, якщо гравець не відмітився в укритті. Виняток: перший сигнал датчика після сну — укриття або база. Понад 6 год — це вже інша сесія, не рахується.
 let gapW = null;
 const gapEmi = now =>
@@ -1041,8 +1044,10 @@ function gapSteps(n, p) {
 function gameTick(nk) {
   autoGame();
   S.speed = 1;
-  const gap = gtime() - S.t;
+  const gap = gtime() - S.t,
+    bp = bootP;
   if (!gap) return;
+  bootP = "";
   if (gap < 0 || gap > 21600) {
     S.t += gap;
     gapW = null;
@@ -1050,16 +1055,18 @@ function gameTick(nk) {
   }
   if (gap <= 90) {
     gapW = null;
-    for (let i = 0; i < gap; i++) step();
+    const m = bp ? Math.min(gap, 60) : 0;
+    gapSteps(m, bp);
+    for (let i = m; i < gap; i++) step();
     return;
   }
-  if (!gapW) gapW = { p: S.place, t: Date.now() + 15000 };
+  if (!gapW) gapW = { p: bp || S.place, t: Date.now() + 15000 };
   const p = gapW.p,
     risk = /^(anom|rad|base)/.test(p),
     em = !S.dead && p !== "shelter" && gapEmi(S.t + gap);
   if ((risk || em) && nk === undefined && (sensWant || S.sensAuto) && Date.now() < gapW.t) return;
   gapW = null;
-  const n = !risk || (nk && nk.slice(0, 4) === p.slice(0, 4)) ? gap : 60,
+  const n = !risk || (nk && nk.slice(0, 3) === p.slice(0, 3)) ? gap : 60,
     d0 = S.dead;
   gapSafe = em && !!nk && (nk === "shelter" || isBase(nk));
   try {

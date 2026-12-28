@@ -9,6 +9,9 @@ exec(pre+'''
     case('3 хв, та сама зона (слабка аном.)','anomWeak',180,"sensMsg('A|1|1|-80')",suit={'k':'MIL','dur':100})
     case('10 хв, радіація, але вже вийшов','radWeak',600,"sensMsg('-')")
     case('10 хв, радіація, чекає датчик','radWeak',600,"gameTick()")
+    case('3 хв, та сама пляма, але рівень інший','radWeak',180,"sensMsg('R|2|1|-60')")
+    for q in (200,60):   # КПК закрили в плямі й відкрили наново
+        g=new('Кіт'); ev(g,f"simQuiet=true;S.place='radWeak';S.sensAuto=true;S.t=gtime()-{q};window.__s=JSON.stringify(S);0"); g.add_init_script("localStorage.setItem('kpk-mars-demo',"+json.dumps(g.evaluate('window.__s'))+")"); g.reload(); g.wait_for_timeout(1300); ev(g,"sensMsg('-');0"); print('закрили в плямі на',q,'с → радіація близько 30:',28<=ev(g,'S.rad')<=31)
     case('10 хв, датчика немає','radWeak',600,"gameTick()",sens=False)
     case('10 хв чисто, доза 45 %','clear',600,"gameTick()",rad=45)
     case('3 хв своя база','base:Вільні',180,"sensMsg('B|1|1|-60')",hp=40)

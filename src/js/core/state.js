@@ -114,11 +114,14 @@ try {
 try {
   $("ver").textContent = "v" + KPK_VER;
 } catch (e) {}
+// зона, у якій КПК закрили або система вивантажила його з пам'яті: перший gameTick дораховує в ній час, як після сну
+let bootP = "";
 try {
   const s = JSON.parse(localStorage.getItem("kpk-mars-demo"));
   if (s) {
     const f = fresh();
     S = Object.assign(f, s);
+    if (s.sensAuto && !s.sim && /^(anom|rad)/.test(s.place || "")) bootP = s.place;
     S.place = "clear";
     S.st = Object.assign(fresh().st, s.st || {});
     S.ach = s.ach || {};

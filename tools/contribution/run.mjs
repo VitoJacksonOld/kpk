@@ -146,7 +146,7 @@ async function main() {
       report.ownership = (await import('./ownership.mjs')).audit()
       if (mode !== 'commit') npm('run', 'qa:critical')
       npm('run', 'format:check')
-      run('git', 'diff', '--check', git('merge-base', base, 'HEAD'), '--', 'apps/kpk')
+      run('git', 'diff', '--check', '-M', git('merge-base', base, 'HEAD'))
       npm('run', 'kpk:check')
       if (mode === 'all' || (mode === 'affected' && plan.jobs.includes('kpk'))) {
         npm('run', 'qa:visual')

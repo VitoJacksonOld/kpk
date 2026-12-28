@@ -36,12 +36,12 @@ function ksDraw() {
       )
       .join("") || `<div class="note">Операцій ще немає.</div>`;
 }
-// вікно: m — out (видати), in (внесок), rw (нагорода за наказ)
+// вікно: m — out (видати), in (внесок), rw (нагорода за завдання)
 let ksM = null;
 function ksOpen(m, o) {
   ksM = { m, o, who: null };
   $("kwT").textContent = m === "in" ? "Внесок " + ksTo(S.leader) : m === "rw" ? "Видати нагороду" : "Видати " + ksFrom(S.leader);
-  $("kwN").textContent = m === "rw" ? "За наказ: " + o.t : m === "in" ? "Впиши суму. Боєць відсканує рахунок і заплатить." : "";
+  $("kwN").textContent = m === "rw" ? "За завдання: " + o.t : m === "in" ? "Впиши суму. Боєць відсканує рахунок і заплатить." : "";
   $("kwA").value = m === "rw" ? o.rw : "";
   $("kwL").textContent = m === "in" ? "" : `${ksName(S.leader)}: ${ksGet().bal} ₴`;
   $("kwE").textContent = "";

@@ -42,7 +42,7 @@ function useCode(raw) {
   }
   if (k === "FMP") return marksTake(id, true);
   if (k === "GIVE") return giveTake(id);
-  if (k === "ORD") return ordTake(id, key);
+  if (k === "ORD") return ordTake(id);
   if (k === "KICK") return kickTake(id, key);
   if (k === "DEP") return depTake(id, key);
   if (S.dead && !S.sim) gameTick("clear"); // дорахувати пропущений час, поки гравець ще мертвий: інакше база «долікує» за нього після підняття

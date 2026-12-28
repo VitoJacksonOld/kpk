@@ -5,7 +5,7 @@ let mEd = false,
   mapFt = 0,
   mPick = null,
   mRul = null,
-  mapGo = () => {}; // mPick — лідер обирає місце наказу
+  mapGo = () => {}; // mPick — лідер обирає місце завдання
 const mapCur = () => (S.mapD && isOrg() ? S.mapD : S.map) || { v: 0, b: [], k: [] };
 const mDraft = () => S.mapD || (S.mapD = JSON.parse(JSON.stringify(S.map || { v: 0, b: [], k: [] })));
 const mId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);

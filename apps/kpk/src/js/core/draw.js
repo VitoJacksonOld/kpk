@@ -50,7 +50,7 @@ function draw() {
   detSt();
   txt("mAch", `${Object.keys(S.ach).length} з ${achTotal()} · бонуси діють до кінця гри`);
   {
-    const a = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done).length;
+    const a = taskAct().length;
     txt("mJrn", a ? "Активних завдань: " + a : "Активних завдань немає");
   }
   txt("mProf", (S.prof.cs || "Заповни профіль") + (S.prof.spec ? " · " + S.prof.spec : ""));
@@ -142,13 +142,15 @@ function draw() {
       hq = $("homeQuest");
     hq.hidden = !tq;
     if (tq) {
-      const q = QUESTS[tq],
+      const o = isOrd(tq) && S.orders[tq],
+        q = QUESTS[tq],
         st = S.quests[tq];
-      const more = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done).length - 1;
+      const more = taskAct().length - 1;
       hq.querySelector(".hql").textContent = "Завдання" + (more ? ` · у журналі ще ${more}` : "");
-      txt("hqN", q.n);
-      put("hqB", q.steps.map((_, i) => `<i class="${i < st.step ? "d" : i === st.step ? "c" : ""}"></i>`).join(""));
-      txt("hqS", "Етап " + (st.step + 1) + "/" + q.steps.length + ": " + q.steps[Math.min(st.step, q.steps.length - 1)]);
+      txt("hqN", o ? o.t : q.n);
+      put("hqB", o ? "" : q.steps.map((_, i) => `<i class="${i < st.step ? "d" : i === st.step ? "c" : ""}"></i>`).join(""));
+      if (o) put("hqS", ordInfo(o));
+      else txt("hqS", "Етап " + (st.step + 1) + "/" + q.steps.length + ": " + q.steps[Math.min(st.step, q.steps.length - 1)]);
     }
     put(
       "homeEv",

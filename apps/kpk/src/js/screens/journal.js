@@ -12,6 +12,7 @@ $("jItems").onclick = e => {
   const tr = e.target.closest("[data-trk]");
   if (tr) return questMap(tr.dataset.trk);
   const b = e.target.closest("[data-q]");
+  if (b && isOrd(b.dataset.q)) return ordOpen(b.dataset.q);
   if (b) {
     jSel = b.dataset.q;
     jOpen = true;
@@ -21,6 +22,7 @@ $("jItems").onclick = e => {
 $("jDet").onclick = e => {
   const tr = e.target.closest("[data-trk]");
   if (tr) return questMap(tr.dataset.trk);
+  if (ordClick(e)) return;
   if (e.target.closest(".back")) {
     jOpen = false;
     drawJ();
@@ -33,22 +35,28 @@ function drawJ() {
     trk = trackedQuest();
   put(
     "jItems",
-    ids
+    [...ordAll().filter(id => !S.orders[id].done), ...ids, ...ordAll().filter(id => S.orders[id].done)]
       .map(id => {
+        if (isOrd(id)) {
+          const o = S.orders[id];
+          return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${o.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${o.done ? "✓" : "!"}</b></span><span><div class="tt">${ordName(o)}</div><div class="ss">${o.nw ? "Нове · " : ""}${o.done ? "Від лідера: " + esc(o.by) + " · виконано" : ordInfo(o)}</div></span></button>${o.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">${o.x === undefined ? "Стежити" : "На мапі"}</button>`}</div>`;
+        }
         const q = QUESTS[id],
           st = S.quests[id];
         return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${st.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${st.done ? "✓" : "!"}</b></span><span><div class="tt">${q.n}</div><div class="ss">${q.who} · ${st.done ? "виконано" : `етап ${st.step + 1}/${q.steps.length}`}</div></span></button>${st.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">На мапі</button>`}</div>`;
       })
-      .join("") || `<div class="note">Завдань ще немає. Їх видає NPC або лідер QR-кодом.</div>`,
+      .join("") || `<div class="note">Завдань ще немає. Їх дає лідер фракції або NPC.</div>`,
   );
-  const q = QUESTS[jSel],
-    st = S.quests[jSel];
+  const od = isOrd(jSel) && ordMine(jSel) && S.orders[jSel],
+    q = od || QUESTS[jSel],
+    st = od || S.quests[jSel];
   const key = [jOpen, jSel, trk, st && st.step, st && st.done].join("|");
   if (key === jKey && jOpen) return;
   jKey = key;
   $("jList").hidden = jOpen && !!q;
   $("jDet").hidden = !(jOpen && q);
-  if (jOpen && q)
+  if (jOpen && od) $("jDet").innerHTML = ordHtml(jSel, trk);
+  else if (jOpen && q)
     $("jDet").innerHTML =
       `<div class="hero"><h2>${q.n}</h2><div class="sub">${q.who} · <em>${st.done ? "виконано" : jSel === trk ? "відстежується" : "у списку"}</em></div></div>
     <div class="pad"><div class="lbl" style="margin-top:0">Завдання:</div><ul class="steps">${q.steps.map((t, i) => (i < st.step || st.done ? `<li><span class="m">✓</span>${t}</li>` : i === st.step ? `<li class="cur"><span class="m">◉</span>${t}</li>` : "")).join("")}</ul>

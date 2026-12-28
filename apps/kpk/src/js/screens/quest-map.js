@@ -3,11 +3,11 @@ function questMap(id) {
   S.trk = id;
   jKey = "";
   save();
-  const st = S.quests[id],
-    P = MAP.qpts[id] || [],
-    p = P[Math.min(st.step, P.length - 1)];
+  if (isOrd(id)) delete S.orders[id].nw;
+  const p = taskPt(id);
   draw();
   drawJ();
+  if (!p && isOrd(id)) return; // лідер не вказав місця: завдання видно на головному екрані
   if (!p) return alert("Для цього завдання точки на мапі поки немає. Воно відстежується на головному екрані.");
   layers.quest = 1;
   document.querySelector('#layers [data-l="quest"]').classList.add("on");

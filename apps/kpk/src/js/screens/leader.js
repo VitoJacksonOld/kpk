@@ -1,6 +1,6 @@
 // ---------- лідер фракції та заступник ----------
 // Заступник (S.deputy) уміє все, що й лідер, окрім виключення з фракції та призначення заступників. Список S.squad спільний для лідера й заступників: sqSync.
-// Коди: KICK ID~фракція~номер · DEP ID~фракція~номер~1|0 · ORD ID автора~фракція~позивний~номер~час~текст · FMP — як MRK, але від лідера бійцям.
+// Коди: KICK ID~фракція~номер · DEP ID~фракція~номер~1|0 · ORD (завдання лідера) ID автора~фракція~позивний~номер~час~текст · FMP — як MRK, але від лідера бійцям.
 // лідер МСОП водночас торговець: роль діє, доки він лідер
 function isTr() {
   return !!S.trader || S.leader === "МСОП";
@@ -9,7 +9,7 @@ function cmdFac() {
   return S.leader || (S.deputy && S.deputy === S.faction ? S.deputy : "");
 }
 function noteN() {
-  return Object.keys(S.notes).filter(k => !/^ORD/.test(k) && !S.notes[k].by).length;
+  return Object.keys(S.notes).filter(k => !S.notes[k].by).length;
 }
 const facN = () => Math.max(0, FACS.indexOf(cmdFac())),
   ldNo = () => {
@@ -203,83 +203,9 @@ function depTake(id, key) {
   if (on === "1") mark("more");
   return { ok: m };
 }
-function ordMark(k, o) {
-  const L = (S.marks = S.marks || []);
-  if (!(o.x >= 0 && o.x <= 1000 && o.y >= 0 && o.y <= 1500) || L.some(m => m.ord === k)) return;
-  const m = { id: mId(), t: "point", ord: k, x: o.x, y: o.y, n: o.t.length > 22 ? o.t.slice(0, 21) + "…" : o.t, txt: o.t, at: o.at };
-  if (o.by) {
-    m.by = o.by;
-    m.from = "ord";
-  }
-  L.push(m);
-}
-function ordTake(id, key) {
-  const [pid, f, cs, n, atp, ...tx] = id.split("~"),
-    [atr, ps] = atp.split("@"),
-    [at, rw] = atr.split("$"),
-    [px, py] = (ps || "").split(",").map(Number),
-    fac = FACS[+f],
-    text = tx.join("~").trim();
-  if (!text) return { e: "Наказ пошкоджено" };
-  if (!fac || S.faction !== fac) return { e: `Це наказ іншої фракції (${fac || "невідома"})` };
-  const k = "ORD-" + n;
-  if (!S.notes[k]) {
-    S.orders = S.orders || {};
-    S.orders[k] = { t: text.slice(0, 160), by: cs || pid, at };
-    if (+rw > 0) S.orders[k].rw = Math.floor(+rw);
-    if (ps && px >= 0 && px <= 1000 && py >= 0 && py <= 1500) {
-      S.orders[k].x = px;
-      S.orders[k].y = py;
-      ordMark(k, S.orders[k]);
-      if (cur !== "map") mark("map");
-    }
-    S.notes[k] = { at: hhmm(), read: false, n: Date.now() };
-    ordNotes();
-    log("Наказ від " + (cs || pid));
-    mark("notes");
-    findTone();
-  }
-  if (!ldNet) {
-    nSel = k;
-    nOpen = true;
-    nKey = "";
-    S.notes[k].read = true;
-  }
-  save();
-  draw();
-  if (!ldNet) {
-    tab("notes");
-    drawN();
-  }
-  return { ok: "Наказ: " + text + (+rw > 0 ? `\nВинагорода: ${Math.floor(+rw)} ₴` : "") };
-}
 let ldNet = false,
   ldKey = "",
   ldSel = null;
-function ordNotes() {
-  for (const k in S.orders || {})
-    if (!NOTES[k]) {
-      const o = S.orders[k],
-        q = esc(o.t);
-      NOTES[k] = {
-        t: "msg",
-        n: "Наказ: " + (q.length > 34 && o.t.length > 34 ? esc(o.t.slice(0, 32)) + "…" : q),
-        s: `Від: ${esc(o.by)} · ${esc(o.at)}`,
-        b: [["", q]].concat(
-          o.rw ? [["Винагорода", `${o.rw} ₴. Виконай, покажи доказ лідеру, і він видасть гроші.`]] : [],
-          o.x === undefined
-            ? []
-            : [
-                [
-                  "Місце",
-                  (cellOf(o.x, o.y) ? "квадрат " + cellOf(o.x, o.y) : "поза сіткою") +
-                    `<br><button class="btn am" type="button" data-omap="${k}" style="width:100%;min-height:52px;margin-top:12px">Показати на мапі</button>`,
-                ],
-              ],
-        ),
-      };
-    }
-}
 function leaderScan(raw) {
   const p = String(raw || "")
       .trim()
@@ -371,7 +297,7 @@ function drawLead() {
       return `<div class="ldm ${m.out ? "out" : ""}"><button type="button" class="h" data-lm="${esc(m.id)}"><span><b>${esc(m.cs || m.id)}</b><small>ID ${esc(m.id)} · ${m.out ? "виключено о" : "у списку з"} ${esc(m.at)}</small></span>${m.id === MY_ID ? "<em>ти</em>" : m.out ? "<em>виключено</em>" : m.dep ? "<em>заступник</em>" : ""}</button>${!on || m.id === MY_ID ? "" : `<div class="a">${m.out ? `${S.leader ? `<button class="btn" type="button" data-la="kqr">Показати QR</button>` : ""}<button class="btn" type="button" data-la="del">Прибрати зі списку</button>` : `<button class="btn am" type="button" data-la="pay">Заплатити</button>${S.leader ? `<button class="btn" type="button" data-la="dep">${m.dep ? "Зняти заступника" : "Зробити заступником"}</button><button class="btn rd" type="button" data-la="kick">Виключити</button>` : ""}`}</div>`}</div>`;
     }).join("") || `<div class="note">Список порожній. Скануй ID-QR: новачків приймеш, а своїх просто додаси.</div>`;
   $("ldOrders").innerHTML = (S.ordOut || []).length
-    ? `<div class="grp">Останні накази</div>` +
+    ? `<div class="grp">Дані завдання</div>` +
       S.ordOut
         .map(
           (o, i) =>
@@ -453,15 +379,15 @@ const ordRaw = o =>
       `${MY_ID}~${facN()}~${mkCln(S.prof.cs).slice(0, 20)}~${o.n}~${o.at}${o.rw ? "$" + o.rw : ""}${o.x === undefined ? "" : `@${o.x},${o.y}`}~${o.t}`,
     ),
   ordO = o => ({
-    h: "Наказ фракції",
+    h: "Завдання для фракції",
     t: o.t + (o.x === undefined ? "" : ` · ${cellOf(o.x, o.y) || "місце на мапі"}`) + (o.rw ? ` · ${o.rw} ₴` : ""),
-    n: "Боєць сканує QR кнопкою «Сканувати» в Профілі, і наказ з'являється в його Архіві.",
+    n: "Боєць сканує QR кнопкою «Сканувати» в Профілі, і завдання з'являється в його розділі «Завдання».",
   });
 let ordXY = null;
 const ordPosDraw = () => {
   $("ordPosT").textContent = ordXY
     ? "Місце: " + (cellOf(...ordXY) ? "квадрат " + cellOf(...ordXY) : "поза сіткою")
-    : "Вказати місце на мапі";
+    : "Поставити мітку на мапі";
   $("ordPosX").hidden = !ordXY;
   $("ordPos").classList.toggle("am", !!ordXY);
 };
@@ -508,7 +434,7 @@ $("ordPosX").onclick = () => {
 }
 $("ordGo").onclick = () => {
   const t = $("ordTx").value.replace(/[|~]/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
-  if (t.length < 3) return ($("ordErr").textContent = "Напиши текст наказу");
+  if (t.length < 3) return ($("ordErr").textContent = "Напиши, що треба зробити");
   if (!cmdFac()) return;
   const rw = S.leader ? Math.floor(+$("ordRw").value) || 0 : 0;
   if (rw < 0) return ($("ordErr").textContent = "Сума не може бути від'ємною");
@@ -521,7 +447,7 @@ $("ordGo").onclick = () => {
   }
   S.ordOut = [o, ...(S.ordOut || [])];
   S.ordOut = S.ordOut.filter((q, i) => i < 5 || (q.rw && !q.pd && i < 15)); // невиплачені нагороди не губляться
-  log("Наказ фракції: " + t);
+  log("Завдання фракції: " + t);
   save();
   drawLead();
   $("ordBox").hidden = true;

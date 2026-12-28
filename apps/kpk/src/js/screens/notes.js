@@ -22,9 +22,6 @@ $("nDet").onclick = e => {
   const st = e.target.closest("[data-nid]");
   if (st) return nGo(st.dataset.nid);
   if (e.target.closest("#nGive")) return giveShow(nSel);
-  const om = e.target.closest("[data-omap]"),
-    oo = om && (S.orders || {})[om.dataset.omap];
-  if (oo) return mapGo(oo.x, oo.y);
   if (e.target.closest(".back")) {
     nOpen = false;
     drawN();
@@ -163,14 +160,12 @@ function audInit(a, u, id) {
   st();
 }
 const N_T = [
-    ["ord", "Накази"],
     ["msg", "Листи"],
     ["doc", "Документи"],
     ["audio", "Аудіо"],
   ],
-  nKind = id => (/^ORD/.test(id) ? "ord" : NOTES[id].t);
+  nKind = id => NOTES[id].t;
 const N_I = {
-  ord: '<path d="M4 10v4h3l9 5V5l-9 5zM19 9.500v5"/>',
   msg: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
   doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
   audio:
@@ -189,7 +184,6 @@ const nList = () => {
 };
 let nOrd = [];
 function drawN() {
-  ordNotes();
   const all = nAll(),
     nw = all.filter(id => !S.notes[id].read).length,
     cats = N_T.filter(([k]) => all.some(id => nKind(id) === k));
@@ -216,7 +210,7 @@ function drawN() {
         const n = NOTES[id],
           q = S.notes[id],
           k = nKind(id);
-        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${k === "ord" ? n.n.replace(/^Наказ: /, "") : n.n}</b><small>${n.s}${q.by ? " · передав " + esc(q.by) : ""}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at && k !== "ord" ? esc(q.at) : "") : "Нове"}</em></button>`;
+        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${n.n}</b><small>${n.s}${q.by ? " · передав " + esc(q.by) : ""}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at ? esc(q.at) : "") : "Нове"}</em></button>`;
       })
       .join("") ||
     `<div class="nemp"><svg viewBox="0 0 24 24">${N_I.doc}</svg><b>Записів ще немає</b><p>Шукай на полігоні QR на КПК загиблих, документах і касетах. Відскануй, і запис з'явиться тут.</p><button class="btn am" type="button" data-nscan>Сканувати</button></div>`;

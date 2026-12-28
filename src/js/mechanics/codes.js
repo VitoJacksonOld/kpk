@@ -24,7 +24,7 @@ function useCode(raw) {
       return {
         e: packLoaded ? "Запис пошкоджено" : "Матеріали гри не завантажено. Відкрий Архів і натисни «Завантажити» (потрібен інтернет).",
       };
-    const had = S.notes[id];
+    const had = S.notes[id] && !S.notes[id].by; // передане лідеру не рахується за знайдене, поки він сам не відсканує
     if (!had) {
       S.notes[id] = { at: hhmm(), read: false };
       log("Новий запис: " + n.n);
@@ -41,6 +41,7 @@ function useCode(raw) {
     return { ok: had ? `«${n.n}» вже є в нотатках` : `Новий запис: «${n.n}»` };
   }
   if (k === "FMP") return marksTake(id, true);
+  if (k === "GIVE") return giveTake(id);
   if (k === "ORD") return ordTake(id, key);
   if (k === "KICK") return kickTake(id, key);
   if (k === "DEP") return depTake(id, key);
@@ -90,7 +91,7 @@ function useCode(raw) {
     return { ok: m };
   }
   if (k === "HAND" || k === "REPR") return { e: "Цей QR сканує торговець у режимі торговця" };
-  if (k === "ORG") return { e: "Режим організатора вмикається паролем: Ще → Службове" };
+  if (k === "ORG") return { e: "Режим організатора вмикається паролем: Модулі → Налаштування → Службове" };
   if (k === "SUM") return { e: "Це підсумок гравця — його сканує організатор" };
   if (k === "ID" || k === "BILL") return { e: "Відскануй цей код кнопкою «Сканувати» в Профілі, щоб заплатити" };
   if (k === "LEAD") return { e: "Роль лідера видає організатор своїм кодом" };
@@ -122,7 +123,7 @@ function useCode(raw) {
     return {
       ok:
         `Вітаємо у фракції ${f}!\nРаніше: ${old}. Відроджуєшся тепер на: ${reviveWhere()}` +
-        (nq ? `\nСюжетне завдання: «${QUESTS[sq].n}». Воно в «Ще» → «Журнал»` : ""),
+        (nq ? `\nСюжетне завдання: «${QUESTS[sq].n}». Воно в «Модулі» → «Завдання»` : ""),
     };
   }
   if (k === "SUIT") {
@@ -221,9 +222,12 @@ function useCode(raw) {
     if (to && to !== MY_ID) return { e: "Цей переказ виданий іншому гравцю" };
     if (!(+amt > 0)) return { e: "Невідома сума" };
     S.used.push(key);
-    S.bal += +amt;
     const b = +bill && S.bill && S.bill.n === +bill ? S.bill : null;
-    hist(+amt, (b && b.what ? b.what + " · " : "Від ") + who);
+    if (b && b.kasa) ksAdd(+amt, "Внесок: " + (nm.join(".") || from), b.kasa);
+    else {
+      S.bal += +amt;
+      hist(+amt, (b && b.what ? b.what + " · " : "Від ") + who);
+    }
     ppl(from, nm.join("."));
     if (+bill && isTr()) {
       const d = new Date().toDateString();

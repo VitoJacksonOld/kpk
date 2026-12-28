@@ -24,7 +24,9 @@ function billDraw() {
   $("blNo").classList.toggle("am", pd);
   if (!pd) qrInto($("blQr"), b.amt ? mk("BILL", `${MY_ID}.${b.amt}.${b.n}.${pTx(myRole(), 24)}.${b.what}`) : idCode());
   $("blNote").textContent = pd
-    ? "Гроші зараховано на твій рахунок."
+    ? b.kasa
+      ? "Гроші зараховано " + ksTo(b.kasa) + "."
+      : "Гроші зараховано на твій рахунок."
     : "Платник сканує цей QR і тисне «Заплатити». З інтернетом оплата прийде сама. Без інтернету натисни «Сканувати підтвердження» й наведи на QR на його екрані.";
 }
 function billPaid(a, who) {

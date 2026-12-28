@@ -27,7 +27,7 @@
 }
 .trk b {
   font:
-    600 20px Oswald,
+    600 20px var(--fh, Oswald),
     sans-serif;
   color: var(--or2);
   white-space: nowrap;
@@ -44,7 +44,7 @@
   border-bottom: 3px solid transparent;
   color: var(--dim);
   font:
-    500 15px Oswald,
+    500 15px var(--fh, Oswald),
     sans-serif;
   cursor: pointer;
 }
@@ -75,7 +75,7 @@
 }
 .gt .pl {
   font:
-    400 34px/44px Oswald,
+    400 34px/44px var(--fh, Oswald),
     sans-serif;
   color: var(--or2);
   height: 44px;
@@ -92,7 +92,7 @@
   padding: 2px 5px;
   border-radius: 13px;
   background: var(--or);
-  color: #16130f;
+  color: var(--x16130f, #16130f);
   font-style: normal;
   text-align: center;
 }
@@ -108,12 +108,12 @@
   border: 0;
   color: var(--or2);
   font:
-    600 28px/1 Oswald,
+    600 28px/1 var(--fh, Oswald),
     sans-serif;
 }
 .tbar {
   border-top: 1px solid var(--or);
-  background: #14110f !important;
+  background: var(--x14110f, #14110f) !important;
   padding-top: 8px !important;
 }
 .tbar .ti {
@@ -135,7 +135,7 @@
 }
 .tbar .ti b {
   font:
-    600 30px/1 Oswald,
+    600 30px/1 var(--fh, Oswald),
     sans-serif;
   color: #fff;
   white-space: nowrap;
@@ -180,7 +180,7 @@
   line-height: 1.5;
   color: var(--fg);
 }
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   #v-trade .goods {
     grid-template-columns: repeat(6, 1fr);
   }

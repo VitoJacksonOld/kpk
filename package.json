@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "lint": "eslint app.js",
-    "format": "prettier --write \"src/**/*.{js,css}\" tools",
+    "preview": "node tools/build.mjs --preview",
+    "lint": "eslint app.js preview/app.js",
+    "format": "prettier --write \"src/**/*.{js,css}\" tools tests",
     "test": "python3 tests/run.py"
   },
   "prettier": { "printWidth": 140, "arrowParens": "avoid" },

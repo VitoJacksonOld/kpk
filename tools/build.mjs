@@ -1,5 +1,7 @@
 // Збірка КПК: src/ → index.html, app.js, app.css, sw.js у корені (їх віддає сайт).
-// Запуск: node tools/build.mjs     Бібліотеки не потрібні, лише Node.js 18+.
+// Запуск: node tools/build.mjs [--preview]     Бібліотеки не потрібні, лише Node.js 18+.
+//   без ключа  — гра: index.html, app.js, app.css, sw.js у корені
+//   --preview  — показова версія в preview/: та сама гра плюс смужка зі станами (src/preview)
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -13,6 +15,7 @@ const files = dir =>
     .readdirSync(path.join(ROOT, dir), { withFileTypes: true })
     .flatMap(e => (e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
     .sort();
+const PREVIEW = process.argv.includes("--preview");
 const problems = [];
 const order = JSON.parse(read("src/order.json"));
 const version = read("src/js/core/config.js").match(/KPK_VER = "([\d.]+)"/)[1];
@@ -30,11 +33,28 @@ if (problems.length) fail();
 
 // ---- код: усі файли в одному блоці { }, тому бачать одне одного й не чіпають window
 const note = "Зібрано автоматично з src/. Не правити тут: зміни зникнуть. Див. README.md";
-const js = `// ${note}\n{\n${order.scripts.map(f => `// ===== src/js/${f}\n${read("src/js/" + f)}`).join("\n")}}\n`;
+const code = order.scripts.filter(f => !PREVIEW || f !== "core/start.js").map(f => [`src/js/${f}`, read("src/js/" + f)]);
+if (PREVIEW) code.push(["src/preview/hooks.js", read("src/preview/hooks.js")]);
+const js = `// ${note}\n{\n${code.map(([f, t]) => `// ===== ${f}\n${t}`).join("\n")}}\n`;
 const css = `/* ${note} */\n${order.styles.map(f => `/* ===== src/styles/${f} */\n${read("src/styles/" + f)}`).join("\n")}`;
-const html = read("src/index.html")
+let html = read("src/index.html")
   .replace(/^ *\{\{view:(\w+)\}\}\n/gm, (_, v) => read(`src/views/${v}.html`))
   .replaceAll("{{version}}", version);
+
+if (PREVIEW)
+  html = html
+    .replace("<title>КПК Марс v6</title>", "<title>КПК Марс v6 · показова версія</title>")
+    .replace(
+      /<link rel="stylesheet"/,
+      m =>
+        read("src/preview/head.html")
+          .replaceAll("{{version}}", version)
+          .replace(/\n<link.*\n/, "\n") + m,
+    )
+    .replace(/(<link rel="stylesheet" href="app[^\n]*\n)/, `$1<link rel="stylesheet" href="preview.css?v=${version}">\n`)
+    .replace(/<body([^>]*)>/, '<body$1><div id="probe" role="toolbar" aria-label="Показова версія"></div>')
+    .replace(/<script src="lib/, m => read("src/preview/start.html") + m)
+    .replace("</body>", `<script src="preview.js?v=${version}"></script>\n</body>`);
 
 // ---- перевірки
 try {
@@ -47,11 +67,35 @@ for (const [, id] of js.matchAll(/\$\("([\w-]+)"\)/g)) if (!ids.has(id)) problem
 const all = js + css + html;
 for (const [f] of all.matchAll(/\b(?:img|fonts|media|lib|icons)\/[\w./-]+\.\w+/g))
   if (!fs.existsSync(path.join(ROOT, f))) problems.push(`Немає файла ${f}`);
-const themes = [...js.matchAll(/themeArt\("(\w+)"/g)].map(m => `img/themes/${m[1]}/`);
-for (const f of files("img"))
-  if (!all.includes(f) && !themes.some(t => f.startsWith(t))) problems.push(`Картинка ${f} ніде не використовується`);
+// картинки, чиї назви складає код: костюми й корпуси фракцій (src/js/data/images.js)
+const facKeys = [...js.match(/const FAC_KEY = \{(.*?)\}/)[1].matchAll(/: "(\w+)"/g)].map(m => m[1]);
+const suitAs = new Function(js.match(/const SUIT_AS = \{[\s\S]*?\n\};/)[0] + "return SUIT_AS")();
+const facName = new Function(js.match(/const FAC_KEY = \{.*?\};/)[0] + "return FAC_KEY")();
+const composed = new Set(facKeys.map(k => `img/frames/${k}-e.webp`));
+for (const [, k] of js.matchAll(/^  (\w+): \{ n: "[^"]+", a: /gm))
+  for (const f in facName) composed.add(`img/suits/${k.toLowerCase()}-${suitAs[k]?.[f] || facName[f]}.webp`);
+for (const f of composed) if (!fs.existsSync(path.join(ROOT, f))) problems.push(`Немає файла ${f}`);
+for (const f of files("img")) if (!all.includes(f) && !composed.has(f)) problems.push(`Картинка ${f} ніде не використовується`);
 if (/"d"\s*:\s*"[\w-]{40,}"/.test(all)) problems.push("У коді приватний ключ організатора!");
 if (problems.length) fail();
+
+const kb = t => Math.round(Buffer.byteLength(t) / 1024) + " КБ";
+if (PREVIEW) {
+  fs.rmSync(path.join(ROOT, "preview"), { recursive: true, force: true });
+  for (const d of ["img", "fonts", "icons", "lib", "media", "pack"])
+    fs.cpSync(path.join(ROOT, d), path.join(ROOT, "preview", d), { recursive: true });
+  for (const [f, t] of [
+    ["app.js", js],
+    ["app.css", css],
+    ["index.html", html],
+    ["preview.css", read("src/preview/strip.css")],
+    ["preview.js", read("src/preview/strip.js")],
+    ["manifest.webmanifest", read("manifest.webmanifest")],
+  ])
+    write("preview/" + f, t);
+  console.log(`Показова версія ${version} у preview/: app.js ${kb(js)}, app.css ${kb(css)}`);
+  process.exit(0);
+}
 
 // ---- офлайн-кеш: список файлів із відбитками, щоб телефон докачував лише змінене
 const hash = f =>
@@ -76,7 +120,6 @@ write("app.js", js);
 write("app.css", css);
 write("index.html", html);
 write("sw.js", sw);
-const kb = t => Math.round(Buffer.byteLength(t) / 1024) + " КБ";
 console.log(`КПК ${version}: index.html ${kb(html)}, app.js ${kb(js)}, app.css ${kb(css)}, файлів для офлайну ${assets.length + 3}`);
 
 function fail() {

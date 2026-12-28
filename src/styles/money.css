@@ -14,7 +14,7 @@
 }
 .paw {
   font:
-    500 24px Oswald,
+    500 24px var(--fh, Oswald),
     sans-serif;
   color: #fff;
   text-align: center;
@@ -23,7 +23,7 @@
 }
 .paa {
   font:
-    600 44px Oswald,
+    600 44px var(--fh, Oswald),
     sans-serif;
   color: var(--or2);
   text-align: center;
@@ -31,7 +31,7 @@
 }
 .okm {
   font:
-    600 24px Oswald,
+    600 24px var(--fh, Oswald),
     sans-serif;
   color: var(--ok);
 }
@@ -86,11 +86,11 @@
   right: 8px;
   top: 6px;
   font:
-    600 15px Oswald,
+    600 15px var(--fh, Oswald),
     sans-serif;
   color: var(--or2);
 }
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   .sale {
     padding: 8px 14px;
   }

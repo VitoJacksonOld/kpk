@@ -1,0 +1,193 @@
+/* Проба: головний екран нашого КПК у вигляді КПК колеги. Лише вигляд, розмітка й кнопки наші. */
+@font-face { font-family: Caveat; src: url(fonts/caveat-cyrillic-700-normal.woff2); font-weight: 700; unicode-range: U+0400-04FF; }
+@font-face { font-family: Caveat; src: url(fonts/caveat-latin-700-normal.woff2); font-weight: 700; unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: "Exo 2"; src: url(fonts/exo-2-cyrillic-wght-normal.woff2); font-weight: 100 900; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Exo 2"; src: url(fonts/exo-2-latin-wght-normal.woff2); font-weight: 100 900; unicode-range: U+0000-00FF, U+2000-206F, U+20A0-20CF, U+2212; }
+body.skin {
+  --s-bg: #0b1318; --s-panel: #1a252b; --s-line: #2e3d45; --s-ink: #eef3f4; --s-dim: #93a3aa; --s-acc: #55d3e6; --s-warn: #6b2a22;
+}
+body.skin.x { --s-panel: #231f1b; --s-bg: #12100e; --s-line: #40382f; --s-dim: #a99d8e; --s-acc: #f0b35a; }
+/* корпус зі стрічкою-позивним */
+.skin .scr { background: var(--s-bg); }
+.skin .scr::before, .skin .scr::after { background: none; }
+.skin .top { background: linear-gradient(#0f1a20, #0b1318); border-bottom: 1px solid var(--s-line); color: var(--s-dim); font-family: "Exo 2", sans-serif; font-size: 13px; text-transform: none; padding: 9px 12px; letter-spacing: 0; }
+.skin .top b { color: var(--s-ink); }
+.skin .top span { font-family: "Exo 2", sans-serif !important; font-size: 13px !important; letter-spacing: 0 !important; }
+.skin #ver { display: none; }
+.skin #sensWarn:not(.simon) { animation: none; font: 600 15px/1.3 "Exo 2", sans-serif; text-transform: none; letter-spacing: 0; padding: 11px 12px; }
+
+/* головний екран */
+.skin #v-state { background: linear-gradient(110deg, #ffffff08, transparent 42%), var(--s-bg); color: var(--s-ink); font-family: "Exo 2", sans-serif; }
+.skin #v-state .threat { background: var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--rad, 8px); color: var(--s-ink); font: 600 16px/1.25 "Exo 2", sans-serif; padding: 8px 14px; display: flex; align-items: center; }
+.skin #v-state .threat.bad { background: var(--s-warn); border-color: #8d3e33; color: #ffece8; }
+.skin #v-state .threat.warn { background: #3b310f; border-color: #6d5a1b; color: #ffe08a; }
+.skin #v-state .threat.good { background: #14382f; border-color: #24604f; color: #b8f5dc; }
+.skin #v-state .pib { border-radius: var(--rad, 8px); background: var(--s-panel); border-color: var(--s-line); color: var(--s-acc); }
+.skin #v-state .bcard { border: 1px solid var(--s-line); border-radius: var(--rad, 10px); box-shadow: 0 4px 14px #0008; background: linear-gradient(0deg, #0b1318f0 4%, #0b131899 45%, #0b131822 80%), var(--s-art, url(img/places/posts0.webp)) center/cover; }
+.skin #v-state .bcard::before { display: none !important; }
+.skin #v-state .bcard span, .skin #v-state .bcard b { font-family: "Exo 2", sans-serif; }
+.skin #v-state .bcard .money { font-weight: 700; }
+.skin #v-state .bcard .cnum { color: var(--s-acc); letter-spacing: 2px; }
+.skin #v-state .pb { background: linear-gradient(110deg, #ffffff0a, transparent 50%), var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--rad, 8px); }
+.skin #v-state .pb > span:first-child { font: 500 14px "Exo 2", sans-serif; letter-spacing: 0; color: var(--s-dim); }
+.skin #v-state .p2 .pb > b { font: 700 32px/1 "Exo 2", sans-serif; }
+.skin #v-state .bar { border: 0; height: 5px; border-radius: 3px; box-shadow: none; }
+.skin #v-state .bar > i { background: #fff !important; border-radius: 3px; box-shadow: none; }
+.skin #v-state .psu .t b { font: 600 17px/1.2 "Exo 2", sans-serif; }
+.skin #v-state .psu .t small { font-family: "Exo 2", sans-serif; color: var(--s-dim); }
+.skin #v-state .psu em { font: 700 21px "Exo 2", sans-serif; }
+.skin #v-state .btn { border-radius: var(--rad, 8px); background: var(--s-panel); border: 1px solid var(--s-line); color: var(--s-acc); font-family: "Exo 2", sans-serif; font-weight: 600; letter-spacing: 0; text-shadow: none; box-shadow: none; }
+.skin #v-state #homeScan { background: var(--s-acc); border-color: var(--s-acc); color: #07151a; }
+.skin #v-state #homeRep { color: var(--s-acc); }
+.skin #v-state #killed { background: transparent; border-color: #7c3b32; color: #ff9d8b; }
+.skin #v-state .hq { background: linear-gradient(90deg, var(--s-panel) 35%, transparent), url(img/places/zone0.webp) right 40%/70% auto no-repeat, var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--rad, 8px); color: var(--s-ink); }
+.skin #v-state .hq b { font: 700 18px "Exo 2", sans-serif; }
+.skin #v-state .hql { color: var(--s-acc); font: 500 13px "Exo 2", sans-serif; letter-spacing: 0; text-transform: none; }
+.skin #v-state .chip { background: var(--s-panel); border-color: var(--s-line); border-radius: 6px; font-family: "Exo 2", sans-serif; }
+.skin #v-state #emiCard { background: var(--s-warn); border: 1px solid #a24a3d !important; border-radius: var(--rad, 8px); color: #ffece8; }
+.skin #v-state #emiCard b { color: #fff !important; font: 700 19px "Exo 2", sans-serif; }
+.skin #v-state .hev .er i, .skin #v-state .hev .er span { color: var(--s-dim); }
+.skin #v-state .pdots i { background: #41525b; }
+.skin #v-state .pdots i.on { background: var(--s-acc); }
+
+/* нижнє меню: ті самі вкладки */
+.skin .bnav button { font: 500 13px "Exo 2", sans-serif; letter-spacing: 0; }
+.skin .bnav button.on { color: var(--s-acc); }
+.skin .bnav button.on::before { top: auto; bottom: 0; left: 22%; right: 22%; background: var(--s-acc); box-shadow: 0 0 10px var(--s-acc); }
+.skin .bnav .dot { background: var(--s-acc); }
+@media (orientation: portrait) and (max-height: 760px) { .skin #v-state .p2 .pb > b { font-size: 25px; } .skin #v-state .bcard { max-width: none; aspect-ratio: 1.9; } }
+/* усе на одному екрані: картка забирає вільну висоту */
+@media (orientation: portrait) {
+  .skin #v-state > .ph { flex: 1 1 0; min-height: min-content; }
+  .skin #v-state .bcard { width: 100%; max-width: none; aspect-ratio: auto; flex: 1 1 0; max-height: 260px; padding: 10px 16px; }
+  .skin #v-state .hev { flex: 0 1 60px; }
+  .skin #v-state .bcard .money { font-size: 34px; }
+  .skin #sensWarn:not(.simon) { font-size: clamp(11.5px, 3.35vw, 15px); white-space: nowrap; padding: 9px 6px; }
+}
+@media (orientation: portrait) and (max-height: 760px) {
+  .skin .top { padding: 5px 12px; }
+  .skin #v-state .bcard { padding: 8px 14px; }
+  .skin #v-state .bcard .cnum { font-size: 15px; margin-top: 2px; }
+}
+.skin #v-state #killed { border-radius: var(--rad, 8px); }
+/* здоров'я й радіація одним блоком; кожна половина, як і раніше, відкриває свою історію */
+.skin #v-state .p2 { gap: 0; padding: 9px 2px 3px; background: linear-gradient(110deg, #ffffff0a, transparent 50%), var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--rad, 8px); }
+.skin #v-state .p2::before { content: "Персонаж"; grid-column: 1 / -1; padding: 0 14px 0 39px; font: 600 15px/20px "Exo 2", sans-serif; color: var(--s-ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355d3e6' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 20S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 9 2C21 14.500 12 20 12 20z'/%3E%3C/svg%3E") 12px 50%/20px no-repeat; }
+.x .y { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0b35a' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 20S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 9 2C21 14.500 12 20 12 20z'/%3E%3C/svg%3E"); }
+.skin #v-state .p2 .pb { background: none; border: 0; padding: 5px 12px 9px; min-height: 44px; }
+@media (orientation: portrait) and (max-height: 760px) { .skin #v-state .p2 { padding-top: 6px; } .skin #v-state .p2 .pb { padding: 2px 12px 6px; } }
+@media (orientation: portrait) and (max-height: 760px) { .skin #v-state .p2::before { line-height: 16px; } }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { .skin #v-state .p2::before { display: none; } .skin #v-state .p2 { padding: 2px; } .skin #v-state .bcard { aspect-ratio: 2.3; padding: 8px 14px; } .skin #v-state .bcard .money { font-size: 26px; } .skin #v-state .bcard .cnum { font-size: 15px; margin-top: 2px; } }
+@media (orientation: portrait) { .skin #v-state #emiCard:not([hidden]) ~ .bcard .money { font-size: 25px; } .skin #v-state #emiCard:not([hidden]) ~ .bcard .cnum { font-size: 15px; margin-top: 0; } }
+@media (orientation: portrait) and (max-height: 760px) { .skin #v-state .bcard .money { font-size: 22px; } .skin #v-state .bcard { padding-block: 5px; } }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { .skin #v-state > .ph > .bcard { aspect-ratio: auto; } .skin #v-state > .ph > .p2 { grid-row: 3 / 6; } }
+/* одна вкладка «Здоров'я та радіація» (і костюм у тому ж вигляді) */
+.vit { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 12px 14px 14px; margin-bottom: 10px; background: linear-gradient(110deg, #ffffff0a, transparent 50%), var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--rad, 8px); }
+.vit span { display: block; font-size: 14px; color: var(--s-dim); }
+.vit b { display: block; margin: 2px 0 8px; font: 700 34px/1 "Exo 2", sans-serif; color: #fff; }
+.vit .bar { display: block; height: 5px; border: 0; border-radius: 3px; overflow: hidden; }
+.vit .bar::after { display: none; }
+.vit .bar > i { display: block; height: 100%; background: #fff; }
+.skin #v-hist { background: linear-gradient(110deg, #ffffff08, transparent 42%), var(--s-bg); color: var(--s-ink); font-family: "Exo 2", sans-serif; }
+.skin #v-hist .hero { background: none; border-bottom: 1px solid var(--s-line); }
+.skin #v-hist .hero h2 { font: 700 22px/1.2 "Exo 2", sans-serif; }
+.skin #v-hist .hero .sub { font: 400 14px "Exo 2", sans-serif; color: var(--s-dim); text-transform: none; letter-spacing: 0; }
+.skin #v-hist .hrow { margin-bottom: 6px; padding: 9px 14px; background: var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--rad, 8px); }
+.skin #v-hist .hrow .x { font: 500 16px/1.3 "Exo 2", sans-serif; }
+.skin #v-hist .hrow .t { font-size: 13px; color: var(--s-dim); }
+.skin #v-hist .hrow b { font: 700 18px "Exo 2", sans-serif; }
+.skin #v-hist .hrow.good b { color: #7fe3b4; }
+.skin #v-hist .hrow.bad b { color: #ff9d8b; }
+.skin #v-hist .suitc { background: var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--rad, 8px); }
+.skin #v-hist .backbar { background: linear-gradient(transparent, var(--s-bg) 35%); }
+.skin #v-hist .btn { background: var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--rad, 8px); color: var(--s-acc); font: 600 16px "Exo 2", sans-serif; }
+/* сам блок натискається як одне ціле */
+.skin #v-state .p2 { position: relative; }
+.skin #v-state .p2::after { content: "›"; position: absolute; right: 14px; top: 5px; font: 600 22px/1 "Exo 2", sans-serif; color: var(--s-acc); pointer-events: none; }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { .skin #v-state .p2::after { display: none; } }
+.skin #v-state .p2 .pb { position: static; } .skin #v-state .p2 .pb:first-child::before { content: ""; position: absolute; inset: 0 0 auto; height: 38px; }
+
+/* ---- рамка корпусу: екран лежить усередині неї, вікна поверх її не закривають ---- */
+body.skin { --edge-metal: #1f3440; --edge-light: #7fa3b3; --rail: 8px; --fh: "Exo 2"; --fb: "Exo 2"; --bg: var(--s-bg); --line: color-mix(in srgb, var(--s-line) 75%, transparent); --line2: var(--s-line); --fg: var(--s-ink); --dim: var(--s-dim); --faint: #56666e; --or: var(--s-acc); --or2: color-mix(in srgb, var(--s-acc) 82%, #fff); --chip: #dbe7ea; --red: #e0604f; --ok: #6fd3a3; }
+body.skin.x { --edge-metal: #2b2723; --edge-light: #8d8171; }
+.skin .dev { display: flex; flex-direction: column; border-radius: 0; box-shadow: none; position: relative; }
+.skin .dev::before { content: ""; position: absolute; inset: auto 0 0; left: 0; margin: 0; top: auto; width: auto; height: var(--rail); border-radius: 0; background: linear-gradient(#090c0e, var(--edge-metal) 2px, var(--edge-light) 5px, var(--edge-metal)); box-shadow: none; }
+.skin .scr { min-height: 0; border: 0; }
+@media (min-width: 861px) { .skin .dev { height: min(900px, calc(100dvh - 84px)); overflow: hidden; } }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { .skin .dev { padding-top: 5px; --rail: 6px; } }
+/* ---- решта вікон у тому ж вигляді ---- */
+body.skin { --orbg: color-mix(in srgb, var(--s-acc) 13%, var(--s-panel)); --shine: linear-gradient(110deg, #ffffff0a, transparent 50%); --topbar: 39px; }
+.skin .view { background: linear-gradient(110deg, #ffffff08, transparent 42%), var(--s-bg); font-family: "Exo 2", sans-serif; }
+.skin .hero { background: var(--s-bg); border-bottom: 1px solid var(--s-line); }
+.skin .hero h2, .skin .sale .sk2 { font-weight: 700; letter-spacing: 0; }
+.skin .hero .sub { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.skin .hero .sub::first-letter { text-transform: uppercase; }
+.skin .grp { font-size: 14px; font-weight: 600; color: var(--s-acc); }
+.skin .note, .skin .mrow .ss { font-size: 14px; }
+/* кнопки */
+.skin .btn, .skin .backbar .btn.back, .skin .pbk .row .btn { border-radius: var(--rad, 8px); background: var(--shine), var(--s-panel); border-color: var(--s-line); font-family: "Exo 2", sans-serif; font-weight: 600; letter-spacing: 0; }
+.skin .btn.am, .skin .pbk .row .btn.am { background: var(--orbg); border-color: color-mix(in srgb, var(--s-acc) 60%, var(--s-line)); color: var(--or2); }
+.skin :is(.sale, .kask, .dead, .pbk, #v-detector, #v-find, #v-money, #v-trade, #v-notes, #v-profedit, #v-reg, #v-sim, #v-journal) .btn.am { background: var(--s-acc); border-color: var(--s-acc); color: #07151a; }
+.skin .btn.rd { background: transparent; border-color: #7c3b32; color: #ff9d8b; }
+.skin .backbar { background: linear-gradient(transparent, var(--s-bg) 35%); }
+.skin .backbar .btn[data-go] { color: var(--s-acc); }
+.skin .btn:disabled { opacity: 0.45; }
+/* панелі */
+.skin :is(.card, .suitc, .mrow, .pst > *, .pab, .pid, .dst, .packbar, .nemp, .gst, .item, .arow) { border-radius: var(--rad, 8px); }
+.skin :is(.card, .suitc, .mrow, .pst > *, .pab, .pid, .dst) { background: var(--shine), var(--s-panel); border: 1px solid var(--s-line); }
+.skin .pst button { border-color: var(--s-line); }
+.skin .pst b, .skin .pin h2 { font-weight: 700; }
+.skin .pph { border-radius: 6px; }
+.skin :is(input, select, textarea).f, .skin textarea, .skin input[type="text"], .skin input[type="number"], .skin input[type="time"], .skin select { background: #0a1217; border: 1px solid var(--s-line); border-radius: var(--rad, 8px); color: var(--s-ink); }
+.skin[data-f="Бандити"] :is(input, select, textarea), .skin[data-f="Привид"] :is(input, select, textarea) { background: #0d0b09; }
+.skin .kask { background: #04090cd9; }
+.skin .kask .kbox, .skin .rsk .kbox { background: var(--shine), var(--s-panel); border: 1px solid var(--s-line); border-radius: 12px; }
+.skin #killAsk .kbox { border-color: #8d3e33; }
+.skin .sale { background: linear-gradient(110deg, #ffffff08, transparent 42%), var(--s-bg); inset: var(--topbar) 0 0; }
+.skin .dead { inset: var(--topbar) 0 0; font-family: "Exo 2", sans-serif; }
+.skin .dead h2 { font-weight: 700; letter-spacing: 2px; font-size: 28px; }
+.skin .dead > div[style*="border:1px"] { border-radius: var(--rad, 10px); }
+.skin .dead .zb { border-radius: var(--rad, 10px); }
+.skin #why { color: #ffb4a6 !important; }
+.skin .toast { border-radius: var(--rad, 8px); background: var(--shine), var(--s-panel); border-color: var(--s-acc); }
+.skin .toast .k { text-transform: none; letter-spacing: 0; font-size: 14px; }
+/* «Ще»: предмети замість ромбиків */
+.skin .mrow { min-height: 66px; margin-bottom: 8px; padding: 6px 14px 6px 8px; }
+.skin .mrow .ic { width: 50px; height: 50px; transform: none; border: 0; background: center/contain no-repeat; }
+.skin .mrow .ic b { transform: none; font-size: 24px; color: var(--s-acc); }
+.skin .mrow:is([data-go="journal"], [data-go="ach"], [data-go="detector"], [data-go="profedit"], [data-go="trade"], [data-go="lead"], [data-go="rate"]) .ic b { display: none; }
+.skin .mrow[data-go="journal"] .ic { background-image: url(img/modules/i-book.webp); }
+.skin .mrow[data-go="ach"] .ic { background-image: url(img/modules/i-medal.webp); }
+.skin .mrow[data-go="detector"] .ic { background-image: url(img/modules/i-meter.webp); }
+.skin .mrow[data-go="profedit"] .ic { background-image: url(img/modules/i-tags.webp); }
+.skin .mrow[data-go="trade"] .ic { background-image: url(img/modules/i-wallet.webp); }
+.skin .mrow[data-go="lead"] .ic { background-image: url(img/modules/i-radio.webp); }
+.skin .mrow[data-go="rate"] .ic { background-image: url(img/modules/i-map.webp); }
+.skin .mrow .tt { font-weight: 600; }
+.skin .mrow .ar { color: var(--s-acc); }
+.skin .mrow .dot { left: 48px; }
+/* рахунок: та сама картка, що й на головному */
+.skin #v-money .bcard { border: 1px solid var(--s-line); border-radius: var(--rad, 10px); }
+.skin #v-money .bcard::before, .skin #v-money .bcard video { display: none !important; }
+.skin #v-money .bcard .money { font-weight: 700; }
+.skin #v-money .bcard .cnum { color: var(--s-acc); }
+.skin .bigscan { border-radius: var(--rad, 10px); }
+.skin .bar { border: 0; box-shadow: none; }
+.skin .bar > i { background: #fff !important; box-shadow: none; }
+/* аватарки, мапа, пошук */
+.skin .avs button { border-radius: var(--rad, 8px); overflow: hidden; }
+.skin .fdl svg circle[fill]:not([fill="none"]) { fill: var(--s-panel); }
+.skin .fdl svg [stroke]:not([stroke="none"]):is(circle, line) { stroke: var(--s-line); }
+@media (orientation: portrait) and (max-height: 760px) { body.skin { --topbar: 30px; } }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { .skin .dead, .skin .sale { inset-block-start: 38px; } }
+.skin[data-f="Бандити"] :is(.top, .bnav), .skin[data-f="Привид"] :is(.top, .bnav) { background: linear-gradient(#211c17, #14110e); }
+.skin .bcard ~ .row .btn, .skin #v-money .btn, .skin #v-detector .btn { border-radius: var(--rad, 8px); }
+.skin :is(#v-detector, #v-money, #v-find) .btn { border-radius: var(--rad, 8px) !important; }
+.skin :is(.mapbtns, .mkbar, .medb) button { border-radius: var(--rad, 8px); }
+.skin #sensWarn.simon { background: #1d4468 !important; font: 600 14px/1.3 "Exo 2", sans-serif; text-transform: none; letter-spacing: 0; }
+.skin :is(.ag, .ac, .acc) { background: var(--shine), var(--s-panel); border-color: var(--s-line); border-radius: var(--rad, 8px); }
+.skin .acbar { border: 0; }
+.skin .acf button.on { background: var(--s-acc); border-color: var(--s-acc); color: #07151a; }
+.skin .acf button { border-radius: var(--rad, 8px); }
+.skin .rsk .btn { border-radius: var(--rad, 8px); }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { .skin #v-money .bcard { aspect-ratio: auto; height: 118px; padding: 8px 14px; } .skin #v-money .bcard .money { font-size: 26px; } .skin #v-money .hero .sub { display: none; } }

@@ -51,7 +51,11 @@ $("gRoles").onclick = async e => {
   const c = e.target.closest("[data-rcopy],[data-rqr]");
   if (!c) return;
   const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)],
-    raw = await cmdMake({ ...r.c, n: "R-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
+    raw = await cmdMake({
+      ...r.c,
+      ...(r.c.r === "lead" && (S.ksCfg || {})[FACS[r.c.f]] ? { k: S.ksCfg[FACS[r.c.f]] } : {}),
+      n: "R-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    });
   if (c.dataset.rqr !== undefined) {
     $("roleT").textContent = r.n;
     qrInto($("roleQr"), raw);
@@ -73,26 +77,29 @@ $("svcShow").onchange = () => {
   $("svcPass").type = $("svcShow").checked ? "text" : "password";
 };
 $("svcLogin").onclick = async () => {
-  $("svcSt").textContent = "Перевіряю пароль…";
+  $("svcErr").textContent = "Перевіряю пароль…";
   const e = await orgLogin($("svcPass").value);
-  $("svcSt").textContent = e || "Вхід виконано";
+  $("svcErr").textContent = e || "";
   if (!e) {
     $("svcPass").value = "";
     draw();
+    tab("game");
   }
 };
 $("svcImp").onclick = async () => {
   const e = await orgKeyImport($("svcKey").value);
-  $("svcSt").textContent = e || "Ключ встановлено";
+  $("svcErr").textContent = e || "";
   if (!e) {
     $("svcKey").value = "";
     draw();
+    tab("game");
   }
 };
 $("svcDel").onclick = () => {
-  if (confirm("Видалити ключ організатора з цього КПК?")) {
+  sure("Видалити ключ організатора з цього КПК?", () => {
     if (S.sim) simStop();
     localStorage.removeItem(ORGK);
     draw();
-  }
+    tab("state");
+  });
 };

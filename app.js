@@ -2,7 +2,19 @@
 {
 // ===== src/js/core/config.js
 // ---------- налаштування збірки ----------
-const KPK_VER = "1.81";
+// чи дає сторінці браузер цю можливість: буває, що вона є, але закрита для вбудованої сторінки
+function polOk(n) {
+  try {
+    const p = document.permissionsPolicy || document.featurePolicy;
+    return !p || !p.features().includes(n) || p.allowsFeature(n);
+  } catch {
+    return true;
+  }
+}
+function btOk() {
+  return !!navigator.bluetooth && polOk("bluetooth");
+}
+const KPK_VER = "6.00";
 const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і накази
 const GAME_KEY = "MARS7777777"; // ключ гри: той самий, що у властивостях Google-скрипта. Перед грою замінити в обох місцях
 const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec";
@@ -10,6 +22,10 @@ const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSi
 // ===== src/js/core/state.js
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const hhmm = () => {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+};
 const PLACES = [
   { k: "clear", n: "Чисто" },
   { k: "anomWeak", n: "Аномалія — слабка" },
@@ -60,6 +76,13 @@ const fresh = () => ({
   deadAt: 0,
   notes: {},
   quests: {},
+  trk: "", // завдання, яке відстежує гравець
+  tac: 0, // тактичний режим: мапа на головному екрані
+  snd: 1, // звуки кнопок
+  ntf: [], // сповіщення
+  ordOut: [], // накази, які дав лідер
+  kasa: {}, // каси фракцій на цьому телефоні
+  ksCfg: {}, // організатор: початкові суми кас
   payN: 0,
   st: {
     alive: 0,
@@ -124,12 +147,28 @@ try {
     S.notes = s.notes || {};
     S.quests = s.quests || {};
     S.prof = Object.assign(freshProf(), s.prof || {});
-    ["org", "orgPlayers", "sync", "syncQ", "demoN"].forEach(k => delete S[k]);
+    ["org", "orgPlayers", "sync", "syncQ", "demoN", "theme", "simple"].forEach(k => delete S[k]);
     delete S.prof.weapon;
     delete S.prof.from;
     if (S.prof.locked) S.prof.reg = true;
   }
 } catch {}
+
+// ===== src/js/core/dom.js
+// ---------- запис у сторінку лише тоді, коли щось справді змінилося ----------
+// КПК перемальовується щосекунди. Якщо вміст той самий, DOM не чіпаємо: батарея ціла, а натискання не губиться
+// (кнопка, яку створили наново під пальцем, клік не отримує).
+const txt = (id, t) => {
+  const e = $(id),
+    s = String(t);
+  if (e.textContent !== s) e.textContent = s;
+};
+const put = (id, html) => {
+  const e = $(id);
+  if (e.lastHtml === html) return;
+  e.lastHtml = html;
+  e.innerHTML = html;
+};
 
 // ===== src/js/core/sound.js
 // ---------- звук ----------
@@ -174,7 +213,6 @@ const findTone = () => [880, 1175, 1568].forEach((f, i) => tone(f, 0.1, "sine", 
 
 // ===== src/js/data/images.js
 // ---------- журнал ----------
-const hhmm = () => new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
 const MED_IMG = {
   ANTI: "img/items/anti.webp",
   VODKA: "img/items/vodka.webp",
@@ -191,6 +229,15 @@ const SUIT_IMG = {
   SCI: "img/suits/sci.webp",
   EXO: "img/suits/exo.webp",
 };
+// ---- вигляд фракції: img/frames/<ключ>-*.webp (корпус), img/suits/<костюм>-<ключ>.webp ----
+const FAC_KEY = { Вільні: "free", Привид: "ghost", "Х.І.М.І.К.": "chem", Бандити: "bandit", Долг: "duty", Воля: "will", МСОП: "msop" };
+// фракції, що носять чужий вигляд костюма: решта мають власне фото
+const SUIT_AS = {
+  SCI: { Привид: "duty", "Х.І.М.І.К.": "will" },
+  EXO: { Привид: "free", "Х.І.М.І.К.": "free" },
+};
+const suitImg = (k, f = S.faction || "Вільні") => `img/suits/${k.toLowerCase()}-${(SUIT_AS[k] || {})[f] || FAC_KEY[f]}.webp`,
+  emblemImg = (f = S.faction || "Вільні") => `img/frames/${FAC_KEY[f]}-e.webp`;
 
 // ===== src/js/core/log.js
 // ---- історія для блоків: здоров'я, радіація, костюм ----
@@ -213,6 +260,7 @@ const flushAcc = () => {
   }
 };
 const log = m => {
+  ntAdd(m);
   S.log.unshift(`${hhmm()} ${m}`);
   S.log = S.log.slice(0, 8);
 };
@@ -280,7 +328,7 @@ const NOTES = {
 // захист у %: a — аномалії, r — радіація, e — викид, p — пси-удар контролера
 const SUITS = {
   JACK: { n: "Куртка новачка", a: 10, r: 10, e: 0, p: 0, price: 3000, rep: 26 },
-  STALK: { n: "Сталкерський комбінезон", a: 20, r: 20, e: 0, p: 10, price: 5000, rep: 48 },
+  STALK: { n: "Універсальний захист", a: 20, r: 20, e: 0, p: 10, price: 5000, rep: 48 },
   MIL: { n: "Військовий бронекостюм", a: 30, r: 10, e: 0, p: 40, price: 10000, rep: 96 },
   SCI: { n: "Науковий костюм", a: 15, r: 50, e: 30, p: 50, price: 10000, rep: 98 },
   EXO: { n: "Екзоскелет", a: 40, r: 30, e: 0, p: 20, price: 15000, rep: 130 },
@@ -330,7 +378,7 @@ const GOODS = [
   { k: "VODKA", n: "Горілка", p: 100 },
   { k: "ANABIO", n: "Анабіотик", p: 1500 },
   { k: "SUIT:JACK", n: "Куртка новачка", p: 3000 },
-  { k: "SUIT:STALK", n: "Комбінезон", p: 5000 },
+  { k: "SUIT:STALK", n: "Універсальний захист", p: 5000 },
   { k: "SUIT:MIL", n: "Бронекостюм", p: 10000 },
   { k: "SUIT:SCI", n: "Науковий костюм", s: "Науковий костюм", p: 10000 },
   { k: "SUIT:EXO", n: "Екзоскелет", p: 15000 },
@@ -1089,6 +1137,7 @@ function psiHit() {
 const KINDS = {
   MRK: "Мітки гравця",
   FMP: "Мапа фракції",
+  GIVE: "Знахідка для лідера",
   ORD: "Наказ",
   KICK: "Виключення з фракції",
   DEP: "Заступник лідера",
@@ -1130,56 +1179,8 @@ const MY_ID = (() => {
 const FACS = ["Вільні", "Привид", "Х.І.М.І.К.", "Бандити", "Долг", "Воля", "МСОП"];
 // аватарки сталкерів (зображення, вбудовані у файл)
 
-// ===== src/js/screens/themes.js
-const THEMES = [
-  { id: "std", n: "Класика", c: "" },
-  { id: "les", n: "Сосновий ліс", c: "#9ccc4f", f: "Вільні", bg: "linear-gradient(#1a1208,#0c0905)" },
-  { id: "prip", n: "Прип'ять", c: "#ff8a3d", f: "Вільні", bg: "linear-gradient(#1a1208,#0c0905)" },
-  { id: "duga", n: "Дуга", c: "#e5533d", f: "Вільні", bg: "linear-gradient(#1a1208,#0c0905)" },
-  { id: "orb", n: "Артефакт", c: "#4fc3f7", f: "Вільні", bg: "linear-gradient(#1a1208,#0c0905)" },
-  { id: "azs", n: "АТП", c: "#ff6fa8", f: "Вільні", bg: "linear-gradient(#1a1208,#0c0905)" },
-  { id: "vilni", n: "Вільні", c: "#f0902a", f: "Вільні", bg: "linear-gradient(#1a1208,#0c0905)" },
-  { id: "ghost", n: "Привиди", c: "#3a8dff", f: "Привид", bg: "linear-gradient(#06142e,#040b1a)" },
-  { id: "chem", n: "Х.І.М.І.К.", c: "#e0332a", f: "Х.І.М.І.К.", bg: "linear-gradient(#240808,#120404)" },
-  { id: "dolg", n: "Долг", c: "#e0392b", f: "Долг", bg: "linear-gradient(#260909,#130505)" },
-  { id: "volya", n: "Воля", c: "#5fd04a", f: "Воля", bg: "linear-gradient(#0b2210,#061209)" },
-];
-// фото тем: шапка, архів, низ «Ще» і рядки меню (журнал, рейтинг, досягнення, детектор, оформлення, профіль, торгівля)
-const themeArt = id =>
-  Object.fromEntries(["hero", "mhero", "bot", "rj", "rr", "ra", "rd", "rt", "rp", "rs"].map(k => [k, `img/themes/${id}/${k}.webp`]));
-const ART = {
-  les: themeArt("les"),
-  prip: themeArt("prip"),
-  duga: themeArt("duga"),
-  vilni: themeArt("vilni"),
-  orb: themeArt("orb"),
-  azs: themeArt("azs"),
-};
-// теми фракцій: фото й емблема
-const EMB = {
-  dolg: "img/themes/dolg.webp",
-  volya: "img/themes/volya.webp",
-  ghost: "img/themes/ghost-emblem.webp",
-  chem: "img/themes/chem-emblem.webp",
-};
-const themePic = id =>
-  ART[id]
-    ? ART[id].hero
-    : { dolg: "img/themes/dolg.webp", volya: "img/themes/volya.webp", ghost: "img/themes/ghost.webp", chem: "img/themes/chem.webp" }[id];
-const SHARED_TH = ["vilni", "orb", "azs", "prip", "duga", "les"];
-const themesFor = () => THEMES.filter(t => !t.f || t.f === S.faction || SHARED_TH.includes(t.id));
-function drawThemes() {
-  const g = $("thGrid");
-  if (!g) return;
-  g.innerHTML = themesFor()
-    .map(
-      t =>
-        `<button class="${(S.theme || "std") === t.id ? "on" : ""}${t.f ? " fth" : ""}" data-th="${t.id}" style="${t.id === "std" ? "" : "background-image:url(" + themePic(t.id) + ")"}"><span>${t.n}</span>${t.c ? `<i style="background:${t.c}"></i>` : ""}</button>`,
-    )
-    .join("");
-  const th = themesFor().find(t => t.id === (S.theme || "std")) || THEMES[0];
-  $("mTheme").textContent = th.n;
-}
+// ===== src/js/screens/battery.js
+// ---------- заряд телефона у верхньому рядку ----------
 function batInit() {
   const bt = $("batt"),
     bi = $("batI"),
@@ -1207,186 +1208,6 @@ function batInit() {
 try {
   batInit();
 } catch (e) {}
-function phSync() {
-  const v = $("v-state"),
-    m = $("pCard");
-  if (!v || !m || !m.offsetParent) return;
-  const h = m.getBoundingClientRect().bottom - v.getBoundingClientRect().top + v.scrollTop;
-  if (h > 0) v.style.setProperty("--phH", Math.round(h) + "px");
-}
-try {
-  const ro = new ResizeObserver(phSync);
-  ro.observe($("v-state"));
-  ro.observe($("pCard"));
-  window.addEventListener("resize", phSync);
-  setInterval(phSync, 1500);
-} catch (e) {}
-// відео теми: перше завантаження з мережі, далі з кешу телефона (працює без інтернету); не вдалося → лишається фото
-const TH_VID = { orb: "media/orb.mp4", duga: "media/duga.mp4" },
-  thVid = {};
-async function thVidGet(f) {
-  if (thVid[f]) return thVid[f];
-  let r = null,
-    c = null;
-  try {
-    c = await caches.open("kpk-media");
-    r = await c.match(f);
-  } catch {}
-  if (!r) {
-    r = await fetch(f);
-    if (!r.ok) throw 0;
-    try {
-      await c.put(f, r.clone());
-    } catch {}
-  }
-  return (thVid[f] = URL.createObjectURL(await r.blob()));
-}
-function bkVideo() {
-  const v = $("bkVid"),
-    c = $("pCard");
-  if (!v || !c) return;
-  const f = S.simple ? "" : TH_VID[S.theme] || "",
-    off = () => {
-      v.pause();
-      v.hidden = true;
-      c.classList.remove("hasv");
-    };
-  if (!f) {
-    v.dataset.f = "";
-    return off();
-  }
-  if (v.dataset.f === f) {
-    if (!v.hidden) v.play().catch(() => {});
-    return;
-  }
-  off();
-  v.dataset.f = f;
-  v.onerror = off;
-  thVidGet(f)
-    .then(u => {
-      if (v.dataset.f !== f) return;
-      v.src = u;
-      v.hidden = false;
-      c.classList.add("hasv");
-      v.play().catch(() => {});
-    })
-    .catch(() => {
-      if (v.dataset.f === f) v.dataset.f = "";
-    });
-}
-document.addEventListener("visibilitychange", () => {
-  const v = $("bkVid");
-  if (v && !v.hidden) {
-    if (document.hidden) v.pause();
-    else v.play().catch(() => {});
-  }
-});
-function applyTheme() {
-  const s = $("scr"),
-    t = themesFor().find(x => x.id === S.theme) || THEMES[0];
-  s.classList.remove("fthm", "dthm", "dp", "db", "tw");
-  s.classList.toggle("simple", !!S.simple);
-  $("simpleBtn").textContent = S.simple ? "Простий вигляд: увімкнено (без фото й текстур)" : "Простий вигляд: вимкнено";
-  s.style.removeProperty("--emb");
-  ["--pHero", "--pMHero", "--rJ", "--rR", "--rA", "--rD", "--rT", "--rP", "--rS", "--pBot", "--har", "--bsz", "--bpx", "--bpxp"].forEach(
-    k => s.style.removeProperty(k),
-  );
-  if (t.id === "std") {
-    bkVideo();
-    s.classList.remove("th");
-    ["--thimg", "--or", "--or2", "--orbg"].forEach(k => s.style.removeProperty(k));
-    return;
-  }
-  const c = t.c,
-    n = parseInt(c.slice(1), 16),
-    mx = v => Math.round(v + (255 - v) * 0.3);
-  s.classList.add("th");
-  if (SHARED_TH.includes(t.id)) {
-    const D = ART[t.id];
-    s.classList.add("dthm");
-    const set = (k, v) => s.style.setProperty(k, "url(" + v + ")");
-    set("--pHero", D.hero);
-    set("--pMHero", D.mhero);
-    ["J", "R", "A", "D", "T", "P", "S"].forEach(x => set("--r" + x, D["r" + x.toLowerCase()]));
-    ["--bt", "--mhp", "--bfade"].forEach(k => s.style.removeProperty(k));
-    if (t.id === "azs") {
-      s.style.setProperty("--bt", "58px");
-      s.style.setProperty("--mhp", "50%");
-      s.style.setProperty("--bfade", "16%");
-    }
-    s.style.setProperty("--bpxp", { vilni: "50%", orb: "38%", azs: "55%", prip: "40%", duga: "50%", les: "22%" }[t.id]);
-    s.classList.add("tw");
-    s.style.setProperty("--har", 16 / 9);
-    s.style.setProperty("--bsz", "100%");
-    s.style.setProperty("--bpx", "50%");
-    if (t.id === "vilni") {
-      s.classList.add("db");
-      set("--pBot", D.bot);
-    } else if (t.id !== "duga") {
-      s.classList.add("dp");
-      set("--pBot", t.id === "azs" ? D.hero : D.bot);
-    }
-  }
-  s.style.setProperty("--thimg", t.bg);
-  if (!SHARED_TH.includes(t.id)) {
-    s.classList.add("fthm");
-    s.style.setProperty("--emb", "url(" + EMB[t.id] + ")");
-  }
-  if (S.simple) s.classList.remove("dthm", "dp", "db", "fthm");
-  heroFit();
-  bkVideo();
-  s.style.setProperty("--or", c);
-  s.style.setProperty("--or2", "rgb(" + [n >> 16, (n >> 8) & 255, n & 255].map(mx) + ")");
-  s.style.setProperty("--orbg", c + "22");
-}
-const FOCUS = {
-  les: [0.26, 0.08, 0.1],
-  prip: [0.33, 0.14, 0.17],
-  duga: [0.47, 0.2, 0.4],
-  vilni: [0.22, 0.09, 0.12],
-  orb: [0.4, 0.08, 0.11],
-  azs: [0.7, 0, 0],
-};
-function heroFit() {
-  const s = $("scr"),
-    f = s.classList.contains("dthm") && FOCUS[S.theme];
-  if (!f) return;
-  const top = (W, H, y) => {
-    const w = Math.max(W, (H * 16) / 9),
-      h = (w * 9) / 16;
-    return [w, -Math.max(0, Math.min(h - H, y * h))];
-  };
-  for (const c of [$("pCard"), $("mCard")])
-    if (c.clientWidth) {
-      const W = c.clientWidth,
-        w = Math.max(W, (c.clientHeight * 16) / 9);
-      c.style.setProperty("--cw", w + "px");
-      c.style.setProperty("--cx", Math.max(W - w, Math.min(0, W * 0.56 - w * f[0])) + "px");
-    }
-  const q = document.querySelector("#v-more>.hero");
-  if (q.clientWidth) {
-    const W = q.clientWidth,
-      [w, y] = top(W, q.clientHeight, f[2]),
-      x = Math.max(0, W * 0.74 - w * f[0]);
-    for (const [k, v] of [
-      ["--mw", w],
-      ["--my", y],
-      ["--mx", x],
-      ["--mx0", x + 2],
-      ["--mx1", Math.max(x + 70, W * 0.55)],
-    ])
-      q.style.setProperty(k, v + "px");
-  }
-  for (const id of ["v-notes"]) {
-    const v = $(id),
-      h = v.querySelector(".hero");
-    if (h && h.offsetHeight) v.style.setProperty("--bt", h.offsetHeight + "px");
-  }
-}
-if (window.ResizeObserver) {
-  const o = new ResizeObserver(() => heroFit());
-  [$("pCard"), $("mCard"), document.querySelector("#v-more>.hero"), document.querySelector("#v-notes .hero")].forEach(e => o.observe(e));
-}
 
 // ===== src/js/screens/avatars.js
 const AV_IMG = {
@@ -1446,7 +1267,7 @@ function useCode(raw) {
       return {
         e: packLoaded ? "Запис пошкоджено" : "Матеріали гри не завантажено. Відкрий Архів і натисни «Завантажити» (потрібен інтернет).",
       };
-    const had = S.notes[id];
+    const had = S.notes[id] && !S.notes[id].by; // передане лідеру не рахується за знайдене, поки він сам не відсканує
     if (!had) {
       S.notes[id] = { at: hhmm(), read: false };
       log("Новий запис: " + n.n);
@@ -1463,6 +1284,7 @@ function useCode(raw) {
     return { ok: had ? `«${n.n}» вже є в нотатках` : `Новий запис: «${n.n}»` };
   }
   if (k === "FMP") return marksTake(id, true);
+  if (k === "GIVE") return giveTake(id);
   if (k === "ORD") return ordTake(id, key);
   if (k === "KICK") return kickTake(id, key);
   if (k === "DEP") return depTake(id, key);
@@ -1512,7 +1334,7 @@ function useCode(raw) {
     return { ok: m };
   }
   if (k === "HAND" || k === "REPR") return { e: "Цей QR сканує торговець у режимі торговця" };
-  if (k === "ORG") return { e: "Режим організатора вмикається паролем: Ще → Службове" };
+  if (k === "ORG") return { e: "Режим організатора вмикається паролем: Модулі → Налаштування → Службове" };
   if (k === "SUM") return { e: "Це підсумок гравця — його сканує організатор" };
   if (k === "ID" || k === "BILL") return { e: "Відскануй цей код кнопкою «Сканувати» в Профілі, щоб заплатити" };
   if (k === "LEAD") return { e: "Роль лідера видає організатор своїм кодом" };
@@ -1544,7 +1366,7 @@ function useCode(raw) {
     return {
       ok:
         `Вітаємо у фракції ${f}!\nРаніше: ${old}. Відроджуєшся тепер на: ${reviveWhere()}` +
-        (nq ? `\nСюжетне завдання: «${QUESTS[sq].n}». Воно в «Ще» → «Журнал»` : ""),
+        (nq ? `\nСюжетне завдання: «${QUESTS[sq].n}». Воно в «Модулі» → «Завдання»` : ""),
     };
   }
   if (k === "SUIT") {
@@ -1643,9 +1465,12 @@ function useCode(raw) {
     if (to && to !== MY_ID) return { e: "Цей переказ виданий іншому гравцю" };
     if (!(+amt > 0)) return { e: "Невідома сума" };
     S.used.push(key);
-    S.bal += +amt;
     const b = +bill && S.bill && S.bill.n === +bill ? S.bill : null;
-    hist(+amt, (b && b.what ? b.what + " · " : "Від ") + who);
+    if (b && b.kasa) ksAdd(+amt, "Внесок: " + (nm.join(".") || from), b.kasa);
+    else {
+      S.bal += +amt;
+      hist(+amt, (b && b.what ? b.what + " · " : "Від ") + who);
+    }
     ppl(from, nm.join("."));
     if (+bill && isTr()) {
       const d = new Date().toDateString();
@@ -1760,6 +1585,7 @@ function useFx(ic, tx, sub) {
 }
 // результат скану — вікно поверх будь-якого екрана
 function showRes(r) {
+  $("resAg").hidden = !!r.msg;
   $("deadRes").textContent = S.dead ? r.e || "" : "";
   if (S.dead && r.e) return;
   const b = $("res");
@@ -2138,7 +1964,7 @@ setInterval(() => {
 }, 250);
 async function sensConnect(auto) {
   auto = auto === true;
-  if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
+  if (!btOk()) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
   sensWant = true;
   sensUi("Пошук датчика…", "Увімкни Bluetooth і геолокацію на телефоні.");
   try {
@@ -2287,7 +2113,7 @@ function detBtn(t) {
 }
 $("sensWarn").onclick = () => {
   if (S.sim) return tab("sim");
-  tab("detector");
+  sensTap();
 };
 
 // ===== src/js/link/keep-alive.js
@@ -2582,10 +2408,12 @@ function useCmd(c) {
       S.faction = f;
       S.leader = f;
       S.deputy = "";
+      const ks = ksInit(f, Math.floor(+c.k) || 0);
       m =
         "Ти — лідер фракції " +
         f +
-        (f === "МСОП" ? " і торговець\nВнизу з'явилися вкладки «Фракція» й «Торгівля»" : "\nВнизу з'явилася вкладка «Фракція»");
+        (f === "МСОП" ? " і торговець\nВнизу з'явилися вкладки «Фракція» й «Торгівля»" : "\nВнизу з'явилася вкладка «Фракція»") +
+        (ks ? `\n${ksName(f)}: ${ks} ₴` : "");
     } else if (c.r === "trader") {
       S.trader = true;
       m = "Ти — торговець. Твоя вкладка «Торгівля» унизу екрана";
@@ -2608,7 +2436,7 @@ function useCmd(c) {
       const j = $("joinCard");
       j.hidden = false;
       j.style.borderLeftColor = "var(--ok)";
-      j.innerHTML = `<b style="font:500 18px Oswald,sans-serif;color:var(--ok)">✓ Ти лідер фракції ${esc(S.leader)}</b><div class="note">Тепер можеш приймати новачків, роздавати мапу й накази. Цей екран завжди є внизу, у вкладці «Фракція».${S.leader === "МСОП" ? " Ти ще й торговець: поруч є вкладка «Торгівля»." : ""}</div>`;
+      j.innerHTML = `<b style="font:500 18px var(--fh, Oswald),sans-serif;color:var(--ok)">✓ Ти лідер фракції ${esc(S.leader)}</b><div class="note">Тепер можеш приймати новачків, роздавати мапу й накази. Цей екран завжди є внизу, у вкладці «Фракція».${S.leader === "МСОП" ? " Ти ще й торговець: поруч є вкладка «Торгівля»." : ""}</div>`;
     }
     if (c.r === "trader") {
       trTab("sell");
@@ -2669,6 +2497,7 @@ function gRender() {
     (r, i) =>
       `<div class="emr" style="grid-template-columns:1fr auto auto"><div style="align-self:center">${r.n}</div><button class="btn" data-rcopy="${i}" style="min-height:40px">Копіювати</button><button class="btn" data-rqr="${i}" style="min-height:40px">QR</button></div>`,
   ).join("");
+  ksCfgDraw();
   drawGame();
 }
 function gRead() {
@@ -2764,30 +2593,41 @@ function drawGame() {
   const org = isOrg();
   $("navGame").hidden = !org;
   {
-    const sl = org ? ["game"] : S.leader === "МСОП" ? ["lead", "trade"] : S.trader ? ["trade"] : cmdFac() ? ["lead"] : ["detector"]; // друга вкладка залежить від ролі, решта — у «Ще»
+    const sl =
+      org && !(S.sim && (S.leader || S.trader))
+        ? ["game"]
+        : S.leader === "МСОП"
+          ? ["lead", "trade"]
+          : S.trader
+            ? ["trade"]
+            : cmdFac()
+              ? ["lead"]
+              : ["journal"]; // друга вкладка залежить від ролі, решта — у «Ще»
     for (const [k, b, r] of [
       ["game", "navGame"],
       ["trade", "navTrade", "trRow"],
       ["lead", "navLead", "leadRow"],
-      ["detector", "navDet", "detRow"],
+      ["journal", "navJrn", "jrnRow"],
     ]) {
       $(b).hidden = !sl.includes(k);
       if (k === "game") continue;
       if (sl.includes(k)) delete PARENT[k];
-      else PARENT[k] = "more";
+      else PARENT[k] = k === "trade" ? "game" : "more";
       $(r).hidden = sl.includes(k) || (k === "lead" && !cmdFac());
     }
     $("trBack").hidden = sl.includes("trade");
+    $("trBack").dataset.go = org ? "game" : "more";
+    $("jBack").hidden = sl.includes("journal");
     document.querySelector("#v-lead .backbar").hidden = sl.includes("lead");
   }
   const tr = $("trRow"),
     okTr = isTr() || org;
   tr.disabled = !okTr;
   tr.classList.toggle("lock", !okTr);
-  $("trSs").textContent = okTr ? "Оплата, виплати, ремонт, завдання" : "Недоступно: лише для торговців";
+  txt("trSs", okTr ? "Оплата, виплати, ремонт, завдання" : "Недоступно: лише для торговців");
   $("gbar").hidden = true;
   const sv = $("svcSt");
-  if (sv) sv.textContent = org ? "Ти увійшов як організатор. З'явилась вкладка «Гра»." : "Не виконано вхід. Потрібен лише організаторам.";
+  if (sv) sv.textContent = org ? "Ти увійшов як організатор." : "Доступ лише за паролем організатора.";
   if (cur !== "game" || !org) return;
   const d = new Date(),
     ns = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(),
@@ -2796,19 +2636,24 @@ function drawGame() {
       .map(m => ({ s: m.c * 60, on: m.on }))
       .sort((a, b) => a.s - b.s);
   const nx = em.find(m => m.s + m.on > ns);
-  $("gSt").textContent = nx
-    ? nx.s <= ns
-      ? "Викид іде (до " + clk(Math.round((nx.s + nx.on) / 60)) + ")"
-      : "о " + clk(nx.s / 60) + ", триває " + Math.round(nx.on / 60) + " хв"
-    : em.length
-      ? "Сьогодні викидів більше немає"
-      : "Викидів не задано";
-  $("gTm").textContent =
+  txt(
+    "gSt",
+    nx
+      ? nx.s <= ns
+        ? "Викид іде (до " + clk(Math.round((nx.s + nx.on) / 60)) + ")"
+        : "о " + clk(nx.s / 60) + ", триває " + Math.round(nx.on / 60) + " хв"
+      : em.length
+        ? "Сьогодні викидів більше немає"
+        : "Викидів не задано",
+  );
+  txt(
+    "gTm",
     "Зараз " +
-    d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) +
-    " · викидів: " +
-    em.length +
-    (S.cfg ? (S.pubV === S.cfg.v ? " · опубліковано гравцям ✓" : " · ще НЕ опубліковано") : "");
+      d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) +
+      " · викидів: " +
+      em.length +
+      (S.cfg ? (S.pubV === S.cfg.v ? " · опубліковано гравцям ✓" : " · ще НЕ опубліковано") : ""),
+  );
 }
 
 // ===== src/js/screens/game-tools.js
@@ -2865,7 +2710,11 @@ $("gRoles").onclick = async e => {
   const c = e.target.closest("[data-rcopy],[data-rqr]");
   if (!c) return;
   const r = ROLES[+(c.dataset.rcopy ?? c.dataset.rqr)],
-    raw = await cmdMake({ ...r.c, n: "R-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) });
+    raw = await cmdMake({
+      ...r.c,
+      ...(r.c.r === "lead" && (S.ksCfg || {})[FACS[r.c.f]] ? { k: S.ksCfg[FACS[r.c.f]] } : {}),
+      n: "R-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    });
   if (c.dataset.rqr !== undefined) {
     $("roleT").textContent = r.n;
     qrInto($("roleQr"), raw);
@@ -2887,28 +2736,31 @@ $("svcShow").onchange = () => {
   $("svcPass").type = $("svcShow").checked ? "text" : "password";
 };
 $("svcLogin").onclick = async () => {
-  $("svcSt").textContent = "Перевіряю пароль…";
+  $("svcErr").textContent = "Перевіряю пароль…";
   const e = await orgLogin($("svcPass").value);
-  $("svcSt").textContent = e || "Вхід виконано";
+  $("svcErr").textContent = e || "";
   if (!e) {
     $("svcPass").value = "";
     draw();
+    tab("game");
   }
 };
 $("svcImp").onclick = async () => {
   const e = await orgKeyImport($("svcKey").value);
-  $("svcSt").textContent = e || "Ключ встановлено";
+  $("svcErr").textContent = e || "";
   if (!e) {
     $("svcKey").value = "";
     draw();
+    tab("game");
   }
 };
 $("svcDel").onclick = () => {
-  if (confirm("Видалити ключ організатора з цього КПК?")) {
+  sure("Видалити ключ організатора з цього КПК?", () => {
     if (S.sim) simStop();
     localStorage.removeItem(ORGK);
     draw();
-  }
+    tab("state");
+  });
 };
 
 // ===== src/js/screens/browser-check.js
@@ -2918,7 +2770,7 @@ $("svcDel").onclick = () => {
     ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
     and = /Android/.test(ua),
     url = location.href.split("#")[0];
-  const ok = !!navigator.bluetooth;
+  const ok = btOk();
   $("platOk").hidden = !ok;
   $("platAsk").hidden = ok;
   $("platBf").href = "bluefy://open?url=" + encodeURIComponent(url);
@@ -3068,15 +2920,17 @@ function detSrc(t) {
 // ===== src/js/screens/tabs.js
 const TABS = () => [...document.querySelectorAll("#bnav button")].filter(b => !b.hidden).map(b => b.dataset.v);
 const PARENT = {
+  notes: "state",
   journal: "more",
   rate: "more",
   lead: "more",
   money: "state",
   ach: "more",
   profedit: "more",
-  themes: "more",
-  detector: "more",
+  detector: "game",
+  svc: "more",
   events: "more",
+  set: "more",
   trade: "more",
   hist: "state",
   card: "state",
@@ -3093,9 +2947,14 @@ function fitEv() {
   [...e.children].forEach((c, i) => (c.hidden = (i + 1) * 30 > h));
 }
 window.addEventListener("resize", () => setTimeout(fitEv, 50));
+// організаторське відкривається лише після пароля, торгівля — ще й торговцю
+function mayOpen(v) {
+  return isOrg() || (!["sim", "find", "game", "detector"].includes(v) && (v !== "trade" || isTr()));
+}
 function tab(v, dir) {
   if (simQuiet) return;
-  if ((v === "sim" || v === "find") && !isOrg()) v = "state";
+  if (!mayOpen(v)) v = "svc";
+  if (v === "svc" && isOrg()) v = "game";
   camStop();
   const prev = cur;
   cur = v;
@@ -3113,7 +2972,9 @@ function tab(v, dir) {
       vw.classList.add(dir > 0 ? "in-l" : "in-r");
     }
   }
-  if (v === "map") {
+  tacPlace();
+  if (!simQuiet) drawScreen(v);
+  if (v === "map" || (v === "state" && S.tac)) {
     gpsOn();
     compOn();
     drawMap(true);
@@ -3186,6 +3047,8 @@ let nKey = "",
   jOpen = false,
   nOpen = false;
 $("jItems").onclick = e => {
+  const tr = e.target.closest("[data-trk]");
+  if (tr) return questMap(tr.dataset.trk);
   const b = e.target.closest("[data-q]");
   if (b) {
     jSel = b.dataset.q;
@@ -3194,34 +3057,41 @@ $("jItems").onclick = e => {
   }
 };
 $("jDet").onclick = e => {
+  const tr = e.target.closest("[data-trk]");
+  if (tr) return questMap(tr.dataset.trk);
   if (e.target.closest(".back")) {
     jOpen = false;
     drawJ();
   }
 };
 function drawJ() {
-  const ids = Object.keys(S.quests).filter(id => id === STORY[S.faction]);
-  $("jItems").innerHTML =
+  const ids = Object.keys(S.quests)
+      .filter(id => QUESTS[id])
+      .sort((a, b) => S.quests[a].done - S.quests[b].done),
+    trk = trackedQuest();
+  put(
+    "jItems",
     ids
       .map(id => {
         const q = QUESTS[id],
           st = S.quests[id];
-        return `<button class="item ${id === jSel ? "sel" : ""} ${st.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${st.done ? "✓" : "!"}</b></span><span><div class="tt">${q.n}</div><div class="ss">${q.who} · ${st.done ? "виконано" : `етап ${st.step + 1}/${q.steps.length}`}</div></span></button>`;
+        return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${st.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${st.done ? "✓" : "!"}</b></span><span><div class="tt">${q.n}</div><div class="ss">${q.who} · ${st.done ? "виконано" : `етап ${st.step + 1}/${q.steps.length}`}</div></span></button>${st.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">На мапі</button>`}</div>`;
       })
-      .join("") || `<div class="note">Сюжетне завдання твоєї фракції ще не отримано. Його видасть NPC або лідер — QR-кодом.</div>`;
+      .join("") || `<div class="note">Завдань ще немає. Їх видає NPC або лідер QR-кодом.</div>`,
+  );
   const q = QUESTS[jSel],
     st = S.quests[jSel];
-  const key = [jOpen, jSel, st && st.step, st && st.done].join("|");
+  const key = [jOpen, jSel, trk, st && st.step, st && st.done].join("|");
   if (key === jKey && jOpen) return;
   jKey = key;
   $("jList").hidden = jOpen && !!q;
   $("jDet").hidden = !(jOpen && q);
   if (jOpen && q)
     $("jDet").innerHTML =
-      `<div class="hero"><h2>${q.n}</h2><div class="sub">${q.who} · <em>${st.done ? "виконано" : "відстежується"}</em></div></div>
+      `<div class="hero"><h2>${q.n}</h2><div class="sub">${q.who} · <em>${st.done ? "виконано" : jSel === trk ? "відстежується" : "у списку"}</em></div></div>
     <div class="pad"><div class="lbl" style="margin-top:0">Завдання:</div><ul class="steps">${q.steps.map((t, i) => (i < st.step || st.done ? `<li><span class="m">✓</span>${t}</li>` : i === st.step ? `<li class="cur"><span class="m">◉</span>${t}</li>` : "")).join("")}</ul>
-    ${!st.done && st.step === q.steps.length - 1 ? `<div class="card" style="border-left-color:var(--or)"><div class="row" style="align-items:center"><div style="flex:1"><b style="font:500 15px Oswald,sans-serif;color:var(--or2)">Готово до здачі</b><div class="note">Здавати: ${TRADERS[q.to]}</div></div><button class="btn am" id="handBtn">Здати завдання</button></div><div class="idq" id="handBox" style="border:0;padding:10px 0 0;background:none" hidden><div id="handQr"></div><div class="note">Покажи цей QR торговцю. Він натисне «Видати нагороду» і покаже тобі QR нагороди — відскануй його кнопкою «Сканувати» в Профілі.</div></div></div>` : ""}
-    <div class="lbl">Опис:</div><div class="desc">${q.d}</div><span class="reward">Нагорода: ${q.reward} ₴${q.items.length ? " + " + q.items.join(", ") : ""}</span></div><div class="backbar"><button class="btn back">← До завдань</button></div>`;
+    ${!st.done && st.step === q.steps.length - 1 ? `<div class="card" style="border-left-color:var(--or)"><div class="row" style="align-items:center"><div style="flex:1"><b style="font:500 15px var(--fh, Oswald),sans-serif;color:var(--or2)">Готово до здачі</b><div class="note">Здавати: ${TRADERS[q.to]}</div></div><button class="btn am" id="handBtn">Здати завдання</button></div><div class="idq" id="handBox" style="border:0;padding:10px 0 0;background:none" hidden><div id="handQr"></div><div class="note">Покажи цей QR торговцю. Він натисне «Видати нагороду» і покаже тобі QR нагороди — відскануй його кнопкою «Сканувати» в Профілі.</div></div></div>` : ""}
+    <div class="lbl">Опис:</div><div class="desc">${q.d}</div><span class="reward">Нагорода: ${q.reward} ₴${q.items.length ? " + " + q.items.join(", ") : ""}</span></div><div class="backbar"><button class="btn back">← До завдань</button>${st.done ? "" : `<button class="btn am" type="button" data-trk="${jSel}">Показати на мапі</button>`}</div>`;
   const hb = $("handBtn");
   if (hb)
     hb.onclick = () => {
@@ -3254,6 +3124,7 @@ $("nItems").onclick = e => {
 $("nDet").onclick = e => {
   const st = e.target.closest("[data-nid]");
   if (st) return nGo(st.dataset.nid);
+  if (e.target.closest("#nGive")) return giveShow(nSel);
   const om = e.target.closest("[data-omap]"),
     oo = om && (S.orders || {})[om.dataset.omap];
   if (oo) return mapGo(oo.x, oo.y);
@@ -3426,9 +3297,10 @@ function drawN() {
     nw = all.filter(id => !S.notes[id].read).length,
     cats = N_T.filter(([k]) => all.some(id => nKind(id) === k));
   if (nCat !== "all" && !cats.some(c => c[0] === nCat)) nCat = "all";
-  $("nSub").textContent = all.length
-    ? nPl(all.length, "запис", "записи", "записів") + (nw ? ` · ${nPl(nw, "новий", "нові", "нових")}` : "")
-    : "Поки порожньо";
+  txt(
+    "nSub",
+    all.length ? nPl(all.length, "запис", "записи", "записів") + (nw ? ` · ${nPl(nw, "новий", "нові", "нових")}` : "") : "Поки порожньо",
+  );
   const ch =
     cats.length < 2
       ? ""
@@ -3447,12 +3319,12 @@ function drawN() {
         const n = NOTES[id],
           q = S.notes[id],
           k = nKind(id);
-        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${k === "ord" ? n.n.replace(/^Наказ: /, "") : n.n}</b><small>${n.s}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at && k !== "ord" ? esc(q.at) : "") : "Нове"}</em></button>`;
+        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${k === "ord" ? n.n.replace(/^Наказ: /, "") : n.n}</b><small>${n.s}${q.by ? " · передав " + esc(q.by) : ""}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at && k !== "ord" ? esc(q.at) : "") : "Нове"}</em></button>`;
       })
       .join("") ||
     `<div class="nemp"><svg viewBox="0 0 24 24">${N_I.doc}</svg><b>Записів ще немає</b><p>Шукай на полігоні QR на КПК загиблих, документах і касетах. Відскануй, і запис з'явиться тут.</p><button class="btn am" type="button" data-nscan>Сканувати</button></div>`;
   if ($("nItems").dataset.h !== h) {
-    $("nItems").innerHTML = h;
+    put("nItems", h);
     $("nItems").dataset.h = h;
   }
   const n = NOTES[nSel];
@@ -3474,10 +3346,12 @@ function drawN() {
     },
     who = n && n.t === "msg" && n.b.find(x => x[0]) && !/^ORD/.test(nSel) ? n.b.find(x => x[0])[0] : "";
   if (nOpen && n)
-    $("nDet").innerHTML =
+    put(
+      "nDet",
       `<div class="hero ph"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">${n.img ? `<img class="pcov" id="pCov" alt="" hidden>` : ""}
     ${n.file ? (n.t === "audio" ? `<audio preload="metadata" id="pAud" data-aid="${nSel}"></audio>` + audBar("") : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `${audBar(`data-play="${nSel}"`)}<div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
-    ${n.b.map(([w, t], i) => (who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`)).join("")}</div><div class="backbar nbk">${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`;
+    ${n.b.map(([w, t], i) => (who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`)).join("")}${/^ORD/.test(nSel) || S.leader || S.faction === "Вільні" ? "" : `<button class="btn" type="button" id="nGive" style="width:100%;margin-top:14px">Передати лідеру</button>`}</div><div class="backbar nbk">${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`,
+    );
   if (nOpen && n && n.img)
     packFile(n.img).then(u => {
       const c = $("pCov");
@@ -3504,10 +3378,18 @@ function drawN() {
 
 // ===== src/js/link/pack.js
 // ---------- матеріали гри (пакет) ----------
-const packUrl = f => new URL(PACK_DIR + f, location.href).href;
+const packUrl = f => new URL(PACK_DIR + f, document.baseURI).href;
+const packMem = new Map(),
+  packBox = async () => {
+    try {
+      return await caches.open(PACK_CACHE);
+    } catch {
+      return { match: async u => packMem.get(u)?.clone(), put: async (u, q) => void packMem.set(u, q) };
+    }
+  };
 async function packFile(f) {
   try {
-    const c = await caches.open(PACK_CACHE),
+    const c = await packBox(),
       r = await c.match(packUrl(f));
     return r ? URL.createObjectURL(await r.blob()) : null;
   } catch {
@@ -3541,7 +3423,7 @@ function packUi(txt, ok) {
 }
 async function packRestore() {
   try {
-    const c = await caches.open(PACK_CACHE),
+    const c = await packBox(),
       r = await c.match(packUrl("manifest.json"));
     if (r) {
       const m = await r.json();
@@ -3558,7 +3440,7 @@ async function packDownload() {
   b.disabled = b2.disabled = true;
   packUi("Завантаження…");
   try {
-    const c = await caches.open(PACK_CACHE),
+    const c = await packBox(),
       mr = await fetch(packUrl("manifest.json") + "?t=" + Date.now(), { cache: "no-store" });
     if (!mr.ok) throw 0;
     const m = await mr.clone().json(),
@@ -3713,7 +3595,7 @@ function payStat() {
 }
 $("pdOk").onclick = () => {
   $("payDone").hidden = true;
-  tab("money");
+  tab((S.outs || []).find(x => x.n === payShown)?.kasa ? "lead" : "money");
 };
 // неотримані платежі КПК досилає сам, щойно є інтернет
 let outBusy = false;
@@ -3771,7 +3653,9 @@ function billDraw() {
   $("blNo").classList.toggle("am", pd);
   if (!pd) qrInto($("blQr"), b.amt ? mk("BILL", `${MY_ID}.${b.amt}.${b.n}.${pTx(myRole(), 24)}.${b.what}`) : idCode());
   $("blNote").textContent = pd
-    ? "Гроші зараховано на твій рахунок."
+    ? b.kasa
+      ? "Гроші зараховано " + ksTo(b.kasa) + "."
+      : "Гроші зараховано на твій рахунок."
     : "Платник сканує цей QR і тисне «Заплатити». З інтернетом оплата прийде сама. Без інтернету натисни «Сканувати підтвердження» й наведи на QR на його екрані.";
 }
 function billPaid(a, who) {
@@ -3881,14 +3765,16 @@ let sumKey = "";
 function drawSum() {
   const d = sumData(),
     row = (n, v) => `<span>${n}</span><b>${v}</b>`;
-  $("sum").innerHTML =
+  put(
+    "sum",
     row("Час живим", hm(d.alive)) +
-    row("Смертей", d.deaths) +
-    row("Піднімали напарники", d.reanim) +
-    row("Зароблено", d.earned + " ₴") +
-    row("Досягнень", `${d.ach} з ${ACH.length}`) +
-    row("Завдань виконано", d.quests) +
-    row("Записів знайдено", d.notes);
+      row("Смертей", d.deaths) +
+      row("Піднімали напарники", d.reanim) +
+      row("Зароблено", d.earned + " ₴") +
+      row("Досягнень", `${d.ach} з ${ACH.length}`) +
+      row("Завдань виконано", d.quests) +
+      row("Записів знайдено", d.notes),
+  );
   const k = [
     FACS.indexOf(d.fac),
     d.deaths,
@@ -3931,7 +3817,7 @@ function trCard(raw) {
     const r = useCode(raw);
     if (r.e) return fail(r.e);
     hc.style.borderLeftColor = "var(--ok)";
-    hc.innerHTML = `<b style="font:500 18px Oswald,sans-serif;color:var(--ok)">✓ ${esc(r.ok).replace("\n", "<br>")}</b>`;
+    hc.innerHTML = `<b style="font:500 18px var(--fh, Oswald),sans-serif;color:var(--ok)">✓ ${esc(r.ok).replace("\n", "<br>")}</b>`;
     cart = [];
     drawGoods();
     return;
@@ -3953,7 +3839,7 @@ function trCard(raw) {
     if (+dur >= 100) return fail(`${d.n}: міцність 100 % — ремонт не потрібен`);
     const cost = repairCost(t, +dur, +disc);
     hc.style.borderLeftColor = "var(--or)";
-    hc.innerHTML = `<div style="font:500 18px Oswald,sans-serif;color:#fff">${nm.join(".")} <span class="note">· ID ${pid}</span></div>
+    hc.innerHTML = `<div style="font:500 18px var(--fh, Oswald),sans-serif;color:#fff">${esc(nm.join("."))} <span class="note">· ID ${esc(pid)}</span></div>
       <div>${d.n} · міцність ${dur} %</div><div style="margin-top:2px">Ремонт до 100 %: <b style="color:var(--or2)">${cost} ₴</b>${+disc ? ` <span class="note">(знижка гравця ${disc} %)</span>` : ""}</div>
       <div class="row" style="margin-top:10px"><button class="btn am" id="rpCard" style="flex:1">З рахунку гравця</button><button class="btn" id="rpCash" style="flex:1">Оплачено готівкою</button></div>`;
     const issue = c => {
@@ -3977,7 +3863,7 @@ function trCard(raw) {
   if (q.to !== me) return fail(`«${q.n}» здається не тут — ${TRADERS[q.to]}. Нагороду видати не можна.`);
   pending = { pid, qid };
   hc.style.borderLeftColor = "var(--or)";
-  hc.innerHTML = `<div style="font:500 18px Oswald,sans-serif;color:#fff">${nm.join(".")} <span class="note">· ID ${pid}</span></div>
+  hc.innerHTML = `<div style="font:500 18px var(--fh, Oswald),sans-serif;color:#fff">${esc(nm.join("."))} <span class="note">· ID ${esc(pid)}</span></div>
     <div style="margin-top:2px">${q.n} · нагорода <b style="color:var(--or2)">${q.reward} ₴</b></div>
     ${q.items.length ? `<div class="note" style="margin-top:4px">Також видай: <b style="color:var(--fg)">${q.items.join(", ")}</b></div>` : ""}
     <div class="note" style="margin-top:4px">Забери в гравця посилку чи реквізит, якщо він потрібен.</div>
@@ -4006,19 +3892,15 @@ function drawProf() {
   const p = S.prof;
   const im = profImg(p);
   $("cardAva").style.backgroundImage = im ? `url("${im}")` : "";
-  $("cardName").textContent = csName();
-  $("cardFac").textContent = S.faction;
-  $("cardId").textContent = MY_ID;
+  txt("cardName", csName());
+  txt("cardFac", S.faction);
+  txt("cardId", MY_ID);
   {
     const r = [S.leader ? "Лідер фракції" : cmdFac() ? "Заступник лідера" : "", isTr() ? "Торговець" : ""].filter(Boolean).join(" · "),
-      t = THEMES.find(x => x.f === S.faction && EMB[x.id]),
-      e = $("cardEmb");
-    $("cardRole").textContent = r;
-    e.hidden = !t;
-    if (t && e.dataset.f !== t.id) {
-      e.src = EMB[t.id];
-      e.dataset.f = t.id;
-    }
+      e = $("cardEmb"),
+      em = emblemImg();
+    txt("cardRole", r);
+    if (e.getAttribute("src") !== em) e.src = em;
   }
   const cr = (k, v) => (v ? `<div class="r${v.length < 24 ? " s" : ""}"><small>${k}</small><span>${esc(v)}</span></div>` : ""),
     mn = Math.floor((S.st.aliveTotal || 0) / 60),
@@ -4036,14 +3918,16 @@ function drawProf() {
     )
     .join("");
   if ($("cardSt").dataset.h !== sh) {
-    $("cardSt").innerHTML = sh;
+    put("cardSt", sh);
     $("cardSt").dataset.h = sh;
   }
   const ab = cr("Спеціалізація", p.spec) + cr("Легенда", p.bio);
-  $("cardRows").innerHTML =
+  put(
+    "cardRows",
     (ab ||
       `<div class="r"><span class="no">Про тебе поки нічого не записано. Додай спеціалізацію й легенду, їх побачать під час перевірки.</span></div>`) +
-    cr("Де відродишся", S.faction === "Вільні" ? "На будь-якій базі, крім МСОП і Бандитів" : "База " + reviveWhere());
+      cr("Де відродишся", S.faction === "Вільні" ? "На будь-якій базі, крім МСОП і Бандитів" : "База " + reviveWhere()),
+  );
   avGrid(
     $("pfAvs"),
     () => (S.prof.avatar && !S.prof.photo ? S.prof.avatar : ""),
@@ -4054,12 +3938,13 @@ function drawProf() {
       draw();
     },
   );
-  $("bnav").hidden = !p.reg;
-  if (!p.reg && cur !== "reg") tab("reg");
   $("pfCs").disabled = false;
-  $("pfLockNote").textContent = (p.old || []).length
-    ? "Попередній позивний лишається поруч у лапках: «" + p.old[p.old.length - 1] + "»."
-    : "Якщо змінити позивний, старий лишиться поруч у лапках.";
+  txt(
+    "pfLockNote",
+    (p.old || []).length
+      ? "Попередній позивний лишається поруч у лапках: «" + p.old[p.old.length - 1] + "»."
+      : "Якщо змінити позивний, старий лишиться поруч у лапках.",
+  );
 }
 function fillProf() {
   const p = S.prof;
@@ -4217,11 +4102,13 @@ const HIST = {
   hp: ["Здоров'я", "За що знімалось і як лікувалось", 1],
   rad: ["Радіація", "Звідки набралась і чим знімалась", -1],
   suit: ["Екіпіювання", "Знос, ремонт і зміни костюма", 1],
+  vit: ["Здоров'я та радіація", "Що знімало, що набиралось і чим лікувалось", 1],
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-hist]");
   if (!b) return;
   histK = b.dataset.hist;
+  if (histK !== "suit") histK = "vit";
   drawHist();
   tab("hist");
 });
@@ -4230,14 +4117,19 @@ function drawHist() {
   $("hTitle").textContent = h[0];
   $("hSub").textContent = h[1];
   $("histExtra").hidden = histK !== "suit";
-  const list = S.ev.filter(x => x.k === histK);
+  $("vitCard").hidden = histK !== "vit";
+  if (histK === "vit") {
+    const row = (n, v) => `<div><span>${n}</span><b>${Math.round(v)} %</b><i class="bar"><i style="width:${v}%"></i></i></div>`;
+    $("vitCard").innerHTML = row("Здоров'я", S.hp) + row("Радіація", S.rad);
+  }
+  const list = S.ev.filter(x => (histK === "vit" ? x.k === "hp" || x.k === "rad" : x.k === histK));
   $("hList").innerHTML =
     list
       .map(x => {
         const d = x.d,
-          cls = !d ? "" : d * h[2] > 0 ? "good" : "bad",
+          cls = !d ? "" : d * (x.k === "rad" ? -1 : h[2]) > 0 ? "good" : "bad",
           sg = !d ? "" : (d > 0 ? "+" : "−") + Math.abs(d) + " %";
-        return `<div class="hrow ${cls}">${x.ic && MED_IMG[x.ic] ? `<img class="mi" src="${MED_IMG[x.ic]}" alt="">` : ""}<span class="x">${esc(x.x)}<span class="t">${x.t}</span></span><b>${sg}</b></div>`;
+        return `<div class="hrow ${cls}">${x.ic && MED_IMG[x.ic] ? `<img class="mi" src="${MED_IMG[x.ic]}" alt="">` : ""}<span class="x">${esc(x.x)}<span class="t">${x.t}${histK === "vit" ? (x.k === "hp" ? " · здоров'я" : " · радіація") : ""}</span></span><b>${sg}</b></div>`;
       })
       .join("") || `<div class="note">Подій ще немає.</div>`;
 }
@@ -4249,42 +4141,52 @@ function drawSuit() {
     d0 = su0 && SUITS[su0.k],
     ib = $("bkSuitImg");
   $("coinImg").src = COIN_IMG;
-  $("bkBal").textContent = S.bal;
+  txt("bkBal", S.bal);
   document.querySelectorAll("[data-cid]").forEach(e => (e.textContent = (e.closest(".bcard") ? "" : "•••• ") + MY_ID));
   document.querySelectorAll("[data-ccs]").forEach(e => (e.textContent = S.prof.cs || "Без позивного"));
-  $("cFac").textContent = S.faction || "Вільні";
+  txt("cFac", S.faction || "Вільні");
   ib.hidden = !d0;
   if (d0) {
-    ib.src = SUIT_IMG[su0.k];
+    ib.src = suitImg(su0.k);
     ib.style.filter =
       su0.dur <= 0 ? "grayscale(1) brightness(.5)" : su0.dur < 50 ? "saturate(.55) brightness(.8) sepia(.35) hue-rotate(-20deg)" : "none";
   }
-  $("bkSuitN").textContent = d0 ? d0.n : "Без костюма";
-  $("bkSuitD").textContent = d0 ? (su0.dur <= 0 ? "Зламаний, захисту немає" : "") : "Костюми продають торговці";
+  // фігура на головному й картинка в «Екіпіюванні»; без костюма лишається темний обрис
+  $("char").style.setProperty("--fig", `url("${new URL(suitImg(d0 ? su0.k : "JACK"), document.baseURI).href}")`);
+  $("char").style.setProperty("--figf", d0 ? ib.style.filter : "brightness(0) opacity(.45)");
+  $("suitIm").hidden = !d0;
+  if (d0) {
+    $("suitIm").src = ib.src;
+    $("suitIm").style.filter = ib.style.filter;
+  }
+  txt("bkSuitN", d0 ? d0.n : "Без костюма");
+  txt("bkSuitD", d0 ? (su0.dur <= 0 ? "Зламаний, захисту немає" : "") : "Костюми продають торговці");
   $("bkSuitBw").hidden = !d0;
   if (d0) {
     $("bkSuitBar").style.width = Math.max(0, Math.min(100, su0.dur)) + "%";
     $("bkSuitBw").classList.toggle("low", su0.dur < 50);
   }
-  $("bkSuitP").textContent = d0 ? Math.floor(su0.dur) + " %" : "";
-  $("pFac").textContent = S.faction || "Вільні";
+  txt("bkSuitP", d0 ? Math.floor(su0.dur) + " %" : "");
+  txt("pFac", S.faction || "Вільні");
   if (cur === "hist") drawHist();
   const su = S.suit,
     d = su && SUITS[su.k];
-  $("suitN").textContent = d ? d.n : "Немає костюма";
+  txt("suitN", d ? d.n : "Немає костюма");
   $("suitRep").hidden = $("homeRep").hidden = !d || su.dur >= 100;
-  $("suitDur").textContent = d ? Math.floor(su.dur) + " %" : "—";
+  txt("suitDur", d ? Math.floor(su.dur) + " %" : "—");
   $("suitBar").style.width = (d ? su.dur : 0) + "%";
   $("suitBar").parentElement.classList.toggle("low", !!d && su.dur < 50);
   if (!d) {
-    $("suitTx").textContent = "Костюми продають торговці: QR-картка під пломбою.";
+    txt("suitTx", "Костюми продають торговці: QR-картка під пломбою.");
     return;
   }
   const sp = suitP(),
     f = x => Math.round(x);
-  $("suitTx").textContent =
+  txt(
+    "suitTx",
     `Аномалії −${f(sp.a)} % · радіація −${f(sp.r)} %${d.e ? ` · викид −${f(sp.e)} %` : ""}${d.p ? ` · пси −${f(sp.p)} %` : ""}` +
-    (su.dur <= 0 ? " · зламаний, не захищає" : su.dur < 50 ? " · зношений, захист слабшає" : "");
+      (su.dur <= 0 ? " · зламаний, не захищає" : su.dur < 50 ? " · зношений, захист слабшає" : ""),
+  );
 }
 
 // ===== src/js/screens/map.js
@@ -4351,12 +4253,12 @@ function gpsOn() {
           gps.t = Date.now();
           gps.err = "";
         }
-        if (cur === "map") drawMap(true);
+        if (mapOn()) drawMap(true);
       },
       e => {
         gps.ok = false;
         gps.err = e.code === 1 ? "доступ до GPS заборонено" : "GPS не відповідає";
-        if (cur === "map") drawMap(true);
+        if (mapOn()) drawMap(true);
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
     );
@@ -4376,7 +4278,15 @@ const mePos = () => {
   if (gps.ok && Date.now() - gps.t < 20000) return [gps.x, gps.y];
   return null;
 };
-const MK = { stash: ["Сховок", "#8f86ff"], danger: ["Небезпека", "#e0412f"], enemy: ["Ворог", "#ff7a3a"], point: ["Точка", "#4fd0c0"] };
+const MK = {
+  stash: ["Сховок", "#8f86ff"],
+  danger: ["Небезпека", "#e0412f"],
+  enemy: ["Ворог", "#ff7a3a"],
+  point: ["Точка", "#4fd0c0"],
+  anom: ["Аномалія", "#59b8ff"],
+  rad: ["Радіація", "#e3cf3f"],
+  mut: ["Мутант", "#86c65e"],
+}; // нові види лише в кінець: у QR міток іде номер
 function mkIcon(m, k) {
   const [x, y] = [m.x, m.y],
     c = (MK[m.t] || MK.point)[1],
@@ -4389,6 +4299,28 @@ function mkIcon(m, k) {
     return `<path d="M${x} ${y - r}L${x + r} ${y + r * 0.8}H${x - r}Z" fill="#2a0f0c" stroke="${c}" stroke-width="${2.4 * k}" stroke-linejoin="round"/><path d="M${x} ${y - 5 * k}V${y + 3 * k}" stroke="${c}" stroke-width="${2.6 * k}"/><circle cx="${x}" cy="${y + 8 * k}" r="${1.6 * k}" fill="${c}"/>`;
   if (m.t === "enemy")
     return `<circle cx="${x}" cy="${y}" r="${r}" fill="#2a1408" stroke="${c}" stroke-width="${2.4 * k}"/><path d="M${x - 6 * k} ${y - 6 * k}L${x + 6 * k} ${y + 6 * k}M${x + 6 * k} ${y - 6 * k}L${x - 6 * k} ${y + 6 * k}" stroke="${c}" stroke-width="${2.6 * k}"/>`;
+  const ring = f => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${2.4 * k}"/>`,
+    at = b => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}">${b}</g>`;
+  if (m.t === "anom") return ring("#0c1d2c") + at('<path d="M2-9.500L-6 1.500h4.600L-3 9.500 6-2H1.200z"/>');
+  if (m.t === "rad")
+    return (
+      ring("#262208") +
+      at(
+        [0, 120, 240]
+          .map(
+            a =>
+              `<path transform="rotate(${a})" d="M-1.600-2.800L-4.700-8.100A9.400 9.400 0 0 1 4.700-8.100L1.600-2.800A3.200 3.200 0 0 0-1.600-2.800z"/>`,
+          )
+          .join("") + '<circle r="1.900"/>',
+      )
+    );
+  if (m.t === "mut")
+    return (
+      ring("#13210c") +
+      at(
+        '<path d="M-6-8.500C-3.500-4.500-4.500 2-7 6.500-1.800 3-1.500-4-6-8.500zM.8-9.500C3 -4.500 2 3-1.200 8.500 4.500 4 5-4.500.8-9.500zM6.500-7C8-3 7 2 4.300 6 8.800 3 9.500-3 6.500-7z"/>',
+      )
+    );
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="#0b2420" stroke="${c}" stroke-width="${2.4 * k}"/><circle cx="${x}" cy="${y}" r="${4.5 * k}" fill="${c}"/>`;
 }
 function markAdd(x, y, t) {
@@ -4420,7 +4352,7 @@ const mMsg = t => {
   clearTimeout(mNoteQ);
   mNoteQ = setTimeout(() => {
     mNoteT = 0;
-    if (cur === "map" && !md) drawCur();
+    if (mapOn() && !md) drawCur();
   }, 5000);
 }; // повідомлення тримається 5 с, потім знову звичайна підказка
 const mItem = () => {
@@ -4459,7 +4391,7 @@ function mapTake(c) {
   };
   if (S.mapD && !S.mapD.dirty && !mEd) S.mapD = null;
   save();
-  if (cur === "map") drawMap(true);
+  if (mapOn()) drawMap(true);
   return "ok";
 }
 const mapUrl = () => `${TABLE_URL}?cfg=1&game=${encodeURIComponent(GAME + "#map")}&t=${Date.now()}`;
@@ -4627,9 +4559,10 @@ let mCur = null,
   mLk = "",
   mapKey = "",
   mSel = null;
+// гравець сам обирає, яке завдання відстежувати; поки не обрав — перше з невиконаних
 const trackedQuest = () => {
-  const act = Object.keys(S.quests).filter(id => !S.quests[id].done);
-  return act.includes(jSel) ? jSel : act[0];
+  const act = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done);
+  return act.includes(S.trk) ? S.trk : act[0];
 };
 // Вигляд мапи: центр екрана (mv.x + w/2, mv.y + h/2), ширина mv.w і поворот mr навколо центра.
 const rotV = (x, y, a) => {
@@ -4788,7 +4721,7 @@ function drawCur() {
       ? "Торкнись місця, куди йде наказ"
       : mEd
         ? "Редактор: будинки й мітки побачать усі гравці"
-        : "Торкнись мапи, щоб поставити курсор";
+        : "Затисни місце, щоб поставити мітку";
 }
 const ruSeg = i => Math.hypot(mRul[i][0] - mRul[i - 1][0], mRul[i][1] - mRul[i - 1][1]) * M_PER,
   ruLen = () => mRul.reduce((q, _, i) => (i ? q + ruSeg(i) : 0), 0),
@@ -4804,7 +4737,7 @@ function drawMap(force) {
   $("ruBar").hidden = !mRul;
   $("ruBk").disabled = $("ruCl").disabled = !mRul || !mRul.length;
   $("layers").hidden = mEd || !!mPick || !!mRul;
-  $("mkBar").hidden = !!mPick || !!mRul;
+  $("mkBar").hidden = !mEd || !!mPick || !!mRul;
   $("pickBar").hidden = !mPick;
   $("pickOk").disabled = !mCur;
   if (mPick || mRul) $("mzEd").hidden = true;
@@ -4886,16 +4819,17 @@ function drawMap(force) {
     const st = S.quests[tq],
       pts = MAP.qpts[tq] || [],
       p = pts[Math.min(st.step, pts.length - 1)];
+    const q = k * Math.max(0.5, Math.min(1, 0.5 + (1000 / mv.w - 1) * 0.25));
     if (p)
-      g += `<g data-m="q:${tq}" ${upr({ x: p[0], y: p[1] })}><circle cx="${p[0]}" cy="${p[1]}" r="${30 * k}" fill="none" stroke="#ffb347" stroke-width="${3 * k}"><animate attributeName="r" values="${22 * k};${38 * k};${22 * k}" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="${8 * k}" fill="#ffb347"/>${T(p[0], p[1] - 42 * k, "◆ " + p[2], "#ffb347", 18)}</g>`;
+      g += `<g data-m="q:${tq}" ${upr({ x: p[0], y: p[1] })}><circle cx="${p[0]}" cy="${p[1]}" r="${30 * q}" fill="none" stroke="#ffb347" stroke-width="${3 * q}"><animate attributeName="r" values="${22 * q};${38 * q};${22 * q}" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="${8 * q}" fill="#ffb347"/>${T(p[0], p[1] - 42 * q, "◆ " + p[2], "#ffb347", 18)}</g>`;
   }
   if (layers.marks || mEd)
     MC.k.forEach(m => {
-      g += `<g ${upr(m)}>${ring("K:" + m.id, m)}<circle cx="${m.x}" cy="${m.y}" r="${17.5 * k}" fill="#16130f" stroke="#ffcf5c" stroke-width="${2 * k}"/>${mkIcon(m, k * 0.8)}${T(m.x, m.y + 33 * k, esc(m.n || MK[m.t][0]), "#ffe2ad", 14)}</g>`;
+      g += `<g ${upr(m)}>${ring("K:" + m.id, m)}<circle cx="${m.x}" cy="${m.y}" r="${17.5 * k}" fill="#16130f" stroke="#ffcf5c" stroke-width="${2 * k}"/>${mkIcon(m, k * 0.8)}${T(m.x, m.y + 33 * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#ffe2ad", 14)}</g>`;
     });
   if (layers.marks && !mEd)
     (S.marks || []).forEach(m => {
-      g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${mkIcon(m, k)}${T(m.x, m.y + 30 * k, esc(m.n || MK[m.t][0]), "#fff", 14)}</g>`;
+      g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${mkIcon(m, k)}${T(m.x, m.y + 30 * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#fff", 14)}</g>`;
     });
   if (pp)
     g += `<g data-m="me" ${upr({ x: px, y: py })}><circle cx="${px}" cy="${py}" r="${40 * k}" fill="#4aa3ff18"/><circle cx="${px}" cy="${py}" r="${11 * k}" fill="#4aa3ff" stroke="#fff" stroke-width="${3 * k}"/>${T(px, py - 22 * k, "Ти", "#9ccfff", 16)}</g>`;
@@ -5010,7 +4944,7 @@ function drawSheet() {
       cl = cellOf(m.x, m.y),
       at = (cl ? "Квадрат " + cl : "Поза сіткою") + distTx(m.x, m.y);
     if (t === "K" && !mEd) {
-      sh.innerHTML = `<b>${esc(m.n || MK[m.t][0])}</b><span>${m.n ? MK[m.t][0] + " · " : ""}${at}</span>`;
+      sh.innerHTML = `<b>${esc(m.n || (MK[m.t] || MK.point)[0])}</b><span>${m.n ? (MK[m.t] || MK.point)[0] + " · " : ""}${at}</span>`;
       sh.hidden = false;
       return;
     }
@@ -5021,11 +4955,14 @@ function drawSheet() {
     }
     const M = q => Math.round(q * M_PER);
     sh.innerHTML =
-      `<b>${t === "B" ? "Будинок" : MK[m.t][0]}</b><span>${at}${m.by ? ` · від ${esc(m.by)}, ${esc(m.at || "")}` : ""}${t === "B" ? ` · ${M(m.w)} × ${M(m.h)} м` : ""}</span>` +
+      `<b>${t === "B" ? "Будинок" : (MK[m.t] || MK.point)[0]}</b><span>${at}${m.by ? ` · від ${esc(m.by)}, ${esc(m.at || "")}` : ""}${t === "B" ? ` · ${M(m.w)} × ${M(m.h)} м` : ""}</span>` +
       (t === "B"
         ? ""
         : `<div class="mkr">${Object.keys(MK)
-            .map(k2 => `<button data-mt="${k2}" class="${m.t === k2 ? "on" : ""}">${MK[k2][0]}</button>`)
+            .map(
+              k2 =>
+                `<button data-mt="${k2}" aria-label="${MK[k2][0]}" class="${m.t === k2 ? "on" : ""}"><svg viewBox="-16 -16 32 32">${mkIcon({ x: 0, y: 0, t: k2 }, 1)}</svg></button>`,
+            )
             .join("")}</div>`) +
       `<input class="f" id="mkName" maxlength="24" placeholder="Назва (необов'язково)" value="${esc(m.n || "")}">` +
       (t === "B"
@@ -5049,7 +4986,9 @@ function drawSheet() {
   const svg = $("mapSvg"),
     pts = new Map();
   let dg = null,
-    pin = null;
+    pin = null,
+    hold = 0,
+    mTapT = 0;
   const at = (cx, cy) => {
     const r = svg.getBoundingClientRect(),
       k = mv.w / r.width;
@@ -5139,6 +5078,49 @@ function drawSheet() {
     };
   };
   svg.addEventListener("contextmenu", e => e.preventDefault());
+  svg.addEventListener("touchend", e => e.cancelable && e.preventDefault(), { passive: false });
+  // щипок працює, навіть коли один палець потрапив на компас, кнопку чи віконце
+  {
+    const wrap = document.querySelector(".mapwrap"),
+      ov = new Map();
+    wrap.addEventListener(
+      "pointerdown",
+      e => {
+        if (e.pointerType !== "touch") return;
+        const own = svg.contains(e.target);
+        if (!own) ov.set(e.pointerId, [e.clientX, e.clientY]);
+        if (!ov.size || ov.size + pts.size + (own ? 1 : 0) !== 2) return;
+        e.stopPropagation();
+        clearTimeout(hold);
+        mTapT = mapHold = Date.now();
+        if (own) pts.set(e.pointerId, [e.clientX, e.clientY]);
+        for (const [id, p] of ov) pts.set(id, p);
+        ov.clear();
+        for (const id of pts.keys())
+          try {
+            svg.setPointerCapture(id);
+          } catch {}
+        mSel = dg = null;
+        drawMap(true);
+        const p = pinch(),
+          q = at(p.mx, p.my);
+        pin = { d: p.d, w: mv.w, cx: q[0], cy: q[1], a: p.a, r: mr, on: false };
+      },
+      true,
+    );
+    ["pointerup", "pointercancel"].forEach(t => addEventListener(t, e => ov.delete(e.pointerId), true));
+  }
+  ["click", "mousedown", "pointerdown"].forEach(t =>
+    $("msheet").addEventListener(
+      t,
+      e => {
+        if (Date.now() - mTapT > 250) return;
+        e.stopPropagation();
+        e.preventDefault();
+      },
+      true,
+    ),
+  );
   svg.addEventListener("pointerdown", e => {
     if (document.activeElement && document.activeElement.id === "mkName") document.activeElement.blur();
     pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -5173,6 +5155,23 @@ function drawSheet() {
       mv: false,
       sheet: !!mSel,
     };
+    clearTimeout(hold);
+    if (!mEd && !mPick && !mRul && !hit(x, y, k) && x >= 0 && x <= 1000 && y >= 0 && y <= 1500) {
+      const me = dg;
+      hold = setTimeout(() => {
+        if (dg !== me || me.mv || pin) return;
+        dg = null;
+        mapHold = Date.now();
+        mCur = null;
+        layers.marks = 1;
+        document.querySelector('#layers [data-l="marks"]').classList.add("on");
+        mTapT = Date.now();
+        mSel = "k:" + markAdd(x, y, "point").id;
+        drawMap(true);
+        navigator.vibrate && navigator.vibrate(25);
+        mMsg("Мітку поставлено. Вибери, що тут");
+      }, 520);
+    }
   });
   svg.addEventListener("pointermove", e => {
     if (!pts.has(e.pointerId)) return;
@@ -5243,6 +5242,8 @@ function drawSheet() {
     setVB();
   });
   const end = e => {
+    clearTimeout(hold);
+    mTapT = Date.now();
     pts.delete(e.pointerId);
     const d = dg;
     dg = null;
@@ -5274,7 +5275,7 @@ function drawSheet() {
     }
     if (d.sheet) {
       mSel = null;
-      return drawMap(true);
+      drawMap(true);
     }
     const o = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-m]");
     if (o) {
@@ -5304,7 +5305,7 @@ function drawSheet() {
   };
   if (window.ResizeObserver)
     new ResizeObserver(() => {
-      if (cur === "map") drawMap(true);
+      if (mapOn()) drawMap(true);
     }).observe(svg);
   const sheet = $("msheet");
   const setN = o => {
@@ -5344,10 +5345,16 @@ function drawSheet() {
   $("mkBar").innerHTML =
     Object.keys(MK)
       .map(
-        t => `<button type="button" data-mk="${t}"><svg viewBox="-16 -16 32 32">${mkIcon({ x: 0, y: 0, t }, 1)}</svg>${MK[t][0]}</button>`,
+        (t, i) =>
+          `<button type="button" ${i > 3 ? 'class="x2" ' : ""}data-mk="${t}"><svg viewBox="-16 -16 32 32">${mkIcon({ x: 0, y: 0, t }, 1)}</svg>${MK[t][0]}</button>`,
       )
       .join("") +
-    `<button type="button" data-mk="house" id="mkHouse" hidden><svg viewBox="-16 -16 32 32"><rect x="-14" y="-7" width="28" height="14" fill="#4a4741" stroke="#e6dcc6" stroke-width="2"/><path d="M-14 0H14" stroke="#1b1a18" stroke-width="1.6"/></svg>Будинок</button>`;
+    `<button type="button" data-mk="house" id="mkHouse" hidden><svg viewBox="-16 -16 32 32"><rect x="-14" y="-7" width="28" height="14" fill="#4a4741" stroke="#e6dcc6" stroke-width="2"/><path d="M-14 0H14" stroke="#1b1a18" stroke-width="1.6"/></svg>Будинок</button><button type="button" id="mkMo" aria-expanded="false"><svg viewBox="-16 -16 32 32"><path d="M-7-3L0 4 7-3" fill="none" stroke="currentColor" stroke-width="2.600"/></svg><span>Ще</span></button>`;
+  $("mkMo").onclick = () => {
+    const on = $("mkBar").classList.toggle("all");
+    $("mkMo").setAttribute("aria-expanded", on);
+    $("mkMo").lastElementChild.textContent = on ? "Згорнути" : "Ще";
+  };
   const place = (t, x, y) => {
     mSel = mCur = null;
     if (mEd) {
@@ -5550,7 +5557,8 @@ let compH = 0,
   compT = 0,
   compRaw = 0,
   compAt = 0,
-  compRaf = 0;
+  compRaf = 0,
+  compWas = 0;
 {
   let t = "";
   for (let i = 0; i < 36; i++) t += `<path d="M0-41V${i % 9 ? (i % 3 ? -38 : -36) : -33}" transform="rotate(${i * 10})"/>`;
@@ -5577,7 +5585,7 @@ function compDraw() {
   $("mDial")
     .querySelectorAll("text")
     .forEach(t => t.setAttribute("transform", `rotate(${compH.toFixed(1)} ${t.dataset.cx} ${t.dataset.cy})`));
-  if (compH !== compT && cur === "map") compRaf = requestAnimationFrame(compDraw);
+  if (compH !== compT && mapOn()) compRaf = requestAnimationFrame(compDraw);
 }
 // Курс — куди дивиться верх екрана. Коли телефон тримають майже вертикально, береться напрям погляду крізь екран: інакше стрілка стрибає.
 function compEv(e) {
@@ -5617,6 +5625,10 @@ function compSet() {
   if (!compRaf) compRaf = requestAnimationFrame(compDraw);
   const v = $("cmpV");
   if (v) v.textContent = compTx();
+  if (v && mSel === "comp" && !compWas) {
+    compWas = 1;
+    compSheet();
+  }
 }
 const compTx = () =>
   Date.now() - compAt > 3000
@@ -5628,7 +5640,7 @@ const compTx = () =>
       ];
 function compSheet() {
   const sh = $("msheet");
-  sh.innerHTML = `<b>Компас</b><span>Верх телефона дивиться: <em id="cmpV" style="color:var(--fg);font-style:normal">${compTx()}</em><br>Показує неправильно? Поводи телефоном вісімкою подалі від металу. Якщо не допомогло, направ верх телефона точно на північ і натисни кнопку.</span><div class="mkf"><button class="btn am" type="button" data-cn="1">Тут північ</button><button class="btn" type="button" data-cr="1"${S.compOff ? "" : " disabled"}>Скинути</button></div>`;
+  sh.innerHTML = `<b>Компас</b><span>Верх телефона дивиться: <em id="cmpV" style="color:var(--fg);font-style:normal">${compTx()}</em>${Date.now() - compAt > 3000 ? "<br>Телефон не дає даних компаса. У додатку Claude вони закриті: відкрий це посилання в Chrome і дозволь рух." : "<br>Показує неправильно? Поводи телефоном вісімкою подалі від металу. Якщо не допомогло, направ верх телефона точно на північ і натисни кнопку."}</span><div class="mkf"><button class="btn am" type="button" data-cn="1">Тут північ</button><button class="btn" type="button" data-cr="1"${S.compOff ? "" : " disabled"}>Скинути</button></div>`;
   sh.hidden = false;
 }
 $("msheet").addEventListener("click", e => {
@@ -5645,10 +5657,7 @@ $("msheet").addEventListener("click", e => {
 const compOn = () => ["deviceorientationabsolute", "deviceorientation"].forEach(t => addEventListener(t, compEv)),
   compOff = () => ["deviceorientationabsolute", "deviceorientation"].forEach(t => removeEventListener(t, compEv));
 $("mComp").onclick = async () => {
-  try {
-    const D = window.DeviceOrientationEvent;
-    if (D && D.requestPermission) await D.requestPermission();
-  } catch {}
+  motOn();
   mSel = mSel === "comp" ? null : "comp";
   drawMap(true);
 };
@@ -5857,10 +5866,11 @@ $("tPrice").onclick = e => {
   if (b) {
     const i = +b.dataset.px,
       d = prDr();
-    if (!confirm(`Прибрати «${priceOf()[i].n}» з прайсу?`)) return;
-    d.splice(i, 1);
-    priceSet(L => L.splice(i, 1));
-    drawPrice(d);
+    sure(`Прибрати «${priceOf()[i].n}» з прайсу?`, () => {
+      d.splice(i, 1);
+      priceSet(L => L.splice(i, 1));
+      drawPrice(d);
+    });
   }
 };
 $("tPrAdd").onclick = () => {
@@ -5872,12 +5882,13 @@ $("tPrAdd").onclick = () => {
   i.select();
 };
 $("tPrDef").onclick = () => {
-  if (!confirm("Повернути стандартні назви й ціни?")) return;
-  if (S.price) delete S.price[$("trId").value];
-  cart = [];
-  save();
-  drawPrice();
-  drawGoods();
+  sure("Повернути стандартні назви й ціни?", () => {
+    if (S.price) delete S.price[$("trId").value];
+    cart = [];
+    save();
+    drawPrice();
+    drawGoods();
+  });
 };
 if (S.trAt) {
   if (S.price && S.price[S.trAt]) S.price = { T1: S.price[S.trAt] };
@@ -5966,7 +5977,8 @@ function playerRec() {
     on = false,
     mapDir = 0;
   const navs = TABS; // разом із «Гра» та «Торг», якщо вони є
-  const NOSWIPE = "#mapSvg, .awv, .mapwrap, .mapbar, #dkhit, .layers, input, textarea, select, .dead, .sale, .kask, .goods, .backbar";
+  const NOSWIPE =
+    "#mapSvg, .awv, .mapwrap, .mapbar, #dkhit, .layers, input, textarea, select, .dead, .sale, .kask, .goods, .backbar, .skin #v-state:not(.tac) #char, #ntB, .shee";
   const scr = $("scr");
   const goBack = () => {
     if (cur === "journal" && jOpen) {
@@ -6051,26 +6063,31 @@ function playerRec() {
     { passive: true },
   );
 }
-// одноразова підказка
-let hintEl = null;
-const hideHint = () => {
-  if (!hintEl) return;
-  hintEl.style.opacity = 0;
-  setTimeout(() => hintEl?.remove(), 450);
+// одноразова підказка: лише тому, хто вже зареєструвався (на реєстрації гортання немає)
+let hintEl = null,
+  hintDone = !matchMedia("(pointer:coarse)").matches;
+function hideHint() {
+  const el = hintEl;
+  if (!el) return;
   hintEl = null;
+  el.style.opacity = 0;
+  setTimeout(() => el.remove(), 450);
   try {
     localStorage.setItem("kpk-swipe-hint", "1");
   } catch {}
-};
-try {
-  if (!localStorage.getItem("kpk-swipe-hint") && matchMedia("(pointer:coarse)").matches) {
-    hintEl = document.createElement("div");
-    hintEl.className = "swipehint";
-    hintEl.textContent = "← Гортай вбік, щоб перемикати екрани →";
-    $("scr").appendChild(hintEl);
-    setTimeout(hideHint, 6000);
-  }
-} catch {}
+}
+function showHint() {
+  if (hintDone) return;
+  hintDone = true;
+  try {
+    if (localStorage.getItem("kpk-swipe-hint")) return;
+  } catch {}
+  hintEl = document.createElement("div");
+  hintEl.className = "swipehint";
+  hintEl.textContent = "← Гортай вбік, щоб перемикати екрани →";
+  $("scr").appendChild(hintEl);
+  setTimeout(hideHint, 6000);
+}
 
 // ===== src/js/screens/rating.js
 // ---------- рейтинг ----------
@@ -6123,7 +6140,7 @@ async function lbSync(manual) {
     const res = await (await fetch(`${url}?top=20&game=${encodeURIComponent(game)}&id=${MY_ID}`)).json();
     if (res.ok && Array.isArray(res.cmds) && res.cmds.length) await cmdPull(res.cmds, key, game);
     if (res.ok) {
-      S.lb = { list: res.list || [], total: res.total || 0, me: res.me || null, at: hhmmNow() };
+      S.lb = { list: res.list || [], total: res.total || 0, me: res.me || null, at: hhmm() };
       $("rateNote").textContent = "";
       save();
       draw();
@@ -6176,26 +6193,25 @@ async function cmdPull(list, key, game) {
 setInterval(() => {
   if (S.dead) lbSync();
 }, 30000);
-const hhmmNow = () => new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
 function drawRate() {
   const p = myPts(),
-    lb = S.lb || { list: [] };
-  $("myPts").textContent = p.total;
-  const place = lb.me ? lb.me.place : lb.list.findIndex(x => x.id === MY_ID) + 1;
-  $("myPlace").textContent = place ? `місце #${place}` + (lb.total ? ` з ${lb.total}` : "") : lb.list.length ? "ще не в рейтингу" : "";
-  $("rateSub").textContent = lb.at ? `Топ-20 · оновлено о ${lb.at}` : "Топ-20 · ще не завантажено";
-  $("mRate").textContent = `Мої очки: ${p.total}` + (place ? ` · місце #${place}` : "");
-  $("rateList").innerHTML =
-    lb.list
-      .map(
-        (x, i) =>
-          `<div class="item ${x.id === MY_ID ? "sel" : ""}"><span class="ic"><b>${i + 1}</b></span><span style="flex:1"><div class="tt">${esc(x.cs || x.id)}</div><div class="ss">${esc(x.fac || "")}</div></span><b style="font:500 18px Oswald,sans-serif;color:${x.id === MY_ID ? "var(--or2)" : "var(--fg)"}">${x.pts}</b></div>`,
-      )
-      .join("") || `<div class="note">Рейтинг з'явиться, коли телефон знайде інтернет.</div>`;
-  // я поза топ-20 — показуємо свій рядок окремо під списком
-  if (place > lb.list.length && lb.me)
-    $("rateList").innerHTML +=
-      `<div class="note" style="text-align:center;padding:2px 0">• • •</div><div class="item sel"><span class="ic"><b>${place}</b></span><span style="flex:1"><div class="tt">${esc(lb.me.cs || csName())}</div><div class="ss">${esc(lb.me.fac || S.faction)}</div></span><b style="font:500 18px Oswald,sans-serif;color:var(--or2)">${lb.me.pts}</b></div>`;
+    lb = S.lb || { list: [] },
+    place = lb.me ? lb.me.place : lb.list.findIndex(x => x.id === MY_ID) + 1;
+  txt("myPts", p.total);
+  txt("myPlace", place || "—");
+  txt("myOf", place && lb.total ? `з ${lb.total}` : lb.list.length ? "ще не в рейтингу" : "");
+  txt("rateSub", lb.at ? `Топ-20 · оновлено о ${lb.at}` : "Топ-20 · ще не завантажено");
+  txt("mRate", (place ? `Місце ${place}` + (lb.total ? ` з ${lb.total}` : "") + " · " : "") + `очок: ${p.total}`);
+  const row = (x, n, me) =>
+    `<div class="rk${me ? " me" : ""}${n < 4 ? " tp" : ""}"><b>${n}</b><span>${esc(x.cs || x.id)}<small>${esc(x.fac || "")}</small></span><em>${+x.pts || 0}</em></div>`;
+  let list = lb.list
+    .slice(0, 20)
+    .map((x, i) => row(x, i + 1, x.id === MY_ID))
+    .join("");
+  // я поза топ-20 — свій рядок окремо під списком
+  if (place > 20 && lb.me) list += `<div class="rkd">• • •</div>` + row({ ...lb.me, cs: lb.me.cs || csName() }, place, true);
+  put("rateList", list || `<div class="note">Рейтинг з'явиться, коли телефон знайде інтернет.</div>`);
+  if (lb.demo) $("rateNote").textContent = "Це приклад. Справжні гравці з'являться, коли КПК працюватиме на твоєму сайті.";
 }
 $("rateNow").onclick = () => lbSync(true);
 addEventListener("online", () => lbSync());
@@ -6214,7 +6230,7 @@ function cmdFac() {
   return S.leader || (S.deputy && S.deputy === S.faction ? S.deputy : "");
 }
 function noteN() {
-  return Object.keys(S.notes).filter(k => !/^ORD/.test(k)).length;
+  return Object.keys(S.notes).filter(k => !/^ORD/.test(k) && !S.notes[k].by).length;
 }
 const facN = () => Math.max(0, FACS.indexOf(cmdFac())),
   ldNo = () => {
@@ -6332,7 +6348,7 @@ async function sqSync() {
       if (!w.ok) throw 0;
     }
     sqAt = Date.now();
-    say("Синхронізовано о " + hhmmNow());
+    say("Синхронізовано о " + hhmm());
     if (cur === "lead") drawLead();
   } catch {
     say("Не вдалося синхронізувати. КПК спробує ще раз сам.");
@@ -6400,7 +6416,7 @@ function depTake(id, key) {
   if (S.leader) return { e: "Ти вже лідер" };
   S.used.push(key);
   S.deputy = on === "1" ? fac : "";
-  const m = on === "1" ? `Ти — заступник лідера фракції ${fac}\nТвій розділ — перший у «Ще»` : "Ти більше не заступник лідера";
+  const m = on === "1" ? `Ти — заступник лідера фракції ${fac}\nТвій розділ — перший у «Модулях»` : "Ти більше не заступник лідера";
   log(m.split("\n")[0]);
   findTone();
   save();
@@ -6420,7 +6436,8 @@ function ordMark(k, o) {
 }
 function ordTake(id, key) {
   const [pid, f, cs, n, atp, ...tx] = id.split("~"),
-    [at, ps] = atp.split("@"),
+    [atr, ps] = atp.split("@"),
+    [at, rw] = atr.split("$"),
     [px, py] = (ps || "").split(",").map(Number),
     fac = FACS[+f],
     text = tx.join("~").trim();
@@ -6430,6 +6447,7 @@ function ordTake(id, key) {
   if (!S.notes[k]) {
     S.orders = S.orders || {};
     S.orders[k] = { t: text.slice(0, 160), by: cs || pid, at };
+    if (+rw > 0) S.orders[k].rw = Math.floor(+rw);
     if (ps && px >= 0 && px <= 1000 && py >= 0 && py <= 1500) {
       S.orders[k].x = px;
       S.orders[k].y = py;
@@ -6454,7 +6472,7 @@ function ordTake(id, key) {
     tab("notes");
     drawN();
   }
-  return { ok: "Наказ: " + text };
+  return { ok: "Наказ: " + text + (+rw > 0 ? `\nВинагорода: ${Math.floor(+rw)} ₴` : "") };
 }
 let ldNet = false,
   ldKey = "",
@@ -6469,6 +6487,7 @@ function ordNotes() {
         n: "Наказ: " + (q.length > 34 && o.t.length > 34 ? esc(o.t.slice(0, 32)) + "…" : q),
         s: `Від: ${esc(o.by)} · ${esc(o.at)}`,
         b: [["", q]].concat(
+          o.rw ? [["Винагорода", `${o.rw} ₴. Виконай, покажи доказ лідеру, і він видасть гроші.`]] : [],
           o.x === undefined
             ? []
             : [
@@ -6507,7 +6526,7 @@ function leaderScan(raw) {
     g = (full.match(/~(\d)$/) || [])[1],
     now = g === undefined ? "" : FACS[+g];
   if (pid === MY_ID) return fail("Це твій власний ID");
-  const head = `<div style="font:500 18px Oswald,sans-serif;color:#fff">${esc(cs)} <span class="note">· ID ${esc(pid)}</span></div>`;
+  const head = `<div style="font:500 18px var(--fh, Oswald),sans-serif;color:#fff">${esc(cs)} <span class="note">· ID ${esc(pid)}</span></div>`;
   if (now === fac) {
     const was = squad().find(m => m.id === pid && m.out && !m.del);
     if (was) {
@@ -6558,6 +6577,7 @@ $("leadScan").onclick = () => scanLive(d => leaderScan(d));
 function drawLead() {
   const fac = cmdFac();
   if (!fac) return;
+  ksDraw();
   const L = sqLive(),
     key = JSON.stringify([fac, S.leader, L, ldSel, S.ordOut, (S.marks || []).length]);
   if (key === ldKey) return;
@@ -6576,7 +6596,7 @@ function drawLead() {
       S.ordOut
         .map(
           (o, i) =>
-            `<div class="ldm"><button type="button" class="h" data-lo="${i}"><span><b style="font-size:15px">${esc(o.t)}</b><small>${esc(o.at)}${o.x === undefined ? "" : " · " + (cellOf(o.x, o.y) || "місце на мапі")} · торкнись, щоб показати QR</small></span></button></div>`,
+            `<div class="ldm"><button type="button" class="h" data-lo="${i}"><span><b style="font-size:15px">${esc(o.t)}</b><small>${esc(o.at)}${o.x === undefined ? "" : " · " + (cellOf(o.x, o.y) || "місце на мапі")} · торкнись, щоб показати QR</small></span></button>${o.rw && S.leader ? `<div class="a orw"><button class="btn${o.pd ? "" : " am"}" type="button" data-rw="${i}">${o.pd ? "Видати ще" : "Видати нагороду"} · ${o.rw} ₴</button>${o.pd ? `<small>Видано: ${esc(o.pd.join(", "))}</small>` : ""}</div>` : ""}</div>`,
         )
         .join("")
     : "";
@@ -6616,7 +6636,7 @@ $("ldList").onclick = e => {
     );
     return ldSend(raw, [m.id], o);
   }
-  if (d === "kick" && !confirm(`Виключити ${nm} з фракції ${cmdFac()}?`)) return;
+  if (d === "kick" && !sure(`Виключити ${nm} з фракції ${cmdFac()}?`)) return;
   const fresh = d === "kick" || m.out === 1;
   if (fresh) {
     m.out = mk("KICK", `${m.id}~${facN()}~${ldNo()}`);
@@ -6649,10 +6669,13 @@ $("ldMap").onclick = () => {
   );
 };
 const ordRaw = o =>
-    mk("ORD", `${MY_ID}~${facN()}~${mkCln(S.prof.cs).slice(0, 20)}~${o.n}~${o.at}${o.x === undefined ? "" : `@${o.x},${o.y}`}~${o.t}`),
+    mk(
+      "ORD",
+      `${MY_ID}~${facN()}~${mkCln(S.prof.cs).slice(0, 20)}~${o.n}~${o.at}${o.rw ? "$" + o.rw : ""}${o.x === undefined ? "" : `@${o.x},${o.y}`}~${o.t}`,
+    ),
   ordO = o => ({
     h: "Наказ фракції",
-    t: o.t + (o.x === undefined ? "" : ` · ${cellOf(o.x, o.y) || "місце на мапі"}`),
+    t: o.t + (o.x === undefined ? "" : ` · ${cellOf(o.x, o.y) || "місце на мапі"}`) + (o.rw ? ` · ${o.rw} ₴` : ""),
     n: "Боєць сканує QR кнопкою «Сканувати» в Профілі, і наказ з'являється в його Архіві.",
   });
 let ordXY = null;
@@ -6666,7 +6689,9 @@ const ordPosDraw = () => {
 $("ldOrd").onclick = () => {
   ordXY = null;
   ordPosDraw();
-  $("ordTx").value = "";
+  $("ordTx").value = $("ordRw").value = "";
+  $("ordRwB").hidden = !S.leader;
+  $("ordRwT").textContent = `Винагорода ${ksFrom(S.leader)}, ₴ (необов'язково)`;
   $("ordErr").textContent = "";
   $("ordBox").hidden = false;
   $("ordTx").focus();
@@ -6706,12 +6731,17 @@ $("ordGo").onclick = () => {
   const t = $("ordTx").value.replace(/[|~]/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
   if (t.length < 3) return ($("ordErr").textContent = "Напиши текст наказу");
   if (!cmdFac()) return;
+  const rw = S.leader ? Math.floor(+$("ordRw").value) || 0 : 0;
+  if (rw < 0) return ($("ordErr").textContent = "Сума не може бути від'ємною");
+  if (rw > 0 && rw > ksGet().bal) return ($("ordErr").textContent = `Не вистачає: ${ksGet().bal} ₴`);
   const o = { t, at: hhmm(), n: ldNo() };
+  if (rw) o.rw = rw;
   if (ordXY) {
     [o.x, o.y] = ordXY;
     ordMark("ORD-" + o.n, o);
   }
-  S.ordOut = [o, ...(S.ordOut || [])].slice(0, 5);
+  S.ordOut = [o, ...(S.ordOut || [])];
+  S.ordOut = S.ordOut.filter((q, i) => i < 5 || (q.rw && !q.pd && i < 15)); // невиплачені нагороди не губляться
   log("Наказ фракції: " + t);
   save();
   drawLead();
@@ -6726,6 +6756,8 @@ $("ordGo").onclick = () => {
   );
 };
 $("ldOrders").onclick = e => {
+  const rw = e.target.closest("[data-rw]");
+  if (rw) return ksOpen("rw", S.ordOut[+rw.dataset.rw]);
   const b = e.target.closest("[data-lo]");
   if (b) {
     const o = S.ordOut[+b.dataset.lo];
@@ -6755,52 +6787,6 @@ $("leave").onclick = () => {
   }, 3000);
 };
 
-// ===== src/js/screens/appearance.js
-// ---------- оформлення й повний екран ----------
-$("thGrid").onclick = e => {
-  const b = e.target.closest("[data-th]");
-  if (!b) return;
-  if (!themesFor().some(t => t.id === b.dataset.th)) return;
-  S.theme = b.dataset.th;
-  save();
-  draw();
-};
-const fsOn = () =>
-  !!(
-    document.fullscreenElement ||
-    navigator.standalone ||
-    matchMedia("(display-mode: fullscreen)").matches ||
-    matchMedia("(display-mode: standalone)").matches
-  );
-const goFs = () => {
-  try {
-    if (!fsOn() && document.fullscreenEnabled) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
-  } catch (e) {}
-};
-$("fsBtn").onclick = $("fsTop").onclick = () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else goFs();
-};
-$("fsBtn").hidden = $("fsTop").hidden =
-  !document.fullscreenEnabled || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches;
-if (localStorage.getItem("kpk-fs") !== "off")
-  document.addEventListener(
-    "click",
-    function once() {
-      document.removeEventListener("click", once);
-      goFs();
-    },
-    { once: true },
-  );
-$("simpleBtn").onclick = () => {
-  S.simple = !S.simple;
-  save();
-  draw();
-};
-const fsDraw = () => $("fsTop").classList.toggle("on", !!document.fullscreenElement);
-document.addEventListener("fullscreenchange", fsDraw);
-fsDraw();
-
 // ===== src/js/screens/finder.js
 // ---------- пошук маячків (лише організатор) ----------
 // Датчик міряє тільки силу сигналу. Напрямок рахує КПК: датчик на грудях, організатор обертається,
@@ -6816,8 +6802,10 @@ const fName = k => {
   const [t, l, n] = k.split("|");
   return t === "B" ? "База: " + (SENS_FAC[l - 1] || "?") + " · №" + n : (BKIND[t] || "Маячок") + " · №" + n;
 };
-const fOn = () => !!(sensDev && sensDev.gatt && sensDev.gatt.connected),
-  fComp = () => Date.now() - compAt < 3000;
+function fOn() {
+  return !!(sensDev && sensDev.gatt && sensDev.gatt.connected);
+}
+const fComp = () => Date.now() - compAt < 3000;
 function fIn(p) {
   const now = Date.now();
   if (p.length !== 4 || !BKIND[p[0]]) return;
@@ -6899,11 +6887,16 @@ function fDraw() {
   let t,
     x,
     c = "";
-  $("fConn").hidden = !!S.sim || sensWant;
+  $("fConn").hidden = !!S.sim || sensWant || !btOk();
   $("fDb").textContent = live ? String(Math.round(b.r)).replace("-", "−") : "—";
   $("fDbU").textContent = live ? "дБм" : "";
   if (S.sim) [t, x] = ["Увімкнено симулятор", "Справжній датчик зараз не читається. Заверши симуляцію."];
-  else if (!fOn()) [t, x] = sensWant ? ["З'єднуюсь із датчиком…", ""] : ["Датчик не під'єднано", "Без датчика КПК не чує маячків."];
+  else if (!fOn())
+    [t, x] = sensWant
+      ? ["З'єднуюсь із датчиком…", ""]
+      : btOk()
+        ? ["Датчик не під'єднано", "Без датчика КПК не чує маячків."]
+        : ["Тут немає Bluetooth", "Маячки чути лише через датчик. Відкрий КПК у Chrome на Android або в Bluefy на iPhone."];
   else if (!live) [t, x] = ["Маячків не чути", "Пройдись територією, доки тут з'явиться сигнал."];
   else if (!fComp())
     [t, x, c] = ["Компас телефона мовчить", fNear(b.r) + fTrend(b) + " Стрілки не буде, йди туди, де сигнал сильніший.", "warn"];
@@ -6986,12 +6979,7 @@ function fStart() {
   fDraw();
   if (!fRaf) fRaf = requestAnimationFrame(fLoop);
 }
-$("gFind").addEventListener("click", async () => {
-  try {
-    const D = window.DeviceOrientationEvent;
-    if (D && D.requestPermission) await D.requestPermission();
-  } catch {}
-});
+$("gFind").addEventListener("click", motOn);
 $("fNew").onclick = () => {
   const b = fB[fSel];
   if (b) {
@@ -7015,7 +7003,7 @@ $("fList").onclick = e => {
 // ---------- симулятор полігону (лише організатор) ----------
 // Працює на окремому тестовому гравцеві: справжній стан лежить у kpk-sim-snap і повертається після завершення.
 const SIM_SNAP = "kpk-sim-snap",
-  SIM_KEEP = ["compOff", "cfg", "map", "mapD", "pubV", "theme", "simple", "sensOff", "sensAuto", "prof", "payN", "lb"];
+  SIM_KEEP = ["compOff", "cfg", "map", "mapD", "pubV", "sensOff", "sensAuto", "prof", "payN", "lb", "snd", "ksCfg"];
 let simB = null,
   simN = 0; // simB — уявний маяк { k, t: тип, l: рівень, r: дБм }
 const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
@@ -7330,7 +7318,7 @@ $("simCo").innerHTML = SIM_CO.map(
     `<div class="note" style="margin:8px 0 4px">${g}</div><div class="sg3">${l.map(([n], j) => sBtn(n, `data-sc="${i}.${j}"`)).join("")}</div>`,
 ).join("");
 $("simFac").innerHTML = FACS.map(x => `<option>${x}</option>`).join("");
-$("simRo").innerHTML = sBtn("Лідер", 'data-sr="leader"') + sBtn("Торговець", 'data-sr="trader"');
+$("simRo").innerHTML = sBtn("Лідер", 'data-sr="leader"') + sBtn("Торговець", 'data-sr="trader"') + sBtn("Лідер МСОП", 'data-sr="msop"');
 $("simGo").onclick = () => {
   unlock();
   simStart();
@@ -7395,6 +7383,14 @@ $("simBox").addEventListener("click", e => {
   } else if (d.sr === "leader") {
     if (S.faction === "Вільні") return simSay({ e: "У Вільних немає лідера. Обери іншу фракцію." });
     S.leader = S.leader ? "" : S.faction;
+    if (S.leader) ksInit(S.leader, (S.ksCfg || {})[S.leader] || 5000);
+  } else if (d.sr === "msop") {
+    if (S.leader === "МСОП") S.leader = "";
+    else {
+      S.faction = S.leader = "МСОП";
+      S.deputy = "";
+      ksInit("МСОП", (S.ksCfg || {}).МСОП || 5000);
+    }
   } else if (d.sr === "trader") S.trader = !S.trader;
   else return;
   save();
@@ -7422,6 +7418,8 @@ function simDraw() {
   $("simFac").value = S.faction;
   $("simRo").children[0].classList.toggle("on", !!S.leader);
   $("simRo").children[1].classList.toggle("on", !!S.trader);
+  $("simRo").children[2].classList.toggle("on", S.leader === "МСОП");
+  $("simRo").children[0].classList.toggle("on", !!S.leader && S.leader !== "МСОП");
 }
 
 // ===== src/js/screens/self-test.js
@@ -7509,7 +7507,7 @@ async function simRun() {
         const p = simPreset(k);
         if (!p) continue;
         const z = sensPlace([p[0], p[1], 1, p[2]].map(String));
-        yes(z === k, `«${n}» при ${p[2]} дБм визначено як «${(PLACES.find(x => x.k === z) || {}).n}». Перевір пороги у вкладці «Гра»`);
+        yes(z === k, `«${n}» при ${p[2]} дБм визначено як «${(PLACES.find(x => x.k === z) || {}).n}». Перевір пороги у вкладці «Службове»`);
       }
     });
     await T("Аномалії: −30 %, −70 % за хвилину, впритул смерть", () => {
@@ -7978,13 +7976,15 @@ function drawAch() {
   const got = ACH.filter(a => S.ach[a.id]),
     lock = ACH.filter(a => !S.ach[a.id]),
     can = lock.filter(a => !(a.no && a.no()));
-  $("nGot").textContent = got.length;
-  $("nLock").textContent = lock.length;
-  $("acN").textContent = got.length;
-  $("acOf").textContent = " з " + ACH.length;
+  txt("nGot", got.length);
+  txt("nLock", lock.length);
+  txt("acN", got.length);
+  txt("acOf", " з " + ACH.length);
   $("acBar").style.width = (got.length / ACH.length) * 100 + "%";
-  $("acPts").textContent =
-    `Кожне досягнення дає +${PTS.ach} очок у рейтингу` + (got.length ? `. У тебе вже ${(got.length * PTS.ach).toLocaleString("uk")}` : "");
+  txt(
+    "acPts",
+    `Кожне досягнення дає +${PTS.ach} очок у рейтингу` + (got.length ? `. У тебе вже ${(got.length * PTS.ach).toLocaleString("uk")}` : ""),
+  );
   let h = "";
   if (acF === "got")
     h =
@@ -8018,7 +8018,7 @@ function drawAch() {
   }
   if (h !== acKey) {
     acKey = h;
-    $("achList").innerHTML = h;
+    put("achList", h);
   }
   const pk = P(),
     R = [
@@ -8059,46 +8059,843 @@ function drawAch() {
       : "");
   if (q !== acPKey) {
     acPKey = q;
-    $("perks").innerHTML = q;
+    put("perks", q);
   }
+}
+
+// ===== src/js/screens/tactical.js
+// ---------- зручне керування: сповіщення, модулі, переворот блока, тактичний режим, звуки кнопок ----------
+function mapOn() {
+  return cur === "map" || (cur === "state" && !!S.tac);
+}
+// мапа одна: у тактичному режимі вона переїжджає в Профіль, на вкладці «Мапа» повертається назад
+function tacPlace() {
+  const w = document.querySelector(".mapwrap"),
+    home = $("v-map"),
+    box = $("tacMap"),
+    on = cur === "state" && !!S.tac;
+  $("v-state").classList.toggle("tac", !!S.tac);
+  $("tacBtn").classList.toggle("on", !!S.tac);
+  $("tacBtn").setAttribute("aria-label", S.tac ? "Звичайний екран" : "Тактичний режим");
+  if (on && w.parentElement !== box) box.append(w);
+  if (!on && w.parentElement !== home) home.prepend(w);
+  if (cur === "more" || cur === "set") stSync();
+}
+function tacSet(v) {
+  S.tac = v ? 1 : 0;
+  save();
+  tab("state");
+}
+$("tacBtn").onclick = () => tacSet(!S.tac);
+
+// ===== src/js/screens/notices.js
+// ---- сповіщення ----
+// власні дії гравця не дублюються: їхній результат він щойно бачив у вікні
+const NT_OWN =
+  /використано$|^Вколото|^Профіль оновлено|^Позивний змінено|^Реєстрація|^Симулятор|^Вдягнуто|^Наказ фракції:|^Прийнято у|^Виключено з фракції:|^Покинув|^Досягнення|^Ти — /;
+const NT_K = [
+  [/^Наказ від/, "notes", "ord"],
+  [/завдання|^Виконано|: етап /i, "journal", "quest"],
+  [/запис|^Знахідка/i, "notes", "note"],
+  [/^Отримано .*₴/, "money", "money"],
+  [/мітк|мапу/i, "map", "map"],
+  [/викид|контролер|^☠|мертв|убит/i, "events", "bad"],
+];
+const NT_I = {
+  ord: '<path d="M4 10v4h3l9 5V5l-9 5zM19 9.500v5"/>',
+  quest: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',
+  note: '<path d="M4 5h16v14H4zM4 10h16M9 14h6"/>',
+  money: '<circle cx="12" cy="12" r="8.500"/><path d="M10 8v8M14.500 8L10 12l4.500 4"/>',
+  map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+  bad: '<path d="M12 3L22 20H2zM12 9v5M12 17v.500"/>',
+  any: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.500"/>',
+};
+const ntIc = k => `<svg viewBox="0 0 24 24">${NT_I[k] || NT_I.any}</svg>`;
+let ntT = 0;
+function ntAdd(m) {
+  if (simQuiet || NT_OWN.test(m)) return;
+  const [, go, k] = NT_K.find(q => q[0].test(m)) || [0, "events", "any"],
+    n = { id: mId(), t: hhmm(), x: String(m).replace(/^☠ /, ""), go, k, nw: 1 };
+  S.ntf = [n, ...(S.ntf || [])].slice(0, 40);
+  setTimeout(() => {
+    ntDraw();
+    // банер не потрібен, коли гравець уже бачить вікно з результатом або сам екран цієї події
+    if (!$("resBox").hidden || document.querySelector(".sale:not([hidden])") || S.dead || cur === go || !$("ntSh").hidden) return;
+    $("ntB").innerHTML = `${ntIc(k)}<span>${esc(n.x)}</span>`;
+    $("ntB").dataset.n = n.id;
+    $("ntB").style.transform = "";
+    $("ntB").classList.add("on");
+    clearTimeout(ntT);
+    ntT = setTimeout(() => $("ntB").classList.remove("on"), 5000);
+  }, 60);
+}
+function ntDrop(id) {
+  S.ntf = (S.ntf || []).filter(n => n.id !== id);
+  save();
+  ntDraw();
+}
+function ntDraw() {
+  const L = S.ntf || [],
+    nw = L.filter(n => n.nw).length;
+  $("ntC").textContent = nw > 9 ? "9+" : nw || "";
+  $("ntBell").classList.toggle("has", !!nw);
+  $("ntL").innerHTML =
+    L.map(
+      n =>
+        `<div class="nt${n.nw ? " nw" : ""}" data-n="${n.id}">${ntIc(n.k)}<button type="button" data-nopen><b>${esc(n.x)}</b><small>${n.t}</small></button><button type="button" class="nx" data-nx aria-label="Прибрати">✕</button></div>`,
+    ).join("") || `<div class="nte">Нових сповіщень немає</div>`;
+  $("ntAll").hidden = !L.length;
+}
+const shOpen = id => {
+    $("ntB").classList.remove("on");
+    $(id).hidden = false;
+  },
+  shClose = () => {
+    if (!$("ntSh").hidden) {
+      (S.ntf || []).forEach(n => (n.nw = 0));
+      save();
+    }
+    $("ntSh").hidden = true;
+    ntDraw();
+  };
+const ntOpen = () => {
+  ntDraw();
+  shOpen("ntSh");
+};
+const ntGo = id => {
+  const n = (S.ntf || []).find(q => q.id === id);
+  if (!n) return;
+  shClose();
+  ntDrop(id);
+  $("ntB").classList.remove("on");
+  if (n.go === "notes") nOpen = false;
+  if (n.go === "journal") jOpen = false;
+  tab(n.go);
+};
+$("ntBell").onclick = ntOpen;
+$("ntB").onclick = () => ntGo($("ntB").dataset.n);
+$("ntAll").onclick = () => {
+  S.ntf = [];
+  save();
+  shClose();
+};
+$("ntL").onclick = e => {
+  const r = e.target.closest("[data-n]");
+  if (!r) return;
+  if (e.target.closest("[data-nx]")) return ntDrop(r.dataset.n);
+  if (e.target.closest("[data-nopen]")) ntGo(r.dataset.n);
+};
+
+const mdOpen = () => tab("more");
+$("ntSh").addEventListener("click", e => {
+  if (e.target === $("ntSh") || e.target.closest("[data-shx]")) shClose();
+});
+
+// ===== src/js/screens/character.js
+// ---- блок «Персонаж»: проведи вбік — зворотний бік з останніми змінами ----
+const chFlip = v => {
+  const c = $("char");
+  if (v) {
+    const N = { hp: ["здоров'я", 1], rad: ["радіація", -1], suit: ["костюм", 1] };
+    $("chB").innerHTML =
+      `<b class="cht">Останні зміни</b>` +
+      (S.ev
+        .slice(0, 5)
+        .map(x => {
+          const g = !x.d ? "" : x.d * N[x.k][1] > 0 ? "good" : "bad";
+          return `<div class="chr ${g}"><i>${x.t}</i><span>${esc(x.x)}</span><b>${x.d ? (x.d > 0 ? "+" : "−") + Math.abs(x.d) + " %" : ""}</b></div>`;
+        })
+        .join("") || `<div class="chr"><span>Подій ще немає</span></div>`);
+  }
+  c.classList.toggle("bk", v);
+  c.classList.remove("fl");
+  void c.offsetWidth;
+  c.classList.add("fl");
+};
+
+// ===== src/js/screens/gestures.js
+// ---- жести ----
+{
+  const scr = $("scr");
+  let g = null;
+  scr.addEventListener(
+    "touchstart",
+    e => {
+      g = null;
+      if (e.touches.length !== 1 || !S.prof.reg) return;
+      const t = e.touches[0],
+        c = q => e.target.closest(q),
+        y0 = document.querySelector(".top").getBoundingClientRect().bottom,
+        v = $("v-" + cur);
+      let z = "";
+      if (c("#ntB")) z = "ban";
+      else if (c("#ntL .nt")) z = "row";
+      else if (c("#ntSh")) z = "nt";
+      else if (c(".sale, .kask, .rsk, .dead, #v-reg")) return;
+      else if (c(".top") || (t.clientY < y0 + 56 && !c(".mapwrap") && v && v.scrollTop <= 0)) z = "top";
+      else if (c("#bnav")) z = "nav";
+      else if (c("#char")) z = "char";
+      else return;
+      g = { z, x: t.clientX, y: t.clientY, el: z === "row" ? c(".nt") : z === "ban" ? $("ntB") : null };
+    },
+    { passive: true },
+  );
+  scr.addEventListener(
+    "touchmove",
+    e => {
+      if (!g || !g.el) return;
+      const t = e.touches[0],
+        dx = t.clientX - g.x,
+        dy = t.clientY - g.y;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        g.el.style.transform = `translateX(${dx}px)`;
+        g.el.style.opacity = Math.max(0.2, 1 - Math.abs(dx) / 260);
+      }
+    },
+    { passive: true },
+  );
+  const end = e => {
+    if (!g) return;
+    const { z, x, y, el } = g,
+      t = e.changedTouches[0],
+      dx = t.clientX - x,
+      dy = t.clientY - y,
+      side = Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4,
+      up = dy < -40 && -dy > Math.abs(dx) * 1.3,
+      dn = dy > 50 && dy > Math.abs(dx) * 1.3;
+    g = null;
+    if (el) el.style.transform = el.style.opacity = "";
+    if (e.type === "touchcancel") return;
+    if (z === "row" && side) return ntDrop(el.dataset.n);
+    if (z === "ban" && (side || up)) {
+      $("ntB").classList.remove("on");
+      return ntDrop($("ntB").dataset.n);
+    }
+    if (z === "nt" && up && $("ntL").scrollTop + $("ntL").clientHeight >= $("ntL").scrollHeight - 2) return shClose();
+    if (z === "top" && dn) return ntOpen();
+    if (z === "nav" && up) return mdOpen();
+    if (z === "char" && side && !S.tac) chFlip(!$("char").classList.contains("bk"));
+  };
+  scr.addEventListener("touchend", end, { passive: true });
+  scr.addEventListener("touchcancel", end, { passive: true });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") shClose();
+  });
+}
+
+// ===== src/js/screens/button-sounds.js
+// ---- звуки кнопок ----
+$("sndRow").onclick = () => {
+  S.snd = S.snd === 0 ? 1 : 0;
+  save();
+  stSync();
+  if (S.snd) tone(1500, 0.03, "triangle", 0.05);
+};
+document.addEventListener(
+  "click",
+  e => {
+    const b = e.target.closest("button, .mrow, [data-go]");
+    if (!b || S.snd === 0 || b.disabled || !b.closest("#scr")) return;
+    if (b.closest("#bnav")) tone(980, 0.03, "triangle", 0.05);
+    else if (b.matches(".am, .rd")) [1250, 1700].forEach((f, i) => tone(f, 0.035, "triangle", 0.05, i * 0.045));
+    else tone(1500, 0.022, "triangle", 0.045);
+  },
+  true,
+);
+ntDraw();
+
+// ===== src/js/screens/find-transfer.js
+// ---- знахідка лідеру ----
+// MARS|GIVE|ID~номер фракції~позивний~запис. Приймає лише лідер цієї фракції; у рейтинг і досягнення лідеру не йде.
+function giveTake(id) {
+  const [pid, f, cs, nid] = id.split("~"),
+    fac = FACS[+f],
+    n = NOTES[nid];
+  if (!n) return { e: packLoaded ? "Запис пошкоджено" : "Матеріали гри не завантажено. Відкрий Архів і натисни «Завантажити»." };
+  if (pid === MY_ID) return { e: "Це твоя власна знахідка. Її сканує лідер" };
+  if (!S.leader) return { e: "Знахідку може прийняти лише лідер фракції" };
+  if (S.leader !== fac) return { e: `Цей гравець не з твоєї фракції (${fac || "невідома"})` };
+  sqAdd(pid, cs);
+  const had = S.notes[nid],
+    who = cs || pid;
+  if (!had) {
+    S.notes[nid] = { at: hhmm(), read: false, by: who };
+    log(`Знахідка від ${who}: ${n.n}`);
+  }
+  nSel = nid;
+  nOpen = true;
+  nKey = "";
+  S.notes[nid].read = true;
+  save();
+  draw();
+  tab("notes");
+  drawN();
+  return { ok: had ? `«${n.n}» вже є у твоєму архіві` : `«${n.n}»\nПередав: ${who}` };
+}
+const giveShow = nid =>
+  qrShow({ h: "Знахідка для лідера", t: NOTES[nid].n, n: `Код прийме лише лідер фракції ${S.faction}. Запис лишиться і в тебе.` }, [
+    { raw: mk("GIVE", `${MY_ID}~${FACS.indexOf(S.faction)}~${mkCln(S.prof.cs).slice(0, 20)}~${nid}`) },
+  ]);
+
+// ===== src/js/screens/scratched-text.js
+// ---- надряпаний напис: кожна літера — кілька прямих подряпин «звідки-куди». Точка — дві цифри: x 0–4, y 0–7 ----
+const SCR = {
+  А: "0620 2046 1333",
+  Б: "0040 0006 0333 3344 4445 4536 3606",
+  В: "0006 0030 3041 4123 0323 2344 4436 3606",
+  Г: "0600 0040",
+  Ґ: "0601 0131 3130",
+  Д: "1015 1030 3035 0545 0507 4547",
+  Е: "0006 0040 0333 0646",
+  Є: "4120 2002 0204 0426 2645 0333",
+  Ж: "0046 4006 2026",
+  З: "0120 2031 3123 2334 3426 2605 1323",
+  И: "0006 0640 4046",
+  І: "2026",
+  Ї: "2226 1011 3031",
+  Й: "0106 0641 4146 1020 2030",
+  К: "0006 4003 0346",
+  Л: "0620 2040 4046",
+  М: "0600 0024 2440 4046",
+  Н: "0006 4046 0343",
+  О: "2002 0204 0426 2644 4442 4220",
+  П: "0600 0040 4046",
+  Р: "0600 0030 3042 4233 3303",
+  С: "4120 2002 0204 0426 2645",
+  Т: "0040 2026",
+  У: "0023 4016",
+  Ф: "2026 2011 1113 1324 2443 4341 4120",
+  Х: "0046 4006",
+  Ц: "0005 0535 3035 3547",
+  Ч: "0003 0343 4046",
+  Ш: "0006 0646 4640 2026",
+  Щ: "0006 0646 4640 2026 4647",
+  Ь: "0006 0636 3634 3403",
+  Ю: "0006 0323 3021 2125 2536 3645 4541 4130",
+  Я: "4640 4010 1001 0103 0343 2306",
+  Ы: "0006 0625 2523 2303 4046",
+  Э: "0120 2042 4244 4426 2605 1343",
+  Ъ: "0010 1016 1636 3634 3413",
+  A: "0620 2046 1333",
+  B: "0006 0030 3041 4123 0323 2344 4436 3606",
+  C: "4120 2002 0204 0426 2645",
+  D: "0006 0635 3542 4220 2000",
+  E: "0006 0040 0333 0646",
+  F: "0006 0040 0333",
+  G: "4120 2002 0204 0426 2644 4423",
+  H: "0006 4046 0343",
+  I: "2026",
+  J: "4044 4426 2605",
+  K: "0006 4003 0346",
+  L: "0006 0636",
+  M: "0600 0024 2440 4046",
+  N: "0600 0046 4640",
+  O: "2002 0204 0426 2644 4442 4220",
+  P: "0600 0030 3042 4233 3303",
+  Q: "2002 0204 0426 2644 4442 4220 2447",
+  R: "0600 0030 3042 4233 3303 2346",
+  S: "4110 1002 0244 4436 3605",
+  T: "0040 2026",
+  U: "0005 0526 2645 4540",
+  V: "0026 2640",
+  W: "0016 1623 2336 3640",
+  X: "0046 4006",
+  Y: "0023 4023 2326",
+  Z: "0040 4006 0646",
+  0: "2002 0204 0426 2644 4442 4220",
+  1: "0220 2026",
+  2: "0110 1030 3042 4206 0646",
+  3: "0040 4023 2344 4426 2605",
+  4: "3036 3004 0444",
+  5: "4000 0003 0333 3345 4526 2605",
+  6: "3002 0205 0526 2645 4533 3303",
+  7: "0040 4016",
+  8: "2001 0123 2341 4120 2304 0426 2644 4423",
+  9: "4313 1302 0220 2040 4036",
+  "-": "0333",
+  _: "0646",
+  "!": "2024 2526",
+  "'": "2011",
+  "’": "2011",
+};
+function scratch(tx) {
+  let r = 7,
+    x = 0,
+    lo = "",
+    hi = "";
+  for (const c of tx) r = (r * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = q => {
+    r = (Math.imul(r, 1103515245) + 12345) >>> 0;
+    return ((r >>> 8) / 16777216 - 0.5) * q;
+  };
+  for (const c of tx.toUpperCase()) {
+    const g = SCR[c];
+    if (!g) {
+      x += 2.4;
+      continue;
+    }
+    const seg = g.split(" ").map(s => [...s].map(Number)),
+      mn = Math.min(...seg.map(s => Math.min(s[0], s[2]))),
+      mx = Math.max(...seg.map(s => Math.max(s[0], s[2]))),
+      dy = rnd(0.8);
+    for (const [x1, y1, x2, y2] of seg) {
+      const L = Math.hypot(x2 - x1, y2 - y1) || 1,
+        ux = (x2 - x1) / L,
+        uy = (y2 - y1) / L;
+      // основна подряпина й дві тонкі поруч; кінці гострі й трохи вилазять
+      for (let n = 0; n < 3; n++) {
+        const a = 0.1 + Math.abs(rnd(0.8)),
+          b = 0.1 + Math.abs(rnd(1)),
+          j = n ? 0.42 : 0.12,
+          w = (n ? 0.09 : 0.23) + Math.abs(rnd(0.12)),
+          p = [x + x1 - mn - ux * a + rnd(j), y1 - uy * a + rnd(j) + dy, x + x2 - mn + ux * b + rnd(j), y2 + uy * b + rnd(j) + dy],
+          m = [p[0] * 0.6 + p[2] * 0.4, p[1] * 0.6 + p[3] * 0.4],
+          f = (o, k) =>
+            "M" +
+            [p[0], p[1], m[0] - uy * w * k, m[1] + ux * w * k, p[2], p[3], m[0] + uy * w * k, m[1] - ux * w * k]
+              .map(v => (v + o).toFixed(2))
+              .join(" ") +
+            "Z";
+        lo += f(0.13, 1.7);
+        hi += f(0, 1);
+      }
+    }
+    x += mx - mn + 1.5;
+  }
+  return `<svg viewBox="-0.8 -1.2 ${(x + 0.2).toFixed(1)} 8.8" preserveAspectRatio="xMidYMid meet"><path d="${lo}" fill="#000" opacity=".8"/><path d="${hi}" fill="#ead9b6"/></svg>`;
+}
+
+// ===== src/js/screens/faction-look.js
+// ---- вигляд за фракцією й плитка архіву ----
+S.marks && S.marks.forEach(m => MK[m.t] || (m.t = "point")); // мітки виду, якого вже немає
+let facKey = "";
+function facLook() {
+  const all = nAll(),
+    nw = all.filter(id => !S.notes[id].read).length,
+    last = all.find(id => !S.notes[id].read) || all[0],
+    k = [cur === "reg", S.faction, S.prof.cs, S.prof.avatar, (S.prof.photo || "").length, all.length, nw, last].join("|");
+  if (k === facKey) return;
+  facKey = k;
+  document.body.dataset.f = (cur === "reg" && $("regFac").value) || S.faction || "Вільні";
+  $("mdFace").src = S.prof.photo || "img/avatars/" + (S.prof.avatar || "a1") + ".webp";
+  $("mdName").textContent = S.prof.cs || "Без позивного";
+  $("mdFac").textContent = S.faction || "Вільні";
+  // на корпусі — позивний, у МСОП замість нього службовий ID
+  const cs = S.faction === "МСОП" ? "ID " + MY_ID : (S.prof.cs || "").trim();
+  $("frN").style.setProperty("--fit", Math.min(1, 10 / (cs.length || 1)).toFixed(2));
+  if (S.faction === "Бандити") $("frN").innerHTML = scratch(cs);
+  else $("frN").textContent = cs;
+  $("ntN").textContent = last ? NOTES[last].n : "Поки порожньо";
+  $("ntS").textContent = last
+    ? nPl(all.length, "запис", "записи", "записів") + (nw ? ` · ${nPl(nw, "новий", "нові", "нових")}` : "")
+    : "Скануй знайдені QR";
+  $("nTile").classList.toggle("nw", !!nw);
+}
+
+// ===== src/js/screens/registration-steps.js
+// ---- реєстрація: спершу перевірка телефона, датчик і матеріали, потім анкета ----
+const RG_CH = [
+  ["bt", "Bluetooth для датчика", () => btOk()],
+  ["cam", "Камера для QR", () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && polOk("camera"))],
+  ["gps", "Геолокація для мапи", () => !!navigator.geolocation && polOk("geolocation")],
+  [
+    "mem",
+    "Пам'ять для збереження гри",
+    () => {
+      try {
+        localStorage.setItem("kpk-try", "1");
+        localStorage.removeItem("kpk-try");
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  ],
+];
+function regCheck() {
+  $("rgCh").innerHTML = RG_CH.map(([k, n, f]) => {
+    const ok = f();
+    return `<li class="${ok ? "ok" : "no"}"><span>${n}</span><b>${ok ? "Є" : "Немає"}</b></li>`;
+  }).join("");
+}
+const regStep = n => {
+  $("v-reg").dataset.st = n;
+  $("v-reg").scrollTop = 0;
+};
+regCheck();
+regStep(1);
+$("rgNext").onclick = () => regStep(2);
+$("rgBack").onclick = () => regStep(1);
+$("regFac").addEventListener("change", e => {
+  document.body.dataset.f = e.target.value;
+});
+
+// ===== src/js/screens/settings.js
+// ---- налаштування ----
+const stSync = () => {
+  $("stTac").setAttribute("aria-checked", !!S.tac);
+  $("stFs").setAttribute("aria-checked", fsFull());
+  $("sndRow").setAttribute("aria-checked", S.snd !== 0);
+  $("stPk").textContent = packLoaded ? "Завантажено" : "Не завантажено";
+  const on = !!(sensDev && sensDev.gatt && sensDev.gatt.connected);
+  $("mdSn").textContent = on ? "На зв'язку" : btOk() ? "Підключити" : "Немає Bluetooth";
+  const nw = (S.ntf || []).filter(n => n.nw).length;
+  $("mdNt").textContent = nw ? nPl(nw, "нове", "нові", "нових") : "";
+  $("mdEv").textContent = "";
+  $("mdSv").textContent = isOrg() ? "" : "Пароль";
+};
+$("stTac").onclick = () => {
+  S.tac = S.tac ? 0 : 1;
+  save();
+  tacPlace();
+  stSync();
+};
+$("stFs").onclick = () => {
+  fsToggle().then(stSync);
+};
+document.addEventListener("fullscreenchange", stSync);
+$("stPack").onclick = () => $("packBtn").click();
+$("mdBell").onclick = ntOpen;
+function sensTap() {
+  if (!btOk()) return alert("Тут немає Bluetooth. Відкрий КПК у Chrome на Android або в Bluefy на iPhone.");
+  if (!sensWant) return sensConnect();
+  if (!(sensDev && sensDev.gatt && sensDev.gatt.connected)) return alert("Шукаю датчик. Перевір, чи він увімкнений і чи поруч.");
+  sure("Відключити датчик?", sensOff);
+}
+$("mdSens").onclick = sensTap;
+setInterval(() => (cur === "more" || cur === "set") && stSync(), 1000);
+
+// ===== src/js/screens/motion-permission.js
+// ---- компас: дозвіл телефона ----
+// Дані є лише там, де браузер їх дає. Якщо за 1,5 с нічого не прийшло — кажемо чому, а не показуємо вигадане.
+async function motOn() {
+  try {
+    const D = window.DeviceOrientationEvent;
+    if (D && D.requestPermission) await D.requestPermission();
+  } catch {}
+}
+// двома пальцями збільшується мапа, а не вся сторінка
+["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false })); // iPhone
+document.addEventListener("touchmove", e => e.touches.length > 1 && e.cancelable && e.preventDefault(), { passive: false });
+
+// ===== src/js/screens/dialogs.js
+// ---- вікна «Так / Ні» й повідомлення: власні, бо системні закриті у вбудованій сторінці ----
+function sure(tx, yes) {
+  $("sureT").textContent = tx;
+  $("sureBox").hidden = false;
+  $("sureY").onclick = () => {
+    $("sureBox").hidden = true;
+    yes();
+  };
+}
+$("sureN").onclick = () => {
+  $("sureBox").hidden = true;
+};
+function alert(tx) {
+  showRes({ e: String(tx), msg: 1 });
+}
+function prompt(tx, v) {
+  showRes({ ok: tx + "\n" + v, msg: 1 });
+}
+$("svcPass").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("svcLogin").click();
+});
+
+// ---- фігура костюма: дотик відкриває екіпіювання, ремонт уже там ----
+$("suitPic").onclick = () => document.querySelector("#v-state .psu").click();
+
+// ===== src/js/screens/faction-cash.js
+// ---------- каса фракції (у Бандитів — общак): тримає її КПК лідера ----------
+// Початкову суму організатор кладе в QR призначення лідера (поле k). Видача йде звичайним переказом MARS|PAY, тож боєць може мати й старішу версію.
+const ksName = f => (f === "Бандити" ? "Общак" : "Каса фракції"),
+  ksTo = f => (f === "Бандити" ? "в общак" : "у касу"),
+  ksFrom = f => (f === "Бандити" ? "з общака" : "з каси");
+function ksGet(f = S.leader) {
+  S.kasa = S.kasa || {};
+  return (S.kasa[f] = S.kasa[f] || { bal: 0, h: [] });
+}
+function ksAdd(a, w, f = S.leader) {
+  const k = ksGet(f);
+  k.bal += a;
+  k.h = [{ a, w, t: hhmm() }, ...k.h].slice(0, 20);
+  ldKey = "";
+}
+// початкова сума зараховується один раз на цей телефон
+function ksInit(f, a) {
+  const k = ksGet(f);
+  if (!(a > 0) || k.init) return 0;
+  k.init = 1;
+  ksAdd(a, "Початкова сума від організатора", f);
+  return a;
+}
+function ksDraw() {
+  const box = $("ksBox");
+  box.hidden = !S.leader;
+  if (!S.leader) return;
+  const k = ksGet();
+  $("ksT").textContent = ksName(S.leader);
+  $("ksB").textContent = k.bal + " ₴";
+  $("ksH").innerHTML =
+    k.h
+      .map(
+        x =>
+          `<div class="tx"><span>${esc(x.t)} · ${esc(x.w)}</span><b class="${x.a > 0 ? "plus" : "minus"}">${x.a > 0 ? "+" : "−"}${Math.abs(x.a)} ₴</b></div>`,
+      )
+      .join("") || `<div class="note">Операцій ще немає.</div>`;
+}
+// вікно: m — out (видати), in (внесок), rw (нагорода за наказ)
+let ksM = null;
+function ksOpen(m, o) {
+  ksM = { m, o, who: null };
+  $("kwT").textContent = m === "in" ? "Внесок " + ksTo(S.leader) : m === "rw" ? "Видати нагороду" : "Видати " + ksFrom(S.leader);
+  $("kwN").textContent = m === "rw" ? "За наказ: " + o.t : m === "in" ? "Впиши суму. Боєць відсканує рахунок і заплатить." : "";
+  $("kwA").value = m === "rw" ? o.rw : "";
+  $("kwL").textContent = m === "in" ? "" : `${ksName(S.leader)}: ${ksGet().bal} ₴`;
+  $("kwE").textContent = "";
+  $("kwP").hidden = m === "in";
+  ksWho();
+  $("kwBox").hidden = false;
+}
+function ksWho() {
+  if (ksM.m === "in") return ($("kwGo").textContent = "Показати рахунок");
+  const L = sqIn().filter(q => q.id !== MY_ID);
+  if (ksM.who && !L.some(q => q.id === ksM.who.id)) L.unshift(ksM.who);
+  $("kwW").innerHTML =
+    L.map(
+      q =>
+        `<button type="button" class="btn${ksM.who && ksM.who.id === q.id ? " am" : ""}" data-kw="${esc(q.id)}">${esc(q.cs || q.id)}</button>`,
+    ).join("") || `<div class="note">У списку ще немає бійців. Відскануй його «Мій QR».</div>`;
+  $("kwGo").textContent = "Видати";
+}
+$("kwW").onclick = e => {
+  const b = e.target.closest("[data-kw]");
+  if (!b) return;
+  ksM.who = sqIn().find(q => q.id === b.dataset.kw) || ksM.who;
+  $("kwE").textContent = "";
+  ksWho();
+};
+$("kwS").onclick = () =>
+  scanLive(d => {
+    const p = String(d || "")
+        .trim()
+        .split("|"),
+      bad = t => ($("kwE").textContent = t);
+    if (p[0] !== "MARS" || p[1] !== "ID" || p.length !== 4) return bad("Це не код гравця. Потрібен його «Мій QR».");
+    if (sig(p[1] + p[2]) !== p[3]) return bad("ПІДРОБКА: підпис не збігається");
+    const [id, ...nm] = p[2].split("."),
+      full = nm.join("."),
+      g = (full.match(/~(\d)$/) || [])[1];
+    if (id === MY_ID) return bad("Це твій власний ID");
+    if (g !== undefined && FACS[+g] !== S.leader) return bad(`Цей гравець не з твоєї фракції (${FACS[+g] || "невідома"})`);
+    ksM.who = { id, cs: idName(full) };
+    sqAdd(id, ksM.who.cs);
+    bad("");
+    ksWho();
+  });
+$("kwNo").onclick = () => {
+  $("kwBox").hidden = true;
+};
+$("kwGo").onclick = () => {
+  const a = Math.floor(+$("kwA").value),
+    { m, o, who } = ksM,
+    bad = t => ($("kwE").textContent = t);
+  if (!(a > 0)) return bad("Вкажи суму");
+  if (m === "in") {
+    $("kwBox").hidden = true;
+    billOpen(a, "Внесок " + ksTo(S.leader));
+    S.bill.kasa = S.leader;
+    save();
+    return;
+  }
+  if (!who) return bad("Обери бійця або відскануй його QR");
+  if (a > ksGet().bal) return bad(`Не вистачає: ${ksGet().bal} ₴`);
+  $("kwBox").hidden = true;
+  const nm = who.cs || who.id;
+  S.payN++;
+  ksAdd(-a, (m === "rw" ? "Нагорода: " : "Видано: ") + nm);
+  const p = {
+    n: S.payN,
+    code: mk("PAY", `${MY_ID}.${S.payN}.${a}.${who.id}.0.${pTx((S.leader === "Бандити" ? "Общак" : "Каса") + " " + S.leader, 20)}`),
+    to: who.id,
+    name: who.cs,
+    amt: a,
+    what: m === "rw" ? "нагорода" : ksFrom(S.leader),
+    t: hhmm(),
+    sent: 0,
+    kasa: 1,
+  };
+  S.outs = [p, ...(S.outs || [])].slice(0, 20);
+  if (m === "rw") (o.pd = o.pd || []).push(nm);
+  tone(1200, 0.1);
+  save();
+  draw();
+  drawLead();
+  payShow(p);
+  outsFlush();
+};
+$("ksOut").onclick = () => ksOpen("out");
+$("ksIn").onclick = () => ksOpen("in");
+// ---- організатор: скільки грошей отримає кожна фракція ----
+function ksCfgDraw() {
+  const c = S.ksCfg || {};
+  $("gKs").innerHTML = FACS.slice(1)
+    .map(
+      f =>
+        `<div><label>${f === "Бандити" ? "Бандити · общак" : f}</label><input class="f" type="number" inputmode="numeric" min="0" step="100" placeholder="0" data-ks="${f}" value="${c[f] || ""}"></div>`,
+    )
+    .join("");
+}
+$("gKs").addEventListener("input", e => {
+  const i = e.target.closest("[data-ks]");
+  if (!i) return;
+  S.ksCfg = S.ksCfg || {};
+  S.ksCfg[i.dataset.ks] = Math.max(0, Math.floor(+i.value) || 0);
+  save();
+});
+
+// ===== src/js/screens/quest-map.js
+// ---- завдання: одразу на мапу ----
+function questMap(id) {
+  S.trk = id;
+  jKey = "";
+  save();
+  const st = S.quests[id],
+    P = MAP.qpts[id] || [],
+    p = P[Math.min(st.step, P.length - 1)];
+  draw();
+  drawJ();
+  if (!p) return alert("Для цього завдання точки на мапі поки немає. Воно відстежується на головному екрані.");
+  layers.quest = 1;
+  document.querySelector('#layers [data-l="quest"]').classList.add("on");
+  mapGo(p[0], p[1]);
+  mCur = null;
+  mSel = "q:" + id;
+  drawMap(true);
+}
+
+// ===== src/js/screens/fullscreen.js
+// ---------- на весь екран ----------
+const fsOn = () =>
+  !!(
+    document.fullscreenElement ||
+    navigator.standalone ||
+    matchMedia("(display-mode: fullscreen)").matches ||
+    matchMedia("(display-mode: standalone)").matches
+  );
+const goFs = () => {
+  try {
+    if (!fsOn() && document.fullscreenEnabled) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  } catch (e) {}
+};
+$("fsTop").onclick = () => fsToggle();
+$("fsTop").hidden = matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches;
+if (localStorage.getItem("kpk-fs") !== "off")
+  document.addEventListener(
+    "click",
+    function once() {
+      document.removeEventListener("click", once);
+      goFs();
+    },
+    { once: true },
+  );
+function fsFull() {
+  return !!document.fullscreenElement;
+}
+const fsDraw = () => $("fsTop").classList.toggle("on", fsFull());
+document.addEventListener("fullscreenchange", fsDraw);
+fsDraw();
+
+async function fsToggle() {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  try {
+    if (!document.fullscreenEnabled) throw 0;
+    await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+  } catch {
+    fsDenied();
+  }
+}
+function fsDenied() {
+  alert("Цей браузер не дає розгорнути КПК на весь екран. На Android відкрий його в Chrome.");
 }
 
 // ===== src/js/core/draw.js
 // ---------- малювання ----------
+// те, що видно лише на своєму екрані: малюється, коли він відкритий (його ж кличе tab)
+const SCREENS = {
+  more: () => drawRate(),
+  rate: () => drawRate(),
+  ach: () => (drawAch(), drawSum()),
+  card: () => drawProf(),
+  profedit: () => drawProf(),
+  reg: () => drawProf(), // ті самі аватарки
+  events: () => drawLog(),
+  money: () => drawAccount(),
+  trade: () => drawKasa(),
+};
+function drawScreen(v) {
+  if (SCREENS[v]) SCREENS[v]();
+}
+function drawLog() {
+  put(
+    "log",
+    S.log
+      .map((l, i) => {
+        const tm = l.slice(0, 5),
+          m = l.slice(6).replace(/^☠ /, ""),
+          c = /Загинув|Смертельна|вичерпано/.test(m) ? "bad" : /використано|Відродився/.test(m) ? "ok" : "",
+          ic = c === "bad" ? "×" : c === "ok" ? "+" : "!";
+        return `<div class="item ${c} ${i === 0 ? "sel" : ""}"><span class="ic"><b>${ic}</b></span><span><div class="tt">${esc(m)}</div><div class="ss">${tm}</div></span></div>`;
+      })
+      .join("") || `<div class="note">Подій ще немає.</div>`,
+  );
+}
+function drawAccount() {
+  txt("bal", S.bal + " ₴");
+  put(
+    "hist",
+    S.hist
+      .map(
+        h =>
+          `<div class="tx"><span>${h.t} · ${esc(h.what)}</span><b class="${h.amt > 0 ? "plus" : "minus"}">${h.amt > 0 ? "+" : ""}${h.amt} ₴</b></div>`,
+      )
+      .join("") || `<div class="note">Операцій ще немає.</div>`,
+  );
+  drawMoney();
+}
 function draw() {
   if (simQuiet) return;
-  drawRate();
+  // без реєстрації доступний лише її екран
+  $("bnav").hidden = !S.prof.reg;
+  if (!S.prof.reg && cur !== "reg") tab("reg");
+  if (S.prof.reg) showHint();
   detSt();
-  $("mAch").textContent = `${Object.keys(S.ach).length} з ${achTotal()} · бонуси діють до кінця гри`;
-  $("mJrn").textContent = Object.keys(S.quests).filter(id => id === STORY[S.faction]).length
-    ? "Сюжетне завдання фракції"
-    : "Сюжетне завдання ще не отримано";
-  $("mProf").textContent = (S.prof.cs || "Заповни профіль") + (S.prof.spec ? " · " + S.prof.spec : "");
+  txt("mAch", `${Object.keys(S.ach).length} з ${achTotal()} · бонуси діють до кінця гри`);
+  {
+    const a = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done).length;
+    txt("mJrn", a ? "Активних завдань: " + a : "Активних завдань немає");
+  }
+  txt("mProf", (S.prof.cs || "Заповни профіль") + (S.prof.spec ? " · " + S.prof.spec : ""));
   {
     const f = cmdFac();
     if (f) {
-      $("ldRowT").textContent = S.leader ? "Лідер фракції" : "Заступник лідера";
-      $("mLead").textContent = `${f} · у списку: ${sqIn().length}`;
+      txt("ldRowT", S.leader ? "Лідер фракції" : "Заступник лідера");
+      txt("mLead", `${f} · у списку: ${sqIn().length}`);
       if (cur === "lead") drawLead();
     } else if (cur === "lead") tab("more");
   }
-  if (cur === "map") drawMap();
+  if (mapOn()) drawMap();
   drawSuit();
   checkAch();
-  drawAch();
+  drawScreen(cur);
   drawJ();
   drawN();
-  drawSum();
-  applyTheme();
-  drawThemes();
   drawGame();
   const ra = canReanim();
   $("reanim").hidden = !ra;
   if (ra) $("reT").textContent = mmss(P().reanim - (S.t - S.deadAt));
-  $("clock").textContent = hhmm();
+  txt("clock", hhmm());
   $("link").classList.add("on");
-  $("who").textContent = csName() + " · " + S.faction;
-  drawProf();
+  txt("who", csName() + " · " + S.faction);
   {
     const sw = $("sensWarn"),
       tx = S.sim
@@ -8110,10 +8907,10 @@ function draw() {
     else sw.hidden = !S.prof.reg || cur === "detector" || !!(sensDev && sensDev.gatt && sensDev.gatt.connected);
   }
   $("hpBar").style.width = S.hp + "%";
-  $("hpTx").textContent = Math.round(S.hp) + " %";
+  txt("hpTx", Math.round(S.hp) + " %");
   $("hpWrap").classList.toggle("low", S.hp < 25);
   $("radBar").style.width = S.rad + "%";
-  $("radTx").textContent = Math.round(S.rad) + " %";
+  txt("radTx", Math.round(S.rad) + " %");
   if (S.log[0] !== seenLog) {
     seenLog = S.log[0];
     mark("state");
@@ -8160,7 +8957,7 @@ function draw() {
   if (S.vodkaUntil - S.t > 3600) S.vodkaUntil = S.t + 3600;
   if (S.vodkaUntil > S.t) chips.push(`<span class="chip a">Горілка ${Math.ceil((S.vodkaUntil - S.t) / 60)} хв</span>`);
   if (S.hp < 25 && !S.dead) chips.push(`<span class="chip" style="color:var(--red);border-color:var(--red)">мало здоров'я</span>`);
-  $("chips").innerHTML = chips.join("");
+  put("chips", chips.join(""));
   {
     const tq = trackedQuest(),
       hq = $("homeQuest");
@@ -8168,45 +8965,42 @@ function draw() {
     if (tq) {
       const q = QUESTS[tq],
         st = S.quests[tq];
-      $("hqN").textContent = q.n;
-      $("hqS").textContent = "Етап " + (st.step + 1) + "/" + q.steps.length + ": " + q.steps[Math.min(st.step, q.steps.length - 1)];
+      const more = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done).length - 1;
+      hq.querySelector(".hql").textContent = "Завдання" + (more ? ` · у журналі ще ${more}` : "");
+      txt("hqN", q.n);
+      put("hqB", q.steps.map((_, i) => `<i class="${i < st.step ? "d" : i === st.step ? "c" : ""}"></i>`).join(""));
+      txt("hqS", "Етап " + (st.step + 1) + "/" + q.steps.length + ": " + q.steps[Math.min(st.step, q.steps.length - 1)]);
     }
-    $("homeEv").innerHTML = S.log
-      .slice(0, 3)
-      .map(l => `<div class="er"><i>${esc(l.slice(0, 5))}</i><span>${esc(l.slice(6).replace(/^☠ /, ""))}</span></div>`)
-      .join("");
+    put(
+      "homeEv",
+      S.log
+        .slice(0, 3)
+        .map(l => `<div class="er"><i>${esc(l.slice(0, 5))}</i><span>${esc(l.slice(6).replace(/^☠ /, ""))}</span></div>`)
+        .join(""),
+    );
   }
   const ec = $("emiCard");
   ec.hidden = !e;
-  const anaBtn =
-    e && S.anabioN && S.anabio !== S.emiStart && !S.dead
-      ? `<button class="btn am" id="anaBtn" style="width:100%;margin-top:8px">Вколоти анабіотик (є ${S.anabioN})</button>`
-      : "";
   if (e) {
     const safe = S.place === "shelter" || isBase(S.place) || S.anabio === S.emiStart;
     ec.style.borderColor = "var(--red)";
     const mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-    ec.innerHTML =
+    put(
+      "emiTx",
       e.w !== undefined
-        ? `<b style="color:var(--red)">☢ ВИКИД ЧЕРЕЗ ${mm(e.w)}</b><br>${S.anabio === S.emiStart ? "Анабіотик вколото — переживеш викид де завгодно." : "Біжи до маяка укриття або бази."}${anaBtn}`
-        : `<b style="color:var(--red)">☢ ВИКИД ТРИВАЄ ${mm(e.on)}</b><br>${safe ? (S.anabio === S.emiStart ? "Анабіотик діє — ти переживеш викид." : "Ти в укритті.") : "Ти просто неба — без укриття смерть за 1 хв!"}${anaBtn}`;
+        ? `<b style="color:var(--red)">☢ ВИКИД ЧЕРЕЗ ${mm(e.w)}</b><br>${S.anabio === S.emiStart ? "Анабіотик вколото — переживеш викид де завгодно." : "Біжи до маяка укриття або бази."}`
+        : `<b style="color:var(--red)">☢ ВИКИД ТРИВАЄ ${mm(e.on)}</b><br>${safe ? (S.anabio === S.emiStart ? "Анабіотик діє — ти переживеш викид." : "Ти в укритті.") : "Ти просто неба — без укриття смерть за 1 хв!"}`,
+    );
+    const ana = S.anabioN && S.anabio !== S.emiStart && !S.dead;
+    $("anaBtn").hidden = !ana;
+    if (ana) txt("anaBtn", `Вколоти анабіотик (є ${S.anabioN})`);
   }
-  $("log").innerHTML =
-    S.log
-      .map((l, i) => {
-        const tm = l.slice(0, 5),
-          m = l.slice(6).replace(/^☠ /, ""),
-          c = /Загинув|Смертельна|вичерпано/.test(m) ? "bad" : /використано|Відродився/.test(m) ? "ok" : "",
-          ic = c === "bad" ? "×" : c === "ok" ? "+" : "!";
-        return `<div class="item ${c} ${i === 0 ? "sel" : ""}"><span class="ic"><b>${ic}</b></span><span><div class="tt">${m}</div><div class="ss">${tm}</div></span></div>`;
-      })
-      .join("") || `<div class="note">Подій ще немає.</div>`;
   $("dead").classList.toggle("on", S.dead && cur !== "sim" && cur !== "find");
   $("dSim").hidden = !S.sim;
-  $("why").textContent = S.why;
+  txt("why", S.why);
   if (S.dead && dIdKey !== idCode()) {
     dIdKey = idCode();
-    $("dId").textContent = MY_ID;
+    txt("dId", MY_ID);
     qrInto($("dIdQr"), dIdKey);
   }
   {
@@ -8214,45 +9008,46 @@ function draw() {
       rv = P().revive,
       d = $("dead");
     d.classList.toggle("zomb", ph === "zomb");
+    // згортається лише в мить переходу, щоб перемальовування не закривало відкрите гравцем
+    if (d.dataset.ph !== ph) {
+      d.dataset.ph = ph;
+      $("dSvc").open = ph !== "zomb";
+    }
     d.classList.toggle("cnt", ph === "cnt");
-    $("dIc").textContent = ph === "zomb" ? "☣" : ph === "cnt" ? "↻" : "!";
-    $("dTitle").textContent = ph === "zomb" ? "ТИ ЗОМБОВАНИЙ" : ph === "cnt" ? "ВІДРОДЖЕННЯ" : "ТИ ЗАГИНУВ";
+    txt("dIc", ph === "zomb" ? "☣" : ph === "cnt" ? "↻" : "!");
+    txt("dTitle", ph === "zomb" ? "ТИ ЗОМБОВАНИЙ" : ph === "cnt" ? "ВІДРОДЖЕННЯ" : "ТИ ЗАГИНУВ");
     $("zombie").hidden = ph !== "zomb";
-    $("zWhere").textContent = reviveWhere();
+    txt("zWhere", reviveWhere());
     $("revBlock").hidden = ph !== "cnt";
-    $("revT").textContent = mmss(Math.max(0, rv - S.revive));
-    $("where").textContent =
+    txt("revT", mmss(Math.max(0, rv - S.revive)));
+    txt(
+      "where",
       ph === "down"
         ? "Лежи на місці й чекай напарника. Якщо він не встигне — іди на базу."
         : ph === "walk"
           ? `Іди до своєї бази: ${reviveWhere()}. У гру не втручайся.`
           : ph === "cnt"
             ? "Відлік іде. Можна ходити по базі, але виходити з неї заборонено, доки КПК не оживе."
-            : "";
-    $("revHint").textContent =
+            : "",
+    );
+    txt(
+      "revHint",
       ph === "walk"
         ? `Біля маяка почнеться відлік ${mmss(rv)}.`
         : ph === "zomb"
           ? `Біля маяка бази почнеться відлік ${mmss(rv)}. Датчик гарчить — інші знають, що ти зомбі.`
           : ph === "down"
             ? `Далі: маяк своєї бази → відлік ${mmss(rv)}.`
-            : "";
+            : "",
+    );
   }
   $("rev").style.width = Math.min(100, (S.revive / P().revive) * 100) + "%";
-  $("bal").textContent = S.bal + " ₴";
-  drawMoney();
-  drawKasa();
-  $("hist").innerHTML =
-    S.hist
-      .map(
-        h =>
-          `<div class="tx"><span>${h.t} · ${h.what}</span><b class="${h.amt > 0 ? "plus" : "minus"}">${h.amt > 0 ? "+" : ""}${h.amt} ₴</b></div>`,
-      )
-      .join("") || `<div class="note">Операцій ще немає.</div>`;
+  facLook();
   simDraw();
 }
 if (S.sim && !isOrg()) simStop();
 else draw();
+if (S.tac && S.prof.reg) tab("state");
 
 // ===== src/js/core/start.js
 // офлайн: кеш КПК, див. src/sw.js

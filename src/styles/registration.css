@@ -6,7 +6,7 @@
 }
 .avs button {
   aspect-ratio: 4/5;
-  background: #0c0b0a center top/cover no-repeat;
+  background: var(--x0c0b0a, #0c0b0a) center top/cover no-repeat;
   border: 1px solid var(--line2);
   cursor: pointer;
   padding: 0;
@@ -30,11 +30,6 @@
 .bnav[hidden] {
   display: none;
 }
-#v-reg .intro {
-  font-size: 14px;
-  color: var(--dim);
-  margin-bottom: 6px;
-}
 #useFx {
   position: absolute;
   inset: 0;
@@ -44,7 +39,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #0c0b09e8;
+  background: var(--x0c0b09e8, #0c0b09e8);
   pointer-events: none;
   animation: fxIn 0.25s ease-out;
 }
@@ -58,13 +53,13 @@
 }
 #useFx b {
   font:
-    600 44px Oswald,
+    600 44px var(--fh, Oswald),
     sans-serif;
   color: var(--ok);
 }
 #useFx span {
   font:
-    500 14px Oswald,
+    500 14px var(--fh, Oswald),
     sans-serif;
   letter-spacing: 0.8px;
   text-transform: uppercase;

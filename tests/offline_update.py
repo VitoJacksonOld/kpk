@@ -19,7 +19,7 @@ for f in ("index.html", "app.js", "app.css", "sw.js"):
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 844}); g = c.new_page(); errs = []; g.on("pageerror", lambda e: errs.append(e.message))
     v = lambda: g.inner_text("#ver").lower()
-    pics = lambda: g.evaluate("""async()=>{const l=['img/map.webp','img/avatars/a7.webp','img/themes/orb/hero.webp','img/themes/chem-emblem.webp','img/suits/exo.webp','fonts/oswald-cyrillic-500.woff2'];const r=[];for(const f of l){try{r.push((await fetch(f)).ok)}catch{r.push(false)}}return r.every(Boolean)}""")
+    pics = lambda: g.evaluate("""async()=>{const l=['img/map.webp','img/avatars/a7.webp','img/frames/chem-t.webp','img/places/posts0.webp','img/suits/exo.webp','fonts/oswald-cyrillic-500.woff2'];const r=[];for(const f of l){try{r.push((await fetch(f)).ok)}catch{r.push(false)}}return r.every(Boolean)}""")
     g.goto(U); g.wait_for_timeout(3000); start = v()
     g.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('kpk-mars-demo'));s.prof=Object.assign(s.prof,{cs:'Шуруп',reg:true,locked:true,weapon:'Дробовик'});Object.assign(s,{bal:777,rad:33,faction:'Долг',trader:true,suit:{k:'MIL',dur:64},notes:{N01:{at:'10:00',read:true}},org:true,syncQ:[1]});localStorage.setItem('kpk-mars-demo',JSON.stringify(s));Storage.prototype.setItem=()=>{}}"""); g.reload(); g.wait_for_timeout(1500)
     state["root"] = ROOT; g.reload(); g.wait_for_timeout(2500); s = json.loads(g.evaluate("localStorage.getItem('kpk-mars-demo')"))
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     ok("стан гравця збережено", (s["bal"], s["rad"], s["faction"], s["trader"], s["suit"], s["prof"]["cs"], list(s["notes"])) == (777, 33, "Долг", True, {"k": "MIL", "dur": 64}, "Шуруп", ["N01"]))
     g.reload(); g.wait_for_timeout(4000)
     ok("старі кеші прибрано", g.evaluate("caches.keys().then(k=>k.filter(x=>/^mars-shell/.test(x)).length)") == 1)
-    state["down"] = True; g.reload(); g.wait_for_timeout(2500); ok("без мережі відкривається", v() == "v" + ver); ok("без мережі є мапа, фото, теми, шрифти", pics())
+    state["down"] = True; g.reload(); g.wait_for_timeout(2500); ok("без мережі відкривається", v() == "v" + ver); ok("без мережі є мапа, фото, рамки, шрифти", pics())
     g.click("#bnav [data-v=map]"); g.wait_for_timeout(500); g.screenshot(path="/tmp/kpk-tests/offline_map.png"); ok("битих картинок немає", g.evaluate("[...document.images].every(i=>!i.getAttribute('src')||i.naturalWidth>0)"))
     state.update(down=False, root=nxt, fail=r"app\.js"); g.reload(); g.wait_for_timeout(3000); ok("нова сторінка без коду: лишається робоча стара", v() == "v" + ver, v())
     state["fail"] = None; g.reload(); g.wait_for_timeout(3500); ok("зв'язок є: одразу нова версія", v() == "v9.99", v())

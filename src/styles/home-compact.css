@@ -7,7 +7,7 @@
   margin-top: 8px;
   padding: 9px 12px;
   text-align: left;
-  background: #14110f;
+  background: var(--x14110f, #14110f);
   border: 1px solid var(--line2);
   border-left: 3px solid var(--or);
   color: var(--fg);
@@ -15,7 +15,7 @@
 }
 .hq .hql {
   font:
-    500 12px Oswald,
+    500 12px var(--fh, Oswald),
     sans-serif;
   letter-spacing: 0.7px;
   text-transform: uppercase;
@@ -23,7 +23,7 @@
 }
 .hq b {
   font:
-    500 clamp(17px, 2.5vh, 21px) Oswald,
+    500 clamp(17px, 2.5vh, 21px) var(--fh, Oswald),
     sans-serif;
 }
 .hq #hqS {
@@ -33,7 +33,7 @@
 .hev {
   margin-top: 8px;
   border: 1px solid var(--line2);
-  background: #0e0c0b;
+  background: var(--x0e0c0b, #0e0c0b);
   cursor: pointer;
 }
 .hev:empty {
@@ -59,7 +59,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-@media (max-width: 860px), (orientation: landscape) and (max-height: 540px) {
+@media (max-width: 860px), (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   .wrap {
     padding: 0;
     gap: 0;
@@ -130,7 +130,7 @@
   position: relative;
   color: #fff;
   font:
-    500 15px Oswald,
+    500 15px var(--fh, Oswald),
     sans-serif;
   text-align: center;
   text-shadow: 0 1px 4px #000;
@@ -186,11 +186,11 @@ button.bigscan {
 }
 .apl circle {
   fill: none;
-  stroke: #d2c7b4;
+  stroke: var(--xd2c7b4, #d2c7b4);
   stroke-width: 2.6;
 }
 .apl path {
-  fill: #d2c7b4;
+  fill: var(--xd2c7b4, #d2c7b4);
 }
 .apl .as,
 .aud.play .ap {
@@ -207,17 +207,17 @@ button.bigscan {
   touch-action: none;
 }
 .awv rect {
-  fill: #5a544a;
+  fill: var(--x5a544a, #5a544a);
 }
 .awv rect.on {
-  fill: #d2c7b4;
+  fill: var(--xd2c7b4, #d2c7b4);
 }
 .atm {
   flex: none;
   min-width: 32px;
   text-align: right;
   font:
-    500 13px Oswald,
+    500 13px var(--fh, Oswald),
     sans-serif;
   color: var(--dim);
 }
@@ -231,7 +231,7 @@ button.bigscan {
 .note-body img.pcov[hidden] {
   display: none;
 }
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   .note-body img.pcov {
     float: left;
     max-width: 40%;
@@ -252,13 +252,6 @@ button.bigscan {
   display: block;
   margin: 6px 0;
   border: 1px solid var(--line);
-}
-.req {
-  color: var(--or);
-  font-size: 11px;
-  letter-spacing: 0.6px;
-  margin-left: 6px;
-  text-transform: uppercase;
 }
 .packbar.reg {
   flex-wrap: wrap;

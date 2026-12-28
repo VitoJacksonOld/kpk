@@ -1,0 +1,52 @@
+/* ==== головний екран за зразком колеги ==== */
+.two { display: contents; } .btile, #hqB { display: none; }
+body.skin #v-state .ptop { align-items: center; }
+body.skin #v-state .threat:not(.bad, .warn, .good) { background: none; border-color: transparent; padding-inline: 4px; color: var(--s-dim); font-weight: 500; }
+body.skin #v-state .pib { background: none; border-color: transparent; } body.skin #v-state .pib.on { background: var(--fill); }
+/* персонаж: числа ліворуч, форма фракції праворуч */
+body.skin #v-state:not(.tac) #char { overflow: hidden; background: linear-gradient(100deg, var(--s-panel) 45%, color-mix(in srgb, var(--s-panel) 78%, #fff) 130%); }
+body.skin #v-state:not(.tac) #char::after { content: ""; position: absolute; right: 2%; width: 36%; background: var(--fig, none) center/contain no-repeat; filter: var(--figf, none) drop-shadow(0 4px 8px #000a); pointer-events: none; }
+body.skin #v-state #char.bk::after { opacity: 0.12; }
+body.skin #v-state:not(.tac) #char .p2 { padding-right: 38%; } body.skin #v-state:not(.tac) #char .p2::after { display: none; }
+body.skin #v-state:not(.tac) #char .p2::before { content: "♡  Персонаж"; padding: 2px 14px; background: none !important; color: var(--s-acc); font: 600 15px/20px "Exo 2", sans-serif; }
+body.skin #v-state:not(.tac) #char .p2 .pb > b { font: 600 34px/1.05 Oswald, sans-serif; white-space: nowrap; }
+body.skin #v-state:not(.tac) #char .psr { margin: 0 38% 0 14px; border: 0; padding-bottom: 8px; display: block; }
+body.skin #v-state:not(.tac) #char #bkSuitImg { display: none; }
+body.skin #v-state:not(.tac) #char .psu { width: 100%; padding: 4px 0 6px; min-height: 44px; }
+body.skin #v-state:not(.tac) #char .psu .t b { font: 600 15px/1.2 "Exo 2", sans-serif; }
+body.skin #v-state:not(.tac) #char .psu em { font: 600 20px Oswald, sans-serif; align-self: flex-end; }
+body.skin #v-state:not(.tac) #char #homeRep { position: absolute; z-index: 1; right: 8px; bottom: 8px; min-height: 40px; padding: 0 12px; font-size: 14px; background: color-mix(in srgb, var(--s-bg) 82%, transparent); color: var(--s-acc); }
+body.skin #v-state .bar { height: 6px; } 
+/* завдання: місце фракції на всю плитку */
+body.skin #v-state:not(.tac) .hq { position: relative; display: flex; flex-direction: column; justify-content: flex-end; flex: 1 1 0; min-height: 84px; max-height: 190px; padding: 10px 14px 12px; border-radius: var(--rad); background: linear-gradient(0deg, color-mix(in srgb, var(--s-bg) 94%, transparent) 8%, color-mix(in srgb, var(--s-bg) 45%, transparent) 60%, color-mix(in srgb, var(--s-bg) 30%, transparent)), var(--s-place) center 40%/cover; text-align: left; }
+body.skin #v-state:not(.tac) .hql { margin-bottom: auto; font: 600 14px "Exo 2", sans-serif; color: var(--s-acc); text-shadow: 0 1px 3px #000; }
+body.skin #v-state:not(.tac) .hq b { font: 600 24px/1.15 Oswald, sans-serif; text-shadow: 0 1px 4px #000; } body.skin #v-state:not(.tac) #hqS { color: var(--s-ink); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+body.skin #v-state:not(.tac) #hqB { display: flex; gap: 5px; margin-top: 7px; } #hqB i { flex: 1; height: 4px; border-radius: 2px; background: #ffffff38; } #hqB .d { background: #fff; } #hqB .c { background: var(--s-acc); }
+/* купони й архів: дві плитки */
+body.skin #v-state:not(.tac) .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1 1 0; min-height: 88px; max-height: 170px; }
+body.skin #v-state .two > * { min-width: 0; min-height: 0; max-height: none; height: auto !important; margin: 0; border: 1px solid var(--s-line); border-radius: var(--rad); box-shadow: none; aspect-ratio: auto; }
+body.skin #v-state .two .bcard { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 9px 13px 10px; background: linear-gradient(110deg, #ffffff0a, transparent 50%), var(--s-panel); }
+body.skin #v-state .two .bcard::before { content: "Купони"; display: block !important; position: static; inset: auto; width: auto; height: auto; background: none; opacity: 1; font: 600 14px/20px "Exo 2", sans-serif; color: var(--s-acc); }
+body.skin #v-state .two .bcard .money { gap: 9px; font: 600 27px/1 Oswald, sans-serif !important; } body.skin #v-state .two .bcard .money b { font: inherit; }
+body.skin #v-state .two .bcard #coinImg { height: 40px; } body.skin #v-state .two .bcard .cnum { display: none; } body.skin #v-state .two .bcard .cft { display: none; }
+.skin #v-state .btile { display: flex; flex-direction: column; align-items: flex-start; padding: 9px 13px 10px; text-align: left; color: var(--s-ink); background: linear-gradient(0deg, color-mix(in srgb, var(--s-bg) 96%, transparent) 12%, color-mix(in srgb, var(--s-bg) 62%, transparent) 75%), var(--s-draw); background-size: cover; background-position: center; overflow: hidden; }
+.btt { margin-bottom: auto; font: 600 14px/20px "Exo 2", sans-serif; color: var(--s-acc); text-shadow: 0 1px 3px #000; } .btile b { font: 600 15px/1.2 "Exo 2", sans-serif; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-shadow: 0 1px 3px #000; } .btile small { font: 500 13px/1.3 "Exo 2", sans-serif; color: var(--s-dim); white-space: nowrap; } .btile.nw small { color: var(--s-ink); }
+/* кнопки одним рядком */
+body.skin #v-state .pa { display: flex; gap: 8px; margin: 0; } body.skin #v-state .pa > * { margin: 0 !important; }
+body.skin #v-state .pa .btn { min-height: 52px; height: 52px; white-space: nowrap; border-radius: var(--rad); }
+body.skin #v-state #homeScan { flex: 1.25 1 0; min-width: 0; background: var(--fill); border-color: var(--fill); color: var(--onfill); padding: 0 6px; }
+body.skin #v-state #homeId { flex: none; width: 52px; padding: 0; font-size: 0; gap: 0; } body.skin #v-state #homeId svg { margin: 0; width: 24px; height: 24px; }
+body.skin #v-state #killWrap { flex: 1 1 0; min-width: 0; } body.skin #v-state #killWrap[hidden] { display: none; } body.skin #v-state #killed { width: 100%; padding: 0 4px; border-radius: var(--rad); }
+body.skin #v-state .hev { flex: none; } body.skin #v-state.tac :is(.two, #homeId, #hqB) { display: none !important; }
+@media (max-width: 385px) { body.skin #v-state .pa .btn { font-size: 15px; } body.skin #v-state #homeScan svg { width: 20px; } body.skin #v-state:not(.tac) #char .p2 .pb { padding-inline: 12px 4px; } body.skin #v-state:not(.tac) #char .p2 .pb > b { font-size: 29px; } }
+@media (orientation: portrait) and (max-height: 760px) { body.skin #v-state:not(.tac) .hev { display: none; } body.skin #v-state:not(.tac) .hql { display: block; } }
+@media (orientation: portrait) and (max-height: 845px) { body.skin #v-state:not(.tac) .hq { min-height: 66px; padding-block: 6px 8px; } body.skin #v-state:not(.tac) .hql { display: none; } body.skin #v-state:not(.tac) .two { min-height: 78px; } body.skin #v-state .two .bcard #coinImg { height: 32px; } body.skin #v-state #emiCard:not([hidden]) ~ .two { display: none; } }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
+  body.skin #v-state:not(.tac) > .ph > #char { grid-row: 1 / 7; } body.skin #v-state:not(.tac) > .ph > :is(.two, .hq) { grid-column: 2; min-height: 60px; max-height: 84px; }
+  body.skin #v-state:not(.tac) .hql, body.skin #v-state:not(.tac) #hqB { display: none; } body.skin #v-state .pa .btn { height: 44px; min-height: 44px; } body.skin #v-state:not(.tac) .hq { padding-block: 4px; min-height: 52px; } body.skin #v-state .two > * { padding-block: 5px !important; }
+  body.skin #v-state .two .bcard #coinImg { height: 30px; } body.skin #v-state.tac .pa { margin: 0 0 0 8px !important; } body.skin #v-state .btile b { -webkit-line-clamp: 1; }
+}
+.skin .bar, .skin #v-state .bar, .vit .bar, .skin .acbar { background: color-mix(in srgb, var(--s-dim) 32%, var(--s-bg)); }
+body.skin #v-state.tac .pa { margin-inline: 8px !important; } body.skin #v-state.tac .pa .btn { height: 48px; min-height: 48px; }
+@media (orientation: portrait) and (max-height: 760px) { body.skin #v-state .btile b { display: block; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; } }
+@media (orientation: portrait) and (max-height: 845px) { body.skin #v-state:not(.tac) .hq:has(~ .chips:not(:empty)) { display: none; } }

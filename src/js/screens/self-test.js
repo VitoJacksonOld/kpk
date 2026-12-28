@@ -82,7 +82,7 @@ async function simRun() {
         const p = simPreset(k);
         if (!p) continue;
         const z = sensPlace([p[0], p[1], 1, p[2]].map(String));
-        yes(z === k, `«${n}» при ${p[2]} дБм визначено як «${(PLACES.find(x => x.k === z) || {}).n}». Перевір пороги у вкладці «Гра»`);
+        yes(z === k, `«${n}» при ${p[2]} дБм визначено як «${(PLACES.find(x => x.k === z) || {}).n}». Перевір пороги у вкладці «Службове»`);
       }
     });
     await T("Аномалії: −30 %, −70 % за хвилину, впритул смерть", () => {

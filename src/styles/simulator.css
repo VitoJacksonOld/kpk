@@ -21,7 +21,7 @@
   border: 1px solid var(--line2);
 }
 .simst > div {
-  background: #14110f;
+  background: var(--x14110f, #14110f);
   padding: 6px 8px;
   min-width: 0;
 }
@@ -32,7 +32,7 @@
 }
 .simst b {
   font:
-    500 15px Oswald,
+    500 15px var(--fh, Oswald),
     sans-serif;
   color: #fff;
   overflow-wrap: anywhere;

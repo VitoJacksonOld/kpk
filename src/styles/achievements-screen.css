@@ -25,7 +25,7 @@
   gap: 12px;
   align-items: center;
   padding: 12px 14px;
-  background: linear-gradient(90deg, #2b1b0b, #15110d);
+  background: linear-gradient(90deg, var(--x2b1b0b, #2b1b0b), var(--x15110d, #15110d));
   border: 1px solid var(--or);
   box-shadow:
     0 8px 24px #000a,
@@ -50,9 +50,9 @@
 }
 .toast .ic b {
   transform: rotate(-45deg);
-  color: #16130f;
+  color: var(--x16130f, #16130f);
   font:
-    600 15px Oswald,
+    600 15px var(--fh, Oswald),
     sans-serif;
 }
 .toast .k {
@@ -63,7 +63,7 @@
 }
 .toast .n {
   font:
-    500 17px Oswald,
+    500 17px var(--fh, Oswald),
     sans-serif;
   color: #fff;
   line-height: 1.2;

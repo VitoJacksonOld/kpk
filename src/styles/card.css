@@ -8,16 +8,16 @@
   display: flex;
   gap: 14px;
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--or) 55%, #201c18);
+  border: 1px solid color-mix(in srgb, var(--or) 55%, var(--x201c18, #201c18));
   border-radius: 18px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--or) 12%, #14110f), #12100e 75%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--or) 12%, var(--x14110f, #14110f)), var(--x12100e, #12100e) 75%);
 }
 .pph {
   flex: none;
   width: clamp(112px, 34vw, 150px);
   aspect-ratio: 0.8;
   border-radius: 12px;
-  background: #0c0b0a center top/cover no-repeat;
+  background: var(--x0c0b0a, #0c0b0a) center top/cover no-repeat;
 }
 .pin {
   flex: 1;
@@ -50,14 +50,14 @@
 .pfa b {
   display: block;
   font:
-    500 18px/1.2 Oswald,
+    500 18px/1.2 var(--fh, Oswald),
     sans-serif;
   color: var(--or2);
 }
 .pfa small {
   display: block;
   font-size: 14px;
-  color: #b9b1a4;
+  color: var(--xb9b1a4, #b9b1a4);
 }
 .pfa small:empty {
   display: none;
@@ -72,7 +72,7 @@
 }
 .pno b {
   font:
-    600 25px/1.1 Oswald,
+    600 25px/1.1 var(--fh, Oswald),
     sans-serif;
   letter-spacing: 3px;
   color: #fff;
@@ -88,26 +88,26 @@
   padding: 8px 6px;
   border: 1px solid var(--line2);
   border-radius: 14px;
-  background: #14110f;
+  background: var(--x14110f, #14110f);
   color: var(--fg);
   text-align: center;
   font: inherit;
 }
 .pst button {
   cursor: pointer;
-  border-color: color-mix(in srgb, var(--or) 40%, #201c18);
+  border-color: color-mix(in srgb, var(--or) 40%, var(--x201c18, #201c18));
 }
 .pst b {
   display: block;
   font:
-    600 23px/1.2 Oswald,
+    600 23px/1.2 var(--fh, Oswald),
     sans-serif;
   color: #fff;
   white-space: nowrap;
 }
 .pst i {
   font:
-    500 14px Oswald,
+    500 14px var(--fh, Oswald),
     sans-serif;
   color: var(--dim);
 }
@@ -115,13 +115,13 @@
   display: block;
   margin-top: 3px;
   font-size: 13px;
-  color: #b9b1a4;
+  color: var(--xb9b1a4, #b9b1a4);
 }
 .pab {
   padding: 2px 14px;
   border: 1px solid var(--line2);
   border-radius: 14px;
-  background: #14110f;
+  background: var(--x14110f, #14110f);
 }
 .pab .r {
   padding: 9px 0;
@@ -156,18 +156,18 @@
   text-align: right;
 }
 .pab .no {
-  color: #b9b1a4;
+  color: var(--xb9b1a4, #b9b1a4);
   font-size: 15px;
 }
 .pbk {
   padding-bottom: 0 !important;
-  background: linear-gradient(transparent, #0f0d0c 9px) !important;
+  background: linear-gradient(transparent, var(--x0f0d0c, #0f0d0c) 9px) !important;
 }
 .pbk .btn {
-  background-color: #14110f;
+  background-color: var(--x14110f, #14110f);
 }
 .pbk .btn.am {
-  background: color-mix(in srgb, var(--or) 16%, #12100e);
+  background: color-mix(in srgb, var(--or) 16%, var(--x12100e, #12100e));
 }
 .pbk .row {
   gap: 8px;
@@ -178,7 +178,7 @@
   min-height: 52px;
   border-radius: 14px;
   font:
-    500 18px Oswald,
+    500 18px var(--fh, Oswald),
     sans-serif;
 }
 @media (orientation: portrait) and (max-height: 700px) {
@@ -196,7 +196,7 @@
     padding: 5px 0 7px;
   }
 }
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   #v-card .hero {
     display: none;
   }

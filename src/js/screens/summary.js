@@ -15,14 +15,16 @@ let sumKey = "";
 function drawSum() {
   const d = sumData(),
     row = (n, v) => `<span>${n}</span><b>${v}</b>`;
-  $("sum").innerHTML =
+  put(
+    "sum",
     row("Час живим", hm(d.alive)) +
-    row("Смертей", d.deaths) +
-    row("Піднімали напарники", d.reanim) +
-    row("Зароблено", d.earned + " ₴") +
-    row("Досягнень", `${d.ach} з ${ACH.length}`) +
-    row("Завдань виконано", d.quests) +
-    row("Записів знайдено", d.notes);
+      row("Смертей", d.deaths) +
+      row("Піднімали напарники", d.reanim) +
+      row("Зароблено", d.earned + " ₴") +
+      row("Досягнень", `${d.ach} з ${ACH.length}`) +
+      row("Завдань виконано", d.quests) +
+      row("Записів знайдено", d.notes),
+  );
   const k = [
     FACS.indexOf(d.fac),
     d.deaths,

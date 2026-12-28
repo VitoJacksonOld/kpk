@@ -21,6 +21,7 @@ $("nItems").onclick = e => {
 $("nDet").onclick = e => {
   const st = e.target.closest("[data-nid]");
   if (st) return nGo(st.dataset.nid);
+  if (e.target.closest("#nGive")) return giveShow(nSel);
   const om = e.target.closest("[data-omap]"),
     oo = om && (S.orders || {})[om.dataset.omap];
   if (oo) return mapGo(oo.x, oo.y);
@@ -193,9 +194,10 @@ function drawN() {
     nw = all.filter(id => !S.notes[id].read).length,
     cats = N_T.filter(([k]) => all.some(id => nKind(id) === k));
   if (nCat !== "all" && !cats.some(c => c[0] === nCat)) nCat = "all";
-  $("nSub").textContent = all.length
-    ? nPl(all.length, "запис", "записи", "записів") + (nw ? ` · ${nPl(nw, "новий", "нові", "нових")}` : "")
-    : "Поки порожньо";
+  txt(
+    "nSub",
+    all.length ? nPl(all.length, "запис", "записи", "записів") + (nw ? ` · ${nPl(nw, "новий", "нові", "нових")}` : "") : "Поки порожньо",
+  );
   const ch =
     cats.length < 2
       ? ""
@@ -214,12 +216,12 @@ function drawN() {
         const n = NOTES[id],
           q = S.notes[id],
           k = nKind(id);
-        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${k === "ord" ? n.n.replace(/^Наказ: /, "") : n.n}</b><small>${n.s}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at && k !== "ord" ? esc(q.at) : "") : "Нове"}</em></button>`;
+        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${k === "ord" ? n.n.replace(/^Наказ: /, "") : n.n}</b><small>${n.s}${q.by ? " · передав " + esc(q.by) : ""}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at && k !== "ord" ? esc(q.at) : "") : "Нове"}</em></button>`;
       })
       .join("") ||
     `<div class="nemp"><svg viewBox="0 0 24 24">${N_I.doc}</svg><b>Записів ще немає</b><p>Шукай на полігоні QR на КПК загиблих, документах і касетах. Відскануй, і запис з'явиться тут.</p><button class="btn am" type="button" data-nscan>Сканувати</button></div>`;
   if ($("nItems").dataset.h !== h) {
-    $("nItems").innerHTML = h;
+    put("nItems", h);
     $("nItems").dataset.h = h;
   }
   const n = NOTES[nSel];
@@ -241,10 +243,12 @@ function drawN() {
     },
     who = n && n.t === "msg" && n.b.find(x => x[0]) && !/^ORD/.test(nSel) ? n.b.find(x => x[0])[0] : "";
   if (nOpen && n)
-    $("nDet").innerHTML =
+    put(
+      "nDet",
       `<div class="hero ph"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">${n.img ? `<img class="pcov" id="pCov" alt="" hidden>` : ""}
     ${n.file ? (n.t === "audio" ? `<audio preload="metadata" id="pAud" data-aid="${nSel}"></audio>` + audBar("") : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `${audBar(`data-play="${nSel}"`)}<div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
-    ${n.b.map(([w, t], i) => (who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`)).join("")}</div><div class="backbar nbk">${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`;
+    ${n.b.map(([w, t], i) => (who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`)).join("")}${/^ORD/.test(nSel) || S.leader || S.faction === "Вільні" ? "" : `<button class="btn" type="button" id="nGive" style="width:100%;margin-top:14px">Передати лідеру</button>`}</div><div class="backbar nbk">${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`,
+    );
   if (nOpen && n && n.img)
     packFile(n.img).then(u => {
       const c = $("pCov");

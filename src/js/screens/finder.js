@@ -12,8 +12,10 @@ const fName = k => {
   const [t, l, n] = k.split("|");
   return t === "B" ? "База: " + (SENS_FAC[l - 1] || "?") + " · №" + n : (BKIND[t] || "Маячок") + " · №" + n;
 };
-const fOn = () => !!(sensDev && sensDev.gatt && sensDev.gatt.connected),
-  fComp = () => Date.now() - compAt < 3000;
+function fOn() {
+  return !!(sensDev && sensDev.gatt && sensDev.gatt.connected);
+}
+const fComp = () => Date.now() - compAt < 3000;
 function fIn(p) {
   const now = Date.now();
   if (p.length !== 4 || !BKIND[p[0]]) return;
@@ -95,11 +97,16 @@ function fDraw() {
   let t,
     x,
     c = "";
-  $("fConn").hidden = !!S.sim || sensWant;
+  $("fConn").hidden = !!S.sim || sensWant || !btOk();
   $("fDb").textContent = live ? String(Math.round(b.r)).replace("-", "−") : "—";
   $("fDbU").textContent = live ? "дБм" : "";
   if (S.sim) [t, x] = ["Увімкнено симулятор", "Справжній датчик зараз не читається. Заверши симуляцію."];
-  else if (!fOn()) [t, x] = sensWant ? ["З'єднуюсь із датчиком…", ""] : ["Датчик не під'єднано", "Без датчика КПК не чує маячків."];
+  else if (!fOn())
+    [t, x] = sensWant
+      ? ["З'єднуюсь із датчиком…", ""]
+      : btOk()
+        ? ["Датчик не під'єднано", "Без датчика КПК не чує маячків."]
+        : ["Тут немає Bluetooth", "Маячки чути лише через датчик. Відкрий КПК у Chrome на Android або в Bluefy на iPhone."];
   else if (!live) [t, x] = ["Маячків не чути", "Пройдись територією, доки тут з'явиться сигнал."];
   else if (!fComp())
     [t, x, c] = ["Компас телефона мовчить", fNear(b.r) + fTrend(b) + " Стрілки не буде, йди туди, де сигнал сильніший.", "warn"];
@@ -182,12 +189,7 @@ function fStart() {
   fDraw();
   if (!fRaf) fRaf = requestAnimationFrame(fLoop);
 }
-$("gFind").addEventListener("click", async () => {
-  try {
-    const D = window.DeviceOrientationEvent;
-    if (D && D.requestPermission) await D.requestPermission();
-  } catch {}
-});
+$("gFind").addEventListener("click", motOn);
 $("fNew").onclick = () => {
   const b = fB[fSel];
   if (b) {

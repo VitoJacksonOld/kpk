@@ -18,14 +18,14 @@
 }
 #psiFx b {
   font:
-    600 40px Oswald,
+    600 40px var(--fh, Oswald),
     sans-serif;
   letter-spacing: 3px;
   text-shadow: 0 0 24px #b67bff;
 }
 #psiFx span {
   font:
-    500 24px Oswald,
+    500 24px var(--fh, Oswald),
     sans-serif;
   color: #ff9d8c;
 }

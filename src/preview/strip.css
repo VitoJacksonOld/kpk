@@ -1,0 +1,15 @@
+/* смужка показової версії; у грі цього файла немає */
+#probe { position: fixed; inset: 0 0 auto; z-index: 999; height: 44px; display: flex; gap: 6px; align-items: center; padding: 0 8px; background: #05080a; overflow-x: auto; }
+#probe button { flex: none; min-height: 34px; padding: 0 11px; border: 1px solid #33424a; border-radius: 17px; background: none; color: #a9b8bf; font: 500 13px "Roboto Condensed", sans-serif; }
+#probe button[aria-pressed="true"] { background: #d9e4e8; border-color: #d9e4e8; color: #0b1318; }
+#probe i { flex: none; width: 1px; height: 22px; background: #33424a; }
+body .wrap { top: 44px; }
+@media (min-width: 861px) { body .wrap { margin-top: 44px; } }
+
+body.fsx #probe { display: none; }
+body.fsx .wrap { top: 0; margin-top: 0; }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
+  #probe { height: 36px; padding-block: 3px; }
+  #probe button { min-height: 30px; height: 30px; }
+  body.skin:not(.fsx) .wrap { inset: 36px 0 0 0 !important; }
+}

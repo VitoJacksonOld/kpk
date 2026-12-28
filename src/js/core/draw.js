@@ -1,38 +1,80 @@
 // ---------- малювання ----------
+// те, що видно лише на своєму екрані: малюється, коли він відкритий (його ж кличе tab)
+const SCREENS = {
+  more: () => drawRate(),
+  rate: () => drawRate(),
+  ach: () => (drawAch(), drawSum()),
+  card: () => drawProf(),
+  profedit: () => drawProf(),
+  reg: () => drawProf(), // ті самі аватарки
+  events: () => drawLog(),
+  money: () => drawAccount(),
+  trade: () => drawKasa(),
+};
+function drawScreen(v) {
+  if (SCREENS[v]) SCREENS[v]();
+}
+function drawLog() {
+  put(
+    "log",
+    S.log
+      .map((l, i) => {
+        const tm = l.slice(0, 5),
+          m = l.slice(6).replace(/^☠ /, ""),
+          c = /Загинув|Смертельна|вичерпано/.test(m) ? "bad" : /використано|Відродився/.test(m) ? "ok" : "",
+          ic = c === "bad" ? "×" : c === "ok" ? "+" : "!";
+        return `<div class="item ${c} ${i === 0 ? "sel" : ""}"><span class="ic"><b>${ic}</b></span><span><div class="tt">${esc(m)}</div><div class="ss">${tm}</div></span></div>`;
+      })
+      .join("") || `<div class="note">Подій ще немає.</div>`,
+  );
+}
+function drawAccount() {
+  txt("bal", S.bal + " ₴");
+  put(
+    "hist",
+    S.hist
+      .map(
+        h =>
+          `<div class="tx"><span>${h.t} · ${esc(h.what)}</span><b class="${h.amt > 0 ? "plus" : "minus"}">${h.amt > 0 ? "+" : ""}${h.amt} ₴</b></div>`,
+      )
+      .join("") || `<div class="note">Операцій ще немає.</div>`,
+  );
+  drawMoney();
+}
 function draw() {
   if (simQuiet) return;
-  drawRate();
+  // без реєстрації доступний лише її екран
+  $("bnav").hidden = !S.prof.reg;
+  if (!S.prof.reg && cur !== "reg") tab("reg");
+  if (S.prof.reg) showHint();
   detSt();
-  $("mAch").textContent = `${Object.keys(S.ach).length} з ${achTotal()} · бонуси діють до кінця гри`;
-  $("mJrn").textContent = Object.keys(S.quests).filter(id => id === STORY[S.faction]).length
-    ? "Сюжетне завдання фракції"
-    : "Сюжетне завдання ще не отримано";
-  $("mProf").textContent = (S.prof.cs || "Заповни профіль") + (S.prof.spec ? " · " + S.prof.spec : "");
+  txt("mAch", `${Object.keys(S.ach).length} з ${achTotal()} · бонуси діють до кінця гри`);
+  {
+    const a = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done).length;
+    txt("mJrn", a ? "Активних завдань: " + a : "Активних завдань немає");
+  }
+  txt("mProf", (S.prof.cs || "Заповни профіль") + (S.prof.spec ? " · " + S.prof.spec : ""));
   {
     const f = cmdFac();
     if (f) {
-      $("ldRowT").textContent = S.leader ? "Лідер фракції" : "Заступник лідера";
-      $("mLead").textContent = `${f} · у списку: ${sqIn().length}`;
+      txt("ldRowT", S.leader ? "Лідер фракції" : "Заступник лідера");
+      txt("mLead", `${f} · у списку: ${sqIn().length}`);
       if (cur === "lead") drawLead();
     } else if (cur === "lead") tab("more");
   }
-  if (cur === "map") drawMap();
+  if (mapOn()) drawMap();
   drawSuit();
   checkAch();
-  drawAch();
+  drawScreen(cur);
   drawJ();
   drawN();
-  drawSum();
-  applyTheme();
-  drawThemes();
   drawGame();
   const ra = canReanim();
   $("reanim").hidden = !ra;
   if (ra) $("reT").textContent = mmss(P().reanim - (S.t - S.deadAt));
-  $("clock").textContent = hhmm();
+  txt("clock", hhmm());
   $("link").classList.add("on");
-  $("who").textContent = csName() + " · " + S.faction;
-  drawProf();
+  txt("who", csName() + " · " + S.faction);
   {
     const sw = $("sensWarn"),
       tx = S.sim
@@ -44,10 +86,10 @@ function draw() {
     else sw.hidden = !S.prof.reg || cur === "detector" || !!(sensDev && sensDev.gatt && sensDev.gatt.connected);
   }
   $("hpBar").style.width = S.hp + "%";
-  $("hpTx").textContent = Math.round(S.hp) + " %";
+  txt("hpTx", Math.round(S.hp) + " %");
   $("hpWrap").classList.toggle("low", S.hp < 25);
   $("radBar").style.width = S.rad + "%";
-  $("radTx").textContent = Math.round(S.rad) + " %";
+  txt("radTx", Math.round(S.rad) + " %");
   if (S.log[0] !== seenLog) {
     seenLog = S.log[0];
     mark("state");
@@ -94,7 +136,7 @@ function draw() {
   if (S.vodkaUntil - S.t > 3600) S.vodkaUntil = S.t + 3600;
   if (S.vodkaUntil > S.t) chips.push(`<span class="chip a">Горілка ${Math.ceil((S.vodkaUntil - S.t) / 60)} хв</span>`);
   if (S.hp < 25 && !S.dead) chips.push(`<span class="chip" style="color:var(--red);border-color:var(--red)">мало здоров'я</span>`);
-  $("chips").innerHTML = chips.join("");
+  put("chips", chips.join(""));
   {
     const tq = trackedQuest(),
       hq = $("homeQuest");
@@ -102,45 +144,42 @@ function draw() {
     if (tq) {
       const q = QUESTS[tq],
         st = S.quests[tq];
-      $("hqN").textContent = q.n;
-      $("hqS").textContent = "Етап " + (st.step + 1) + "/" + q.steps.length + ": " + q.steps[Math.min(st.step, q.steps.length - 1)];
+      const more = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done).length - 1;
+      hq.querySelector(".hql").textContent = "Завдання" + (more ? ` · у журналі ще ${more}` : "");
+      txt("hqN", q.n);
+      put("hqB", q.steps.map((_, i) => `<i class="${i < st.step ? "d" : i === st.step ? "c" : ""}"></i>`).join(""));
+      txt("hqS", "Етап " + (st.step + 1) + "/" + q.steps.length + ": " + q.steps[Math.min(st.step, q.steps.length - 1)]);
     }
-    $("homeEv").innerHTML = S.log
-      .slice(0, 3)
-      .map(l => `<div class="er"><i>${esc(l.slice(0, 5))}</i><span>${esc(l.slice(6).replace(/^☠ /, ""))}</span></div>`)
-      .join("");
+    put(
+      "homeEv",
+      S.log
+        .slice(0, 3)
+        .map(l => `<div class="er"><i>${esc(l.slice(0, 5))}</i><span>${esc(l.slice(6).replace(/^☠ /, ""))}</span></div>`)
+        .join(""),
+    );
   }
   const ec = $("emiCard");
   ec.hidden = !e;
-  const anaBtn =
-    e && S.anabioN && S.anabio !== S.emiStart && !S.dead
-      ? `<button class="btn am" id="anaBtn" style="width:100%;margin-top:8px">Вколоти анабіотик (є ${S.anabioN})</button>`
-      : "";
   if (e) {
     const safe = S.place === "shelter" || isBase(S.place) || S.anabio === S.emiStart;
     ec.style.borderColor = "var(--red)";
     const mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-    ec.innerHTML =
+    put(
+      "emiTx",
       e.w !== undefined
-        ? `<b style="color:var(--red)">☢ ВИКИД ЧЕРЕЗ ${mm(e.w)}</b><br>${S.anabio === S.emiStart ? "Анабіотик вколото — переживеш викид де завгодно." : "Біжи до маяка укриття або бази."}${anaBtn}`
-        : `<b style="color:var(--red)">☢ ВИКИД ТРИВАЄ ${mm(e.on)}</b><br>${safe ? (S.anabio === S.emiStart ? "Анабіотик діє — ти переживеш викид." : "Ти в укритті.") : "Ти просто неба — без укриття смерть за 1 хв!"}${anaBtn}`;
+        ? `<b style="color:var(--red)">☢ ВИКИД ЧЕРЕЗ ${mm(e.w)}</b><br>${S.anabio === S.emiStart ? "Анабіотик вколото — переживеш викид де завгодно." : "Біжи до маяка укриття або бази."}`
+        : `<b style="color:var(--red)">☢ ВИКИД ТРИВАЄ ${mm(e.on)}</b><br>${safe ? (S.anabio === S.emiStart ? "Анабіотик діє — ти переживеш викид." : "Ти в укритті.") : "Ти просто неба — без укриття смерть за 1 хв!"}`,
+    );
+    const ana = S.anabioN && S.anabio !== S.emiStart && !S.dead;
+    $("anaBtn").hidden = !ana;
+    if (ana) txt("anaBtn", `Вколоти анабіотик (є ${S.anabioN})`);
   }
-  $("log").innerHTML =
-    S.log
-      .map((l, i) => {
-        const tm = l.slice(0, 5),
-          m = l.slice(6).replace(/^☠ /, ""),
-          c = /Загинув|Смертельна|вичерпано/.test(m) ? "bad" : /використано|Відродився/.test(m) ? "ok" : "",
-          ic = c === "bad" ? "×" : c === "ok" ? "+" : "!";
-        return `<div class="item ${c} ${i === 0 ? "sel" : ""}"><span class="ic"><b>${ic}</b></span><span><div class="tt">${m}</div><div class="ss">${tm}</div></span></div>`;
-      })
-      .join("") || `<div class="note">Подій ще немає.</div>`;
   $("dead").classList.toggle("on", S.dead && cur !== "sim" && cur !== "find");
   $("dSim").hidden = !S.sim;
-  $("why").textContent = S.why;
+  txt("why", S.why);
   if (S.dead && dIdKey !== idCode()) {
     dIdKey = idCode();
-    $("dId").textContent = MY_ID;
+    txt("dId", MY_ID);
     qrInto($("dIdQr"), dIdKey);
   }
   {
@@ -148,42 +187,43 @@ function draw() {
       rv = P().revive,
       d = $("dead");
     d.classList.toggle("zomb", ph === "zomb");
+    // згортається лише в мить переходу, щоб перемальовування не закривало відкрите гравцем
+    if (d.dataset.ph !== ph) {
+      d.dataset.ph = ph;
+      $("dSvc").open = ph !== "zomb";
+    }
     d.classList.toggle("cnt", ph === "cnt");
-    $("dIc").textContent = ph === "zomb" ? "☣" : ph === "cnt" ? "↻" : "!";
-    $("dTitle").textContent = ph === "zomb" ? "ТИ ЗОМБОВАНИЙ" : ph === "cnt" ? "ВІДРОДЖЕННЯ" : "ТИ ЗАГИНУВ";
+    txt("dIc", ph === "zomb" ? "☣" : ph === "cnt" ? "↻" : "!");
+    txt("dTitle", ph === "zomb" ? "ТИ ЗОМБОВАНИЙ" : ph === "cnt" ? "ВІДРОДЖЕННЯ" : "ТИ ЗАГИНУВ");
     $("zombie").hidden = ph !== "zomb";
-    $("zWhere").textContent = reviveWhere();
+    txt("zWhere", reviveWhere());
     $("revBlock").hidden = ph !== "cnt";
-    $("revT").textContent = mmss(Math.max(0, rv - S.revive));
-    $("where").textContent =
+    txt("revT", mmss(Math.max(0, rv - S.revive)));
+    txt(
+      "where",
       ph === "down"
         ? "Лежи на місці й чекай напарника. Якщо він не встигне — іди на базу."
         : ph === "walk"
           ? `Іди до своєї бази: ${reviveWhere()}. У гру не втручайся.`
           : ph === "cnt"
             ? "Відлік іде. Можна ходити по базі, але виходити з неї заборонено, доки КПК не оживе."
-            : "";
-    $("revHint").textContent =
+            : "",
+    );
+    txt(
+      "revHint",
       ph === "walk"
         ? `Біля маяка почнеться відлік ${mmss(rv)}.`
         : ph === "zomb"
           ? `Біля маяка бази почнеться відлік ${mmss(rv)}. Датчик гарчить — інші знають, що ти зомбі.`
           : ph === "down"
             ? `Далі: маяк своєї бази → відлік ${mmss(rv)}.`
-            : "";
+            : "",
+    );
   }
   $("rev").style.width = Math.min(100, (S.revive / P().revive) * 100) + "%";
-  $("bal").textContent = S.bal + " ₴";
-  drawMoney();
-  drawKasa();
-  $("hist").innerHTML =
-    S.hist
-      .map(
-        h =>
-          `<div class="tx"><span>${h.t} · ${h.what}</span><b class="${h.amt > 0 ? "plus" : "minus"}">${h.amt > 0 ? "+" : ""}${h.amt} ₴</b></div>`,
-      )
-      .join("") || `<div class="note">Операцій ще немає.</div>`;
+  facLook();
   simDraw();
 }
 if (S.sim && !isOrg()) simStop();
 else draw();
+if (S.tac && S.prof.reg) tab("state");

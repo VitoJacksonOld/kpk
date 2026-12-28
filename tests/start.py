@@ -21,6 +21,10 @@ with sync_playwright() as p:
         pg.goto(U); pg.wait_for_timeout(400)
         pg.evaluate("""([kw,n,k])=>{const s=JSON.parse(localStorage.getItem('kpk-mars-demo')||'{}');s.prof=Object.assign(s.prof||{},{cs:n,reg:true,locked:true});Object.assign(s,kw);localStorage.setItem('kpk-mars-demo',JSON.stringify(s));if(k)localStorage.setItem('kpk-org-key',k);Storage.prototype.setItem=()=>{}}""",[kw,name,KEY if org else None])
         pg.reload(); pg.wait_for_timeout(1300); return pg
+    def go(pg,v):   # відкрити екран так само, як це робить кнопка
+        pg.evaluate('v=>{window.__v=v;__ev("tab(window.__v)")}',v); pg.wait_for_timeout(200)
+    def repair(pg):   # ремонт: костюм → екран «Екіпіювання» → «Ремонт»
+        go(pg,'state'); pg.click('#suitPic'); pg.wait_for_timeout(150); pg.click('#suitRep')
     def scan(pg,c):
         pg.evaluate('c=>{window.__c=c;__ev("scanIn(window.__c)")}',c); pg.wait_for_timeout(350); pg.evaluate("document.getElementById('resBox').hidden=true")
     def cam(pg,sel,c):  # камера повертає код

@@ -8,7 +8,7 @@
   color: var(--dim);
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  background: #0c0b0a;
+  background: var(--x0c0b0a, #0c0b0a);
   border-bottom: 1px solid var(--line);
 }
 .top b {
@@ -73,7 +73,7 @@
   align-items: stretch;
   gap: 2px;
   padding: 0 6px;
-  background: linear-gradient(#1a1815, #12100e);
+  background: linear-gradient(var(--x1a1815, #1a1815), var(--x12100e, #12100e));
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   scrollbar-width: none;
@@ -88,10 +88,10 @@
   height: 20px;
   border: 1px solid var(--line2);
   border-radius: 3px;
-  background: #24201c;
+  background: var(--x24201c, #24201c);
   color: var(--chip);
   font:
-    600 11px/18px Oswald,
+    600 11px/18px var(--fh, Oswald),
     sans-serif;
   text-align: center;
   box-shadow: 0 1px 0 #000;
@@ -106,7 +106,7 @@
   padding: 12px 8px 10px;
   color: var(--dim);
   font:
-    500 15px Oswald,
+    500 15px var(--fh, Oswald),
     sans-serif;
   cursor: pointer;
   min-height: 46px;
@@ -144,9 +144,6 @@
   flex: 1;
   overflow-y: auto;
 }
-.view.on {
-  display: block;
-}
 .pad {
   padding: 12px 14px;
 }
@@ -172,14 +169,12 @@
 /* картки-«героїчні» заголовки */
 .hero {
   position: relative;
-  padding: 14px 14px 12px;
   border-bottom: 1px solid var(--line);
   background:
     linear-gradient(90deg, #00000088, transparent), repeating-linear-gradient(45deg, #ffffff04 0 2px, transparent 2px 9px),
-    linear-gradient(#2a221a, #16130f);
+    linear-gradient(var(--x2a221a, #2a221a), var(--x16130f, #16130f));
 }
 .hero h2 {
-  font-size: 22px;
   color: #fff;
   line-height: 1.15;
 }
@@ -197,7 +192,7 @@
 
 /* кнопки */
 .btn {
-  background: #211e1a;
+  background: var(--x211e1a, #211e1a);
   border: 1px solid var(--line2);
   border-radius: 3px;
   padding: 10px 14px;
@@ -238,14 +233,14 @@ input:focus-visible,
 }
 .lbl {
   font:
-    500 14px Oswald,
+    500 14px var(--fh, Oswald),
     sans-serif;
   color: var(--fg);
   margin: 16px 0 6px;
 }
 .lbl small {
   font:
-    400 12px "Roboto Condensed",
+    400 12px var(--fb, "Roboto Condensed"),
     sans-serif;
   color: var(--dim);
 }
@@ -259,7 +254,7 @@ input:focus-visible,
 input.f,
 select.f {
   width: 100%;
-  background: #0c0b0a;
+  background: var(--x0c0b0a, #0c0b0a);
   border: 1px solid var(--line2);
   border-radius: 3px;
   padding: 10px;
@@ -310,13 +305,13 @@ select.f {
 .item .ic b {
   transform: rotate(-45deg);
   font:
-    600 12px Oswald,
+    600 12px var(--fh, Oswald),
     sans-serif;
   color: var(--dim);
 }
 .item .tt {
   font:
-    500 15px Oswald,
+    500 15px var(--fh, Oswald),
     sans-serif;
   line-height: 1.25;
 }
@@ -344,7 +339,7 @@ select.f {
   background: var(--or);
 }
 .item.sel .ic b {
-  color: #16130f;
+  color: var(--x16130f, #16130f);
 }
 .item.ok .ic {
   border-color: var(--ok);

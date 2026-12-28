@@ -6,9 +6,10 @@ let mCur = null,
   mLk = "",
   mapKey = "",
   mSel = null;
+// гравець сам обирає, яке завдання відстежувати; поки не обрав — перше з невиконаних
 const trackedQuest = () => {
-  const act = Object.keys(S.quests).filter(id => !S.quests[id].done);
-  return act.includes(jSel) ? jSel : act[0];
+  const act = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done);
+  return act.includes(S.trk) ? S.trk : act[0];
 };
 // Вигляд мапи: центр екрана (mv.x + w/2, mv.y + h/2), ширина mv.w і поворот mr навколо центра.
 const rotV = (x, y, a) => {
@@ -167,7 +168,7 @@ function drawCur() {
       ? "Торкнись місця, куди йде наказ"
       : mEd
         ? "Редактор: будинки й мітки побачать усі гравці"
-        : "Торкнись мапи, щоб поставити курсор";
+        : "Затисни місце, щоб поставити мітку";
 }
 const ruSeg = i => Math.hypot(mRul[i][0] - mRul[i - 1][0], mRul[i][1] - mRul[i - 1][1]) * M_PER,
   ruLen = () => mRul.reduce((q, _, i) => (i ? q + ruSeg(i) : 0), 0),
@@ -183,7 +184,7 @@ function drawMap(force) {
   $("ruBar").hidden = !mRul;
   $("ruBk").disabled = $("ruCl").disabled = !mRul || !mRul.length;
   $("layers").hidden = mEd || !!mPick || !!mRul;
-  $("mkBar").hidden = !!mPick || !!mRul;
+  $("mkBar").hidden = !mEd || !!mPick || !!mRul;
   $("pickBar").hidden = !mPick;
   $("pickOk").disabled = !mCur;
   if (mPick || mRul) $("mzEd").hidden = true;
@@ -265,16 +266,17 @@ function drawMap(force) {
     const st = S.quests[tq],
       pts = MAP.qpts[tq] || [],
       p = pts[Math.min(st.step, pts.length - 1)];
+    const q = k * Math.max(0.5, Math.min(1, 0.5 + (1000 / mv.w - 1) * 0.25));
     if (p)
-      g += `<g data-m="q:${tq}" ${upr({ x: p[0], y: p[1] })}><circle cx="${p[0]}" cy="${p[1]}" r="${30 * k}" fill="none" stroke="#ffb347" stroke-width="${3 * k}"><animate attributeName="r" values="${22 * k};${38 * k};${22 * k}" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="${8 * k}" fill="#ffb347"/>${T(p[0], p[1] - 42 * k, "◆ " + p[2], "#ffb347", 18)}</g>`;
+      g += `<g data-m="q:${tq}" ${upr({ x: p[0], y: p[1] })}><circle cx="${p[0]}" cy="${p[1]}" r="${30 * q}" fill="none" stroke="#ffb347" stroke-width="${3 * q}"><animate attributeName="r" values="${22 * q};${38 * q};${22 * q}" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="${8 * q}" fill="#ffb347"/>${T(p[0], p[1] - 42 * q, "◆ " + p[2], "#ffb347", 18)}</g>`;
   }
   if (layers.marks || mEd)
     MC.k.forEach(m => {
-      g += `<g ${upr(m)}>${ring("K:" + m.id, m)}<circle cx="${m.x}" cy="${m.y}" r="${17.5 * k}" fill="#16130f" stroke="#ffcf5c" stroke-width="${2 * k}"/>${mkIcon(m, k * 0.8)}${T(m.x, m.y + 33 * k, esc(m.n || MK[m.t][0]), "#ffe2ad", 14)}</g>`;
+      g += `<g ${upr(m)}>${ring("K:" + m.id, m)}<circle cx="${m.x}" cy="${m.y}" r="${17.5 * k}" fill="#16130f" stroke="#ffcf5c" stroke-width="${2 * k}"/>${mkIcon(m, k * 0.8)}${T(m.x, m.y + 33 * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#ffe2ad", 14)}</g>`;
     });
   if (layers.marks && !mEd)
     (S.marks || []).forEach(m => {
-      g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${mkIcon(m, k)}${T(m.x, m.y + 30 * k, esc(m.n || MK[m.t][0]), "#fff", 14)}</g>`;
+      g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${mkIcon(m, k)}${T(m.x, m.y + 30 * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#fff", 14)}</g>`;
     });
   if (pp)
     g += `<g data-m="me" ${upr({ x: px, y: py })}><circle cx="${px}" cy="${py}" r="${40 * k}" fill="#4aa3ff18"/><circle cx="${px}" cy="${py}" r="${11 * k}" fill="#4aa3ff" stroke="#fff" stroke-width="${3 * k}"/>${T(px, py - 22 * k, "Ти", "#9ccfff", 16)}</g>`;
@@ -389,7 +391,7 @@ function drawSheet() {
       cl = cellOf(m.x, m.y),
       at = (cl ? "Квадрат " + cl : "Поза сіткою") + distTx(m.x, m.y);
     if (t === "K" && !mEd) {
-      sh.innerHTML = `<b>${esc(m.n || MK[m.t][0])}</b><span>${m.n ? MK[m.t][0] + " · " : ""}${at}</span>`;
+      sh.innerHTML = `<b>${esc(m.n || (MK[m.t] || MK.point)[0])}</b><span>${m.n ? (MK[m.t] || MK.point)[0] + " · " : ""}${at}</span>`;
       sh.hidden = false;
       return;
     }
@@ -400,11 +402,14 @@ function drawSheet() {
     }
     const M = q => Math.round(q * M_PER);
     sh.innerHTML =
-      `<b>${t === "B" ? "Будинок" : MK[m.t][0]}</b><span>${at}${m.by ? ` · від ${esc(m.by)}, ${esc(m.at || "")}` : ""}${t === "B" ? ` · ${M(m.w)} × ${M(m.h)} м` : ""}</span>` +
+      `<b>${t === "B" ? "Будинок" : (MK[m.t] || MK.point)[0]}</b><span>${at}${m.by ? ` · від ${esc(m.by)}, ${esc(m.at || "")}` : ""}${t === "B" ? ` · ${M(m.w)} × ${M(m.h)} м` : ""}</span>` +
       (t === "B"
         ? ""
         : `<div class="mkr">${Object.keys(MK)
-            .map(k2 => `<button data-mt="${k2}" class="${m.t === k2 ? "on" : ""}">${MK[k2][0]}</button>`)
+            .map(
+              k2 =>
+                `<button data-mt="${k2}" aria-label="${MK[k2][0]}" class="${m.t === k2 ? "on" : ""}"><svg viewBox="-16 -16 32 32">${mkIcon({ x: 0, y: 0, t: k2 }, 1)}</svg></button>`,
+            )
             .join("")}</div>`) +
       `<input class="f" id="mkName" maxlength="24" placeholder="Назва (необов'язково)" value="${esc(m.n || "")}">` +
       (t === "B"
@@ -428,7 +433,9 @@ function drawSheet() {
   const svg = $("mapSvg"),
     pts = new Map();
   let dg = null,
-    pin = null;
+    pin = null,
+    hold = 0,
+    mTapT = 0;
   const at = (cx, cy) => {
     const r = svg.getBoundingClientRect(),
       k = mv.w / r.width;
@@ -518,6 +525,49 @@ function drawSheet() {
     };
   };
   svg.addEventListener("contextmenu", e => e.preventDefault());
+  svg.addEventListener("touchend", e => e.cancelable && e.preventDefault(), { passive: false });
+  // щипок працює, навіть коли один палець потрапив на компас, кнопку чи віконце
+  {
+    const wrap = document.querySelector(".mapwrap"),
+      ov = new Map();
+    wrap.addEventListener(
+      "pointerdown",
+      e => {
+        if (e.pointerType !== "touch") return;
+        const own = svg.contains(e.target);
+        if (!own) ov.set(e.pointerId, [e.clientX, e.clientY]);
+        if (!ov.size || ov.size + pts.size + (own ? 1 : 0) !== 2) return;
+        e.stopPropagation();
+        clearTimeout(hold);
+        mTapT = mapHold = Date.now();
+        if (own) pts.set(e.pointerId, [e.clientX, e.clientY]);
+        for (const [id, p] of ov) pts.set(id, p);
+        ov.clear();
+        for (const id of pts.keys())
+          try {
+            svg.setPointerCapture(id);
+          } catch {}
+        mSel = dg = null;
+        drawMap(true);
+        const p = pinch(),
+          q = at(p.mx, p.my);
+        pin = { d: p.d, w: mv.w, cx: q[0], cy: q[1], a: p.a, r: mr, on: false };
+      },
+      true,
+    );
+    ["pointerup", "pointercancel"].forEach(t => addEventListener(t, e => ov.delete(e.pointerId), true));
+  }
+  ["click", "mousedown", "pointerdown"].forEach(t =>
+    $("msheet").addEventListener(
+      t,
+      e => {
+        if (Date.now() - mTapT > 250) return;
+        e.stopPropagation();
+        e.preventDefault();
+      },
+      true,
+    ),
+  );
   svg.addEventListener("pointerdown", e => {
     if (document.activeElement && document.activeElement.id === "mkName") document.activeElement.blur();
     pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -552,6 +602,23 @@ function drawSheet() {
       mv: false,
       sheet: !!mSel,
     };
+    clearTimeout(hold);
+    if (!mEd && !mPick && !mRul && !hit(x, y, k) && x >= 0 && x <= 1000 && y >= 0 && y <= 1500) {
+      const me = dg;
+      hold = setTimeout(() => {
+        if (dg !== me || me.mv || pin) return;
+        dg = null;
+        mapHold = Date.now();
+        mCur = null;
+        layers.marks = 1;
+        document.querySelector('#layers [data-l="marks"]').classList.add("on");
+        mTapT = Date.now();
+        mSel = "k:" + markAdd(x, y, "point").id;
+        drawMap(true);
+        navigator.vibrate && navigator.vibrate(25);
+        mMsg("Мітку поставлено. Вибери, що тут");
+      }, 520);
+    }
   });
   svg.addEventListener("pointermove", e => {
     if (!pts.has(e.pointerId)) return;
@@ -622,6 +689,8 @@ function drawSheet() {
     setVB();
   });
   const end = e => {
+    clearTimeout(hold);
+    mTapT = Date.now();
     pts.delete(e.pointerId);
     const d = dg;
     dg = null;
@@ -653,7 +722,7 @@ function drawSheet() {
     }
     if (d.sheet) {
       mSel = null;
-      return drawMap(true);
+      drawMap(true);
     }
     const o = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-m]");
     if (o) {
@@ -683,7 +752,7 @@ function drawSheet() {
   };
   if (window.ResizeObserver)
     new ResizeObserver(() => {
-      if (cur === "map") drawMap(true);
+      if (mapOn()) drawMap(true);
     }).observe(svg);
   const sheet = $("msheet");
   const setN = o => {
@@ -723,10 +792,16 @@ function drawSheet() {
   $("mkBar").innerHTML =
     Object.keys(MK)
       .map(
-        t => `<button type="button" data-mk="${t}"><svg viewBox="-16 -16 32 32">${mkIcon({ x: 0, y: 0, t }, 1)}</svg>${MK[t][0]}</button>`,
+        (t, i) =>
+          `<button type="button" ${i > 3 ? 'class="x2" ' : ""}data-mk="${t}"><svg viewBox="-16 -16 32 32">${mkIcon({ x: 0, y: 0, t }, 1)}</svg>${MK[t][0]}</button>`,
       )
       .join("") +
-    `<button type="button" data-mk="house" id="mkHouse" hidden><svg viewBox="-16 -16 32 32"><rect x="-14" y="-7" width="28" height="14" fill="#4a4741" stroke="#e6dcc6" stroke-width="2"/><path d="M-14 0H14" stroke="#1b1a18" stroke-width="1.6"/></svg>Будинок</button>`;
+    `<button type="button" data-mk="house" id="mkHouse" hidden><svg viewBox="-16 -16 32 32"><rect x="-14" y="-7" width="28" height="14" fill="#4a4741" stroke="#e6dcc6" stroke-width="2"/><path d="M-14 0H14" stroke="#1b1a18" stroke-width="1.6"/></svg>Будинок</button><button type="button" id="mkMo" aria-expanded="false"><svg viewBox="-16 -16 32 32"><path d="M-7-3L0 4 7-3" fill="none" stroke="currentColor" stroke-width="2.600"/></svg><span>Ще</span></button>`;
+  $("mkMo").onclick = () => {
+    const on = $("mkBar").classList.toggle("all");
+    $("mkMo").setAttribute("aria-expanded", on);
+    $("mkMo").lastElementChild.textContent = on ? "Згорнути" : "Ще";
+  };
   const place = (t, x, y) => {
     mSel = mCur = null;
     if (mEd) {

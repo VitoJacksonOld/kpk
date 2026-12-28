@@ -9,7 +9,7 @@ exec(pre+'''
         return h
     import re as r2
     for w,h in ((390,844),(740,360)):
-        o=new('Орг',w,h,org=True); o.click('#navGame'); o.click('#gFind'); o.wait_for_timeout(300); print(w,o.inner_text('#fT'),'| кнопка',o.is_visible('#fConn')); o.screenshot(path=f'/tmp/kpk-tests/f{w}a.png')
+        o=new('Орг',w,h,org=True); go(o,'game'); o.click('#gFind'); o.wait_for_timeout(300); print(w,o.inner_text('#fT'),'| кнопка',o.is_visible('#fConn')); o.screenshot(path=f'/tmp/kpk-tests/f{w}a.png')
         o.evaluate("__ev('sensDev={gatt:{connected:true}};sensWant=true;0')"); hd=spin(o,250,7,2.5,turns=.5); o.wait_for_timeout(600); print(o.inner_text('#fT')); o.screenshot(path=f'/tmp/kpk-tests/f{w}b.png')
         for brg,amp,ns in ((250,7,2.5),(90,4,3),(10,3,2),(0,.3,3)):
             o.click('#fNew') if o.is_visible('#fNew') else 0; hd=spin(o,brg,amp,ns); o.wait_for_timeout(700)

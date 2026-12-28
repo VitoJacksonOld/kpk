@@ -4,7 +4,7 @@
     ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
     and = /Android/.test(ua),
     url = location.href.split("#")[0];
-  const ok = !!navigator.bluetooth;
+  const ok = btOk();
   $("platOk").hidden = !ok;
   $("platAsk").hidden = ok;
   $("platBf").href = "bluefy://open?url=" + encodeURIComponent(url);

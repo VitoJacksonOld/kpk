@@ -2,21 +2,21 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>КПК Марс — прототип</title>
-<meta name="description" content="Інтерактивний прототип сталкерського КПК для гри «М.А.Р.С.» у стилі ПДА зі S.T.A.L.K.E.R. 2: темний екран з помаранчевими акцентами, смужки здоров'я й радіації, вбудований сканер QR для аптечок і горілки, гаманець і режим торговця. Датчик гравця імітує симулятор полігону: обираєш, де стоїш, і бачиш, як тане здоров'я, набирається доза, настає смерть і відродження на базі.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>КПК Марс v6</title>
+<meta name="description" content="Офлайн-КПК сталкера для гри «М.А.Р.С.»">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0b0a09">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="app.css?v=1.81">
+<link rel="stylesheet" href="app.css?v=6.00">
 </head>
-<body>
+<body class="skin">
 <div class="wrap">
-<div class="dev"><div class="scr" id="scr">
-  <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><span id="ver" style="font:500 11px Oswald,sans-serif;letter-spacing:.5px;color:var(--dim);margin-left:6px;opacity:.85"></span><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span id="batPct" style="font:500 11px Oswald,sans-serif;color:var(--dim);margin-right:4px"></span><span class="batt" id="batt"><i id="batI"></i></span></div>
+<div class="dev"><div id="fr" aria-hidden="true"><i class="ft"></i><i class="fl"></i><i class="fg"></i><i class="fb"></i><span id="frN"></span></div><div class="scr" id="scr">
+  <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><button type="button" id="ntBell" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></svg><i id="ntC"></i></button><span id="ver" style="font:500 11px var(--fh, Oswald),sans-serif;letter-spacing:.5px;color:var(--dim);margin-left:6px;opacity:.85"></span><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span id="batPct" style="font:500 11px var(--fh, Oswald),sans-serif;color:var(--dim);margin-right:4px"></span><span class="batt" id="batt"><i id="batI"></i></span></div>
   <div class="gbar" id="gbar" hidden></div>
   <div id="sensWarn" hidden role="button">⚠ ДАТЧИК НЕ ПІДКЛЮЧЕНО — натисни, щоб підключити</div>
 
@@ -24,43 +24,59 @@
   <section class="view on" id="v-state">
    <div class="pad ph">
     <div class="ptop"><div class="threat" id="threat"></div>
+     <button class="pib" id="tacBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
      <button class="pib" id="fsTop" type="button" aria-label="На весь екран"><svg class="i0" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="i1" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 </div>
-    <div class="card" id="emiCard" hidden></div>
-    <button class="bcard" type="button" data-go="money" id="pCard" aria-label="Рахунок"><video id="bkVid" muted loop playsinline preload="auto" hidden></video><i class="vsh"></i>
-     <span class="money"><img id="coinImg" alt="К"><b id="bkBal">0</b></span><span class="cnum"><i>••••</i><i>••••</i><b data-cid></b></span><span class="cft"><span data-ccs></span><span id="pFac"></span></span></button>
+    <div class="card" id="emiCard" hidden><div id="emiTx"></div><button class="btn am" id="anaBtn" type="button" style="width:100%;margin-top:8px" hidden></button></div>
+    <div id="char">
     <div class="p2">
      <button class="pb" type="button" data-hist="hp"><span>Здоров'я</span><b id="hpTx"></b><i class="bar hp" id="hpWrap"><i id="hpBar"></i></i></button>
      <button class="pb" type="button" data-hist="rad"><span>Радіація</span><b id="radTx"></b><i class="bar rdb"><i id="radBar"></i></i></button></div>
     <div class="psr"><button class="pb psu" type="button" data-hist="suit"><img id="bkSuitImg" alt="" hidden><span class="t"><b id="bkSuitN">Без костюма</b><small id="bkSuitD"></small><i class="bar sb" id="bkSuitBw" hidden><i id="bkSuitBar"></i></i></span><em id="bkSuitP"></em></button><button class="btn am" id="homeRep" type="button" hidden>Ремонт</button></div>
-    <button class="hq" id="homeQuest" type="button" data-go="journal" hidden><span class="hql">Завдання</span><b id="hqN"></b><span id="hqS"></span></button>
+    <button type="button" id="suitPic" aria-label="Екіпіювання"></button>
+    <div id="chB" data-hist="hp"></div></div>
+    <div id="tacMap"></div>
+    <button class="hq" id="homeQuest" type="button" data-go="journal" hidden><span class="hql">Завдання</span><b id="hqN"></b><span id="hqS"></span><span id="hqB"></span></button>
+    <div class="two">
+    <button class="bcard" type="button" data-go="money" id="pCard" aria-label="Рахунок">
+     <span class="money"><img id="coinImg" alt="К"><b id="bkBal">0</b></span><span class="cnum"><i>••••</i><i>••••</i><b data-cid></b></span><span class="cft"><span data-ccs></span><span id="pFac"></span></span></button>
+    <button class="btile" type="button" data-go="notes" id="nTile"><span class="btt">Архів</span><b id="ntN"></b><small id="ntS"></small></button>
+    </div>
     <div class="chips" id="chips"></div>
-    <div class="pa"><button class="btn am" id="homeScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 12h8"/></svg>Сканувати</button><button class="btn" id="homeId" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 17h2v3h-2zM14 19h1v1h-1z"/></svg>Мій QR</button></div>
+    <div class="pa"><button class="btn am" id="homeScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 12h8"/></svg>Сканувати</button><button class="btn" id="homeId" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 17h2v3h-2zM14 19h1v1h-1z"/></svg>Мій QR</button>
     <div id="killWrap"><button class="btn rd" id="killed">Мене вбили</button></div>
+    </div>
     <div class="hev" id="homeEv" data-go="events"></div>
     <button class="pdots" type="button" data-go="card" aria-label="Особова справа"><i></i><i class="on"></i></button>
    </div>
   </section>
   <section class="view" id="v-more">
-   <div class="hero"><h2>Ще</h2><div class="sub">Журнал, рейтинг, досягнення, профіль</div></div>
+   <div class="hero"><h2>Модулі</h2></div>
    <div class="pad">
+    <button class="mdp" type="button" data-go="card"><img id="mdFace" alt=""><span><small id="mdFac"></small><b id="mdName"></b></span><i>›</i></button>
+    <div class="mdg">
+    <button class="mrow wide" data-go="rate"><span class="ic"><b>#</b></span><span><div class="tt">Рейтинг</div><div class="ss" id="mRate"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="lead" id="leadRow" hidden><span class="ic"><b>♛</b></span><span><div class="tt" id="ldRowT">Лідер фракції</div><div class="ss" id="mLead"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="journal"><span class="ic"><b>!</b></span><span><div class="tt">Журнал</div><div class="ss" id="mJrn"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="rate"><span class="ic"><b>#</b></span><span><div class="tt">Рейтинг сталкерів</div><div class="ss" id="mRate"></div></span><span class="ar">›</span><i class="dot"></i></button>
+    <button class="mrow" data-go="journal" id="jrnRow"><span class="ic"><b>!</b></span><span><div class="tt">Завдання</div><div class="ss" id="mJrn"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="ach"><span class="ic"><b>★</b></span><span><div class="tt">Досягнення</div><div class="ss" id="mAch"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="detector" id="detRow"><span class="ic"><b>◎</b></span><span><div class="tt">Детектор аномалій</div><div class="ss">Стрілка й сила сигналу від датчика</div></span><span class="ar">›</span></button>
-    <button class="mrow" data-go="themes"><span class="ic"><b>Ф</b></span><span><div class="tt">Оформлення КПК</div><div class="ss" id="mTheme"></div></span><span class="ar">›</span></button>
-    <button class="mrow" data-go="profedit"><span class="ic"><b>✎</b></span><span><div class="tt">Редагувати профіль</div><div class="ss" id="mProf"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss" id="trSs">Оплата, виплати, ремонт, завдання</div></span><span class="ar">›</span></button>
-    <details class="more" id="svcBox"><summary>Службове</summary>
-     <div class="note" id="svcSt"></div>
-     <div class="grp">Пароль організатора</div>
-     <input class="f" id="svcPass" type="password" autocomplete="off" placeholder="Пароль" autocapitalize="off">
-     <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--dim)"><input type="checkbox" id="svcShow" style="width:20px;height:20px"> Показати пароль</label>
-     <div class="row" style="margin-top:6px"><button class="btn am" id="svcLogin" style="flex:1">Увійти</button><button class="btn" id="svcDel" style="flex:1">Вийти</button></div>
-     <details class="more"><summary>Або вставити ключ файлом</summary><textarea class="f" id="svcKey" rows="3" placeholder="Ключ організатора"></textarea><button class="btn" id="svcImp" style="width:100%;margin-top:6px">Імпортувати ключ</button></details>
-    </details>
+    <button class="mrow nu" type="button" data-go="events"><span class="ic" data-i="ev"></span><span><div class="tt">Хронологія</div></span></button>
+    </div>
+    <button class="stl" type="button" id="mdBell"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></svg><span>Сповіщення</span><small id="mdNt"></small><i>›</i></button>
+    <button class="stl" type="button" id="mdSens"><svg viewBox="0 0 24 24"><path d="M12 11v10M5 4a10 10 0 0 0 0 14M19 4a10 10 0 0 1 0 14M8 7a6 6 0 0 0 0 8M16 7a6 6 0 0 1 0 8"/><circle cx="12" cy="11" r="1.800"/></svg><span>Датчик</span><small id="mdSn"></small><i>›</i></button>
+    <button class="stl" type="button" id="mdSet" data-go="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg><span>Налаштування</span><small id="mdEv"></small><i>›</i></button>
+    <button class="stl" type="button" id="mdSvc" data-go="game"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></svg><span>Службове</span><small id="mdSv"></small><i>›</i></button>
    </div>
+  </section>
+  <section class="view" id="v-set">
+   <div class="hero"><h2>Налаштування</h2></div>
+   <div class="pad">
+    <button class="stl sw" type="button" role="switch" aria-checked="false" id="stTac"><span>Тактичний режим<small>Мапа на головному екрані</small></span><u></u></button>
+    <button class="stl sw" type="button" role="switch" aria-checked="false" id="stFs"><span>На весь екран<small>Сховати рядки браузера</small></span><u></u></button>
+    <button class="stl sw" type="button" role="switch" aria-checked="false" id="sndRow"><span>Звуки кнопок<small>Клацання під час натискання</small></span><u></u></button>
+    <button class="stl" data-go="profedit"><span class="ic"><b>✎</b></span><span><div class="tt">Редагувати профіль</div><div class="ss" id="mProf"></div></span><i>›</i><i class="dot"></i></button>
+    <button class="stl" type="button" id="stPack"><span>Матеріали гри<small id="stPk"></small></span><i>Завантажити</i></button>
+   </div>
+   <div class="backbar"><button class="btn" data-go="more">← Назад</button></div>
   </section>
   <section class="view" id="v-detector">
    <div class="pad">
@@ -72,7 +88,7 @@
       <radialGradient id="dgR"><stop offset="0" stop-color="#ffd0c8"/><stop offset=".45" stop-color="#ff3d2a"/><stop offset="1" stop-color="#7a120a"/></radialGradient>
       <linearGradient id="dhn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6e72"/><stop offset=".15" stop-color="#4a4c50"/><stop offset="1" stop-color="#222325"/></linearGradient>
       <filter id="dglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter></defs>
-     <g clip-path="url(#dclip)"><image href="img/detector.jpg" width="840" height="1470"/>
+     <g clip-path="url(#dclip)"><image href="img/detector.webp" width="840" height="1470"/>
       <text x="430" y="413" text-anchor="middle" class="dtx" font-size="31">РІВЕНЬ СИГНАЛУ</text>
       <text x="430" y="462" text-anchor="middle" class="dtx" font-size="30" id="dlbl">ДАТЧИК НЕ ПІДКЛЮЧЕНО</text>
       <g id="dneedle" style="transform-origin:427px 558px;transform:rotate(-59deg)"><path d="M422 585 L427 300 L432 585 Z" fill="#d9d3bf" stroke="#1d1a12" stroke-width="2"/></g>
@@ -94,15 +110,34 @@
       <rect id="dkhit" x="130" y="1050" width="660" height="170" fill="transparent" style="cursor:grab;touch-action:none"/>
      </g></svg></div>
     <div class="note" id="sHint"></div>
-    <button class="btn am" id="sConn" style="width:100%">Під'єднати датчик</button>
+    <div class="row dbk"><button class="btn" data-go="game" type="button" aria-label="Назад">←</button><button class="btn am" id="sConn">Під'єднати датчик</button></div>
    </div>
   </section>
-  <section class="view" id="v-game">
-   <div class="hero"><h2>Гра</h2><div class="sub">Розклад викидів, пороги, інструменти · лише організатор</div></div>
+  <section class="view" id="v-svc">
+   <div class="hero"><h2>Службове</h2></div>
    <div class="pad">
-    <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Наступний викид</div><div id="gSt" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="note" id="gTm"></div></div>
-    <button class="btn am" data-go="find" id="gFind" type="button" style="width:100%;margin-top:8px;min-height:50px">Пошук маячків</button>
-    <button class="btn" data-go="sim" id="gSim" style="width:100%;margin-top:8px;min-height:50px">Симулятор полігону</button>
+    
+     <div class="note" id="svcSt"></div>
+     <div class="grp">Пароль організатора</div>
+     <input class="f" id="svcPass" type="password" autocomplete="off" placeholder="Пароль" autocapitalize="off">
+     <div class="err" id="svcErr" role="status"></div>
+     <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--dim)"><input type="checkbox" id="svcShow" style="width:20px;height:20px"> Показати пароль</label>
+     <div class="row" style="margin-top:6px"><button class="btn am" id="svcLogin" style="flex:1">Увійти</button></div>
+     <details class="more"><summary>Або вставити ключ файлом</summary><textarea class="f" id="svcKey" rows="3" placeholder="Ключ організатора"></textarea><button class="btn" id="svcImp" style="width:100%;margin-top:6px">Імпортувати ключ</button></details>
+    
+   </div>
+   <div class="backbar"><button class="btn" data-go="more">← Назад</button></div>
+  </section>
+  <section class="view" id="v-game">
+   <div class="hero"><h2>Службове</h2><div class="sub">Керування грою · лише організатор</div></div>
+   <div class="pad">
+    <div class="mdg svg">
+    <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Торгівля</div><div class="ss" id="trSs">Оплата, виплати, ремонт, завдання</div></span><span class="ar">›</span></button>
+    <button class="mrow" data-go="detector" id="detRow"><span class="ic"><b>◎</b></span><span><div class="tt">Детектор</div><div class="ss">Стрілка й сила сигналу від датчика</div></span><span class="ar">›</span></button>
+    <button class="mrow" type="button" data-go="sim" id="gSim"><span class="ic" data-i="sim"></span><span><div class="tt">Симулятор полігону</div></span></button>
+    <button class="mrow" type="button" data-go="find" id="gFind"><span class="ic" data-i="find"></span><span><div class="tt">Пошук маячків</div></span></button>
+    </div>
+    <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Наступний викид</div><div id="gSt" style="font:500 22px var(--fh, Oswald),sans-serif;margin-top:2px">—</div><div class="note" id="gTm"></div></div>
     <div class="grp">Викиди за розкладом</div>
     <div class="note" style="margin-top:0">Вкажи час викиду годинником (наприклад 14:30) і скільки хвилин він триває. Попередження гравцям завжди за 5 хв до цього часу. Викиди йдуть за годинником телефону, без команд організатора.</div>
     <div id="gEm"></div>
@@ -118,10 +153,14 @@
     <div class="gbtns" style="margin-top:8px"><button class="btn" id="gHeal">Лікувати</button><button class="btn" id="gRev">Воскресити</button></div>
     <select class="f" id="gAch" style="margin-top:8px"></select>
     <button class="btn" id="gAchGo" style="width:100%;margin-top:6px">Видати досягнення</button>
+    <div class="grp">Гроші в касах фракцій, ₴</div>
+    <div class="note" style="margin-top:0">Впиши суми до того, як показуєш QR лідера. Лідер сканує його й одразу отримує гроші в касу. Якщо лідер змінився під час гри, впиши, скільки лишилось.</div>
+    <div class="thf" id="gKs"></div>
     <div class="grp">Роздати ролі</div>
     <div class="note" style="margin-top:0">Натисни «QR» біля ролі: гравець сканує його кнопкою «Сканувати» в Профілі і одразу отримує роль. Або «Копіювати», щоб надіслати код у месенджері.</div>
     <div id="gRoles"></div>
     <div class="card" id="gOutBox" hidden><div class="lbl" id="gOutT" style="margin:0 0 8px"></div><div class="note" id="gSendSt" style="margin:0 0 8px"></div><div id="gOut" class="qrbig"></div><div class="note">Запасний варіант: гравець скануває цей QR на екрані смерті або кнопкою «Сканувати» в Профілі. Працює один раз і тільки для нього.</div></div>
+    <button class="btn rd" id="svcDel" type="button" style="width:100%;margin-top:22px">Вийти зі службового</button>
    </div>
   </section>
   <section class="view" id="v-find">
@@ -169,14 +208,12 @@
    </div>
    <div class="backbar"><button class="btn" data-go="game">← Назад</button></div>
   </section>
-  <section class="view" id="v-themes">
-   <div class="hero"><h2>Оформлення КПК</h2><div class="sub">Фон і колір акценту — лише для тебе</div></div>
-   <div class="pad"><button class="btn" id="fsBtn" type="button" style="width:100%;margin-bottom:10px">На весь екран</button><button class="btn" id="simpleBtn" type="button" style="width:100%;margin-bottom:10px"></button><div class="thg" id="thGrid"></div></div>
-   <div class="backbar"><button class="btn" data-go="more">← Назад</button></div>
-  </section>
-  <section class="view" id="v-reg">
-   <div class="hero"><h2>Реєстрація сталкера</h2><div class="sub">Один раз, перед входом у Зону</div></div>
-   <div class="pad">
+  <section class="view" id="v-reg" data-st="1">
+   <div class="rg1">
+    <div class="rgc"><small>М.А.Р.С. / КПК</small><b>Вхід у Зону</b></div>
+    <div class="pad">
+    <div class="rgh">1. Перевірка браузера</div>
+    <ul id="rgCh"></ul>
     <div class="plat" id="plat">
      <div class="plok" id="platOk" hidden>Браузер підходить для датчика ✓</div>
      <div id="platAsk">
@@ -187,24 +224,29 @@
       <div id="platAndBox" hidden><a class="btn am pl" id="platCr" href="#">Відкрити КПК у Chrome</a><button class="btn pl" id="platCp2" type="button">Скопіювати посилання</button></div>
      </div>
     </div>
-    <p class="intro">Це побачить кожен, кому покажеш особову справу.</p>
-    <div class="grp" style="margin-top:0">Аватар</div>
-    <div class="avs" id="regAvs"></div>
-    <div class="grp">Позивний</div>
-    <input class="f" id="regCs" maxlength="20" placeholder="Наприклад: Шуруп">
-        <div class="grp">Фракція</div>
-    <select class="f" id="regFac"></select>
-    <details class="more"><summary>Додатково (необов'язково)</summary>
-    <div class="grp">Спеціалізація <small style="color:var(--dim)">(необов'язково)</small></div>
-    <select class="f" id="regSpec"></select>
-    <div class="grp">Історія <small style="color:var(--dim)">(необов'язково)</small></div>
-    <textarea class="f" id="regBio" maxlength="300" placeholder="Коротко: хто ти, навіщо прийшов, кого шукаєш."></textarea><div class="cnt" id="regCnt">0/300</div>
-    </details>
-    <div class="grp">Матеріали гри <span class="req">обов'язково</span></div>
+    <div class="rgh">2. Датчик</div>
     <div class="plat" id="regSens"><div class="lbl" style="margin:0 0 6px">Датчик (Bluetooth)</div><div class="note" style="margin:0 0 8px" id="regSensSt">Не підключено. Увімкни датчик і Bluetooth на телефоні.</div><button class="btn am" id="regSensBtn" type="button" style="width:100%;min-height:50px">Підключити датчик</button></div>
+    <div class="rgh">3. Матеріали гри</div>
     <div class="packbar reg" id="regPack"><span id="regPackTx">Не завантажено</span><button class="btn am" id="regPackBtn" type="button">Завантажити матеріали гри</button></div>
+    <button class="btn am" id="rgNext" type="button">Створити персонажа</button>
+    </div>
+   </div>
+   <div class="rg2">
+    <div class="hero"><h2>Новий сталкер</h2></div>
+    <div class="pad">
+    <div class="avs" id="regAvs"></div>
+    <label class="grp" for="regCs">Позивний</label>
+    <input class="f" id="regCs" maxlength="20" placeholder="Наприклад: Шуруп">
+    <label class="grp" for="regFac">Фракція</label>
+    <select class="f" id="regFac"></select>
+    <label class="grp" for="regSpec">Спеціалізація</label>
+    <select class="f" id="regSpec"></select>
+    <label class="grp" for="regBio">Легенда</label>
+    <textarea class="f" id="regBio" maxlength="300" placeholder="Коротко: хто ти, навіщо прийшов, кого шукаєш."></textarea><div class="cnt" id="regCnt">0/300</div>
     <div class="err" id="regErr"></div>
-    <div class="row" style="margin-top:8px"><button class="btn am" id="regGo" disabled style="flex:1;min-height:54px">Увійти в Зону</button></div>
+    <button class="btn am" id="regGo" disabled type="button">Увійти в Зону</button>
+    <button class="btn" id="rgBack" type="button">← До перевірки</button>
+    </div>
    </div>
   </section>
   <section class="view" id="v-card">
@@ -220,13 +262,14 @@
   <section class="view" id="v-hist">
    <div class="hero"><h2 id="hTitle"></h2><div class="sub" id="hSub"></div></div>
    <div class="pad">
-    <div id="histExtra" hidden>    <div class="suitc" id="suitCard">
-     <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><b id="suitN" style="font:500 19px Oswald,sans-serif"></b><b id="suitDur" style="font:600 22px Oswald,sans-serif"></b></div>
+    <div id="histExtra" hidden>    <div class="suitc" id="suitCard"><img id="suitIm" alt="" hidden>
+     <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><b id="suitN" style="font:500 19px var(--fh, Oswald),sans-serif"></b><b id="suitDur" style="font:600 22px var(--fh, Oswald),sans-serif"></b></div>
      <div class="bar sb" style="margin-top:6px"><i id="suitBar"></i></div>
      <div class="note" id="suitTx" style="margin-top:6px;font-size:14px"></div>
      <button class="btn am" id="suitRep" type="button">Ремонт</button>
     </div>
 </div>
+    <div id="vitCard" class="vit" hidden></div>
     <div id="hList"></div>
    </div>
    <div class="backbar"><button class="btn" data-go="state">← Назад</button></div>
@@ -255,6 +298,7 @@
     <div class="note" id="ldNote" style="text-align:center;margin:6px 0 0">Новачка приймеш, свого додаси у список, мітки бійця стануть на твою мапу.</div>
     <div class="card" id="joinCard" hidden></div>
     <div class="ld2"><button class="btn" id="ldMap" type="button"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Передати мапу</button><button class="btn" id="ldOrd" type="button"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l8 5V5L8 10zM19 9a4 4 0 0 1 0 6"/></svg>Дати наказ</button></div>
+    <div class="kas" id="ksBox" hidden><div class="ksh"><span id="ksT"></span><b id="ksB"></b></div><div class="row"><button class="btn am" id="ksOut" type="button">Видати</button><button class="btn" id="ksIn" type="button">Прийняти внесок</button></div><details class="more"><summary>Історія</summary><div id="ksH"></div></details></div>
     <div class="grp">Фракція: <b id="ldN" style="color:var(--fg)">0</b></div>
     <div class="ldsy"><span class="note" id="ldSy"></span><button class="btn" id="ldSyB" type="button">Синхронізувати</button></div>
     <div id="ldList"></div>
@@ -265,10 +309,7 @@
   <section class="view" id="v-rate">
    <div class="hero"><h2>Рейтинг сталкерів</h2><div class="sub" id="rateSub">Топ-20</div></div>
    <div class="pad">
-    <div class="card" style="margin-top:0;border-left-color:var(--or)">
-     <div class="row" style="align-items:baseline;justify-content:space-between"><span class="note">Мої очки</span><span class="note" id="myPlace"></span></div>
-     <div id="myPts" style="font:600 40px Oswald,sans-serif;color:#fff;line-height:1.1"></div>
-    </div>
+    <div class="rkm"><div><small>Моє місце</small><b id="myPlace"></b><span id="myOf"></span></div><div><small>Мої очки</small><b id="myPts"></b></div></div>
     <div class="grp">Топ-20</div>
     <div id="rateList"></div>
     <div class="note" id="rateNote" style="margin-top:8px"></div>
@@ -284,8 +325,8 @@
   </section>
   <section class="view" id="v-journal">
    <div id="jList">
-    <div class="hero"><h2>Журнал</h2><div class="sub">Сюжетне завдання фракції</div></div>
-    <div class="backbar" style="padding:10px 14px 0"><button class="btn" data-go="more">← Назад</button></div>
+    <div class="hero"><h2>Завдання</h2><div class="sub">Вибери, за яким завданням стежити</div></div>
+    <div class="backbar" id="jBack" style="padding:10px 14px 0"><button class="btn" data-go="more">← Назад</button></div>
     <div class="pad" id="jItems"></div>
    </div>
    <div id="jDet" hidden></div>
@@ -298,6 +339,7 @@
     <div class="pad" id="nItems"></div>
    </div>
    <div id="nDet" hidden></div>
+   <div class="backbar" id="nBack"><button class="btn" data-go="state">← Назад</button></div>
   </section>
 
 
@@ -387,13 +429,12 @@
    <div id="useFx" hidden><img id="useImg" alt=""><b id="useTx"></b><span id="useSub"></span></div>
    <nav class="bnav" id="bnav" aria-label="Розділи КПК">
    <button data-v="state" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg><span>Профіль</span><i class="dot"></i></button>
-   <button data-v="detector" id="navDet"><svg viewBox="0 0 24 24"><path d="M4 17a9 9 0 0 1 16 0M7.500 17a5.500 5.500 0 0 1 9 0M12 17l4-8"/><circle cx="12" cy="17" r="1.500"/></svg><span>Детектор</span></button>
+   <button data-v="journal" id="navJrn"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><span>Завдання</span><i class="dot"></i></button>
    <button data-v="lead" id="navLead" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg><span>Фракція</span><i class="dot"></i></button>
    <button data-v="trade" id="navTrade" hidden><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg><span>Торгівля</span></button>
-   <button data-v="game" id="navGame" hidden><svg viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></svg><span>Гра</span></button>
-   <button data-v="notes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M9 14h6"/></svg><span>Архів</span><i class="dot"></i></button>
+   <button data-v="game" id="navGame" hidden><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></svg><span>Службове</span></button>
    <button data-v="map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Мапа</span><i class="dot"></i></button>
-   <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>Ще</span><i class="dot"></i></button>
+   <button data-v="more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Модулі</span><i class="dot"></i></button>
   </nav>
   <div class="sale" id="tScan" hidden>
    <div class="sk2" id="tsT">Гравець</div>
@@ -405,6 +446,7 @@
    <div class="sk2">Наказ фракції</div>
    <textarea class="f" id="ordTx" rows="4" maxlength="160" placeholder="Наприклад: Збір о 15:00, квадрат Ж12"></textarea>
    <div class="ordp"><button class="btn" id="ordPos" type="button"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.600"/></svg><span id="ordPosT">Вказати місце на мапі</span></button><button class="btn" id="ordPosX" type="button" aria-label="Прибрати місце" hidden>×</button></div>
+   <label id="ordRwB" style="width:100%"><span class="note" id="ordRwT"></span><input class="f" id="ordRw" type="number" inputmode="numeric" min="0" step="50" placeholder="0" style="width:100%;margin-top:4px"></label>
    <div class="err" id="ordErr"></div>
    <div class="row" style="width:100%"><button class="btn" id="ordNo" type="button" style="flex:1">Скасувати</button><button class="btn am" id="ordGo" type="button" style="flex:1">Надіслати</button></div>
    <div class="note" style="text-align:center;max-width:320px">Бійцям зі списку наказ піде через інтернет. Усім іншим покажеш QR.</div>
@@ -447,10 +489,19 @@
    <div class="note" id="blNote" style="text-align:center;max-width:330px"></div>
    <div class="row sab"><button class="btn" id="blNo" type="button" style="flex:1">Закрити</button><button class="btn am" id="blScan" type="button" style="flex:2">Сканувати підтвердження</button></div>
   </div>
+  <button type="button" id="ntB"></button>
+  <div class="shee" id="ntSh" hidden><div class="shb"><div class="shh"><b>Сповіщення</b><button type="button" class="btn" id="ntAll">Прибрати всі</button><button type="button" class="nx" data-shx aria-label="Закрити">✕</button></div><div id="ntL"></div><i class="shg"></i></div></div>
+  <div class="sale" id="kwBox" hidden><div class="sk2" id="kwT"></div><div class="note" id="kwN" style="text-align:center"></div>
+   <input class="f" id="kwA" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴" style="width:100%;font-size:26px;text-align:center"><div class="note" id="kwL"></div>
+   <div id="kwP" style="width:100%"><div class="grp">Кому</div><div class="ppl" id="kwW"></div><button class="btn" id="kwS" type="button" style="width:100%;margin-top:8px">Сканувати бійця</button></div>
+   <div class="err" id="kwE"></div>
+   <div class="row sab"><button class="btn" id="kwNo" type="button" style="flex:1">Скасувати</button><button class="btn am" id="kwGo" type="button" style="flex:2">Видати</button></div>
+  </div>
+  <div class="kask" id="sureBox" role="alertdialog" hidden><div class="kbox"><h3 id="sureT"></h3><div class="row"><button class="btn am" id="sureY" type="button">Так</button><button class="btn" id="sureN" type="button">Ні</button></div></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="ic"><b>★</b></span><span><div class="k">Нове досягнення</div><div class="n" id="toastN"></div><div class="p" id="toastP"></div></span></div>
 
   <div class="dead" id="dead"><button class="btn" id="dSim" type="button" hidden>Симулятор</button><div class="sk"><b id="dIc">!</b></div><h2 id="dTitle">ТИ ЗАГИНУВ</h2><div id="why" style="color:var(--or2)"></div>
-  <div id="revBlock"><div id="revT" style="font:500 44px Oswald,sans-serif;color:#fff;margin-top:6px"></div><div class="prog" style="margin:6px auto 0"><i id="rev"></i></div></div>
+  <div id="revBlock"><div id="revT" style="font:500 44px var(--fh, Oswald),sans-serif;color:#fff;margin-top:6px"></div><div class="prog" style="margin:6px auto 0"><i id="rev"></i></div></div>
   <p id="where" style="font-size:14px;max-width:320px"></p>
   <ul class="zb" id="zombie" hidden>
    <li>Іди до своєї бази: <b id="zWhere"></b></li>
@@ -462,16 +513,16 @@
    <li>Не торгуй, не підбирай речей, не користуйся рацією.</li>
   </ul>
   <p id="revHint" style="font-size:12px;opacity:.7;margin-top:8px;max-width:320px"></p>
-  <div style="margin-top:14px;padding:12px;border:1px solid #ffffff30;max-width:320px;background:#00000040">
+  <details id="dSvc" open><summary>Службове</summary><div style="margin-top:14px;padding:12px;border:1px solid #ffffff30;max-width:320px;background:#00000040">
    <div style="font-size:12px;opacity:.8">Твій ID — покажи організатору, щоб він тебе воскресив</div>
-   <div style="font:600 34px Oswald,sans-serif;color:#fff;letter-spacing:6px;margin:4px 0" id="dId"></div>
+   <div style="font:600 34px var(--fh, Oswald),sans-serif;color:#fff;letter-spacing:6px;margin:4px 0" id="dId"></div>
    <div id="dIdQr" style="display:inline-block;background:#fff;padding:6px;line-height:0"></div>
    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn am" id="dScan" type="button">Сканувати код організатора</button></div>
    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="dNet" type="button">Перевірити команди через інтернет</button></div>
    <div id="dNetSt" style="font-size:12px;opacity:.75;margin-top:6px"></div>
-  </div>
+  </div></details>
   <div id="reanim" style="margin-top:14px;padding:12px;border:1px solid var(--or);background:#ef8f2214;max-width:320px" hidden>
-   <div style="font:500 16px Oswald,sans-serif;color:var(--or2)">Напарник може підняти тебе: <span id="reT"></span></div>
+   <div style="font:500 16px var(--fh, Oswald),sans-serif;color:var(--or2)">Напарник може підняти тебе: <span id="reT"></span></div>
    <div style="font-size:12px;opacity:.8;margin:4px 0 8px">Синьою (армійською) або жовтою (науковою) аптечкою. Синя дає 15 % здоров'я, жовта 30 %.</div>
    <div class="row" style="justify-content:center"><button class="btn am" id="reScan" type="button">Сканувати аптечку</button></div>
    <div id="deadRes" style="font-size:13px;margin-top:6px;color:#ff8a76"></div>
@@ -481,7 +532,7 @@
 </div>
 
 <script src="lib/qr.js"></script>
-<script src="app.js?v=1.81"></script>
+<script src="app.js?v=6.00"></script>
 
 </body>
 </html>

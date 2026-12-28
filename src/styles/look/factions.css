@@ -1,0 +1,20 @@
+/* ==== вигляд за фракцією: корпус, кольори, форма, місце, малюнок ==== */
+body.skin[data-f] { --s-warn: #6b2a22; --fill: var(--s-acc); --onfill: #0c1114; --rail: 8px; }
+body.skin[data-f="Вільні"] { --edge-metal: #3a301d; --edge-light: #a48a56; }
+body.skin[data-f="Привид"] { --edge-metal: #26282c; --edge-light: #7d8187; }
+body.skin[data-f="Х.І.М.І.К."] { --edge-metal: #1b3f50; --edge-light: #8fb9c8; }
+body.skin[data-f="Бандити"] { --edge-metal: #5a1812; --edge-light: #b04a3a; }
+body.skin[data-f="Долг"] { --edge-metal: #1f1c1c; --edge-light: #7a6f6e; }
+body.skin[data-f="Воля"] { --edge-metal: #24331c; --edge-light: #7c9b66; }
+body.skin[data-f="МСОП"] { --edge-metal: #1f3350; --edge-light: #7b9dc4; }
+/* папір, креслення, трафарет: тло екрана теж своє */
+.skin[data-f="Х.І.М.І.К."] .view { background: linear-gradient(#7bdfff09 1px, transparent 1px) 0 0/18px 18px, linear-gradient(90deg, #7bdfff09 1px, transparent 1px) 0 0/18px 18px, var(--s-bg) !important; }
+.skin[data-f="Вільні"] .view { background: radial-gradient(ellipse at 50% 0, #6d552422, transparent 60%), var(--s-bg) !important; }
+.skin[data-f="Бандити"] .view { background: repeating-linear-gradient(118deg, transparent 0 46px, #ff5a3a07 47px 49px, transparent 50px 97px), var(--s-bg) !important; }
+.skin[data-f="Долг"] .view { background: linear-gradient(90deg, #b2302822 3px, transparent 3px), var(--s-bg) !important; }
+.skin[data-f="Воля"] .view { background: radial-gradient(ellipse at 100% 100%, #5f8b3a1f, transparent 60%), var(--s-bg) !important; }
+.skin[data-f] :is(.top, .bnav) { background: linear-gradient(color-mix(in srgb, var(--s-panel) 70%, var(--s-bg)), var(--s-bg)); }
+.skin[data-f] :is(input, select, textarea) { background: color-mix(in srgb, var(--s-bg) 70%, #000) !important; }
+.skin[data-f] :is(.sale, .kask, .dead, .pbk, #v-detector, #v-find, #v-money, #v-trade, #v-notes, #v-profedit, #v-reg, #v-sim, #v-journal, #v-state) .btn.am:not(#homeRep), .skin .jtr[aria-pressed="true"], .skin .pib.on, #ntC { background: var(--fill) !important; border-color: var(--fill) !important; color: var(--onfill) !important; }
+.skin #v-money .bcard { background: linear-gradient(0deg, color-mix(in srgb, var(--s-bg) 95%, transparent) 4%, color-mix(in srgb, var(--s-bg) 55%, transparent) 45%, #0002 80%), var(--s-place) center/cover; }
+.skin :is(.hero h2, .cht) { font-family: Oswald, sans-serif; font-weight: 600; } .skin:is([data-f="Х.І.М.І.К."], [data-f="Воля"], [data-f="МСОП"]) .hero h2 { font-family: "Exo 2", sans-serif; font-weight: 700; }

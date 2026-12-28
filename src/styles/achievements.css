@@ -8,13 +8,13 @@
 }
 .acsum b {
   font:
-    600 38px/1 Oswald,
+    600 38px/1 var(--fh, Oswald),
     sans-serif;
   color: #fff;
 }
 .acsum span {
   font:
-    500 16px Oswald,
+    500 16px var(--fh, Oswald),
     sans-serif;
   color: var(--dim);
 }
@@ -25,7 +25,7 @@
 }
 .acbar {
   height: 10px;
-  background: #0a0908;
+  background: var(--x0a0908, #0a0908);
   border: 1px solid var(--line2);
   border-radius: 6px;
   overflow: hidden;
@@ -33,7 +33,7 @@
 .acbar i {
   display: block;
   height: 100%;
-  background: #e9e4da;
+  background: var(--xe9e4da, #e9e4da);
   transition: width 0.4s;
 }
 .acf {
@@ -49,14 +49,14 @@
   background: none;
   color: var(--dim);
   font:
-    500 14px Oswald,
+    500 14px var(--fh, Oswald),
     sans-serif;
   cursor: pointer;
   padding: 4px;
 }
 .acf button.on {
   background: var(--chip);
-  color: #16130f;
+  color: var(--x16130f, #16130f);
   border-color: var(--chip);
 }
 .ag {
@@ -67,7 +67,7 @@
   min-height: 58px;
   margin-top: 6px;
   padding: 8px 12px;
-  background: #14110f;
+  background: var(--x14110f, #14110f);
   border: 1px solid var(--line2);
   border-radius: 12px;
   color: var(--fg);
@@ -81,7 +81,7 @@
 .ag .t b {
   display: block;
   font:
-    500 16px Oswald,
+    500 16px var(--fh, Oswald),
     sans-serif;
 }
 .ag .t .acbar {
@@ -91,7 +91,7 @@
 .ag em {
   flex: none;
   font:
-    500 15px Oswald,
+    500 15px var(--fh, Oswald),
     sans-serif;
   font-style: normal;
   color: var(--dim);
@@ -136,7 +136,7 @@
   gap: 12px;
   margin-top: 6px;
   padding: 11px 12px;
-  background: #0f0d0b;
+  background: var(--x0f0d0b, #0f0d0b);
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -152,14 +152,14 @@
 .ac .h b {
   flex: 1;
   font:
-    500 17px/1.2 Oswald,
+    500 17px/1.2 var(--fh, Oswald),
     sans-serif;
   color: var(--fg);
 }
 .ac .h em {
   flex: none;
   font:
-    500 13px Oswald,
+    500 13px var(--fh, Oswald),
     sans-serif;
   font-style: normal;
   color: var(--dim);
@@ -169,7 +169,7 @@
   margin: 3px 0 0;
   font-size: 14px;
   line-height: 1.35;
-  color: #b9b1a4;
+  color: var(--xb9b1a4, #b9b1a4);
 }
 .ac .acbar {
   height: 7px;
@@ -184,11 +184,11 @@
   color: var(--dim);
 }
 .ac.on {
-  border-color: color-mix(in srgb, var(--ok) 55%, #201c18);
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--x201c18, #201c18));
 }
 .ac.on .aic {
   border-color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 22%, #0f0d0b);
+  background: color-mix(in srgb, var(--ok) 22%, var(--x0f0d0b, #0f0d0b));
   color: var(--ok);
 }
 .ac.on .h em {
@@ -199,7 +199,7 @@
 }
 .ac .nw {
   background: var(--or);
-  color: #16130f;
+  color: var(--x16130f, #16130f);
   border-radius: 8px;
   padding: 1px 7px;
   font-size: 11px;
@@ -213,7 +213,7 @@
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #0f0d0b;
+  background: var(--x0f0d0b, #0f0d0b);
 }
 .apk div {
   flex: 1;
@@ -221,7 +221,7 @@
 }
 .apk b {
   font:
-    500 16px Oswald,
+    500 16px var(--fh, Oswald),
     sans-serif;
 }
 .apk small {
@@ -236,13 +236,13 @@
   max-width: 46%;
   text-align: right;
   font:
-    600 17px Oswald,
+    600 17px var(--fh, Oswald),
     sans-serif;
   font-style: normal;
   color: var(--dim);
 }
 .apk.up {
-  border-color: color-mix(in srgb, var(--or) 45%, #201c18);
+  border-color: color-mix(in srgb, var(--or) 45%, var(--x201c18, #201c18));
 }
 .apk.up em {
   color: var(--or2);

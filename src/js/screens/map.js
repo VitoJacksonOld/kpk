@@ -61,12 +61,12 @@ function gpsOn() {
           gps.t = Date.now();
           gps.err = "";
         }
-        if (cur === "map") drawMap(true);
+        if (mapOn()) drawMap(true);
       },
       e => {
         gps.ok = false;
         gps.err = e.code === 1 ? "доступ до GPS заборонено" : "GPS не відповідає";
-        if (cur === "map") drawMap(true);
+        if (mapOn()) drawMap(true);
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
     );
@@ -86,7 +86,15 @@ const mePos = () => {
   if (gps.ok && Date.now() - gps.t < 20000) return [gps.x, gps.y];
   return null;
 };
-const MK = { stash: ["Сховок", "#8f86ff"], danger: ["Небезпека", "#e0412f"], enemy: ["Ворог", "#ff7a3a"], point: ["Точка", "#4fd0c0"] };
+const MK = {
+  stash: ["Сховок", "#8f86ff"],
+  danger: ["Небезпека", "#e0412f"],
+  enemy: ["Ворог", "#ff7a3a"],
+  point: ["Точка", "#4fd0c0"],
+  anom: ["Аномалія", "#59b8ff"],
+  rad: ["Радіація", "#e3cf3f"],
+  mut: ["Мутант", "#86c65e"],
+}; // нові види лише в кінець: у QR міток іде номер
 function mkIcon(m, k) {
   const [x, y] = [m.x, m.y],
     c = (MK[m.t] || MK.point)[1],
@@ -99,6 +107,28 @@ function mkIcon(m, k) {
     return `<path d="M${x} ${y - r}L${x + r} ${y + r * 0.8}H${x - r}Z" fill="#2a0f0c" stroke="${c}" stroke-width="${2.4 * k}" stroke-linejoin="round"/><path d="M${x} ${y - 5 * k}V${y + 3 * k}" stroke="${c}" stroke-width="${2.6 * k}"/><circle cx="${x}" cy="${y + 8 * k}" r="${1.6 * k}" fill="${c}"/>`;
   if (m.t === "enemy")
     return `<circle cx="${x}" cy="${y}" r="${r}" fill="#2a1408" stroke="${c}" stroke-width="${2.4 * k}"/><path d="M${x - 6 * k} ${y - 6 * k}L${x + 6 * k} ${y + 6 * k}M${x + 6 * k} ${y - 6 * k}L${x - 6 * k} ${y + 6 * k}" stroke="${c}" stroke-width="${2.6 * k}"/>`;
+  const ring = f => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${2.4 * k}"/>`,
+    at = b => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}">${b}</g>`;
+  if (m.t === "anom") return ring("#0c1d2c") + at('<path d="M2-9.500L-6 1.500h4.600L-3 9.500 6-2H1.200z"/>');
+  if (m.t === "rad")
+    return (
+      ring("#262208") +
+      at(
+        [0, 120, 240]
+          .map(
+            a =>
+              `<path transform="rotate(${a})" d="M-1.600-2.800L-4.700-8.100A9.400 9.400 0 0 1 4.700-8.100L1.600-2.800A3.200 3.200 0 0 0-1.600-2.800z"/>`,
+          )
+          .join("") + '<circle r="1.900"/>',
+      )
+    );
+  if (m.t === "mut")
+    return (
+      ring("#13210c") +
+      at(
+        '<path d="M-6-8.500C-3.500-4.500-4.500 2-7 6.500-1.800 3-1.500-4-6-8.500zM.8-9.500C3 -4.500 2 3-1.200 8.500 4.500 4 5-4.500.8-9.500zM6.500-7C8-3 7 2 4.300 6 8.800 3 9.500-3 6.500-7z"/>',
+      )
+    );
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="#0b2420" stroke="${c}" stroke-width="${2.4 * k}"/><circle cx="${x}" cy="${y}" r="${4.5 * k}" fill="${c}"/>`;
 }
 function markAdd(x, y, t) {

@@ -1,6 +1,6 @@
 from start import PRE as pre
 exec(pre+'''
-    o=new('Орг',org=True); o.click('#navGame'); got=[]
+    o=new('Орг',org=True); go(o,'game'); got=[]
     o.evaluate("navigator.clipboard.writeText=async t=>{window.__cp=t}")
     for n in (3,):
         o.click(f'#gRoles .emr:has-text("Торговець") [data-rcopy]'); o.wait_for_timeout(200); c=o.evaluate("window.__cp"); t=new('Сидорович'); scan(t,c); got.append((t.inner_text('#trName'),t.is_visible('#v-trade'),st(t).get('trader'))); tr=t if n==3 else None
@@ -21,7 +21,7 @@ exec(pre+'''
     tr.click('#tsNo'); print('закрито',not tr.is_visible('#tScan'))
     cam(tr,'#trScan','бла'); print('чуже:',tr.inner_text('#handCard')); tr.click('#tsNo')
     for w,h in [(360,640),(740,360)]:
-        q=new('Сидорович',w,h,trader=True,trAt='T4',price={'T4':[{'k':'MED50','n':'Моя','p':777},{'n':'Б','p':5}]},bal=500); q.click('#navTrade'); q.click('[data-g="1"]'); q.wait_for_timeout(200); q.screenshot(path=f'/tmp/kpk-tests/w_{w}.png'); print(q.inner_text('#goods')[:30].replace(chr(10),' '),w,'гор. переповнення',q.evaluate("(()=>{const v=document.getElementById('v-trade');return v.scrollWidth-v.clientWidth})()"))
+        q=new('Сидорович',w,h,trader=True,trAt='T4',price={'T4':[{'k':'MED50','n':'Моя','p':777},{'n':'Б','p':5}]},bal=500); go(q,'trade'); q.click('[data-g="1"]'); q.wait_for_timeout(200); q.screenshot(path=f'/tmp/kpk-tests/w_{w}.png'); print(q.inner_text('#goods')[:30].replace(chr(10),' '),w,'гор. переповнення',q.evaluate("(()=>{const v=document.getElementById('v-trade');return v.scrollWidth-v.clientWidth})()"))
     print('рядків торговця:',o.locator('#gRoles .emr:has-text("Торговець")').count())
     for qid in ('Q1','Q2','Q3'):
         c=tr.evaluate("q=>{const h=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36).toUpperCase().slice(0,5)};const i='ABCDE.'+q+'.Кіт';return 'MARS|HAND|'+i+'|'+h('HAND'+i)}",qid); cam(tr,'#trScan',c); print(qid,tr.inner_text('#handCard')[:110].replace(chr(10),' / ')); tr.click('#tsNo')

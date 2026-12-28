@@ -22,7 +22,7 @@ function trCard(raw) {
     const r = useCode(raw);
     if (r.e) return fail(r.e);
     hc.style.borderLeftColor = "var(--ok)";
-    hc.innerHTML = `<b style="font:500 18px Oswald,sans-serif;color:var(--ok)">✓ ${esc(r.ok).replace("\n", "<br>")}</b>`;
+    hc.innerHTML = `<b style="font:500 18px var(--fh, Oswald),sans-serif;color:var(--ok)">✓ ${esc(r.ok).replace("\n", "<br>")}</b>`;
     cart = [];
     drawGoods();
     return;
@@ -44,7 +44,7 @@ function trCard(raw) {
     if (+dur >= 100) return fail(`${d.n}: міцність 100 % — ремонт не потрібен`);
     const cost = repairCost(t, +dur, +disc);
     hc.style.borderLeftColor = "var(--or)";
-    hc.innerHTML = `<div style="font:500 18px Oswald,sans-serif;color:#fff">${nm.join(".")} <span class="note">· ID ${pid}</span></div>
+    hc.innerHTML = `<div style="font:500 18px var(--fh, Oswald),sans-serif;color:#fff">${esc(nm.join("."))} <span class="note">· ID ${esc(pid)}</span></div>
       <div>${d.n} · міцність ${dur} %</div><div style="margin-top:2px">Ремонт до 100 %: <b style="color:var(--or2)">${cost} ₴</b>${+disc ? ` <span class="note">(знижка гравця ${disc} %)</span>` : ""}</div>
       <div class="row" style="margin-top:10px"><button class="btn am" id="rpCard" style="flex:1">З рахунку гравця</button><button class="btn" id="rpCash" style="flex:1">Оплачено готівкою</button></div>`;
     const issue = c => {
@@ -68,7 +68,7 @@ function trCard(raw) {
   if (q.to !== me) return fail(`«${q.n}» здається не тут — ${TRADERS[q.to]}. Нагороду видати не можна.`);
   pending = { pid, qid };
   hc.style.borderLeftColor = "var(--or)";
-  hc.innerHTML = `<div style="font:500 18px Oswald,sans-serif;color:#fff">${nm.join(".")} <span class="note">· ID ${pid}</span></div>
+  hc.innerHTML = `<div style="font:500 18px var(--fh, Oswald),sans-serif;color:#fff">${esc(nm.join("."))} <span class="note">· ID ${esc(pid)}</span></div>
     <div style="margin-top:2px">${q.n} · нагорода <b style="color:var(--or2)">${q.reward} ₴</b></div>
     ${q.items.length ? `<div class="note" style="margin-top:4px">Також видай: <b style="color:var(--fg)">${q.items.join(", ")}</b></div>` : ""}
     <div class="note" style="margin-top:4px">Забери в гравця посилку чи реквізит, якщо він потрібен.</div>

@@ -1,14 +1,16 @@
 const TABS = () => [...document.querySelectorAll("#bnav button")].filter(b => !b.hidden).map(b => b.dataset.v);
 const PARENT = {
+  notes: "state",
   journal: "more",
   rate: "more",
   lead: "more",
   money: "state",
   ach: "more",
   profedit: "more",
-  themes: "more",
-  detector: "more",
+  detector: "game",
+  svc: "more",
   events: "more",
+  set: "more",
   trade: "more",
   hist: "state",
   card: "state",
@@ -25,9 +27,14 @@ function fitEv() {
   [...e.children].forEach((c, i) => (c.hidden = (i + 1) * 30 > h));
 }
 window.addEventListener("resize", () => setTimeout(fitEv, 50));
+// організаторське відкривається лише після пароля, торгівля — ще й торговцю
+function mayOpen(v) {
+  return isOrg() || (!["sim", "find", "game", "detector"].includes(v) && (v !== "trade" || isTr()));
+}
 function tab(v, dir) {
   if (simQuiet) return;
-  if ((v === "sim" || v === "find") && !isOrg()) v = "state";
+  if (!mayOpen(v)) v = "svc";
+  if (v === "svc" && isOrg()) v = "game";
   camStop();
   const prev = cur;
   cur = v;
@@ -45,7 +52,9 @@ function tab(v, dir) {
       vw.classList.add(dir > 0 ? "in-l" : "in-r");
     }
   }
-  if (v === "map") {
+  tacPlace();
+  if (!simQuiet) drawScreen(v);
+  if (v === "map" || (v === "state" && S.tac)) {
     gpsOn();
     compOn();
     drawMap(true);

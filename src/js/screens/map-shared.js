@@ -18,7 +18,7 @@ const mMsg = t => {
   clearTimeout(mNoteQ);
   mNoteQ = setTimeout(() => {
     mNoteT = 0;
-    if (cur === "map" && !md) drawCur();
+    if (mapOn() && !md) drawCur();
   }, 5000);
 }; // повідомлення тримається 5 с, потім знову звичайна підказка
 const mItem = () => {
@@ -57,7 +57,7 @@ function mapTake(c) {
   };
   if (S.mapD && !S.mapD.dirty && !mEd) S.mapD = null;
   save();
-  if (cur === "map") drawMap(true);
+  if (mapOn()) drawMap(true);
   return "ok";
 }
 const mapUrl = () => `${TABLE_URL}?cfg=1&game=${encodeURIComponent(GAME + "#map")}&t=${Date.now()}`;

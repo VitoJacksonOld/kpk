@@ -1,0 +1,15 @@
+  <section class="view" id="v-svc">
+   <div class="hero"><h2>Службове</h2></div>
+   <div class="pad">
+    
+     <div class="note" id="svcSt"></div>
+     <div class="grp">Пароль організатора</div>
+     <input class="f" id="svcPass" type="password" autocomplete="off" placeholder="Пароль" autocapitalize="off">
+     <div class="err" id="svcErr" role="status"></div>
+     <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--dim)"><input type="checkbox" id="svcShow" style="width:20px;height:20px"> Показати пароль</label>
+     <div class="row" style="margin-top:6px"><button class="btn am" id="svcLogin" style="flex:1">Увійти</button></div>
+     <details class="more"><summary>Або вставити ключ файлом</summary><textarea class="f" id="svcKey" rows="3" placeholder="Ключ організатора"></textarea><button class="btn" id="svcImp" style="width:100%;margin-top:6px">Імпортувати ключ</button></details>
+    
+   </div>
+   <div class="backbar"><button class="btn" data-go="more">← Назад</button></div>
+  </section>

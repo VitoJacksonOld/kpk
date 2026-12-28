@@ -1,9 +1,13 @@
   <section class="view" id="v-game">
-   <div class="hero"><h2>Гра</h2><div class="sub">Розклад викидів, пороги, інструменти · лише організатор</div></div>
+   <div class="hero"><h2>Службове</h2><div class="sub">Керування грою · лише організатор</div></div>
    <div class="pad">
-    <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Наступний викид</div><div id="gSt" style="font:500 22px Oswald,sans-serif;margin-top:2px">—</div><div class="note" id="gTm"></div></div>
-    <button class="btn am" data-go="find" id="gFind" type="button" style="width:100%;margin-top:8px;min-height:50px">Пошук маячків</button>
-    <button class="btn" data-go="sim" id="gSim" style="width:100%;margin-top:8px;min-height:50px">Симулятор полігону</button>
+    <div class="mdg svg">
+    <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Торгівля</div><div class="ss" id="trSs">Оплата, виплати, ремонт, завдання</div></span><span class="ar">›</span></button>
+    <button class="mrow" data-go="detector" id="detRow"><span class="ic"><b>◎</b></span><span><div class="tt">Детектор</div><div class="ss">Стрілка й сила сигналу від датчика</div></span><span class="ar">›</span></button>
+    <button class="mrow" type="button" data-go="sim" id="gSim"><span class="ic" data-i="sim"></span><span><div class="tt">Симулятор полігону</div></span></button>
+    <button class="mrow" type="button" data-go="find" id="gFind"><span class="ic" data-i="find"></span><span><div class="tt">Пошук маячків</div></span></button>
+    </div>
+    <div class="card" style="margin-top:0"><div class="lbl" style="margin:0">Наступний викид</div><div id="gSt" style="font:500 22px var(--fh, Oswald),sans-serif;margin-top:2px">—</div><div class="note" id="gTm"></div></div>
     <div class="grp">Викиди за розкладом</div>
     <div class="note" style="margin-top:0">Вкажи час викиду годинником (наприклад 14:30) і скільки хвилин він триває. Попередження гравцям завжди за 5 хв до цього часу. Викиди йдуть за годинником телефону, без команд організатора.</div>
     <div id="gEm"></div>
@@ -19,9 +23,13 @@
     <div class="gbtns" style="margin-top:8px"><button class="btn" id="gHeal">Лікувати</button><button class="btn" id="gRev">Воскресити</button></div>
     <select class="f" id="gAch" style="margin-top:8px"></select>
     <button class="btn" id="gAchGo" style="width:100%;margin-top:6px">Видати досягнення</button>
+    <div class="grp">Гроші в касах фракцій, ₴</div>
+    <div class="note" style="margin-top:0">Впиши суми до того, як показуєш QR лідера. Лідер сканує його й одразу отримує гроші в касу. Якщо лідер змінився під час гри, впиши, скільки лишилось.</div>
+    <div class="thf" id="gKs"></div>
     <div class="grp">Роздати ролі</div>
     <div class="note" style="margin-top:0">Натисни «QR» біля ролі: гравець сканує його кнопкою «Сканувати» в Профілі і одразу отримує роль. Або «Копіювати», щоб надіслати код у месенджері.</div>
     <div id="gRoles"></div>
     <div class="card" id="gOutBox" hidden><div class="lbl" id="gOutT" style="margin:0 0 8px"></div><div class="note" id="gSendSt" style="margin:0 0 8px"></div><div id="gOut" class="qrbig"></div><div class="note">Запасний варіант: гравець скануває цей QR на екрані смерті або кнопкою «Сканувати» в Профілі. Працює один раз і тільки для нього.</div></div>
+    <button class="btn rd" id="svcDel" type="button" style="width:100%;margin-top:22px">Вийти зі службового</button>
    </div>
   </section>

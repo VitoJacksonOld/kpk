@@ -122,7 +122,7 @@ setInterval(() => {
 }, 250);
 async function sensConnect(auto) {
   auto = auto === true;
-  if (!navigator.bluetooth) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
+  if (!btOk()) return sensUi("Не підтримується", "Потрібен Chrome на Android. На iPhone — браузер Bluefy.");
   sensWant = true;
   sensUi("Пошук датчика…", "Увімкни Bluetooth і геолокацію на телефоні.");
   try {
@@ -271,5 +271,5 @@ function detBtn(t) {
 }
 $("sensWarn").onclick = () => {
   if (S.sim) return tab("sim");
-  tab("detector");
+  sensTap();
 };

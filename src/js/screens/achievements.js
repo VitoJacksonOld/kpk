@@ -83,13 +83,15 @@ function drawAch() {
   const got = ACH.filter(a => S.ach[a.id]),
     lock = ACH.filter(a => !S.ach[a.id]),
     can = lock.filter(a => !(a.no && a.no()));
-  $("nGot").textContent = got.length;
-  $("nLock").textContent = lock.length;
-  $("acN").textContent = got.length;
-  $("acOf").textContent = " з " + ACH.length;
+  txt("nGot", got.length);
+  txt("nLock", lock.length);
+  txt("acN", got.length);
+  txt("acOf", " з " + ACH.length);
   $("acBar").style.width = (got.length / ACH.length) * 100 + "%";
-  $("acPts").textContent =
-    `Кожне досягнення дає +${PTS.ach} очок у рейтингу` + (got.length ? `. У тебе вже ${(got.length * PTS.ach).toLocaleString("uk")}` : "");
+  txt(
+    "acPts",
+    `Кожне досягнення дає +${PTS.ach} очок у рейтингу` + (got.length ? `. У тебе вже ${(got.length * PTS.ach).toLocaleString("uk")}` : ""),
+  );
   let h = "";
   if (acF === "got")
     h =
@@ -123,7 +125,7 @@ function drawAch() {
   }
   if (h !== acKey) {
     acKey = h;
-    $("achList").innerHTML = h;
+    put("achList", h);
   }
   const pk = P(),
     R = [
@@ -164,6 +166,6 @@ function drawAch() {
       : "");
   if (q !== acPKey) {
     acPKey = q;
-    $("perks").innerHTML = q;
+    put("perks", q);
   }
 }

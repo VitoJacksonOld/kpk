@@ -1,17 +1,17 @@
 :root {
   color-scheme: dark;
-  --bg: #0b0a09;
-  --line: #2f2a25;
-  --line2: #463f37;
-  --fg: #dcd5ca;
-  --dim: #8b8378;
-  --faint: #5c554c;
+  --bg: var(--x0b0a09, #0b0a09);
+  --line: var(--x2f2a25, #2f2a25);
+  --line2: var(--x463f37, #463f37);
+  --fg: var(--xdcd5ca, #dcd5ca);
+  --dim: var(--x8b8378, #8b8378);
+  --faint: var(--x5c554c, #5c554c);
   --or: #ef8f22;
   --or2: #ffb347;
   --orbg: color-mix(in srgb, var(--or) 9%, transparent);
   --red: #e0412f;
   --ok: #7fb85a;
-  --chip: #d8cfc0;
+  --chip: var(--xd8cfc0, #d8cfc0);
 }
 * {
   box-sizing: border-box;
@@ -22,10 +22,10 @@
 }
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 50% 0, #1a1714, var(--bg) 70%);
+  background: radial-gradient(ellipse at 50% 0, var(--x1a1714, #1a1714), var(--bg) 70%);
   color: var(--fg);
   font:
-    15px/1.5 "Roboto Condensed",
+    15px/1.5 var(--fb, "Roboto Condensed"),
     system-ui,
     sans-serif;
   overflow-x: clip;
@@ -40,7 +40,7 @@ textarea {
 h1,
 h2,
 h3 {
-  font-family: Oswald, "Roboto Condensed", sans-serif;
+  font-family: var(--fh, Oswald), var(--fb, "Roboto Condensed"), sans-serif;
   font-weight: 500;
   margin: 0;
   letter-spacing: 0.3px;
@@ -74,13 +74,13 @@ h3 {
 /* корпус КПК */
 .dev {
   position: relative;
-  background: linear-gradient(#2a2622, #191714 30%, #141210);
+  background: linear-gradient(var(--x2a2622, #2a2622), var(--x191714, #191714) 30%, var(--x141210, #141210));
   border-radius: 18px;
   padding: 22px 10px 10px;
   box-shadow:
     0 14px 40px #000c,
-    inset 0 0 0 1px #3d3731,
-    inset 0 1px 0 #5a5148;
+    inset 0 0 0 1px var(--x3d3731, #3d3731),
+    inset 0 1px 0 var(--x5a5148, #5a5148);
 }
 .dev::before {
   content: "";
@@ -91,10 +91,10 @@ h3 {
   height: 8px;
   margin-left: -60px;
   border-radius: 4px;
-  background: linear-gradient(#0b0a09, #24201c);
+  background: linear-gradient(var(--x0b0a09, #0b0a09), var(--x24201c, #24201c));
   box-shadow:
     inset 0 1px 2px #000,
-    0 1px 0 #4a433b;
+    0 1px 0 var(--x4a433b, #4a433b);
 }
 .dev::after {
   content: "";
@@ -104,7 +104,7 @@ h3 {
   width: 34px;
   height: 6px;
   border-radius: 3px;
-  background: repeating-linear-gradient(90deg, #0b0a09 0 3px, transparent 3px 6px);
+  background: repeating-linear-gradient(90deg, var(--x0b0a09, #0b0a09) 0 3px, transparent 3px 6px);
 }
 .kask {
   position: absolute;
@@ -120,7 +120,7 @@ h3 {
   display: none;
 }
 .kask .kbox {
-  background: #171412;
+  background: var(--x171412, #171412);
   border: 1px solid var(--red, #c0392b);
   padding: 18px;
   max-width: 320px;
@@ -130,7 +130,7 @@ h3 {
 .kask h3 {
   margin: 0 0 8px;
   font:
-    500 22px Oswald,
+    500 22px var(--fh, Oswald),
     sans-serif;
   color: #fff;
 }
@@ -140,7 +140,7 @@ h3 {
   opacity: 0.85;
 }
 .scr {
-  background: linear-gradient(#141210, #0f0d0c);
+  background: linear-gradient(var(--x141210, #141210), var(--x0f0d0c, #0f0d0c));
   border: 1px solid #000;
   border-radius: 6px;
   min-height: 640px;
@@ -148,18 +148,4 @@ h3 {
   flex-direction: column;
   position: relative;
   overflow: hidden;
-}
-.scr.fthm {
-  isolation: isolate;
-}
-#thGrid button.fth {
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-color: #0b0a09;
-}
-.scr.th {
-  background:
-    linear-gradient(#0b0a09a6, #0a0908c0 55%, #0a0908dc),
-    var(--thimg) center/cover;
 }

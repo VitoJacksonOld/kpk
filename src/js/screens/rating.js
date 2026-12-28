@@ -48,7 +48,7 @@ async function lbSync(manual) {
     const res = await (await fetch(`${url}?top=20&game=${encodeURIComponent(game)}&id=${MY_ID}`)).json();
     if (res.ok && Array.isArray(res.cmds) && res.cmds.length) await cmdPull(res.cmds, key, game);
     if (res.ok) {
-      S.lb = { list: res.list || [], total: res.total || 0, me: res.me || null, at: hhmmNow() };
+      S.lb = { list: res.list || [], total: res.total || 0, me: res.me || null, at: hhmm() };
       $("rateNote").textContent = "";
       save();
       draw();
@@ -101,26 +101,25 @@ async function cmdPull(list, key, game) {
 setInterval(() => {
   if (S.dead) lbSync();
 }, 30000);
-const hhmmNow = () => new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
 function drawRate() {
   const p = myPts(),
-    lb = S.lb || { list: [] };
-  $("myPts").textContent = p.total;
-  const place = lb.me ? lb.me.place : lb.list.findIndex(x => x.id === MY_ID) + 1;
-  $("myPlace").textContent = place ? `місце #${place}` + (lb.total ? ` з ${lb.total}` : "") : lb.list.length ? "ще не в рейтингу" : "";
-  $("rateSub").textContent = lb.at ? `Топ-20 · оновлено о ${lb.at}` : "Топ-20 · ще не завантажено";
-  $("mRate").textContent = `Мої очки: ${p.total}` + (place ? ` · місце #${place}` : "");
-  $("rateList").innerHTML =
-    lb.list
-      .map(
-        (x, i) =>
-          `<div class="item ${x.id === MY_ID ? "sel" : ""}"><span class="ic"><b>${i + 1}</b></span><span style="flex:1"><div class="tt">${esc(x.cs || x.id)}</div><div class="ss">${esc(x.fac || "")}</div></span><b style="font:500 18px Oswald,sans-serif;color:${x.id === MY_ID ? "var(--or2)" : "var(--fg)"}">${x.pts}</b></div>`,
-      )
-      .join("") || `<div class="note">Рейтинг з'явиться, коли телефон знайде інтернет.</div>`;
-  // я поза топ-20 — показуємо свій рядок окремо під списком
-  if (place > lb.list.length && lb.me)
-    $("rateList").innerHTML +=
-      `<div class="note" style="text-align:center;padding:2px 0">• • •</div><div class="item sel"><span class="ic"><b>${place}</b></span><span style="flex:1"><div class="tt">${esc(lb.me.cs || csName())}</div><div class="ss">${esc(lb.me.fac || S.faction)}</div></span><b style="font:500 18px Oswald,sans-serif;color:var(--or2)">${lb.me.pts}</b></div>`;
+    lb = S.lb || { list: [] },
+    place = lb.me ? lb.me.place : lb.list.findIndex(x => x.id === MY_ID) + 1;
+  txt("myPts", p.total);
+  txt("myPlace", place || "—");
+  txt("myOf", place && lb.total ? `з ${lb.total}` : lb.list.length ? "ще не в рейтингу" : "");
+  txt("rateSub", lb.at ? `Топ-20 · оновлено о ${lb.at}` : "Топ-20 · ще не завантажено");
+  txt("mRate", (place ? `Місце ${place}` + (lb.total ? ` з ${lb.total}` : "") + " · " : "") + `очок: ${p.total}`);
+  const row = (x, n, me) =>
+    `<div class="rk${me ? " me" : ""}${n < 4 ? " tp" : ""}"><b>${n}</b><span>${esc(x.cs || x.id)}<small>${esc(x.fac || "")}</small></span><em>${+x.pts || 0}</em></div>`;
+  let list = lb.list
+    .slice(0, 20)
+    .map((x, i) => row(x, i + 1, x.id === MY_ID))
+    .join("");
+  // я поза топ-20 — свій рядок окремо під списком
+  if (place > 20 && lb.me) list += `<div class="rkd">• • •</div>` + row({ ...lb.me, cs: lb.me.cs || csName() }, place, true);
+  put("rateList", list || `<div class="note">Рейтинг з'явиться, коли телефон знайде інтернет.</div>`);
+  if (lb.demo) $("rateNote").textContent = "Це приклад. Справжні гравці з'являться, коли КПК працюватиме на твоєму сайті.";
 }
 $("rateNow").onclick = () => lbSync(true);
 addEventListener("online", () => lbSync());

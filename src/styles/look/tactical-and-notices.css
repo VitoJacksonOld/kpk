@@ -1,0 +1,141 @@
+/* ==== зручне керування (проба 5) ==== */
+/* у старому вигляді нового немає */
+#char { display: contents; }
+#chB, #tacMap { display: none; }
+/* персонаж і екіпіювання — один блок */
+.skin #char { position: relative; display: block; border: 1px solid var(--s-line); border-radius: var(--rad, 10px); background: linear-gradient(110deg, #ffffff0a, transparent 50%), var(--s-panel); touch-action: pan-y; }
+.skin #v-state #char .p2 { background: none; border: 0; border-radius: 0; }
+.skin #v-state #char .psr { margin: 0 14px; border-top: 1px solid var(--s-line); }
+.skin #v-state #char .psu { background: none; border: 0; border-radius: 0; padding: 8px 0; }
+.skin #v-state #char #homeRep { align-self: center; width: auto; min-height: 44px; padding: 0 12px; }
+.skin #char.fl > * { animation: chf 0.24s ease-out; }
+@keyframes chf { from { transform: scaleX(0.05); opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .skin #char.fl > * { animation: none; } }
+.skin #char.bk > :is(.p2, .psr) { visibility: hidden; }
+.skin #char.bk > #chB { display: block; }
+.skin #chB { position: absolute; inset: 0; padding: 9px 14px; overflow: hidden; cursor: pointer; }
+.cht { display: block; font: 600 15px/20px "Exo 2", sans-serif; margin-bottom: 4px; }
+.chr { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--s-line); font: 500 14px/1.25 "Exo 2", sans-serif; }
+.chr i { font-style: normal; color: var(--s-dim); font-size: 13px; }
+.chr span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chr b { font-weight: 700; } .chr.good b { color: #7fe3b4; } .chr.bad b { color: #ff9d8b; }
+/* купони: велика емблема К */
+.skin #v-state .bcard .money { display: flex; align-items: center; gap: 14px; }
+.skin #v-state .bcard #coinImg { height: 58px; width: auto; filter: drop-shadow(0 3px 6px #000a); }
+@media (max-height: 760px) { .skin #v-state .bcard #coinImg { height: 40px; } }
+/* дзвіночок у верхньому рядку */
+#ntBell { position: relative; margin: -9px 0 -9px 6px; min-width: 44px; height: 38px; display: inline-flex; align-items: center; justify-content: flex-start; padding: 0 6px; background: none; border: 0; color: var(--s-dim); }
+#ntBell svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+#ntBell.has { color: var(--s-acc); }
+#ntC { font: 700 12px/16px "Exo 2", sans-serif; min-width: 16px; padding: 0 4px; margin-left: 1px; border-radius: var(--rad, 8px); text-align: center; box-sizing: border-box; }
+#ntC:empty { display: none; }
+.skin .top, .skin .bnav { touch-action: none; }
+/* банер */
+#ntB { position: absolute; z-index: 30; left: 8px; right: 8px; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border: 1px solid var(--s-acc); border-radius: var(--rad, 10px); background: var(--s-panel); color: var(--s-ink); box-shadow: 0 8px 22px #000b; font: 600 16px/1.3 "Exo 2", sans-serif; text-align: left; visibility: hidden; opacity: 0; translate: 0 -24px; transition: opacity 0.2s, translate 0.2s, visibility 0s 0.2s; }
+#ntB.on { visibility: visible; opacity: 1; translate: none; transition: opacity 0.2s, translate 0.2s; }
+:is(#ntB, .nt) > svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--s-acc); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+/* шторки */
+.shee { position: absolute; z-index: 29; inset: var(--topbar) 0 0; display: flex; flex-direction: column; background: #04090cb0; }
+.shee[hidden] { display: none; }
+.shee.up { justify-content: flex-end; }
+.shb { display: flex; flex-direction: column; max-height: 82%; padding: 10px 12px 6px; background: var(--s-bg); border-bottom: 1px solid var(--s-line); border-radius: 0 0 14px 14px; animation: shd 0.18s ease-out; }
+.up .shb { border: 0; border-top: 1px solid var(--s-line); border-radius: 14px 14px 0 0; padding: 6px 12px 12px; animation-name: shu; }
+@keyframes shd { from { transform: translateY(-40px); opacity: 0; } } @keyframes shu { from { transform: translateY(40px); opacity: 0; } }
+.shh { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.shh b { flex: 1; font: 700 19px "Exo 2", sans-serif; }
+.shh .btn { min-height: 44px; padding: 0 14px; color: var(--s-acc); }
+.shee .nx { flex: none; width: 44px; height: 44px; background: none; border: 0; color: var(--s-dim); font-size: 17px; }
+.shg { flex: none; align-self: center; width: 44px; height: 4px; margin: 6px; border-radius: 2px; background: #56666e; }
+#ntL { overflow-y: auto; overscroll-behavior: contain; }
+.nt { display: flex; align-items: center; gap: 10px; min-height: 56px; margin-bottom: 6px; padding-left: 12px; border: 1px solid var(--s-line); border-radius: var(--rad, 8px); background: var(--shine), var(--s-panel); touch-action: pan-y; }
+.nt [data-nopen] { flex: 1; min-width: 0; padding: 8px 0; background: none; border: 0; color: var(--s-ink); text-align: left; font-family: "Exo 2", sans-serif; }
+.nt b { display: block; font-weight: 500; font-size: 16px; line-height: 1.25; } .nt.nw b { font-weight: 700; }
+.nt small { font-size: 13px; color: var(--s-dim); }
+.nte { padding: 22px 0 26px; text-align: center; color: var(--s-dim); font: 500 16px "Exo 2", sans-serif; }
+/* журнал: кілька завдань */
+.jrow { display: flex; gap: 6px; margin-bottom: 8px; } .jrow .item { flex: 1; min-width: 0; margin: 0; }
+.jtr { flex: none; width: 88px; border: 1px solid var(--s-line, #555); border-radius: var(--rad, 8px); background: var(--s-panel, #1b1815); color: var(--or2); font: 600 14px var(--fh, Oswald), sans-serif; }
+.jtr[aria-pressed="true"] { background: var(--or); border-color: var(--or); color: #07151a; }
+.skin .jrow.tr .item { border-color: var(--s-acc); }
+#v-journal .backbar .btn.am { flex: 1; }
+/* мітки: другий ряд розгортається */
+.mkbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mkbar .x2 { display: none; } .mkbar.all .x2 { display: flex; order: 2; } .mkbar #mkMo { order: 1; color: var(--or2); }
+.mapwrap .msheet .mkr button { min-width: 0; border-radius: 6px; font-size: 13px; }
+/* тактичний режим */
+.skin #v-state .pib.on { background: var(--s-acc); color: #0b1318; }
+#tacMap > .mapwrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.skin #v-state.tac > .ph { gap: 6px; padding: 6px 0 6px; }
+.skin #v-state.tac > .ph > :not(#tacMap) { margin-inline: 8px; }
+.skin #v-state.tac :is(.bcard, .hev, .pdots, .chips, #homeId, #homeRep, #chB, #bkSuitImg, .psu .t small) { display: none !important; }
+.skin #v-state.tac #tacMap { display: block; flex: 1 1 0; min-height: 200px; border-block: 1px solid var(--s-line); }
+.skin #v-state.tac #mzRu { display: none; }
+.skin #v-state.tac #char { display: grid; grid-template-columns: repeat(3, 1fr); }
+.skin #v-state.tac #char.bk > * { visibility: visible; }
+.skin #v-state.tac #char .p2 { display: contents; } .skin #v-state.tac #char .p2::before, .skin #v-state.tac #char .p2::after { display: none; }
+.skin #v-state.tac #char .psr { margin: 0; border: 0; }
+.skin #v-state.tac #char .pb { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 4px; min-height: 48px; padding: 6px 10px; border-left: 1px solid var(--s-line); border-radius: 0; }
+.skin #v-state.tac #char .p2 .pb:first-child { border: 0; }
+.skin #v-state.tac #char .p2 .pb:first-child::before { display: none; }
+.skin #v-state.tac #char .pb > span:first-child { font-size: 13px; }
+.skin #v-state.tac #char .p2 .pb > b, .skin #v-state.tac #char .psu em { font: 700 17px/1 "Exo 2", sans-serif; }
+.skin #v-state.tac #char .pb > .bar { grid-column: 1 / -1; margin: 0; }
+.skin #v-state.tac #char .psu .t { display: contents; } .skin #v-state.tac #char .psu .t b { font-size: 0; } .skin #v-state.tac #char .psu .t b::before { content: "Костюм"; font: 500 13px "Exo 2", sans-serif; color: var(--s-dim); }
+.skin #v-state.tac #char .psu em { order: 1; } .skin #v-state.tac #char .psu .bar { order: 2; grid-column: 1 / -1; width: 100%; margin: 0; }
+.skin #v-state.tac .hq { min-height: 44px; padding: 5px 12px; background: var(--s-panel); } .skin #v-state.tac .hql { display: none; } .skin #v-state.tac .hq b { font-size: 15px; } .skin #v-state.tac .hq > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.skin #v-state.tac .pa .btn, .skin #v-state.tac #killed { width: 100%; height: 48px; min-height: 48px; }
+.skin #v-state.tac .ptop .threat { min-height: 44px; }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
+  .skin #v-state > .ph > #char { grid-column: 1; grid-row: 1 / 6; align-self: start; }
+  .skin #v-state > .ph > .bcard { grid-column: 2 !important; grid-row: auto !important; height: 84px !important; }
+  .skin #v-state.tac > .ph > #tacMap { grid-column: 2; grid-row: 1 / 9; height: 100%; min-height: 240px; }
+  .skin #v-state.tac > .ph > :not(#tacMap) { grid-column: 1; grid-row: auto; margin-right: 0; }
+}
+/* купони: емблема, сума й номер в один ряд */
+@media (orientation: portrait) {
+  .skin #v-state .bcard { display: grid; grid-template-columns: 1fr auto; align-content: space-between; align-items: center; }
+  .skin #v-state .bcard .cft { grid-column: 1 / -1; margin: 0; }
+  .skin #v-state .bcard .cnum { margin: 0 !important; font-size: 15px; } .skin #v-state .bcard .cnum i { display: none; }
+  .skin #v-state #emiCard:not([hidden]) ~ :is(.hq, .hev, .pdots) { display: none; }
+  .skin #v-state #emiCard:not([hidden]) ~ .bcard { min-height: 60px; } .skin #v-state #emiCard:not([hidden]) ~ .bcard .cft { display: none; }
+  .skin #v-state #emiCard:not([hidden]) ~ .bcard #coinImg { height: 40px; }
+}
+@media (orientation: portrait) and (max-height: 760px) {
+  .skin #v-state .bcard { min-height: 58px; } .skin #v-state .bcard .cft { display: none; }
+  .skin #v-state #char .psu { padding: 5px 0; min-height: 0; } .skin #v-state .hq { padding-block: 5px; }
+  .skin #v-state #emiCard:not([hidden]) ~ .bcard { min-height: 50px; }
+}
+#ntB { top: 2px; min-height: 48px; }
+.skin #v-journal .steps { list-style: none; padding: 0; margin: 0; } .skin #v-journal .steps li { display: flex; gap: 10px; padding: 5px 0; font-size: 16px; } .skin #v-journal .steps .m { flex: none; width: 18px; color: var(--s-dim); } .skin #v-journal .steps .cur { font-weight: 600; } .skin #v-journal .steps .cur .m { color: var(--s-acc); }
+.skin #v-journal .item .ss { text-transform: none; letter-spacing: 0; font-size: 13px; } .skin #v-journal #jDet .backbar { display: flex; gap: 8px; } .skin #v-journal #jDet .backbar .btn { flex: 1; width: auto; }
+.skin .jrow .item { padding-inline: 10px; border: 1px solid var(--s-line); background: var(--shine), var(--s-panel); }
+/* тактичний режим: корпус зі стрічкою ховається, мапа забирає його висоту */
+body.skin:has(#v-state.on.tac) .dev { padding-top: 6px; }
+.skin #v-state.tac > .ph > .hq { width: auto; }
+.skin #v-state.tac .pa .btn { padding: 0 6px; }
+.skin #v-state.tac .mapnote:not(.big), .skin #v-state.tac #mkName { display: none; }
+.skin #v-state.tac .mcomp { scale: 0.75; transform-origin: 0 100%; }
+.skin #v-state.tac .msheet .mkr button { min-height: 44px; }
+.skin #v-state.tac #emiCard { padding: 6px 12px; } .skin #v-state.tac #emiCard .btn { margin-top: 5px !important; min-height: 44px; }
+/* вміщення на різних екранах */
+.skin #v-state #char .psu em { margin-left: 6px; flex: none; } .skin #v-state #char .psu .t { min-width: 0; }
+@media (orientation: portrait) { .skin #v-state .bcard { min-height: 84px; } .skin #v-state .chips:not(:empty) ~ .pdots { display: none; } }
+@media (max-width: 385px) { .skin #v-state:not(.tac) #char .psu .t b { font-size: 15px; } .skin #v-state #char .psu em { font-size: 17px; } .skin #v-state #char #homeRep { padding: 0 8px; font-size: 15px; }
+  .skin #v-state.tac #char .pb { padding-inline: 8px; } .skin #v-state.tac #char .pb > span:first-child, .skin #v-state.tac #char .psu .t b::before { font-size: 12px; } .skin #v-state.tac #char .pb > b, .skin #v-state.tac #char .psu em { font-size: 15px !important; }
+  .mapwrap .msheet .mkr { gap: 4px; } .mapwrap .msheet .mkr button { font-size: 12px; padding: 0; } }
+@media (orientation: portrait) and (max-height: 845px) {
+  .skin #v-state .hql, .skin #v-state .pdots, .skin #v-state .hev { display: none; }
+  .skin #v-state:not(.tac) #char .p2::before, .skin #v-state #char .p2::after { display: none; } .skin #v-state .bcard { min-height: 50px; } .skin #v-state .bcard #coinImg { height: 34px; }
+  .skin #v-state #emiCard:not([hidden]) ~ .bcard { display: none; } .skin #v-state #emiCard { padding: 6px 12px; } .skin #v-state #emiCard .btn { margin-top: 4px !important; }
+  .skin #v-state > .ph { gap: 5px; } .skin #v-state .chr:nth-of-type(n + 5) { display: none; } .skin #chB { padding-block: 5px; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
+  .skin #v-state #bkSuitImg { display: none; } .skin #v-state .bcard { display: grid; grid-template-columns: 1fr auto; align-items: center; align-content: center; width: auto; max-width: none; height: 58px !important; }
+  .skin #v-state .bcard .cft, .skin #v-state .bcard .cnum i { display: none; } .skin #v-state .bcard .cnum { margin: 0; } .skin #v-state .bcard #coinImg { height: 38px; }
+  .skin #v-state .hql { display: none; } .skin #v-state .hq { padding-block: 5px; min-height: 48px; }
+  .skin #v-state.tac > .ph { grid-template-columns: 280px minmax(0, 1fr); }
+  .skin #v-state.tac #char .pb { grid-template-columns: 1fr; padding: 4px 8px; } .skin #v-state.tac .pa .btn, .skin #v-state.tac #killed { font-size: 15px; } .skin #v-state.tac .pa svg { display: none; } .skin #v-state.tac .ptop .threat { font-size: 14px; }
+}
+@media (orientation: portrait) and (min-height: 761px) { .skin #v-state .bcard #coinImg { height: 50px; } }
+@media (orientation: portrait) and (max-height: 845px) { .skin #v-state.tac #tacMap { min-height: 150px; } }

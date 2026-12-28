@@ -1,4 +1,5 @@
-firmware/*/build/
 node_modules/
+/preview/
 __pycache__/
-package-lock.json
+*KEEP_SECRET*
+org_pass*

@@ -1,8 +1,1 @@
 /* v1.52: Профіль — менші здоров'я й радіація без значків, суцільні смужки, велике екіпіювання, голови на фото не обрізані */
-html body .scr.dthm #v-more > .hero {
-  background:
-    linear-gradient(90deg, #0a0908 var(--mx0, 0%), #0a090800 var(--mx1, 60%)),
-    linear-gradient(#0a090800 60%, #0a0908a0),
-    var(--pHero) var(--mx, 0px) var(--my, 0px) / var(--mw, 100%) auto no-repeat,
-    #0a0908;
-}

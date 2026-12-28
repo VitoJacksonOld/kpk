@@ -1,7 +1,4 @@
 /* v1.57: місце наказу; смужки стану всі білі */
-.mkbar[hidden] {
-  display: none;
-}
 .ordp {
   display: flex;
   gap: 8px;
@@ -39,6 +36,6 @@ html body .scr .bar.rdb i,
 html body .scr .bar.sb i,
 html body .scr .bar.hp.low i,
 html body .scr .bar.sb.low i {
-  background: #e9e4da !important;
+  background: var(--xe9e4da, #e9e4da) !important;
   box-shadow: none !important;
 }

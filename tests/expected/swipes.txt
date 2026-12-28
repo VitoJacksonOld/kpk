@@ -1,17 +1,17 @@
 org справа: card card назад вліво: state
-org увесь ланцюг вліво: ['game', 'notes', 'map', 'more', 'more', 'more', 'more', 'more']
- назад: ['map', 'notes', 'game', 'state', 'card', 'card', 'card']
+org увесь ланцюг вліво: ['game', 'map', 'more', 'more', 'more', 'more', 'more', 'more']
+ назад: ['map', 'game', 'state', 'card', 'card', 'card', 'card']
  мапа, вертикально: map курсор тягну: map
- наближена, посередині: map True до краю й далі: ['map', 'map', 'map', 'map', 'map', 'notes']
+ наближена, посередині: map True до краю й далі: ['map', 'map', 'map', 'map', 'game']
  редактор не гортається: map
 trader справа: card card назад вліво: state
-trader увесь ланцюг вліво: ['trade', 'trade', 'trade', 'notes', 'map', 'more', 'more', 'more']
- назад: ['map', 'notes', 'trade', 'trade', 'trade', 'state', 'card']
+trader увесь ланцюг вліво: ['trade', 'trade', 'trade', 'map', 'more', 'more', 'more', 'more']
+ назад: ['map', 'trade', 'trade', 'trade', 'state', 'card', 'card']
  мапа, вертикально: map курсор тягну: map
- наближена, посередині: map True до краю й далі: ['map', 'map', 'map', 'map', 'map', 'notes']
-player справа: card card назад вліво: state
-player увесь ланцюг вліво: ['detector', 'notes', 'map', 'more', 'more', 'more', 'more', 'more']
- назад: ['map', 'notes', 'detector', 'state', 'card', 'card', 'card']
+ наближена, посередині: map True до краю й далі: ['map', 'map', 'map', 'map', 'trade']
+player справа: state state назад вліво: journal
+player увесь ланцюг вліво: ['map', 'more', 'more', 'more', 'more', 'more', 'more', 'more']
+ назад: ['map', 'journal', 'state', 'state', 'state', 'state', 'state']
  мапа, вертикально: map курсор тягну: map
- наближена, посередині: map True до краю й далі: ['map', 'map', 'map', 'notes']
+ наближена, посередині: map True до краю й далі: ['map', 'map', 'map', 'journal']
 []

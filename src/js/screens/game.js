@@ -47,6 +47,7 @@ function gRender() {
     (r, i) =>
       `<div class="emr" style="grid-template-columns:1fr auto auto"><div style="align-self:center">${r.n}</div><button class="btn" data-rcopy="${i}" style="min-height:40px">Копіювати</button><button class="btn" data-rqr="${i}" style="min-height:40px">QR</button></div>`,
   ).join("");
+  ksCfgDraw();
   drawGame();
 }
 function gRead() {
@@ -142,30 +143,41 @@ function drawGame() {
   const org = isOrg();
   $("navGame").hidden = !org;
   {
-    const sl = org ? ["game"] : S.leader === "МСОП" ? ["lead", "trade"] : S.trader ? ["trade"] : cmdFac() ? ["lead"] : ["detector"]; // друга вкладка залежить від ролі, решта — у «Ще»
+    const sl =
+      org && !(S.sim && (S.leader || S.trader))
+        ? ["game"]
+        : S.leader === "МСОП"
+          ? ["lead", "trade"]
+          : S.trader
+            ? ["trade"]
+            : cmdFac()
+              ? ["lead"]
+              : ["journal"]; // друга вкладка залежить від ролі, решта — у «Ще»
     for (const [k, b, r] of [
       ["game", "navGame"],
       ["trade", "navTrade", "trRow"],
       ["lead", "navLead", "leadRow"],
-      ["detector", "navDet", "detRow"],
+      ["journal", "navJrn", "jrnRow"],
     ]) {
       $(b).hidden = !sl.includes(k);
       if (k === "game") continue;
       if (sl.includes(k)) delete PARENT[k];
-      else PARENT[k] = "more";
+      else PARENT[k] = k === "trade" ? "game" : "more";
       $(r).hidden = sl.includes(k) || (k === "lead" && !cmdFac());
     }
     $("trBack").hidden = sl.includes("trade");
+    $("trBack").dataset.go = org ? "game" : "more";
+    $("jBack").hidden = sl.includes("journal");
     document.querySelector("#v-lead .backbar").hidden = sl.includes("lead");
   }
   const tr = $("trRow"),
     okTr = isTr() || org;
   tr.disabled = !okTr;
   tr.classList.toggle("lock", !okTr);
-  $("trSs").textContent = okTr ? "Оплата, виплати, ремонт, завдання" : "Недоступно: лише для торговців";
+  txt("trSs", okTr ? "Оплата, виплати, ремонт, завдання" : "Недоступно: лише для торговців");
   $("gbar").hidden = true;
   const sv = $("svcSt");
-  if (sv) sv.textContent = org ? "Ти увійшов як організатор. З'явилась вкладка «Гра»." : "Не виконано вхід. Потрібен лише організаторам.";
+  if (sv) sv.textContent = org ? "Ти увійшов як організатор." : "Доступ лише за паролем організатора.";
   if (cur !== "game" || !org) return;
   const d = new Date(),
     ns = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(),
@@ -174,17 +186,22 @@ function drawGame() {
       .map(m => ({ s: m.c * 60, on: m.on }))
       .sort((a, b) => a.s - b.s);
   const nx = em.find(m => m.s + m.on > ns);
-  $("gSt").textContent = nx
-    ? nx.s <= ns
-      ? "Викид іде (до " + clk(Math.round((nx.s + nx.on) / 60)) + ")"
-      : "о " + clk(nx.s / 60) + ", триває " + Math.round(nx.on / 60) + " хв"
-    : em.length
-      ? "Сьогодні викидів більше немає"
-      : "Викидів не задано";
-  $("gTm").textContent =
+  txt(
+    "gSt",
+    nx
+      ? nx.s <= ns
+        ? "Викид іде (до " + clk(Math.round((nx.s + nx.on) / 60)) + ")"
+        : "о " + clk(nx.s / 60) + ", триває " + Math.round(nx.on / 60) + " хв"
+      : em.length
+        ? "Сьогодні викидів більше немає"
+        : "Викидів не задано",
+  );
+  txt(
+    "gTm",
     "Зараз " +
-    d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) +
-    " · викидів: " +
-    em.length +
-    (S.cfg ? (S.pubV === S.cfg.v ? " · опубліковано гравцям ✓" : " · ще НЕ опубліковано") : "");
+      d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }) +
+      " · викидів: " +
+      em.length +
+      (S.cfg ? (S.pubV === S.cfg.v ? " · опубліковано гравцям ✓" : " · ще НЕ опубліковано") : ""),
+  );
 }

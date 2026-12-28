@@ -1,6 +1,9 @@
-  <section class="view" id="v-reg">
-   <div class="hero"><h2>Реєстрація сталкера</h2><div class="sub">Один раз, перед входом у Зону</div></div>
-   <div class="pad">
+  <section class="view" id="v-reg" data-st="1">
+   <div class="rg1">
+    <div class="rgc"><small>М.А.Р.С. / КПК</small><b>Вхід у Зону</b></div>
+    <div class="pad">
+    <div class="rgh">1. Перевірка браузера</div>
+    <ul id="rgCh"></ul>
     <div class="plat" id="plat">
      <div class="plok" id="platOk" hidden>Браузер підходить для датчика ✓</div>
      <div id="platAsk">
@@ -11,23 +14,28 @@
       <div id="platAndBox" hidden><a class="btn am pl" id="platCr" href="#">Відкрити КПК у Chrome</a><button class="btn pl" id="platCp2" type="button">Скопіювати посилання</button></div>
      </div>
     </div>
-    <p class="intro">Це побачить кожен, кому покажеш особову справу.</p>
-    <div class="grp" style="margin-top:0">Аватар</div>
-    <div class="avs" id="regAvs"></div>
-    <div class="grp">Позивний</div>
-    <input class="f" id="regCs" maxlength="20" placeholder="Наприклад: Шуруп">
-        <div class="grp">Фракція</div>
-    <select class="f" id="regFac"></select>
-    <details class="more"><summary>Додатково (необов'язково)</summary>
-    <div class="grp">Спеціалізація <small style="color:var(--dim)">(необов'язково)</small></div>
-    <select class="f" id="regSpec"></select>
-    <div class="grp">Історія <small style="color:var(--dim)">(необов'язково)</small></div>
-    <textarea class="f" id="regBio" maxlength="300" placeholder="Коротко: хто ти, навіщо прийшов, кого шукаєш."></textarea><div class="cnt" id="regCnt">0/300</div>
-    </details>
-    <div class="grp">Матеріали гри <span class="req">обов'язково</span></div>
+    <div class="rgh">2. Датчик</div>
     <div class="plat" id="regSens"><div class="lbl" style="margin:0 0 6px">Датчик (Bluetooth)</div><div class="note" style="margin:0 0 8px" id="regSensSt">Не підключено. Увімкни датчик і Bluetooth на телефоні.</div><button class="btn am" id="regSensBtn" type="button" style="width:100%;min-height:50px">Підключити датчик</button></div>
+    <div class="rgh">3. Матеріали гри</div>
     <div class="packbar reg" id="regPack"><span id="regPackTx">Не завантажено</span><button class="btn am" id="regPackBtn" type="button">Завантажити матеріали гри</button></div>
+    <button class="btn am" id="rgNext" type="button">Створити персонажа</button>
+    </div>
+   </div>
+   <div class="rg2">
+    <div class="hero"><h2>Новий сталкер</h2></div>
+    <div class="pad">
+    <div class="avs" id="regAvs"></div>
+    <label class="grp" for="regCs">Позивний</label>
+    <input class="f" id="regCs" maxlength="20" placeholder="Наприклад: Шуруп">
+    <label class="grp" for="regFac">Фракція</label>
+    <select class="f" id="regFac"></select>
+    <label class="grp" for="regSpec">Спеціалізація</label>
+    <select class="f" id="regSpec"></select>
+    <label class="grp" for="regBio">Легенда</label>
+    <textarea class="f" id="regBio" maxlength="300" placeholder="Коротко: хто ти, навіщо прийшов, кого шукаєш."></textarea><div class="cnt" id="regCnt">0/300</div>
     <div class="err" id="regErr"></div>
-    <div class="row" style="margin-top:8px"><button class="btn am" id="regGo" disabled style="flex:1;min-height:54px">Увійти в Зону</button></div>
+    <button class="btn am" id="regGo" disabled type="button">Увійти в Зону</button>
+    <button class="btn" id="rgBack" type="button">← До перевірки</button>
+    </div>
    </div>
   </section>

@@ -30,7 +30,7 @@
 .dead .sk b {
   transform: rotate(-45deg);
   font:
-    600 34px Oswald,
+    600 34px var(--fh, Oswald),
     sans-serif;
   color: var(--red);
 }
@@ -71,7 +71,7 @@
   color: #8fb33a;
 }
 .dead.cnt {
-  background: radial-gradient(circle, #2a1d0b, #080603 75%);
+  background: radial-gradient(circle, var(--x2a1d0b, #2a1d0b), var(--x080603, #080603) 75%);
 }
 .dead.cnt .sk {
   border-color: var(--or);

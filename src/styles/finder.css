@@ -29,21 +29,21 @@
 }
 #fN {
   font:
-    600 13px Oswald,
+    600 13px var(--fh, Oswald),
     sans-serif;
   fill: #ff6a55;
 }
 #fDb {
   font:
-    600 21px Oswald,
+    600 21px var(--fh, Oswald),
     sans-serif;
   fill: #fff;
 }
 #fDbU {
   font:
-    500 9px Oswald,
+    500 9px var(--fh, Oswald),
     sans-serif;
-  fill: #8f8672;
+  fill: var(--x8f8672, #8f8672);
 }
 .fli {
   display: flex;
@@ -55,10 +55,10 @@
   padding: 6px 14px;
   border: 1px solid var(--line2);
   border-radius: 12px;
-  background: #14110f;
+  background: var(--x14110f, #14110f);
   color: var(--fg);
   font:
-    500 16px Oswald,
+    500 16px var(--fh, Oswald),
     sans-serif;
   text-align: left;
   cursor: pointer;
@@ -75,7 +75,7 @@
   border-color: var(--or);
   background: var(--orbg);
 }
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   #v-find .hero {
     display: none;
   }

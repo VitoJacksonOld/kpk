@@ -18,14 +18,14 @@
   display: block;
   touch-action: none;
   cursor: crosshair;
-  background: #0d0c0a;
+  background: var(--x0d0c0a, #0d0c0a);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 #mapSvg text {
   paint-order: stroke;
-  stroke: #0b0a09;
+  stroke: var(--x0b0a09, #0b0a09);
   stroke-linejoin: round;
   pointer-events: none;
 }
@@ -44,11 +44,11 @@
 .mapbtns button {
   width: 48px;
   height: 48px;
-  background: #1b1815e8;
+  background: var(--x1b1815e8, #1b1815e8);
   border: 1px solid var(--line2);
   color: var(--fg);
   font:
-    500 22px Oswald,
+    500 22px var(--fh, Oswald),
     sans-serif;
   cursor: pointer;
 }
@@ -65,7 +65,7 @@
   overflow-x: auto;
   padding: 8px 10px;
   border-top: 1px solid var(--line);
-  background: #12100e;
+  background: var(--x12100e, #12100e);
   scrollbar-width: none;
 }
 .layers #mkSend {
@@ -80,7 +80,7 @@
   border: 1px solid var(--line2);
   color: var(--dim);
   font:
-    500 13px Oswald,
+    500 13px var(--fh, Oswald),
     sans-serif;
   cursor: pointer;
 }
@@ -96,13 +96,13 @@
   bottom: 10px;
   z-index: 3;
   padding: 10px 12px;
-  background: #1b1815f0;
+  background: var(--x1b1815f0, #1b1815f0);
   border: 1px solid var(--line2);
   border-left: 3px solid var(--or);
 }
 .msheet b {
   font:
-    500 17px Oswald,
+    500 17px var(--fh, Oswald),
     sans-serif;
   color: #fff;
   display: block;
@@ -126,14 +126,12 @@
   border: 1px solid var(--line2);
   color: var(--dim);
   font:
-    500 13px Oswald,
+    500 13px var(--fh, Oswald),
     sans-serif;
   cursor: pointer;
 }
 .msheet .mkr button.on {
-  border-color: #8f86ff;
   color: #c9c4ff;
-  background: #8f86ff22;
 }
 .msheet input {
   width: 100%;
@@ -155,15 +153,14 @@
   border: 1px solid #7a2a22;
   color: #ff8a7a;
   font:
-    500 14px Oswald,
+    500 14px var(--fh, Oswald),
     sans-serif;
   cursor: pointer;
 }
 .mkbar {
-  display: flex;
   gap: 6px;
   padding: 8px 10px 0;
-  background: #12100e;
+  background: var(--x12100e, #12100e);
   border-top: 1px solid var(--line);
 }
 .mkbar button {
@@ -176,11 +173,11 @@
   align-items: center;
   justify-content: center;
   gap: 1px;
-  background: #1b1815;
+  background: var(--x1b1815, #1b1815);
   border: 1px solid var(--line2);
   color: var(--fg);
   font:
-    500 12px Oswald,
+    500 12px var(--fh, Oswald),
     sans-serif;
   cursor: pointer;
 }
@@ -219,7 +216,7 @@
   height: 28px;
 }
 .mapbar {
-  background: #12100e;
+  background: var(--x12100e, #12100e);
 }
 .mapbar .layers {
   border-top: 0;
@@ -267,7 +264,7 @@
 .mapwrap.ed {
   box-shadow: inset 0 0 0 2px var(--or);
 }
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   .mapbar {
     display: flex;
     align-items: center;
@@ -310,10 +307,6 @@
   .mapbtns {
     gap: 4px;
   }
-  .mapbtns button {
-    width: 42px;
-    height: 42px;
-  }
 }
 .mapnote {
   position: absolute;
@@ -324,7 +317,7 @@
   box-sizing: border-box;
   padding: 5px 12px;
   border-radius: 14px;
-  background: #12100ed9;
+  background: var(--x12100ed9, #12100ed9);
   font-size: 13px;
   text-align: center;
   color: var(--fg);

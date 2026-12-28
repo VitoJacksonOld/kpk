@@ -70,10 +70,12 @@ function useCmd(c) {
       S.faction = f;
       S.leader = f;
       S.deputy = "";
+      const ks = ksInit(f, Math.floor(+c.k) || 0);
       m =
         "Ти — лідер фракції " +
         f +
-        (f === "МСОП" ? " і торговець\nВнизу з'явилися вкладки «Фракція» й «Торгівля»" : "\nВнизу з'явилася вкладка «Фракція»");
+        (f === "МСОП" ? " і торговець\nВнизу з'явилися вкладки «Фракція» й «Торгівля»" : "\nВнизу з'явилася вкладка «Фракція»") +
+        (ks ? `\n${ksName(f)}: ${ks} ₴` : "");
     } else if (c.r === "trader") {
       S.trader = true;
       m = "Ти — торговець. Твоя вкладка «Торгівля» унизу екрана";
@@ -96,7 +98,7 @@ function useCmd(c) {
       const j = $("joinCard");
       j.hidden = false;
       j.style.borderLeftColor = "var(--ok)";
-      j.innerHTML = `<b style="font:500 18px Oswald,sans-serif;color:var(--ok)">✓ Ти лідер фракції ${esc(S.leader)}</b><div class="note">Тепер можеш приймати новачків, роздавати мапу й накази. Цей екран завжди є внизу, у вкладці «Фракція».${S.leader === "МСОП" ? " Ти ще й торговець: поруч є вкладка «Торгівля»." : ""}</div>`;
+      j.innerHTML = `<b style="font:500 18px var(--fh, Oswald),sans-serif;color:var(--ok)">✓ Ти лідер фракції ${esc(S.leader)}</b><div class="note">Тепер можеш приймати новачків, роздавати мапу й накази. Цей екран завжди є внизу, у вкладці «Фракція».${S.leader === "МСОП" ? " Ти ще й торговець: поруч є вкладка «Торгівля»." : ""}</div>`;
     }
     if (c.r === "trader") {
       trTab("sell");

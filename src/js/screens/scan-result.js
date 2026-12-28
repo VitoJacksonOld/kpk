@@ -10,6 +10,7 @@ function useFx(ic, tx, sub) {
 }
 // результат скану — вікно поверх будь-якого екрана
 function showRes(r) {
+  $("resAg").hidden = !!r.msg;
   $("deadRes").textContent = S.dead ? r.e || "" : "";
   if (S.dead && r.e) return;
   const b = $("res");

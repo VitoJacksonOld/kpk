@@ -7,7 +7,8 @@
     on = false,
     mapDir = 0;
   const navs = TABS; // разом із «Гра» та «Торг», якщо вони є
-  const NOSWIPE = "#mapSvg, .awv, .mapwrap, .mapbar, #dkhit, .layers, input, textarea, select, .dead, .sale, .kask, .goods, .backbar";
+  const NOSWIPE =
+    "#mapSvg, .awv, .mapwrap, .mapbar, #dkhit, .layers, input, textarea, select, .dead, .sale, .kask, .goods, .backbar, .skin #v-state:not(.tac) #char, #ntB, .shee";
   const scr = $("scr");
   const goBack = () => {
     if (cur === "journal" && jOpen) {
@@ -92,23 +93,28 @@
     { passive: true },
   );
 }
-// одноразова підказка
-let hintEl = null;
-const hideHint = () => {
-  if (!hintEl) return;
-  hintEl.style.opacity = 0;
-  setTimeout(() => hintEl?.remove(), 450);
+// одноразова підказка: лише тому, хто вже зареєструвався (на реєстрації гортання немає)
+let hintEl = null,
+  hintDone = !matchMedia("(pointer:coarse)").matches;
+function hideHint() {
+  const el = hintEl;
+  if (!el) return;
   hintEl = null;
+  el.style.opacity = 0;
+  setTimeout(() => el.remove(), 450);
   try {
     localStorage.setItem("kpk-swipe-hint", "1");
   } catch {}
-};
-try {
-  if (!localStorage.getItem("kpk-swipe-hint") && matchMedia("(pointer:coarse)").matches) {
-    hintEl = document.createElement("div");
-    hintEl.className = "swipehint";
-    hintEl.textContent = "← Гортай вбік, щоб перемикати екрани →";
-    $("scr").appendChild(hintEl);
-    setTimeout(hideHint, 6000);
-  }
-} catch {}
+}
+function showHint() {
+  if (hintDone) return;
+  hintDone = true;
+  try {
+    if (localStorage.getItem("kpk-swipe-hint")) return;
+  } catch {}
+  hintEl = document.createElement("div");
+  hintEl.className = "swipehint";
+  hintEl.textContent = "← Гортай вбік, щоб перемикати екрани →";
+  $("scr").appendChild(hintEl);
+  setTimeout(hideHint, 6000);
+}

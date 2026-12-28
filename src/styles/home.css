@@ -13,7 +13,7 @@
   color: var(--or2);
   cursor: pointer;
   font:
-    500 18px Oswald,
+    500 18px var(--fh, Oswald),
     sans-serif;
   position: relative;
 }
@@ -58,7 +58,7 @@ details.more summary {
 }
 .hrow b {
   font:
-    600 16px Oswald,
+    600 16px var(--fh, Oswald),
     sans-serif;
 }
 .hrow.good {

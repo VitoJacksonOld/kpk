@@ -18,6 +18,7 @@ const flushAcc = () => {
   }
 };
 const log = m => {
+  ntAdd(m);
   S.log.unshift(`${hhmm()} ${m}`);
   S.log = S.log.slice(0, 8);
 };

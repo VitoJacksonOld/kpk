@@ -1,6 +1,6 @@
 .money {
   font:
-    500 44px Oswald,
+    500 44px var(--fh, Oswald),
     sans-serif;
   color: #fff;
   text-align: center;

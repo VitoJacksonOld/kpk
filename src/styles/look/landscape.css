@@ -1,0 +1,105 @@
+/* ===== горизонтальне положення =====
+   Корпус повертається разом із телефоном: планка з позивним ліворуч, підошва праворуч.
+   Висоти мало, тому попередження про датчик стоїть у верхньому рядку, а «Назад» — кнопкою вгорі праворуч. */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
+  body.skin { --topbar: 32px; }
+  /* корпус */
+  .skin .dev { container-type: size; padding: 0 !important; background: #000 !important; overflow: hidden; }
+  .skin #fr { display: block; inset: 0 auto auto 0; width: 100cqh; height: 100cqw; transform-origin: 0 0; transform: translateY(100cqh) rotate(-90deg); }
+  .skin .dev > .scr, .skin .dev:has(#v-state.on.tac, #v-reg.on) > .scr { inset: 0 !important; width: auto; height: auto; margin: 2.7cqh 7.95cqh 2.7cqh calc(var(--tc) * 1cqh) !important; padding: 0; grid-template: 32px minmax(0, 1fr) / minmax(0, 1fr) 78px !important; border-radius: 8px; overflow: hidden; }
+  .skin .dev:has(#v-state.on.tac, #v-reg.on) > .scr { margin-left: 7.95cqh !important; }
+  .skin .scr:has(#v-state.on.tac, #v-reg.on) { grid-template-columns: minmax(0, 1fr) !important; } .skin .scr:has(#v-reg.on) > .bnav { display: none; }
+  /* верхній рядок */
+  .skin .scr > .top { grid-area: 1 / 1; height: 32px; box-sizing: border-box; padding: 0 12px; } .skin .top #who { display: none; } #ntBell { margin-block: -4px; }
+  html body.skin #sensWarn:not([hidden]), body.skin #gbar:not([hidden]) { grid-area: 1 / 1; z-index: 3; align-self: center; box-sizing: border-box; width: auto; height: 26px; margin: 0 0 0 -24px; border: 1px solid color-mix(in srgb, var(--s-acc) 45%, transparent); border-radius: 13px; font: 600 12px/24px "Exo 2", sans-serif; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .skin .scr:has(#gbar:not([hidden])) > #sensWarn { display: none; }
+  /* меню */
+  .skin .scr > .bnav { grid-area: 1 / 2 / -1 / 3; gap: 4px; padding: 5px 4px; } .skin .bnav button { flex: 1 1 0; min-height: 40px; max-height: 64px; gap: 1px; } .skin .bnav button span { font-size: 12px; } .skin .bnav svg { width: 20px; height: 20px; }
+  /* екрани */
+  .skin .scr > .view { grid-area: 2 / 1; }
+  .skin .view .hero { display: flex; gap: 12px; min-height: 0; box-sizing: border-box; height: 40px; padding: 0 112px 0 14px !important; line-height: 38px; } .skin .view .hero h2 { flex: none; font-size: 19px !important; } .skin .view .hero .sub { min-width: 0; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .skin .view > .pad:not(.ph) { padding: 8px 14px 12px; } .skin .view .grp { margin-top: 10px; } .skin .view .grp:first-child { margin-top: 0; }
+  .skin .view > .backbar:not(.tbar, .pbk), .skin #v-journal #jBack { order: -1; position: sticky; top: 0; bottom: auto; z-index: 6; align-self: flex-end; width: auto; height: 0; margin: 0; padding: 0 !important; overflow: visible; background: none !important; }
+  .skin .view > .backbar:not(.tbar, .pbk) .btn, .skin #v-journal #jBack .btn { width: auto; min-height: 34px; height: 34px; margin: 3px 8px 0 0; padding: 0 12px; font-size: 14px; }
+  .skin #v-journal #jList { display: flex; flex-direction: column; }
+  /* головний */
+  body.skin #v-state:not(.tac) > .ph { flex: 1 0 auto; box-sizing: border-box; grid-template-columns: minmax(230px, 40%) minmax(0, 1fr); grid-template-rows: 38px minmax(48px, 1fr) minmax(48px, 1fr) 48px; grid-auto-rows: auto; gap: 6px 10px; align-content: stretch; min-height: 100%; padding: 8px 10px !important; }
+  body.skin #v-state:not(.tac) > .ph > #char { grid-area: 1 / 1 / 5 / 2 !important; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+  body.skin #v-state:not(.tac) > .ph > .ptop { grid-area: 1 / 2 !important; min-height: 0; margin: 0; align-self: center; } body.skin #v-state .ptop .pib { width: 40px; height: 38px; } body.skin #v-state .ptop .threat { min-height: 38px; font-size: 14px; }
+  body.skin #v-state:not(.tac) > .ph > .hq { grid-area: 2 / 2 !important; min-height: 0; max-height: none; height: auto; margin: 0; padding-block: 4px; } body.skin #v-state:not(.tac) > .ph > .two { grid-area: 3 / 2 !important; min-height: 0; max-height: none; margin: 0; }
+  body.skin #v-state:not(.tac) > .ph > .pa { grid-area: 4 / 2 !important; } body.skin #v-state:not(.tac) .pa .btn { height: 48px; min-height: 48px; font-size: 15px; } body.skin #v-state:not(.tac) :is(.pdots, .chips:empty, .hev) { display: none !important; }
+  body.skin #v-state:not(.tac) > .ph > #emiCard:not([hidden]) { margin: 0; padding: 6px 12px; align-self: stretch; z-index: 1; } body.skin #v-state:not(.tac) > .ph:has(> #emiCard:not([hidden])) > .hq { display: none; }
+  body.skin #v-state:not(.tac) #char::after { width: 40%; max-height: calc(100% - 16px); aspect-ratio: auto; height: calc(100% - 16px); max-width: 190px; }
+  body.skin #v-state:not(.tac) #char .p2 { grid-template-columns: 1fr; padding: 6px 42% 0 0; } body.skin #v-state:not(.tac) #char .p2::before { display: none; } body.skin #v-state:not(.tac) #char .p2 .pb { padding: 2px 0 4px 14px; } body.skin #v-state:not(.tac) #char .p2 .pb > b { font-size: 26px; } body.skin #v-state:not(.tac) #char .p2 .pb + .pb { border: 0; }
+  body.skin #v-state:not(.tac) #char .psr { margin: 0 42% 4px 14px; padding: 0; } body.skin #v-state:not(.tac) #char .psu .t b { min-height: 0; font-size: 14px; }
+  body.skin #v-state:not(.tac) #char .psu { display: flex; flex-direction: column; align-items: stretch; gap: 1px; } body.skin #v-state:not(.tac) #char .psu .t { width: 100%; } body.skin #v-state:not(.tac) #char .psu em { font-size: 19px; line-height: 1.1; text-align: left; }
+  body.skin #v-state:not(.tac) #char .psr { margin-right: 41%; } body.skin #v-state:not(.tac) #char .psu .t b { font-size: 13px; letter-spacing: -0.01em; }
+  body.skin #v-state .btile b, body.skin #v-state .btile small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 100%; }
+  /* тактичний */
+  body.skin #v-state.tac > .ph { flex: 1 1 0; min-height: 0; grid-template-columns: 264px minmax(0, 1fr); padding: 0 !important; } body.skin #v-state.tac > .ph > #tacMap { min-height: 0; border-block: 0; border-left: 1px solid var(--s-line); }
+  /* мапа: шари лежать на мапі, а не під нею */
+  .skin #v-map { position: relative; } .skin #v-map .mapwrap { flex: 1 1 0; min-height: 0; height: 100%; }
+  .skin #v-map .mapbar { position: absolute; z-index: 4; left: 40px; bottom: 26px; right: 120px; border: 0; background: none; pointer-events: none; } .skin #v-map .mapbar > * { pointer-events: auto; background: none; border: 0; padding: 0; } .skin #v-map .mapbar .layers { display: flex; gap: 6px; } .skin #v-map .mapbar button { min-height: 38px; background: color-mix(in srgb, var(--s-bg) 82%, transparent); }
+  .skin #v-map:has(#msheet:not([hidden])) .mapbar .layers { display: none; } .skin #v-map .mcomp { top: 8px; bottom: auto; left: 40px; } .skin #v-map .mapnote:not(.big) { right: auto; }
+  /* списки у два стовпці */
+  .skin :is(#jItems, #nItems, #achList, #rateList, #ldList, #ldOrders > div, #hist, #log, #tSales, #gRoles) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; align-content: start; } .skin :is(#jItems, #nItems, #achList, #rateList) > * { margin: 0 !important; min-width: 0; } .skin :is(#jItems, #nItems, #achList, #rateList, #ldList, #hist, #log, #tSales) > :is(.grp, .note, .nemp, :only-child) { grid-column: 1 / -1; }
+  .skin #v-notes .packbar { min-height: 0; padding: 4px 14px; } .skin #v-notes .packbar .btn { min-height: 34px; } .skin #nCat { padding: 6px 14px 0; } .skin #nCat button { min-height: 36px; }
+  /* модулі */
+  body.skin #v-more > .hero { display: none; } body.skin #v-more > .pad { grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 10px 14px; } body.skin #v-more > .pad > .mdg { grid-template-columns: 1fr 1fr; gap: 8px; } body.skin #v-more .mrow .tt { font-size: 14px !important; white-space: nowrap; } body.skin #v-more .mrow { padding-inline: 8px !important; gap: 8px; } body.skin #v-more .mrow .ic { zoom: 0.8; } body.skin #v-more .stl { margin: 0; min-height: 46px; }
+  .skin #v-set > .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; } .skin #v-set > .pad > .stl { margin: 0; }
+  /* екіпіювання */
+  .skin #v-hist > .pad:has(#histExtra:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; } #suitCard { margin: 0 !important; } #suitCard #suitIm { width: 112px; height: 124px; }
+  /* рейтинг, профіль, торгівля */
+  .skin #v-rate .rkm > * { padding-block: 4px; } .skin #v-rate .rkm b { font-size: 28px; }
+  .skin #v-profedit .avs { display: flex; gap: 6px; overflow-x: auto; } .skin #v-profedit .avs > * { flex: none; width: 74px; height: 74px; }
+  .skin #v-trade.on { display: grid; grid-template: 40px 36px minmax(0, 1fr) / minmax(0, 1fr) 216px; overflow: hidden; } .skin #v-trade.on:has(#tBar[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .skin #v-trade > .hero { grid-area: 1 / 1; padding-right: 14px !important; } .skin #v-trade .trk { display: flex; align-items: baseline; gap: 8px; line-height: 38px; } .skin #v-trade > .trs { grid-area: 2 / 1; } .skin #v-trade .trs button { min-height: 36px; padding-block: 0; }
+  .skin #v-trade > .pad { grid-area: 3 / 1; overflow-y: auto; min-height: 0; padding: 8px 10px; } .skin #v-trade .goods { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+  .skin #v-trade > .tbar { grid-area: 1 / 2 / -1 / 3; position: static; margin: 0; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; border: 0; border-left: 1px solid var(--s-line); background: var(--s-panel); } .skin #v-trade > .tbar[hidden] { display: none; } .skin #v-trade .tbar .ti { flex-wrap: wrap; font-size: 14px; } .skin #v-trade .tbar .ti #tItems { flex: 1 1 100%; white-space: normal; max-height: 84px; overflow-y: auto; } .skin #v-trade .tbar .row { flex-direction: column; margin: 0; } .skin #v-trade .tbar .row .btn { width: 100%; flex: none; min-height: 50px; }
+  /* фракція */
+  .skin #v-lead > .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-items: start; } .skin #v-lead > .pad > * { grid-column: 1 / -1; margin: 0; min-width: 0; } .skin #v-lead #leadScan { grid-column: 1; height: 100% !important; min-height: 96px; } .skin #v-lead .ld2 { grid-column: 2; display: flex; flex-direction: column; gap: 8px; } .skin #v-lead #ldNote { display: none; }
+  /* службове */
+  .skin #v-game .mdg { grid-template-columns: repeat(2, 1fr); } .skin #gKs { grid-template-columns: repeat(3, 1fr); }
+  /* вікна поверх усього: QR ліворуч, текст і кнопки праворуч */
+  .skin :is(.sale, .dead, #camScan) { inset: 0 !important; z-index: 12; } .skin .shee, .skin .kask { inset: 0 !important; z-index: 14; }
+  .skin .sale { padding: 12px 20px; gap: 6px; } .skin .sale > .sab { margin-top: auto; }
+  .skin :is(#mrkBox, #mqBox, #roleBox, #payDone, #bill):not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 26px; grid-auto-rows: auto; align-content: center; justify-items: stretch; text-align: center; } .skin :is(#mrkBox, #mqBox, #roleBox, #payDone, #bill) > * { grid-column: 2; max-width: none !important; min-width: 0; } .skin :is(#mrkBox, #mqBox, #roleBox, #payDone, #bill) > .sqr { grid-column: 1; grid-row: 1 / 9; align-self: center; } .skin :is(#mrkBox, #mqBox, #roleBox, #payDone, #bill) > .sab { margin-top: 8px; }
+  .skin .sale .sqr img { width: min(40cqw, 84cqh) !important; height: auto !important; }
+  .skin #ordBox:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-content: center; } .skin #ordBox > * { grid-column: 2; min-width: 0; } .skin #ordBox > .sk2 { grid-column: 1 / -1; } .skin #ordBox > #ordTx { grid-column: 1; grid-row: 2 / 7; height: 100%; min-height: 130px; } .skin #ordBox > .note { display: none; }
+  .skin #kwBox:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-content: center; } .skin #kwBox > * { grid-column: 1; min-width: 0; } .skin #kwBox > .sk2 { grid-column: 1 / -1; } .skin #kwBox > #kwP { grid-column: 2; grid-row: 2 / 6; } .skin #kwBox > .sab { grid-column: 1 / -1; }
+  .skin .dead { padding: 10px 24px; } .skin .dead .sk { zoom: 0.6; }
+  #ntB { left: 12px; right: 90px; top: 34px; } .skin .shb { max-height: 100%; }
+  /* реєстрація */
+  .skin #v-reg .rg1 { display: grid; grid-template-columns: 34% minmax(0, 1fr); } .skin #v-reg .rgc { height: auto; margin: 10px 0 10px 12px; position: sticky; top: 10px; max-height: calc(100cqh - 74px); min-height: 170px; } .skin #v-reg .rgc b { font-size: 27px; } .skin #v-reg .rgh:first-child { margin-top: 2px; }
+  .skin #v-reg[data-st="2"] .rg1 { display: none; } .skin #v-reg .rg2 .avs { display: flex; overflow-x: auto; } .skin #v-reg .rg2 .avs > * { flex: none; width: 74px; height: 74px; }
+  /* уточнення */
+  .skin .dev:has(#v-state.on.tac, #v-reg.on) > .scr { grid-template-columns: minmax(0, 1fr) !important; }
+  .skin .top #ver { display: none; } html body.skin #sensWarn:not([hidden]), body.skin #gbar:not([hidden]) { justify-self: start; font-size: 11.5px; padding: 0 10px; }
+  .skin #v-map .mapnote:not(.big) { left: 124px; translate: none; max-width: calc(100% - 200px); }
+  .skin #v-find .fnd > :last-child { margin-top: 38px; }
+  body.skin #v-state:not(.tac) #char .p2 { padding-right: 46%; } .skin #v-trade .goods .g { font-size: 12px; }
+  .skin .dead { justify-content: safe center; } .skin .sale { justify-content: safe center; } .skin .sale:not([hidden]) { align-content: safe center; }
+  .skin .top #zone { display: none; } html body.skin #sensWarn:not([hidden]), body.skin #gbar:not([hidden]) { margin-left: 92px; max-width: calc(100% - 92px - 152px); }
+  .skin .view .hero { align-items: center !important; } .skin .view .hero h2, .skin .view .hero .sub { padding: 0 !important; margin: 0 !important; line-height: 40px !important; }
+  body.skin #v-state.tac > .ph { height: 100%; box-sizing: border-box; grid-template-rows: 44px; align-content: start; } body.skin #v-state.tac > .ph > #tacMap { grid-row: 1 / 9 !important; position: absolute !important; left: 270px; right: 0; top: 0; bottom: 0; height: auto !important; width: auto; } body.skin #v-state.tac { position: relative; overflow: hidden; }
+  body.skin #v-state:not(.tac) > .ph:has(> #emiCard:not([hidden])) > .two { display: none; } body.skin #v-state:not(.tac) > .ph > #emiCard:not([hidden]) { grid-area: 2 / 2 / 4 / 3 !important; overflow: auto; }
+  body.skin #v-state:not(.tac) > .ph:has(> .hq[hidden]) > .two { grid-area: 2 / 2 / 4 / 3 !important; }
+  body.skin #v-state:not(.tac) > .ph:has(> .chips:not(:empty)) > .hq { display: none; } body.skin #v-state:not(.tac) > .ph > .chips:not(:empty) { grid-area: 2 / 2 !important; margin: 0; align-content: center; } body.skin #v-state:not(.tac) > .ph:has(> .chips:not(:empty)) > .two { grid-area: 3 / 2 !important; } body.skin #v-state:not(.tac) > .ph:has(> #emiCard:not([hidden])) > .chips { display: none !important; }
+  body.skin #v-state .ptop .threat:is(.bad, .warn) { max-height: 40px; padding-block: 2px; font-size: 13px; line-height: 17px; display: flex; align-items: center; }
+  body.skin #v-set.on > .pad { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4px 20px !important; }
+  body.skin #v-map .mapnote:not(.big) { left: 124px !important; right: auto !important; translate: none !important; transform: none !important; }
+  .skin .dead.on { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-content: safe center; align-items: start; justify-items: center; grid-auto-rows: auto; } .skin .dead > * { grid-column: 1; max-width: 100% !important; } .skin .dead > #dSvc, .skin .dead > #reanim { grid-column: 2; margin: 0 !important; box-sizing: border-box; width: 100%; } .skin .dead > #dSvc { grid-row: 1 / 8; } .skin .dead > #reanim { grid-row: 8 / 12; margin-top: 8px !important; }
+  .skin #dSvc > div { margin: 0 !important; max-width: none !important; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; } .skin #dSvc > div > * { grid-column: 2; } .skin .dead #dIdQr { grid-column: 1 !important; grid-row: 1 / 3; } .skin #dSvc > div > .row, .skin .dead #dNetSt { grid-column: 1 / -1; } .skin .dead #dId { font-size: 28px !important; letter-spacing: 4px !important; }
+  body.skin .wrap { position: fixed !important; inset: 0 !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; display: block !important; } body.skin .wrap > .dev { width: 100% !important; max-width: none !important; height: 100% !important; margin: 0 !important; border-radius: 0 !important; }
+  body.skin #v-state .ptop { min-width: 0; } body.skin #v-state .ptop .threat { min-width: 0; overflow: hidden; }
+  .skin .dead.zomb > .zb { grid-column: 2; grid-row: 1 / 8; margin: 0 !important; padding: 8px 12px; font-size: 13px; line-height: 1.32; } .skin .dead.zomb > #where { display: none; } .skin .dead.zomb > #dSvc { grid-column: 1; grid-row: auto; margin-top: 8px !important; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) and (max-height: 325px) {
+  body.skin #v-state:not(.tac) > .ph { gap: 5px 8px; padding: 5px 8px !important; } body.skin #v-state:not(.tac) .pa .btn { height: 42px; min-height: 42px; } body.skin #v-state .ptop .pib { height: 34px; }
+  body.skin #v-state:not(.tac) #char .p2 .pb > b { font-size: 21px; } body.skin #v-state:not(.tac) #char .psu .t b { font-size: 13px; line-height: 1.1; } body.skin #v-state:not(.tac) #char .psu { min-height: 0; padding-block: 2px; } body.skin #v-state .ptop .threat:is(.bad, .warn) { font-size: 11.5px; line-height: 14px; max-height: 34px; padding: 2px 8px; }
+  body.skin #v-state .two .bcard #coinImg { height: 24px; } body.skin #v-state .two .bcard .money { font-size: 22px; } body.skin #v-state > .ph > #emiCard .btn { min-height: 38px; height: 38px; margin-top: 4px !important; } body.skin #v-state > .ph > #emiCard { font-size: 13px; padding: 4px 10px !important; }
+  .skin #kwBox { padding-block: 6px; row-gap: 3px !important; } .skin #kwBox .btn, .skin #kwBox .f { min-height: 42px; height: 42px; } .skin .dead .sk { display: none; } .skin .dead #dIdQr img { width: 96px !important; height: 96px !important; } .skin .dead .btn { min-height: 40px; } .skin #dSvc > div { padding: 8px !important; }
+  body.skin #v-state .btile small { display: none; } body.skin #v-state .two > * { padding-block: 2px !important; min-height: 0 !important; } body.skin #v-state:not(.tac) > .ph { grid-template-rows: 34px minmax(38px, 1fr) minmax(44px, 1fr) 42px; }
+  body.skin #v-state:not(.tac) .pa .btn { font-size: 13px !important; padding: 0 4px; } body.skin #v-state:not(.tac) .pa { gap: 5px; } body.skin #v-state:not(.tac) #homeId { width: 42px !important; } body.skin #v-state #homeScan svg { width: 18px; } .skin .dead .btn { font-size: 13px; padding: 0 8px; }
+  body.skin #v-state #homeId.btn { font-size: 0 !important; } body.skin #v-state:not(.tac) > .ph { padding-block: 3px !important; }
+}

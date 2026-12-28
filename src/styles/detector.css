@@ -1,0 +1,227 @@
+/* фото-теми: фон екрана звичайний, а фото лежить у блоках профілю */
+/* тема «Дуга» (Вільні): фото в шапці, великих блоках і рядках меню «Ще» */
+/* фракційні теми: фон екрана звичайний, емблема лежить у великих блоках */
+.hero.ph {
+  background: linear-gradient(var(--x0b0a0955, #0b0a0955), var(--x0b0a09e8, #0b0a09e8)) !important;
+}
+.plat {
+  border: 1px solid var(--line2);
+  padding: 10px;
+  margin: 10px 0;
+}
+.plok {
+  color: var(--ok);
+  font:
+    500 14px var(--fh, Oswald),
+    sans-serif;
+}
+.btn.pl {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+  line-height: 50px;
+  padding: 0;
+}
+#v-detector {
+  overflow: hidden;
+}
+#v-detector > .hero,
+#v-detector > .backbar {
+  display: none;
+}
+#v-detector .pad {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#v-detector .det2 {
+  flex: 1 1 0;
+  min-height: 0;
+}
+#v-detector .det2 svg {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+#v-detector #sHint {
+  flex: none;
+  margin: 0;
+  text-align: center;
+  color: #ff9a8a;
+}
+#v-detector #sConn {
+  display: none;
+}
+#v-detector #sConn {
+  flex: none;
+  height: 62px;
+  font:
+    600 22px var(--fh, Oswald),
+    sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.det2 {
+  filter: drop-shadow(0 6px 14px #000a);
+}
+.det2 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.det2 .dtx {
+  font-family: var(--fh, Oswald), sans-serif;
+  letter-spacing: 2px;
+  fill: var(--xc2b18a, #c2b18a);
+  font-weight: 500;
+}
+.det2 #dls {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  fill: #1c2410;
+  opacity: 0.85;
+}
+.det2 .dbf {
+  transition: transform 0.08s;
+}
+.det2 #dbtn:active .dbf {
+  transform: translateY(5px);
+}
+.det2 #dbtn:focus {
+  outline: none;
+}
+.det2 #dnum {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  fill: #1c2410;
+  letter-spacing: 1px;
+  opacity: 0.9;
+}
+.det2 .dor {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  fill: #ff9a1f;
+  letter-spacing: 1px;
+}
+.det2 #dneedle {
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+#sensWarn {
+  padding: 11px 12px;
+  background: #b3261a;
+  color: #fff;
+  font:
+    700 15px var(--fh, Oswald),
+    sans-serif;
+  text-align: center;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: swp 1.2s ease-in-out infinite;
+  border-bottom: 2px solid #ff8a76;
+}
+@keyframes swp {
+  0%,
+  100% {
+    background: #b3261a;
+  }
+  50% {
+    background: #e5392a;
+  }
+}
+.gbar {
+  padding: 7px 12px;
+  font:
+    500 13px var(--fh, Oswald),
+    sans-serif;
+  text-align: center;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.gbar.wait {
+  background: var(--x2a2418, #2a2418);
+  color: var(--or2);
+}
+.gbar.pause {
+  background: var(--x3b2c10, #3b2c10);
+  color: #ffd27a;
+}
+.gbar.end {
+  background: #3a1814;
+  color: #ff8a76;
+}
+.mrow.lock {
+  filter: grayscale(1);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.gbtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.gbtns .btn {
+  min-height: 52px;
+  font-size: 16px;
+}
+.gbtns .btn:disabled {
+  opacity: 0.35;
+}
+.qrbig {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  padding: 10px;
+}
+.qrbig img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  image-rendering: pixelated;
+}
+.emr {
+  display: grid;
+  grid-template-columns: 1fr 1fr 44px;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: end;
+}
+.emr label {
+  font-size: 11px;
+  color: var(--dim);
+}
+.emr input {
+  width: 100%;
+}
+.thf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+}
+.thf label {
+  font-size: 12px;
+  color: var(--dim);
+  display: block;
+}
+.thf input {
+  width: 100%;
+}
+.scr {
+  padding-top: env(safe-area-inset-top, 0);
+}
+.bnav {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.scr::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 40%, transparent 60%, #0007);
+}

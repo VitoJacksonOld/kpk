@@ -1,8 +1,16 @@
 // ---------- матеріали гри (пакет) ----------
-const packUrl = f => new URL(PACK_DIR + f, location.href).href;
+const packUrl = f => new URL(PACK_DIR + f, document.baseURI).href;
+const packMem = new Map(),
+  packBox = async () => {
+    try {
+      return await caches.open(PACK_CACHE);
+    } catch {
+      return { match: async u => packMem.get(u)?.clone(), put: async (u, q) => void packMem.set(u, q) };
+    }
+  };
 async function packFile(f) {
   try {
-    const c = await caches.open(PACK_CACHE),
+    const c = await packBox(),
       r = await c.match(packUrl(f));
     return r ? URL.createObjectURL(await r.blob()) : null;
   } catch {
@@ -36,7 +44,7 @@ function packUi(txt, ok) {
 }
 async function packRestore() {
   try {
-    const c = await caches.open(PACK_CACHE),
+    const c = await packBox(),
       r = await c.match(packUrl("manifest.json"));
     if (r) {
       const m = await r.json();
@@ -53,7 +61,7 @@ async function packDownload() {
   b.disabled = b2.disabled = true;
   packUi("Завантаження…");
   try {
-    const c = await caches.open(PACK_CACHE),
+    const c = await packBox(),
       mr = await fetch(packUrl("manifest.json") + "?t=" + Date.now(), { cache: "no-store" });
     if (!mr.ok) throw 0;
     const m = await mr.clone().json(),

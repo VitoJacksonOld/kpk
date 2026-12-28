@@ -4,7 +4,8 @@ let compH = 0,
   compT = 0,
   compRaw = 0,
   compAt = 0,
-  compRaf = 0;
+  compRaf = 0,
+  compWas = 0;
 {
   let t = "";
   for (let i = 0; i < 36; i++) t += `<path d="M0-41V${i % 9 ? (i % 3 ? -38 : -36) : -33}" transform="rotate(${i * 10})"/>`;
@@ -31,7 +32,7 @@ function compDraw() {
   $("mDial")
     .querySelectorAll("text")
     .forEach(t => t.setAttribute("transform", `rotate(${compH.toFixed(1)} ${t.dataset.cx} ${t.dataset.cy})`));
-  if (compH !== compT && cur === "map") compRaf = requestAnimationFrame(compDraw);
+  if (compH !== compT && mapOn()) compRaf = requestAnimationFrame(compDraw);
 }
 // Курс — куди дивиться верх екрана. Коли телефон тримають майже вертикально, береться напрям погляду крізь екран: інакше стрілка стрибає.
 function compEv(e) {
@@ -71,6 +72,10 @@ function compSet() {
   if (!compRaf) compRaf = requestAnimationFrame(compDraw);
   const v = $("cmpV");
   if (v) v.textContent = compTx();
+  if (v && mSel === "comp" && !compWas) {
+    compWas = 1;
+    compSheet();
+  }
 }
 const compTx = () =>
   Date.now() - compAt > 3000
@@ -82,7 +87,7 @@ const compTx = () =>
       ];
 function compSheet() {
   const sh = $("msheet");
-  sh.innerHTML = `<b>Компас</b><span>Верх телефона дивиться: <em id="cmpV" style="color:var(--fg);font-style:normal">${compTx()}</em><br>Показує неправильно? Поводи телефоном вісімкою подалі від металу. Якщо не допомогло, направ верх телефона точно на північ і натисни кнопку.</span><div class="mkf"><button class="btn am" type="button" data-cn="1">Тут північ</button><button class="btn" type="button" data-cr="1"${S.compOff ? "" : " disabled"}>Скинути</button></div>`;
+  sh.innerHTML = `<b>Компас</b><span>Верх телефона дивиться: <em id="cmpV" style="color:var(--fg);font-style:normal">${compTx()}</em>${Date.now() - compAt > 3000 ? "<br>Телефон не дає даних компаса. У додатку Claude вони закриті: відкрий це посилання в Chrome і дозволь рух." : "<br>Показує неправильно? Поводи телефоном вісімкою подалі від металу. Якщо не допомогло, направ верх телефона точно на північ і натисни кнопку."}</span><div class="mkf"><button class="btn am" type="button" data-cn="1">Тут північ</button><button class="btn" type="button" data-cr="1"${S.compOff ? "" : " disabled"}>Скинути</button></div>`;
   sh.hidden = false;
 }
 $("msheet").addEventListener("click", e => {
@@ -99,10 +104,7 @@ $("msheet").addEventListener("click", e => {
 const compOn = () => ["deviceorientationabsolute", "deviceorientation"].forEach(t => addEventListener(t, compEv)),
   compOff = () => ["deviceorientationabsolute", "deviceorientation"].forEach(t => removeEventListener(t, compEv));
 $("mComp").onclick = async () => {
-  try {
-    const D = window.DeviceOrientationEvent;
-    if (D && D.requestPermission) await D.requestPermission();
-  } catch {}
+  motOn();
   mSel = mSel === "comp" ? null : "comp";
   drawMap(true);
 };

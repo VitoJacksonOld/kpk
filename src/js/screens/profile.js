@@ -3,19 +3,15 @@ function drawProf() {
   const p = S.prof;
   const im = profImg(p);
   $("cardAva").style.backgroundImage = im ? `url("${im}")` : "";
-  $("cardName").textContent = csName();
-  $("cardFac").textContent = S.faction;
-  $("cardId").textContent = MY_ID;
+  txt("cardName", csName());
+  txt("cardFac", S.faction);
+  txt("cardId", MY_ID);
   {
     const r = [S.leader ? "Лідер фракції" : cmdFac() ? "Заступник лідера" : "", isTr() ? "Торговець" : ""].filter(Boolean).join(" · "),
-      t = THEMES.find(x => x.f === S.faction && EMB[x.id]),
-      e = $("cardEmb");
-    $("cardRole").textContent = r;
-    e.hidden = !t;
-    if (t && e.dataset.f !== t.id) {
-      e.src = EMB[t.id];
-      e.dataset.f = t.id;
-    }
+      e = $("cardEmb"),
+      em = emblemImg();
+    txt("cardRole", r);
+    if (e.getAttribute("src") !== em) e.src = em;
   }
   const cr = (k, v) => (v ? `<div class="r${v.length < 24 ? " s" : ""}"><small>${k}</small><span>${esc(v)}</span></div>` : ""),
     mn = Math.floor((S.st.aliveTotal || 0) / 60),
@@ -33,14 +29,16 @@ function drawProf() {
     )
     .join("");
   if ($("cardSt").dataset.h !== sh) {
-    $("cardSt").innerHTML = sh;
+    put("cardSt", sh);
     $("cardSt").dataset.h = sh;
   }
   const ab = cr("Спеціалізація", p.spec) + cr("Легенда", p.bio);
-  $("cardRows").innerHTML =
+  put(
+    "cardRows",
     (ab ||
       `<div class="r"><span class="no">Про тебе поки нічого не записано. Додай спеціалізацію й легенду, їх побачать під час перевірки.</span></div>`) +
-    cr("Де відродишся", S.faction === "Вільні" ? "На будь-якій базі, крім МСОП і Бандитів" : "База " + reviveWhere());
+      cr("Де відродишся", S.faction === "Вільні" ? "На будь-якій базі, крім МСОП і Бандитів" : "База " + reviveWhere()),
+  );
   avGrid(
     $("pfAvs"),
     () => (S.prof.avatar && !S.prof.photo ? S.prof.avatar : ""),
@@ -51,12 +49,13 @@ function drawProf() {
       draw();
     },
   );
-  $("bnav").hidden = !p.reg;
-  if (!p.reg && cur !== "reg") tab("reg");
   $("pfCs").disabled = false;
-  $("pfLockNote").textContent = (p.old || []).length
-    ? "Попередній позивний лишається поруч у лапках: «" + p.old[p.old.length - 1] + "»."
-    : "Якщо змінити позивний, старий лишиться поруч у лапках.";
+  txt(
+    "pfLockNote",
+    (p.old || []).length
+      ? "Попередній позивний лишається поруч у лапках: «" + p.old[p.old.length - 1] + "»."
+      : "Якщо змінити позивний, старий лишиться поруч у лапках.",
+  );
 }
 function fillProf() {
   const p = S.prof;

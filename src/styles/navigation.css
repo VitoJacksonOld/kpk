@@ -3,7 +3,7 @@
   display: flex;
   align-items: stretch;
   border-top: 1px solid var(--line2);
-  background: linear-gradient(#1b1815, #0e0c0b);
+  background: linear-gradient(var(--x1b1815, #1b1815), var(--x0e0c0b, #0e0c0b));
   padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
   position: relative;
   z-index: 3;
@@ -15,7 +15,7 @@
   border: 0;
   color: var(--dim);
   font:
-    500 12px Oswald,
+    500 12px var(--fh, Oswald),
     sans-serif;
   display: flex;
   flex-direction: column;
@@ -75,7 +75,7 @@
   position: sticky;
   bottom: 0;
   padding: 10px 14px 8px;
-  background: linear-gradient(transparent, #0f0d0c 35%);
+  background: linear-gradient(transparent, var(--x0f0d0c, #0f0d0c) 35%);
   z-index: 2;
 }
 .backbar .btn {
@@ -99,13 +99,13 @@
 }
 .backbar .btn.back {
   display: block;
-  background: #211e1a;
+  background: var(--x211e1a, #211e1a);
   border: 1px solid var(--line2);
   padding: 10px;
   color: var(--fg);
   min-height: 48px;
   font:
-    400 15px "Roboto Condensed",
+    400 15px var(--fb, "Roboto Condensed"),
     sans-serif;
 }
 .view {

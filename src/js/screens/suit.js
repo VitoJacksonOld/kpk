@@ -15,11 +15,13 @@ const HIST = {
   hp: ["Здоров'я", "За що знімалось і як лікувалось", 1],
   rad: ["Радіація", "Звідки набралась і чим знімалась", -1],
   suit: ["Екіпіювання", "Знос, ремонт і зміни костюма", 1],
+  vit: ["Здоров'я та радіація", "Що знімало, що набиралось і чим лікувалось", 1],
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-hist]");
   if (!b) return;
   histK = b.dataset.hist;
+  if (histK !== "suit") histK = "vit";
   drawHist();
   tab("hist");
 });
@@ -28,14 +30,19 @@ function drawHist() {
   $("hTitle").textContent = h[0];
   $("hSub").textContent = h[1];
   $("histExtra").hidden = histK !== "suit";
-  const list = S.ev.filter(x => x.k === histK);
+  $("vitCard").hidden = histK !== "vit";
+  if (histK === "vit") {
+    const row = (n, v) => `<div><span>${n}</span><b>${Math.round(v)} %</b><i class="bar"><i style="width:${v}%"></i></i></div>`;
+    $("vitCard").innerHTML = row("Здоров'я", S.hp) + row("Радіація", S.rad);
+  }
+  const list = S.ev.filter(x => (histK === "vit" ? x.k === "hp" || x.k === "rad" : x.k === histK));
   $("hList").innerHTML =
     list
       .map(x => {
         const d = x.d,
-          cls = !d ? "" : d * h[2] > 0 ? "good" : "bad",
+          cls = !d ? "" : d * (x.k === "rad" ? -1 : h[2]) > 0 ? "good" : "bad",
           sg = !d ? "" : (d > 0 ? "+" : "−") + Math.abs(d) + " %";
-        return `<div class="hrow ${cls}">${x.ic && MED_IMG[x.ic] ? `<img class="mi" src="${MED_IMG[x.ic]}" alt="">` : ""}<span class="x">${esc(x.x)}<span class="t">${x.t}</span></span><b>${sg}</b></div>`;
+        return `<div class="hrow ${cls}">${x.ic && MED_IMG[x.ic] ? `<img class="mi" src="${MED_IMG[x.ic]}" alt="">` : ""}<span class="x">${esc(x.x)}<span class="t">${x.t}${histK === "vit" ? (x.k === "hp" ? " · здоров'я" : " · радіація") : ""}</span></span><b>${sg}</b></div>`;
       })
       .join("") || `<div class="note">Подій ще немає.</div>`;
 }
@@ -47,40 +54,50 @@ function drawSuit() {
     d0 = su0 && SUITS[su0.k],
     ib = $("bkSuitImg");
   $("coinImg").src = COIN_IMG;
-  $("bkBal").textContent = S.bal;
+  txt("bkBal", S.bal);
   document.querySelectorAll("[data-cid]").forEach(e => (e.textContent = (e.closest(".bcard") ? "" : "•••• ") + MY_ID));
   document.querySelectorAll("[data-ccs]").forEach(e => (e.textContent = S.prof.cs || "Без позивного"));
-  $("cFac").textContent = S.faction || "Вільні";
+  txt("cFac", S.faction || "Вільні");
   ib.hidden = !d0;
   if (d0) {
-    ib.src = SUIT_IMG[su0.k];
+    ib.src = suitImg(su0.k);
     ib.style.filter =
       su0.dur <= 0 ? "grayscale(1) brightness(.5)" : su0.dur < 50 ? "saturate(.55) brightness(.8) sepia(.35) hue-rotate(-20deg)" : "none";
   }
-  $("bkSuitN").textContent = d0 ? d0.n : "Без костюма";
-  $("bkSuitD").textContent = d0 ? (su0.dur <= 0 ? "Зламаний, захисту немає" : "") : "Костюми продають торговці";
+  // фігура на головному й картинка в «Екіпіюванні»; без костюма лишається темний обрис
+  $("char").style.setProperty("--fig", `url("${new URL(suitImg(d0 ? su0.k : "JACK"), document.baseURI).href}")`);
+  $("char").style.setProperty("--figf", d0 ? ib.style.filter : "brightness(0) opacity(.45)");
+  $("suitIm").hidden = !d0;
+  if (d0) {
+    $("suitIm").src = ib.src;
+    $("suitIm").style.filter = ib.style.filter;
+  }
+  txt("bkSuitN", d0 ? d0.n : "Без костюма");
+  txt("bkSuitD", d0 ? (su0.dur <= 0 ? "Зламаний, захисту немає" : "") : "Костюми продають торговці");
   $("bkSuitBw").hidden = !d0;
   if (d0) {
     $("bkSuitBar").style.width = Math.max(0, Math.min(100, su0.dur)) + "%";
     $("bkSuitBw").classList.toggle("low", su0.dur < 50);
   }
-  $("bkSuitP").textContent = d0 ? Math.floor(su0.dur) + " %" : "";
-  $("pFac").textContent = S.faction || "Вільні";
+  txt("bkSuitP", d0 ? Math.floor(su0.dur) + " %" : "");
+  txt("pFac", S.faction || "Вільні");
   if (cur === "hist") drawHist();
   const su = S.suit,
     d = su && SUITS[su.k];
-  $("suitN").textContent = d ? d.n : "Немає костюма";
+  txt("suitN", d ? d.n : "Немає костюма");
   $("suitRep").hidden = $("homeRep").hidden = !d || su.dur >= 100;
-  $("suitDur").textContent = d ? Math.floor(su.dur) + " %" : "—";
+  txt("suitDur", d ? Math.floor(su.dur) + " %" : "—");
   $("suitBar").style.width = (d ? su.dur : 0) + "%";
   $("suitBar").parentElement.classList.toggle("low", !!d && su.dur < 50);
   if (!d) {
-    $("suitTx").textContent = "Костюми продають торговці: QR-картка під пломбою.";
+    txt("suitTx", "Костюми продають торговці: QR-картка під пломбою.");
     return;
   }
   const sp = suitP(),
     f = x => Math.round(x);
-  $("suitTx").textContent =
+  txt(
+    "suitTx",
     `Аномалії −${f(sp.a)} % · радіація −${f(sp.r)} %${d.e ? ` · викид −${f(sp.e)} %` : ""}${d.p ? ` · пси −${f(sp.p)} %` : ""}` +
-    (su.dur <= 0 ? " · зламаний, не захищає" : su.dur < 50 ? " · зношений, захист слабшає" : "");
+      (su.dur <= 0 ? " · зламаний, не захищає" : su.dur < 50 ? " · зношений, захист слабшає" : ""),
+  );
 }

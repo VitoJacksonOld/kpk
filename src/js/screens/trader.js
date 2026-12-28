@@ -190,10 +190,11 @@ $("tPrice").onclick = e => {
   if (b) {
     const i = +b.dataset.px,
       d = prDr();
-    if (!confirm(`Прибрати «${priceOf()[i].n}» з прайсу?`)) return;
-    d.splice(i, 1);
-    priceSet(L => L.splice(i, 1));
-    drawPrice(d);
+    sure(`Прибрати «${priceOf()[i].n}» з прайсу?`, () => {
+      d.splice(i, 1);
+      priceSet(L => L.splice(i, 1));
+      drawPrice(d);
+    });
   }
 };
 $("tPrAdd").onclick = () => {
@@ -205,12 +206,13 @@ $("tPrAdd").onclick = () => {
   i.select();
 };
 $("tPrDef").onclick = () => {
-  if (!confirm("Повернути стандартні назви й ціни?")) return;
-  if (S.price) delete S.price[$("trId").value];
-  cart = [];
-  save();
-  drawPrice();
-  drawGoods();
+  sure("Повернути стандартні назви й ціни?", () => {
+    if (S.price) delete S.price[$("trId").value];
+    cart = [];
+    save();
+    drawPrice();
+    drawGoods();
+  });
 };
 if (S.trAt) {
   if (S.price && S.price[S.trAt]) S.price = { T1: S.price[S.trAt] };

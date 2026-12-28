@@ -111,7 +111,7 @@ function payStat() {
 }
 $("pdOk").onclick = () => {
   $("payDone").hidden = true;
-  tab("money");
+  tab((S.outs || []).find(x => x.n === payShown)?.kasa ? "lead" : "money");
 };
 // неотримані платежі КПК досилає сам, щойно є інтернет
 let outBusy = false;

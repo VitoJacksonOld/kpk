@@ -1,21 +1,17 @@
   <section class="view" id="v-more">
-   <div class="hero"><h2>Ще</h2><div class="sub">Журнал, рейтинг, досягнення, профіль</div></div>
+   <div class="hero"><h2>Модулі</h2></div>
    <div class="pad">
+    <button class="mdp" type="button" data-go="card"><img id="mdFace" alt=""><span><small id="mdFac"></small><b id="mdName"></b></span><i>›</i></button>
+    <div class="mdg">
+    <button class="mrow wide" data-go="rate"><span class="ic"><b>#</b></span><span><div class="tt">Рейтинг</div><div class="ss" id="mRate"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="lead" id="leadRow" hidden><span class="ic"><b>♛</b></span><span><div class="tt" id="ldRowT">Лідер фракції</div><div class="ss" id="mLead"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="journal"><span class="ic"><b>!</b></span><span><div class="tt">Журнал</div><div class="ss" id="mJrn"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="rate"><span class="ic"><b>#</b></span><span><div class="tt">Рейтинг сталкерів</div><div class="ss" id="mRate"></div></span><span class="ar">›</span><i class="dot"></i></button>
+    <button class="mrow" data-go="journal" id="jrnRow"><span class="ic"><b>!</b></span><span><div class="tt">Завдання</div><div class="ss" id="mJrn"></div></span><span class="ar">›</span><i class="dot"></i></button>
     <button class="mrow" data-go="ach"><span class="ic"><b>★</b></span><span><div class="tt">Досягнення</div><div class="ss" id="mAch"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="detector" id="detRow"><span class="ic"><b>◎</b></span><span><div class="tt">Детектор аномалій</div><div class="ss">Стрілка й сила сигналу від датчика</div></span><span class="ar">›</span></button>
-    <button class="mrow" data-go="themes"><span class="ic"><b>Ф</b></span><span><div class="tt">Оформлення КПК</div><div class="ss" id="mTheme"></div></span><span class="ar">›</span></button>
-    <button class="mrow" data-go="profedit"><span class="ic"><b>✎</b></span><span><div class="tt">Редагувати профіль</div><div class="ss" id="mProf"></div></span><span class="ar">›</span><i class="dot"></i></button>
-    <button class="mrow" data-go="trade" id="trRow"><span class="ic"><b>T</b></span><span><div class="tt">Режим торговця</div><div class="ss" id="trSs">Оплата, виплати, ремонт, завдання</div></span><span class="ar">›</span></button>
-    <details class="more" id="svcBox"><summary>Службове</summary>
-     <div class="note" id="svcSt"></div>
-     <div class="grp">Пароль організатора</div>
-     <input class="f" id="svcPass" type="password" autocomplete="off" placeholder="Пароль" autocapitalize="off">
-     <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--dim)"><input type="checkbox" id="svcShow" style="width:20px;height:20px"> Показати пароль</label>
-     <div class="row" style="margin-top:6px"><button class="btn am" id="svcLogin" style="flex:1">Увійти</button><button class="btn" id="svcDel" style="flex:1">Вийти</button></div>
-     <details class="more"><summary>Або вставити ключ файлом</summary><textarea class="f" id="svcKey" rows="3" placeholder="Ключ організатора"></textarea><button class="btn" id="svcImp" style="width:100%;margin-top:6px">Імпортувати ключ</button></details>
-    </details>
+    <button class="mrow nu" type="button" data-go="events"><span class="ic" data-i="ev"></span><span><div class="tt">Хронологія</div></span></button>
+    </div>
+    <button class="stl" type="button" id="mdBell"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></svg><span>Сповіщення</span><small id="mdNt"></small><i>›</i></button>
+    <button class="stl" type="button" id="mdSens"><svg viewBox="0 0 24 24"><path d="M12 11v10M5 4a10 10 0 0 0 0 14M19 4a10 10 0 0 1 0 14M8 7a6 6 0 0 0 0 8M16 7a6 6 0 0 1 0 8"/><circle cx="12" cy="11" r="1.800"/></svg><span>Датчик</span><small id="mdSn"></small><i>›</i></button>
+    <button class="stl" type="button" id="mdSet" data-go="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg><span>Налаштування</span><small id="mdEv"></small><i>›</i></button>
+    <button class="stl" type="button" id="mdSvc" data-go="game"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></svg><span>Службове</span><small id="mdSv"></small><i>›</i></button>
    </div>
   </section>

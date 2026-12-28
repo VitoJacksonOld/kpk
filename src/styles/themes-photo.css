@@ -14,58 +14,8 @@
   }
 }
 /* теми з фото: одне суцільне фото за профілем, блоки напівпрозорі */
-.scr.dthm #v-state {
-  background: #0a0908;
-  position: relative;
-}
-.scr.dthm #v-state::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--phH, 58%);
-  background: var(--pHero) var(--bpxp, 50%) center/cover;
-  -webkit-mask-image: linear-gradient(#000 80%, transparent);
-  mask-image: linear-gradient(#000 80%, transparent);
-  opacity: 0.9;
-  pointer-events: none;
-  z-index: 0;
-}
-.scr.dthm #v-state > * {
-  position: relative;
-  z-index: 1;
-}
-.scr.dthm #v-state .hero {
-  background: linear-gradient(90deg, #0a0908c0, #0a090850 60%, #0a090800) !important;
-}
 /* Сканер і Архів: фото цілком по ширині, без обрізання */
-.scr.tw #v-notes {
-  background: #0a0908;
-  position: relative;
-}
-.scr.tw #v-notes::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--bt, 0px);
-  aspect-ratio: var(--har, 1.6);
-  background: var(--pHero) var(--bpx, 50%) top/var(--bsz, 100%) auto no-repeat;
-  -webkit-mask-image: linear-gradient(#000 52%, transparent);
-  mask-image: linear-gradient(#000 52%, transparent);
-  opacity: 0.78;
-  pointer-events: none;
-  z-index: 0;
-}
-.scr.tw #v-notes::before {
-  opacity: 0.5;
-}
-.scr.tw #v-notes > * {
-  position: relative;
-  z-index: 1;
-}
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   html body #sensWarn {
     grid-column: 1;
     grid-row: 3;

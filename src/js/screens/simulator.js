@@ -1,7 +1,7 @@
 // ---------- симулятор полігону (лише організатор) ----------
 // Працює на окремому тестовому гравцеві: справжній стан лежить у kpk-sim-snap і повертається після завершення.
 const SIM_SNAP = "kpk-sim-snap",
-  SIM_KEEP = ["compOff", "cfg", "map", "mapD", "pubV", "theme", "simple", "sensOff", "sensAuto", "prof", "payN", "lb"];
+  SIM_KEEP = ["compOff", "cfg", "map", "mapD", "pubV", "sensOff", "sensAuto", "prof", "payN", "lb", "snd", "ksCfg"];
 let simB = null,
   simN = 0; // simB — уявний маяк { k, t: тип, l: рівень, r: дБм }
 const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
@@ -316,7 +316,7 @@ $("simCo").innerHTML = SIM_CO.map(
     `<div class="note" style="margin:8px 0 4px">${g}</div><div class="sg3">${l.map(([n], j) => sBtn(n, `data-sc="${i}.${j}"`)).join("")}</div>`,
 ).join("");
 $("simFac").innerHTML = FACS.map(x => `<option>${x}</option>`).join("");
-$("simRo").innerHTML = sBtn("Лідер", 'data-sr="leader"') + sBtn("Торговець", 'data-sr="trader"');
+$("simRo").innerHTML = sBtn("Лідер", 'data-sr="leader"') + sBtn("Торговець", 'data-sr="trader"') + sBtn("Лідер МСОП", 'data-sr="msop"');
 $("simGo").onclick = () => {
   unlock();
   simStart();
@@ -381,6 +381,14 @@ $("simBox").addEventListener("click", e => {
   } else if (d.sr === "leader") {
     if (S.faction === "Вільні") return simSay({ e: "У Вільних немає лідера. Обери іншу фракцію." });
     S.leader = S.leader ? "" : S.faction;
+    if (S.leader) ksInit(S.leader, (S.ksCfg || {})[S.leader] || 5000);
+  } else if (d.sr === "msop") {
+    if (S.leader === "МСОП") S.leader = "";
+    else {
+      S.faction = S.leader = "МСОП";
+      S.deputy = "";
+      ksInit("МСОП", (S.ksCfg || {}).МСОП || 5000);
+    }
   } else if (d.sr === "trader") S.trader = !S.trader;
   else return;
   save();
@@ -408,4 +416,6 @@ function simDraw() {
   $("simFac").value = S.faction;
   $("simRo").children[0].classList.toggle("on", !!S.leader);
   $("simRo").children[1].classList.toggle("on", !!S.trader);
+  $("simRo").children[2].classList.toggle("on", S.leader === "МСОП");
+  $("simRo").children[0].classList.toggle("on", !!S.leader && S.leader !== "МСОП");
 }

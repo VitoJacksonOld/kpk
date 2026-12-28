@@ -1,7 +1,7 @@
 from start import PRE as pre
 exec(pre+'''
     ms=[{'id':'a','t':'danger','x':300.4,'y':400,'n':'Міни; тут~2'},{'id':'b','t':'enemy','x':500,'y':700,'n':''},{'id':'c','t':'stash','x':700,'y':900,'n':'Тайник'}]
-    M=lambda g:(g.click('#bnav [data-v=map]'),g.wait_for_timeout(500))
+    M=lambda g:(go(g,'map'),g.wait_for_timeout(500))
     pl=new('Кіт',faction='Воля',marks=ms); M(pl); print('кнопка',pl.is_visible('#mkSend')); pl.screenshot(path='/tmp/kpk-tests/e1.png'); pl.click('#mkSend'); pl.wait_for_timeout(200); c=pl.evaluate("window.__last"); print(c,pl.inner_text('#mrkT'),'далі',pl.is_visible('#mrkNx')); pl.screenshot(path='/tmp/kpk-tests/e2.png'); pl.click('#mrkOk')
     ld=new('Командир',faction='Воля',leader='Воля',marks=[{'id':'z','t':'point','x':200,'y':200,'n':'Моя'}]); cam(ld,'#navScan' if ld.query_selector('#navScan') else '#bnav [data-v=scan]',c) if 0 else scan(ld,c); ld.wait_for_timeout(500); print('лідер:',ld.inner_text('#mapNote'),[(m['t'],m['n'],m.get('by')) for m in st(ld)['marks']],'кнопка в лідера',ld.is_visible('#mkSend')); ld.screenshot(path='/tmp/kpk-tests/e3.png')
     scan(ld,c); print('повтор:',ld.inner_text('#mapNote'),len(st(ld)['marks']))
@@ -16,5 +16,5 @@ exec(pre+'''
         codes.append(k); q.click('#mrkNx'); q.wait_for_timeout(80)
     print('кодів',len(codes),max(len(k.encode()) for k in codes)); l2=new('К2',faction='Воля',leader='Воля'); [scan(l2,k) for k in codes]; print('отримано',len(st(l2)['marks']))
     print('читає сканер КПК:',q.evaluate("""async()=>{const im=document.querySelector('#mrkQr img'),n=im.naturalWidth+40,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(im,20,20);const d=x.getImageData(0,0,n,n),r=jsQR(d.data,n,n);return r&&r.data.slice(0,40)}""")); w=new('Гор',740,360,faction='Воля',marks=ms); M(w); w.screenshot(path='/tmp/kpk-tests/e6.png')
-    o=new('Орг',org=True); o.click('#navGame'); o.click('#gSim'); o.click('#simGo'); o.click('#simTest'); o.wait_for_selector('.srow'); print(o.inner_text('#simRep .card'),o.locator('.srow.bad').all_inner_texts()); print('errors',errs)
+    o=new('Орг',org=True); go(o,'game'); o.click('#gSim'); o.click('#simGo'); o.click('#simTest'); o.wait_for_selector('.srow'); print(o.inner_text('#simRep .card'),o.locator('.srow.bad').all_inner_texts()); print('errors',errs)
 ''')

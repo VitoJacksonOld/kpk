@@ -1,5 +1,9 @@
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const hhmm = () => {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+};
 const PLACES = [
   { k: "clear", n: "Чисто" },
   { k: "anomWeak", n: "Аномалія — слабка" },
@@ -50,6 +54,13 @@ const fresh = () => ({
   deadAt: 0,
   notes: {},
   quests: {},
+  trk: "", // завдання, яке відстежує гравець
+  tac: 0, // тактичний режим: мапа на головному екрані
+  snd: 1, // звуки кнопок
+  ntf: [], // сповіщення
+  ordOut: [], // накази, які дав лідер
+  kasa: {}, // каси фракцій на цьому телефоні
+  ksCfg: {}, // організатор: початкові суми кас
   payN: 0,
   st: {
     alive: 0,
@@ -114,7 +125,7 @@ try {
     S.notes = s.notes || {};
     S.quests = s.quests || {};
     S.prof = Object.assign(freshProf(), s.prof || {});
-    ["org", "orgPlayers", "sync", "syncQ", "demoN"].forEach(k => delete S[k]);
+    ["org", "orgPlayers", "sync", "syncQ", "demoN", "theme", "simple"].forEach(k => delete S[k]);
     delete S.prof.weapon;
     delete S.prof.from;
     if (S.prof.locked) S.prof.reg = true;

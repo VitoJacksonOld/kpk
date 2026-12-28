@@ -1,10 +1,4 @@
 /* v1.73: у «Дузі» кадр зсунуто, щоб сталкер стояв праворуч від суми */
-.bcard > #bkVid[data-f*="duga"] {
-  inset: -22% auto auto 0;
-  width: 126%;
-  height: 126%;
-  max-width: none;
-}
 /* v1.68: лінійка, прайс, код угорі */
 #codeBox {
   align-items: flex-start;
@@ -45,7 +39,7 @@
 }
 .mapnote.big {
   font:
-    600 20px Oswald,
+    600 20px var(--fh, Oswald),
     sans-serif;
   padding: 7px 18px;
   color: #fff;
@@ -59,7 +53,7 @@
   padding: 10px;
   border: 1px solid var(--line2);
   border-radius: 14px;
-  background: #14110f;
+  background: var(--x14110f, #14110f);
   scroll-margin-top: 8px;
 }
 .prc.ch {
@@ -71,7 +65,7 @@
   width: 50px;
   height: 50px;
   font:
-    500 24px Oswald,
+    500 24px var(--fh, Oswald),
     sans-serif;
   color: var(--dim);
 }
@@ -109,7 +103,7 @@
   min-height: 52px;
   padding-right: 34px;
   font:
-    600 24px Oswald,
+    600 24px var(--fh, Oswald),
     sans-serif;
   color: #fff;
 }
@@ -122,7 +116,7 @@
   top: 50%;
   transform: translateY(-50%);
   font:
-    500 18px Oswald,
+    500 18px var(--fh, Oswald),
     sans-serif;
   color: var(--dim);
   pointer-events: none;
@@ -140,7 +134,7 @@
 #tp-price.kb {
   padding-bottom: 50vh;
 }
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) {
   .mapbtns {
     flex-flow: column wrap-reverse;
     max-height: calc(100% - 20px);

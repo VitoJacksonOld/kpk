@@ -26,7 +26,7 @@
 }
 .ldm {
   border: 1px solid var(--line2);
-  background: #14110f;
+  background: var(--x14110f, #14110f);
   margin-top: 6px;
   border-radius: 10px;
   overflow: hidden;
@@ -47,7 +47,7 @@
 .ldm .h b {
   display: block;
   font:
-    500 17px Oswald,
+    500 17px var(--fh, Oswald),
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -63,7 +63,7 @@
 .ldm em {
   flex: none;
   font:
-    500 11px Oswald,
+    500 11px var(--fh, Oswald),
     sans-serif;
   font-style: normal;
   letter-spacing: 0.6px;

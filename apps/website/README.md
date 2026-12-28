@@ -2,6 +2,8 @@
 
 ChatGPT Sites version 47 (7b63fe3) is the import baseline. Its source history remains in zonzujiro/mars. The live bucket is external. A Git checkout cannot restore the CRM.
 
+[Compare the import with deployed Sites v53](../../docs/website/sites-v53.md) before cutover.
+
 ## Independent releases
 
 Use Node 26.15.1. Keep the website and CRM together because the existing Worker serves both. KPK lives in apps/kpk. The SQLite service lives in services/event-server. Android remains in zonzujiro/mars. Each app installs from its own lockfile.

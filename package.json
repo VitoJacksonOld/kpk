@@ -29,7 +29,8 @@
     "qa:scenarios": "node tools/contribution/scenarios.mjs",
     "qa:visual": "node tools/contribution/visual.mjs",
     "qa:rehearse": "node --test tools/contribution/ownership.test.mjs",
-    "lint:kpk": "node tools/contribution/kpk.mjs --lint-only"
+    "lint:kpk": "node tools/contribution/kpk.mjs --lint-only",
+    "build:pages": "node tools/contribution/pages.mjs"
   },
   "devDependencies": {
     "oxlint": "1.90.0",

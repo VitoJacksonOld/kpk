@@ -6866,8 +6866,8 @@ $("ldList").onclick = e => {
   if (!a || !m) return;
   const nm = m.cs || m.id,
     d = a.dataset.la;
-  if (d === "ord") return ordForm(m.id);
-  if (d === "pay") return payOpen({ to: m.id, name: m.cs, amt: 0, bill: 0, what: "" });
+  const go = { ord: () => ordForm(m.id), pay: () => payOpen({ to: m.id, name: m.cs, amt: 0, bill: 0, what: "" }) }[d];
+  if (go) return go();
   if (d === "del") {
     m.del = 1;
     ldSel = null;

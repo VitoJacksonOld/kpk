@@ -1,0 +1,11 @@
+<section class="map-section" id="map">
+      <div class="section">
+        <div class="section-head wrap"><div><p class="kicker">Орієнтування</p><h2>Мапа Сектора</h2></div><div class="actions"><button id="open-map" class="button primary" type="button">Збільшити мапу</button><a class="button" href="./assets/mars-map-a0.pdf" download>PDF для друку · A0</a></div></div>
+        <button id="map-image-button" class="map-preview" type="button" aria-label="Відкрити мапу для збільшення">
+          <img src="./assets/sector-map.webp" srcset="./assets/sector-map.webp 1400w, ./assets/sector-map-wide.webp 2400w, ./assets/sector-map-full.webp 4200w" sizes="100vw" width="6492" height="3876" loading="lazy" decoding="async" alt="Ігрова мапа Сектора з координатами та позначками">
+        </button>
+        <div class="zone-legend wrap"><span><i class="green"></i> Грінзони · бази фракцій</span><span><i class="yellow"></i> Жовта зона · ігрова територія</span><span><i class="red"></i> Червона зона · вхід заборонено</span></div>
+        <div class="map-locations wrap"><dialog id="map-dialog" aria-labelledby="map-title">
+    <div class="dialog-bar"><h2 id="map-title">Мапа Сектора</h2><div class="actions"><button id="zoom-out" type="button" aria-label="Зменшити мапу">−</button><button id="zoom-in" type="button" aria-label="Збільшити мапу">+</button><form method="dialog"><button>Закрити</button></form></div></div>
+    <div id="map-scroll" tabindex="0" aria-label="Область прокручування мапи"><img id="map-detail" alt="Мапа Сектора в повному розмірі"></div>
+  </dialog>

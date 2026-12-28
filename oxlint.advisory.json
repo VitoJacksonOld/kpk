@@ -1,0 +1,27 @@
+{
+  "plugins": ["typescript", "react", "jsx-a11y"],
+  "categories": { "correctness": "off" },
+  "rules": {
+    "complexity": ["warn", 20],
+    "max-depth": ["warn", 4],
+    "max-params": ["warn", 6],
+    "max-lines-per-function": ["warn", 160]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.tsx", "**/*.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "warn",
+        "typescript/no-misused-promises": "warn",
+        "typescript/no-unsafe-assignment": "warn",
+        "typescript/no-unsafe-call": "warn",
+        "typescript/no-unsafe-member-access": "warn",
+        "typescript/no-unsafe-argument": "warn",
+        "typescript/no-unsafe-return": "warn",
+        "react/rules-of-hooks": "warn",
+        "react/exhaustive-deps": "warn",
+        "jsx-a11y/label-has-associated-control": "warn"
+      }
+    }
+  ]
+}

@@ -1,14 +1,43 @@
 {
-  "name": "kpk-mars",
+  "name": "kpk-workspace",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node tools/build.mjs",
-    "preview": "node tools/build.mjs --preview",
-    "lint": "eslint app.js preview/app.js",
-    "format": "prettier --write \"src/**/*.{js,css}\" tools tests",
-    "test": "python3 tests/run.py"
+    "build": "npm run kpk:build",
+    "dev": "npm run kpk:preview && python3 -m http.server 8766 --bind 127.0.0.1 --directory apps/kpk/preview",
+    "test": "npm run check:all",
+    "check:safety": "node tools/contribution/run.mjs safety",
+    "check:affected": "node tools/contribution/run.mjs affected",
+    "check": "node tools/contribution/run.mjs check",
+    "check:architecture": "node --test tests/architecture.test.mjs",
+    "setup": "node tools/contribution/run.mjs setup",
+    "impact": "node tools/contribution/run.mjs impact",
+    "doctor": "node tools/contribution/run.mjs doctor",
+    "check:all": "node tools/contribution/run.mjs all",
+    "qa:critical": "node --experimental-test-coverage --test-coverage-include=packages/game-domain/identity.ts --test-coverage-branches=100 --test-coverage-functions=100 --test tools/contribution/identity.test.mjs",
+    "qa:report": "node tools/contribution/run.mjs report",
+    "check:types": "npm run check:compiler && tsc --noEmit",
+    "lint": "node tools/contribution/lint.mjs",
+    "lint:audit": "node tools/contribution/lint.mjs --audit",
+    "check:quality-policy": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/contribution/execution.mjs --test-reporter-destination=stderr tools/contribution/*.test.mjs",
+    "format": "node tools/contribution/format.mjs --write",
+    "format:check": "node tools/contribution/format.mjs",
+    "kpk:build": "node apps/kpk/tools/build.mjs",
+    "kpk:preview": "node apps/kpk/tools/build.mjs --preview",
+    "kpk:check": "node tools/contribution/kpk.mjs",
+    "check:compiler": "node tools/contribution/compiler.mjs",
+    "qa:scenarios": "node tools/contribution/scenarios.mjs",
+    "qa:visual": "node tools/contribution/visual.mjs",
+    "qa:rehearse": "node --test tools/contribution/ownership.test.mjs",
+    "lint:kpk": "node tools/contribution/kpk.mjs --lint-only",
+    "build:pages": "node tools/contribution/pages.mjs"
   },
-  "prettier": { "printWidth": 140, "arrowParens": "avoid" },
-  "devDependencies": { "eslint": "^9.0.0", "globals": "^15.0.0", "prettier": "^3.0.0" }
+  "devDependencies": {
+    "oxlint": "1.90.0",
+    "oxlint-tsgolint": "7.0.2005",
+    "playwright": "^1.64.1",
+    "prettier": "3.10.3",
+    "typescript": "7.0.2",
+    "vite": "^8.4.4"
+  }
 }

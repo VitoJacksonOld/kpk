@@ -1,0 +1,437 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>М.А.Р.С. · Редакція</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#232720;font:1rem/1.5 var(--text);--ink:#191d18;--line:#ddded5;--muted:#62695f;--gold:#ffbe57}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:none;border:none;border-radius:9px;min-height:44px;padding:0 13px;font-weight:600;font-size:15px}button:hover{background:#7772}button:disabled{opacity:.4;cursor:default}svg{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}.primary{background:var(--gold);color:#211b10;padding:0 20px}.primary:hover{background:#ffc970}.line{border:1px solid var(--line)}.row{display:flex;align-items:center;gap:12px}.push{margin-left:auto}.muted,small{color:var(--muted)}header{position:sticky;top:0;background:var(--ink);z-index:4;color:#fffdf4;padding:12px max(calc((100% - 92vw)/2),calc((100% - 1150px)/2));display:flex;align-items:center;gap:16px}
+header:has(a[href="/"]){padding-inline:max(calc((100% - 92vw)/2),calc((100% - 900px)/2))}
+header a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font:600 15px var(--text);text-underline-offset:4px}
+header a:hover{color:white}
+header .brand{font-family:var(--head);letter-spacing:2px;font-weight:600;display:flex;align-items:center;gap:9px}header .brand svg{color:var(--gold);height:30px;width:30px}header .line{border-color:#ffffff40}header .back{border-left:1px solid #ffffff38;border-radius:0;padding-left:20px}header small{color:#c2ccbf;display:flex;align-items:center;gap:6px}header small svg{color:#a8daa6;width:17px}
+main{width:min(1150px,92vw);margin:48px auto 120px}#editor{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:7%}.sheet{background:white;border:1px solid var(--line);border-radius:14px;padding:38px clamp(24px,4vw,62px) 56px;box-shadow:0 3px 10px #201c1105}.eyebrow{font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px;color:var(--muted)}.eyebrow svg{width:18px}.eyebrow button{padding:0;min-height:36px;font-size:14px}textarea{display:block;resize:none;overflow:hidden;width:100%;padding:0;background:none;border:none;outline:none;line-height:1.7;font-size:18px;min-height:240px;caret-color:#9f5500}textarea:focus{box-shadow:-3px 0 #ffc467;padding-left:0;outline:0;box-shadow:-14px 0 white,-17px 0 #ffd48c}#title,h1{min-height:0;font-size:clamp(34px,3.2vw,46px);font-family:var(--head);font-weight:600;letter-spacing:.012em;line-height:1.2;margin:16px 0 26px;text-wrap:balance}aside{padding-top:18px;position:sticky;top:95px;align-self:start}h2,h3,p{margin:0}h2{font-size:21px}aside h2{margin:26px 0 10px}.option{display:flex;align-items:center;width:100%;justify-content:flex-start;min-height:62px;gap:13px;padding:10px 2px;text-align:left;border-bottom:1px solid var(--line);border-radius:0}.option small{display:block;font-weight:400;font-size:14px}.option>svg:last-child{margin-left:auto;width:17px;color:#63695d}.option span{overflow-wrap:anywhere}.pill{display:inline-flex;gap:7px;align-items:center;color:#386349;background:#e1efdf;padding:5px 11px;font-size:13px;border-radius:20px;font-weight:600}.pill:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.draft{background:#fff0cd;color:#81550f}aside p{font-size:14px;margin-top:12px}footer{display:none}dialog{width:min(500px,94vw);max-height:85dvh;border:0;border-radius:16px;padding:20px 26px 28px;color:inherit;overscroll-behavior:contain}dialog::backdrop{background:#10161199}dialog .head{position:sticky;top:-20px;padding:10px 0;background:white;z-index:1}input:not([type=checkbox]),select{background:white;padding:12px;border-radius:9px;border:1px solid #c8ccc1;width:100%;min-width:0}label{display:block;margin:14px 0}.check{display:flex;gap:10px;align-items:center;min-height:46px;margin:0;cursor:pointer}.check input{width:19px;height:19px;accent-color:#386349}#options{max-height:40dvh;overflow:auto;margin:10px 0}#library{max-width:900px;margin:auto}#library h1{margin:0}#search{margin:28px 0 12px}#tabs{flex-wrap:wrap;gap:4px;padding-bottom:10px}#tabs button{white-space:nowrap}.active{background:#252921;color:white}.active:hover{background:#343b30}.danger{color:#a13727}#preview{max-width:720px;margin:auto;background:#20241f;color:#f4efdf;border-top:3px solid var(--gold);padding:clamp(22px,5vw,52px)}#preview p{white-space:pre-wrap;font-size:18px;line-height:1.7}#preview small,#preview h3{color:var(--gold)}#preview small{font:500 .86rem/1.45 var(--mono)}#preview h3{margin-top:22px}img,audio{width:100%;max-height:280px;object-fit:cover;margin:12px 0}#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#191d18;color:white;border-radius:10px;padding:12px 20px;width:max-content;max-width:88vw;z-index:5}button:focus-visible{outline:3px solid #b27721}.mobile,[hidden]{display:none!important}
+@media(max-width:820px){body{background:white}header{padding:7px 12px;gap:5px}header .brand,.wide,aside{display:none!important}.mobile{display:flex!important}header .back{border:0;padding:0 4px;font-size:14px;gap:5px}header .primary{font-size:14px;padding:0 10px}
+#tabs button{padding-inline:9px;font-size:14px}
+header,header:has(a[href="/"]){padding-inline:18px}
+header .back{padding-left:0}
+header small svg{flex:none}
+dialog,aside,#editor .sheet,#preview{padding-inline:18px}
+header small{font-size:12px;gap:4px}main{margin:0 auto 110px;width:100%}#editor{display:block}.sheet{padding:20px 18px 50px;border:none;box-shadow:none}#title,h1{font-size:33px;margin:12px 0 21px}textarea{font-size:17px;line-height:1.62}footer{position:fixed;display:flex;bottom:0;left:0;right:0;background:#fafaf6;border-top:1px solid var(--line);padding:6px 6px max(7px,env(safe-area-inset-bottom));justify-content:space-around;gap:0}footer button{flex:1;min-height:54px;flex-direction:column;gap:3px;padding:0;font-size:12px}dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;padding:12px 18px 28px}dialog .head{top:-12px}#library{padding:24px 18px}#library h1{font-size:28px}#library .primary{padding:0 13px}#preview{min-height:95dvh}#library .option .pill{font-size:0;gap:0;padding:5px}.eyebrow{gap:6px;font-size:13px}.eyebrow button{font-size:13px}}
+
+#sections{position:fixed;inset:auto;margin:0;background:white;border:1px solid #d9dbd2;border-radius:14px;padding:7px;color:var(--ink);width:min(310px,94vw);max-height:80dvh;overflow:auto;box-shadow:0 10px 35px #191d1826}
+#sections button{width:100%;justify-content:space-between;font-size:16px;font-weight:400}
+#sections [aria-pressed=true]{background:#fff0d2;font-weight:650}
+#sections small{display:block;padding:8px 13px;font-size:14px}
+@media(max-width:820px){#sections{inset:auto 0 0;width:100%;border-radius:18px 18px 0 0;padding:12px 16px max(18px,env(safe-area-inset-bottom))}#sections::backdrop{background:#10161155}#sections button{min-height:48px}#sections small{font-size:18px;font-weight:650;color:#191d18}}
+main{width:min(1220px,93vw);margin-top:32px}#editor{grid-template-columns:minmax(0,1fr) minmax(350px,34%);gap:4%;align-items:start}aside{position:static;padding:0;min-width:0}aside section{border-bottom:1px solid #d9dbd3;padding:17px 0;scroll-margin-top:85px}aside section:first-child{padding-top:0}aside h2{font-size:18px;margin:0 0 10px}aside img{display:block;margin:0;border-radius:9px;max-height:144px}aside button{font-size:14px;min-height:38px;padding:0 9px}aside select,aside input:not([type=checkbox]){padding:10px 12px;font-size:16px}aside audio{height:38px;display:block;margin:8px 0 0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips button{font-weight:500;background:#eaebe4;border-radius:7px;font-size:14px;text-align:left}.chips button:hover{background:#e2e1d5}.chips b{font-weight:400;font-size:18px;color:#73796e}.chips [aria-pressed=true]{background:#ffe4ae;color:#573706}.upload{width:100%;border:1px dashed #a8b0a1;background:#ffffff99;min-height:49px}.upload svg{width:19px}.media{margin-bottom:10px}.actions{display:flex;justify-content:space-between;flex-wrap:wrap}.actions button{padding:0 4px}.row h2{margin:0}.mini{color:#725012}.song{padding:10px 12px 5px;background:white;border-radius:10px;margin-bottom:10px;border:1px solid var(--line)}.song input:not([type=checkbox]){border:0;padding:3px 0;font-weight:600}.song button{font-size:13px}.song .actions{justify-content:start;gap:10px}.song button:last-child{margin-left:auto}#matches button{display:flex;width:100%;justify-content:start;text-align:left}#matches{max-height:235px;overflow:auto}aside label{margin:8px 0}aside #links{scroll-margin-top:75px}aside #actions{border:none}#editor .sheet{scroll-margin-top:83px}#editor .sheet textarea{scroll-margin-bottom:100px}#hint{font-weight:400}#editor .sheet{padding-top:26px}#title{margin-top:8px}aside .fields{display:flex;gap:12px;align-items:center}aside .fields h2{flex:none;margin:0}
+@media(max-width:820px){aside{display:block!important;padding:0 18px}aside button{min-height:44px}aside section{padding:19px 0}aside section:first-child{border-top:1px solid var(--line);padding-top:18px}main{width:100%;margin-top:0;margin-bottom:105px}#editor .sheet{padding:14px 18px 22px}footer button{font-size:13px;min-height:46px}footer{padding:6px 3px max(6px,env(safe-area-inset-bottom))}aside .song button{font-size:14px}.chips button{min-height:42px}.song{background:#fafaf6}aside img{max-height:195px}}
+
+#credits dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;font-size:14px;margin:12px 0}#credits dd{margin:0;overflow-wrap:anywhere;font-weight:600}#credits dt,#credits small{color:#60655e}#list .option small{overflow-wrap:anywhere}
+#list .option{display:grid;grid-template-columns:22px minmax(0,1fr) 108px 18px;gap:12px;align-items:center}
+#library #list .option .pill{margin:0;justify-self:stretch;justify-content:center;white-space:nowrap;font-size:13px;gap:6px;padding:5px}
+#list .option>svg:last-child{margin:0}
+@media(max-width:560px){#list .option{grid-template-columns:20px minmax(0,1fr) 84px 16px;gap:6px}#library #list .option .pill{font-size:12px;gap:4px;padding:5px 2px}}
+.audience small{display:block;margin-top:10px;line-height:1.45}.retention{padding:9px 0}.retention>div:first-child{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.retention small{margin:0}.meter{height:8px;background:var(--line);margin-top:7px;border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;background:#447153}.audience .metric b{white-space:nowrap}
+#stats{max-width:900px;margin:auto;padding:18px 0 60px}#stats .row{flex-wrap:wrap;gap:5px}#stats button{padding:0 10px}#stats .active{background:var(--ink);color:white}.totals,.ranks,.bars{display:grid;gap:20px}.totals{grid-template-columns:repeat(3,1fr);background:var(--ink);color:white;padding:18px;margin:18px 0;gap:6px;font-size:clamp(12px,3.4vw,16px)}.totals strong{display:block;font-size:clamp(24px,6vw,42px);color:var(--gold)}.ranks{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px 42px}.metric{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}.bars{grid-auto-flow:column;grid-auto-columns:minmax(32px,1fr);overflow:auto;align-items:end;gap:4px;text-align:center;font-size:13px}.bars i{display:block;max-width:50px;background:#447153;margin:3px auto;border-bottom:1px solid #ddd}#stats h2{margin:26px 0 10px;font-size:20px}
+@media(max-width:820px){#stats{padding:24px 18px 48px}
+#stats .row:first-child .back{padding-left:0}
+#stats .ranks{gap:0 30px}
+#stats .metric b{flex:none;font-variant-numeric:tabular-nums}
+}
+#formatBar{display:flex;flex-wrap:wrap;background:white;border-block:1px solid var(--line);position:sticky;top:var(--barTop,70px);z-index:2;padding:4px 0;gap:2px}
+#formatBar button{min-height:42px;min-width:40px;padding:0 9px;font-size:14px;border-radius:6px}
+#formatBar button:nth-child(5){font-weight:900;font-size:17px}
+#formatBar button:nth-child(6){font:600 italic 20px var(--text)}
+#formatBar button:nth-last-child(-n+2){font-size:21px}
+#formatBar button[aria-pressed=true]{background:#252a22;color:white}
+#formatBar button:disabled{opacity:.32}
+.ProseMirror{min-height:240px;outline:none;white-space:pre-wrap;white-space:break-spaces;word-wrap:break-word;overflow-wrap:anywhere;font-size:18px;line-height:1.65;padding:8px 0}
+.ProseMirror p{margin:.85em 0}
+.ProseMirror p:only-child:has(>br:only-child):before{content:'Почніть писати…';float:left;color:#73796f;pointer-events:none;height:0}
+:is(.ProseMirror,#formatted) :is(h2,h3){text-transform:none;font-size:1.45em;line-height:1.25;margin:1.25em 0 .5em;overflow-wrap:anywhere}
+:is(.ProseMirror,#formatted) h3{font-size:1.17em}
+:is(.ProseMirror,#formatted) blockquote{border-left:3px solid #e8ab4d;padding-left:1em;margin:1em 0;font-style:italic}
+@media(max-width:580px){#formatBar{display:grid;grid-template-columns:repeat(4,1fr)}#formatBar button{padding:0 3px;font-size:13px;min-width:0;min-height:44px}#formatBar button:nth-child(2),#formatBar button:nth-child(3){grid-column:span 1}#formatBar button:nth-child(3){font-size:12px}.ProseMirror{font-size:17px}}
+@media(max-width:410px){#formatBar{grid-template-columns:.9fr 1.2fr 1.5fr 1fr}#formatBar button{font-size:12px;padding:0}}
+#stats .trend{
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);background:#1a201b;color:white;padding:20px 0}.metrics button{font-size:16px;color:white;border-radius:0;text-align:left;padding:0 8%;font-weight:400}.metrics button:hover{background:#282e28}.metrics button+button{border-left:1px solid #424840}.metrics b{font-size:40px;display:block;line-height:1.4}.metrics [aria-pressed=false]{opacity:.52}.metrics [aria-pressed=false] i{background:transparent!important}.metrics small{color:#c2c9bf}i{display:inline-block;width:11px;height:11px;background:var(--c);border:2px solid var(--c);margin-right:7px;border-radius:50%}
+.row{margin:26px 0 10px;gap:10px}
+section+section{padding-top:24px}
+section+section .row{margin-top:0}
+h2{margin:0;font:600 23px/1.25 var(--head)}
+.keys{display:flex;flex-wrap:wrap;align-items:center}
+.keys span{display:inline-flex;align-items:center}
+label,input[type=checkbox]{margin:0}
+&+small{display:block;margin-top:16px;line-height:1.55}
+label,.muted,.keys{font-size:14px;color:#58635b}input{accent-color:#386c52;vertical-align:middle}input[type=checkbox]{width:17px;height:17px}label{cursor:pointer}.graph{position:relative;outline-offset:4px;touch-action:pan-y}svg{display:block;width:100%;overflow:visible}svg text{font:400 13px var(--text);fill:#646d65}.keys{justify-content:start;gap:20px}.tip{position:absolute;pointer-events:none;top:8px;background:#1b211c;color:#fff;padding:12px 15px;border-radius:8px;width:195px;box-shadow:0 6px 18px #0002;font-size:14px}.tip div{display:flex;justify-content:space-between;margin-top:6px}.tip small{color:#bec7bf}.tip b{font-variant-numeric:tabular-nums}section+section{border-top:1px solid #d8dbd3;margin-top:22px}.muted{margin:10px 0}.date{margin-left:auto;font-size:14px;color:#546056}@media(max-width:620px){h2{font-size:21px}.keys{gap:16px}.metrics button{font-size:12px;padding:0 5%}.metrics b{font-size:27px}.metrics i{width:8px;height:8px;margin-right:4px}.metrics small{font-size:11px}.metrics{padding:14px 0}svg text{font-size:11px}.row{margin-top:20px}.tip{width:170px;font-size:12px}} .metrics button{display:block;background:transparent;min-width:0;border:0;border-radius:0} .row{display:flex;justify-content:space-between;flex-wrap:wrap} svg{height:auto;max-width:none;stroke:none;stroke-width:1} label{display:flex;align-items:center;gap:6px} .metrics b{overflow-wrap:anywhere} } #datePick input{max-width:45%;min-width:0} #datePick{margin:12px 0} #stats .row{flex-wrap:wrap}
+@media(max-width:560px){
+ #tabs{display:grid;grid-template-columns:repeat(6,1fr)}
+ #tabs button{grid-column:span 2;padding:0 2px}
+ #tabs button:nth-child(n+4){grid-column:span 3}
+ #tabs button:not(.active){background:#eaeae3}
+ #library .row:first-child{gap:6px}
+ #library .primary{padding-inline:10px}
+ #stats .row:has([data-act^="range:"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #stats button[data-act^="range:"]{font-size:14px;padding-inline:3px}
+ #stats button[data-act^="range:"]:not(.active){background:#eaeae3}
+ #datePick:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #datePick input{width:100%;max-width:none;padding:8px;font-size:16px}
+ #applyDates{grid-column:1/-1;background:var(--gold)}
+ #credits dl{grid-template-columns:1fr;gap:2px}
+ #credits dd{margin-bottom:8px}
+}
+@media(max-width:360px){
+ header #status svg{display:none}
+ header .primary,header .back{font-size:13px}
+ #library h1{font-size:25px}
+ #library .primary{font-size:14px}
+}
+</style>
+<div popover id="sections" role="group" aria-label="Розділ статті"></div><header></header><main><section id="stats" hidden></section><section id="editor"><div class="sheet"><div class="eyebrow" id="crumb"></div><button id="hint" style="font-size:13px;color:#745527;background:#fff6e2;margin:6px 0;padding:0 10px">Торкніться назви або тексту, щоб редагувати</button><textarea id="title" aria-label="Назва" placeholder="Додайте назву" rows="1"></textarea><div role="group" aria-label="Форматування" id="formatBar"></div><div id="body"></div></div><aside></aside></section><section id="library" hidden><div class="row"><h1>Матеріали</h1><button class="primary push" data-act="create">＋ Створити</button></div><input id="search" type="search" placeholder="Пошук за назвою або текстом"><div id="tabs" class="row"></div><div id="list"></div></section><section id="preview" hidden></section></main><footer></footer><dialog><div class="head row"><h2></h2><button class="push" data-act="close" aria-label="Закрити">✕</button></div><div id="panel"></div></dialog><div hidden id="toast"></div>
+<script>
+/*WRITER*/
+;
+(async()=>{
+const response=await fetch('/api/editor',{cache:'no-store'})
+if(!response.ok)throw Error('Увійдіть знову, щоб відкрити редакцію')
+let source=await response.json()
+const icons={back:'M20 12H4m7-7-7 7 7 7',next:'M9 5l7 7-7 7',book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',pic:'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8h.1',audio:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',more:'M4 12h.5M12 12h.5M20 12h.5',eye:'M2 12Q12 -4 22 12Q12 28 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',check:'M4 12l5 5L20 6',logo:'M12 1l2 9 9 2-9 2-2 9-2-9-9-2 9-2zM5 5l2 2m12-2-2 2M5 19l2-2m12 2-2-2',edit:'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15',down:'M6 9l6 6 6-6',event:'M4 5h16v16H4zM8 3v4m8-4v4M4 11h16',gem:'M7 3h10l5 7-10 11L2 10zM2 10h20M7 3l5 18 5-18'}
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>',btn=(a,k,t,c='')=>'<button class="'+c+'" data-act="'+a+'">'+(k?icon(k):'')+t+'</button>',option=(a,k,t,d='')=>btn(a,k,'<span>'+esc(t)+'<small>'+esc(d)+'</small></span>'+icon('next'),'option')
+const cats={sector:'Сектор',people:'Персонажі',groups:'Угруповання',science:'Наука',mutants:'Мутанти',events:'Події',places:'Локації',relics:'Артефакти'},types=['Усі','Статті','Хроніка','Артефакти','Чернетки'],kind=r=>r.artifact?3:r.cat?1:2, symbols=['','book','event','gem'],short=r=>r.artifact?'Артефакт':r.cat?cats[r.cat]:r.period
+let data=source.live,drafts=source.drafts,active,view,tab=0,r,timer,dirty=false,pending,delay,busy=false
+async function send(action,item,id=active){
+ const res=await fetch('/api/editor',{method:'POST',headers:{'Content-Type':'application/json','X-Mars':'editor'},body:JSON.stringify({rev:source.rev,action,item,id})})
+ const next=await res.json()
+ if(!res.ok)throw Error(next.message)
+ source=next;data=next.live;drafts=next.drafts;refreshCredits()
+}
+const kyivTime=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',dateStyle:'short',timeStyle:'short'})
+const dateLabel=stamp=>stamp?.at?kyivTime.format(new Date(stamp.at)):''
+const who=actor=>actor?.kind==='agent'?'Агент'+(actor.email?' · '+actor.email:''):actor?.email||'Невідомо'
+const edited=id=>drafts[id]?source.credits[id]?.draft:source.credits[id]?.live
+function revisionInfo(id,period=false){
+ const info=source.credits[id]
+ if(!info)return ''
+ const edit=edited(id),pub=info.published
+ const field=(label,value)=>'<dt>'+label+'</dt><dd>'+esc(value)+'</dd>'
+ const author=info.author?who(info.author):info.origin==='agent'?'Невідомо · імпорт через агента':'Невідомо'
+ const isPublished=period?Object.values(data).some(e=>e.period===id):data[id]
+ const dates=info.firstPublished&&info.firstPublished.at!==pub?.at?field('Перша публікація',dateLabel(info.firstPublished)):''
+ return '<section class="credits"><h2>'+(period?'Період':'Історія матеріалу')+'</h2><dl>'+
+ field('Автор',author)+field('Остання зміна',dateLabel(edit)||'Невідомо')+field('Редактор',who(edit?.actor))+
+ dates+field(isPublished?'Опубліковано':'Остання публікація',dateLabel(pub)||(!isPublished&&!source.offline[id]?'Ще не опубліковано':'Невідомо'))+
+ (pub?.at?field('Хто опублікував',who(pub.actor)):'')+'</dl><small>Час за Києвом</small></section>'
+}
+function refreshCredits(){
+ const panel=$('#credits')
+ if(panel&&r)panel.innerHTML=revisionInfo(r.id)+(r.period?revisionInfo(r.period,true):'')
+}
+function editSummary(id){
+ const edit=edited(id)
+ if(edit?.at)return '<small>'+esc(dateLabel(edit)+' · '+who(edit.actor))+'</small>'
+ return source.credits[id]?.origin==='agent'?'<small>Імпорт через агента</small>':''
+}
+function status(t){if($('#status'))$('#status').textContent=t}
+async function flush(){
+ clearTimeout(delay)
+ while(pending)await pending
+ if(!dirty)return
+ dirty=false
+ status('Збереження…')
+ pending=send('save',r).then(()=>{if(!dirty)status('Чернетку збережено')}).catch(e=>{dirty=true;status('Не збережено');throw e}).finally(()=>pending=null)
+ await pending
+}
+function change(redraw=true){
+ dirty=true
+ if(redraw){chrome();resize()}
+ status('Не збережено')
+ clearTimeout(delay)
+ delay=setTimeout(()=>flush().catch(e=>notify(e.message)),1100)
+}
+window.onbeforeunload=e=>{if(dirty||pending||busy){e.preventDefault();e.returnValue=''}}
+async function run(fn){
+ if(busy)return
+ busy=true;document.body.inert=true
+ try{await fn()}catch(e){$('dialog').close();notify(e.message||'Не вдалося зберегти зміни')}
+ finally{document.body.inert=false;busy=false}
+}
+async function uploadMedia(type,blob){
+ const res=await fetch('/api/'+type,{method:'POST',headers:{'X-Mars':'editor'},body:blob})
+ const value=await res.json()
+ if(!res.ok)throw Error(value.message)
+ return value
+}
+function bindMedia(){
+ $('#pic').onchange=ev=>run(async()=>{
+ const file=ev.target.files[0];if(!file)return
+  const img=await createImageBitmap(file),canvas=document.createElement('canvas'),scale=Math.min(1,960/Math.max(img.width,img.height))
+ canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close()
+ const result=await uploadMedia('photo',await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.82)))
+ r.photo=result.photo;change()
+ })
+ if(r.artifact){$('#sound').remove();return}
+ $('#audio').onchange=ev=>run(async()=>{
+ const items=r.audio??=[]
+ for(const file of Array.from(ev.target.files)){
+ const index=ev.target.dataset.swap===undefined?items.length:+ev.target.dataset.swap
+ if(index>=10)throw Error('До 10 записів')
+ status('Завантаження…')
+     if(file.size>64000000)throw Error('Максимальний розмір — 64 МБ')
+    const ctx=new OfflineAudioContext(1,1,24000)
+    const buf=await ctx.decodeAudioData(await file.arrayBuffer())
+    if(buf.duration>600)throw Error('Максимальна тривалість — 10 хвилин')
+    const wav=new ArrayBuffer(44+buf.length*2),v=new DataView(wav)
+    ;[0x46464952,wav.byteLength-8,0x45564157,0x20746d66,16,65537,24000,48000,1048578,0x61746164,wav.byteLength-44].forEach((x,i)=>v.setUint32(i*4,x,true))
+    const channels=Array.from({length:buf.numberOfChannels},(_,i)=>buf.getChannelData(i))
+    const peaks=Array(104).fill(0)
+    for(let n=0;n<buf.length;n++){
+     let sample=0
+     for(const ch of channels)sample+=ch[n]
+     sample=Math.max(-1,Math.min(1,sample/channels.length))
+     v.setInt16(44+2*n,Math.round(sample*32767),true)
+     const j=Math.floor(n*104/buf.length)
+     peaks[j]=Math.max(peaks[j],Math.abs(sample))
+    }
+    const max=Math.max(.001,...peaks)
+    const blob=new Blob([wav],{type:'audio/wav'})
+    const old=items[index]
+    items[index]={title:old?.title??file.name.replace(/\.[^.]+$/,'').slice(0,120),seconds:Math.max(1,Math.round(buf.duration)),peaks:peaks.map(p=>Math.round(p/max*100)),src:(await uploadMedia('audio',blob)).src}
+ change()
+ }
+ })
+}
+function periods(rename,between){
+ const id=r.period
+ const n=rename?null:Number(prompt('Номер гри (для проміжку — попередньої)'))
+ if(!rename&&(!n||!Number.isInteger(n)||n<1))return
+ const key=rename?id:!between?'Гра '+n:'Між іграми '+n+' і '+(n+1)
+ const label=prompt(key+' — назва або дата',source.periods.find(p=>p.id===key)?.label.slice(key.length+3)||'')
+ if(label===null)return
+ run(async()=>{await flush();await send(rename?'renamePeriod':'period',{id:key,label:[key,label.trim()].filter(Boolean).join(' · ')});r.period=key;change()})
+}
+
+function resize(){const y=scrollY;for(const el of document.querySelectorAll('textarea')){el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}scrollTo(0,y)}
+function notify(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,3300)}
+function chrome(){
+ const edit=view==='editor',lib=view==='library'
+ $('header').innerHTML='<div class="brand">'+icon('logo')+'М.А.Р.С.</div>'+(lib?''+btn('stats','','Статистика','line')+'<small class="push"><a href="/">На сайт</a></small>':btn(edit?'library':'editor','back',edit?'Матеріали':'До тексту','back')+'<small class="push" id="status">'+icon('check')+(drafts[active]?'Чернетка':data[active]?'На сайті':'Новий матеріал')+'</small>'+(edit?btn('preview','eye','Перегляд','line wide')+btn('preview','','Перегляд','primary mobile')+btn('confirm','','Опублікувати','primary wide'):btn('confirm','','Опублікувати','primary')))
+ $('footer').hidden=!edit
+ if(dirty)status("Не збережено");if(!edit)return
+
+ $('#crumb').innerHTML=icon(symbols[kind(r)])+(r.artifact?'Артефакти':r.cat?'Енциклопедія':'Хроніка')+' / '+btn('settings','',esc(short(r))+icon('down'))
+ $('footer').innerHTML=['Текст','Деталі','Фото','Аудіо','Зв’язки'].map((x,i)=>r.artifact&&i===3?'':btn('jump'+i,'',x)).join('')
+ draw()
+}
+function photo(){return r.photo||r.img}
+function draw(){
+ const f=r,pic=photo()
+ const details=r.artifact?'<label>Властивості<textarea id="props">'+esc(r.properties)+'</textarea></label>':r.cat?'<div class="fields"><h2>Розділ</h2><select aria-label="Розділ" id="cat">'+choices(cats,r.cat)+'</select></div>':'<label>Період<select id="period">'+choices(Object.fromEntries(source.periods.map(p=>[p.id,p.label])),r.period)+'</select></label><div class="actions">'+btn("period","","＋ Гра")+btn("between","","＋ Між іграми")+btn("rename","","Змінити назву періоду")+'</div><label>Тип події<select id="kind">'+choices({major:'Сюжет',story:'Історія фракції',cause:'Передумова',minor:'Історії Сектору'},r.kind)+'</select></label><h2>Учасники</h2><div class="chips">'+['Хіміки','Привиди','Бандити','Вільні','Дикі','Спокій','Сектор'].map(x=>'<button data-act="group:'+x+'" aria-pressed="'+r.groups.includes(x)+'">'+esc(x)+'</button>').join('')+'</div>'
+ const upload=(key,text)=>btn('choose:'+key,key,text,'upload')+'<input hidden type="file" id="'+key+'" accept="'+(key==='pic'?'image/*':'audio/*')+'" '+(key==='audio'?'multiple':'')+'>'
+ const tracks=(f.audio||[]).map((t,i)=>'<div class="song"><input aria-label="Назва запису '+(i+1)+'" data-track="'+i+'" value="'+esc(t.title)+'"><audio controls preload="metadata" src="'+esc(t.src)+'"></audio><div class="actions">'+(i?btn('up:'+i,'','↑ Вище'):'')+(i+1<f.audio.length?btn('down:'+i,'','↓ Нижче'):'')+btn('swap:'+i,'','Замінити')+btn('drop:'+i,'','Прибрати','danger')+'</div></div>').join('')
+ $('aside').innerHTML='<section id="details">'+details+(r.dress!==undefined?'<label>Дрескод<textarea id="dress">'+esc(r.dress)+'</textarea></label>':'')+'</section><section id="cover"><h2>Обкладинка</h2>'+(pic?'<img alt="Обкладинка" src="'+pic+'"><div class="actions">'+btn('choose:pic','','Замінити фото')+(r.photo?btn('removePhoto','',r.img?'Повернути оригінал':'Прибрати фото','danger'):'')+'</div><input type="file" id="pic" accept="image/*" hidden>':upload('pic','Додати фото'))+'</section><section id="sound"><h2>Аудіо</h2>'+tracks+upload('audio','Додати запис')+'</section><section id="links"><h2>Пов’язані статті</h2><div class="chips">'+(r.links||[]).filter(k=>data[k]).map(k=>'<button data-act="unlink:'+k+'" aria-label="Прибрати зв’язок · '+esc(data[k].title)+'">'+esc(data[k].title)+' <b>×</b></button>').join('')+'</div><input type="search" id="lookup" placeholder="Знайти й додати статтю"><div id="matches"></div></section><section id="actions" class="actions">'+btn('save','','Зберегти чернетку','line')+(data[active]||source.offline?.[active]?btn('discard','','Відкинути зміни'):'')+(data[active]?btn('unpublish','','Зняти з публікації'):'')+btn('remove','trash','Видалити','danger')+'</section>'
+ for(const k of ['cat','period','kind','props','dress'])if($('#'+k))$('#'+k).oninput=e=>{r[k==='props'?'properties':k]=e.target.value;change(!['props','dress'].includes(k));resize()}
+ for(const el of document.querySelectorAll('[data-track]'))el.oninput=()=>{f.audio[+el.dataset.track].title=el.value;change(false)}
+ for(const el of document.querySelectorAll('aside audio'))el.onplay=()=>document.querySelectorAll('aside audio').forEach(o=>{if(o!==el)o.pause()})
+ $('#lookup').oninput=e=>{
+ const q=e.target.value.toLowerCase().trim()
+ $('#matches').innerHTML=q?Object.values(data).filter(x=>x.id!==active&&x.cat&&!r.links?.includes(x.id)&&x.title.toLowerCase().includes(q)).map(x=>btn('addlink:'+x.id,'','＋ '+esc(x.title))).join('')||'<small>Збігів немає</small>':''
+ }
+ const block=document.createElement('div');block.id='credits';$('aside').append(block);refreshCredits()
+ bindMedia()
+}
+
+
+let writer
+new ResizeObserver(()=>document.documentElement.style.setProperty('--barTop',$('header').offsetHeight+'px')).observe($('header'))
+function openView(v,id=active,fresh){
+ $('#stats').hidden=true
+ const resume=view!=='library'&&r?.id===id&&!fresh
+ $('dialog').close();active=id;view=v
+ for(const name of ['editor','library','preview'])$('#'+name).hidden=v!==name
+ if(v==='editor'){if(!resume)r=structuredClone(fresh||drafts[id]||data[id]);$('#title').value=r.title;
+ if(!resume||!writer){
+  writer?.destroy()
+  writer=window.mountWriter($('#body'),formattedLines(r),(body,format)=>{r.body=body;r.format=format;change(false)})
+ }}
+ chrome()
+ if(v==='library'){writer?.destroy();writer=null;r=null; $('aside').replaceChildren();list() }
+ if(v==='preview'){
+ const f={...r,pic:photo()}
+ $('#preview').innerHTML='<small>ПЕРЕГЛЯД　 /　'+esc(short(r))+'</small><h1>'+esc(r.title||'Без назви')+'</h1>'+(f.pic?'<img src="'+f.pic+'">':'') +'<div id="formatted"></div>'+[r.groups?.join(' · '),r.properties,r.dress].filter(Boolean).map(x=>'<p>'+esc(x)+'</p>').join('')+(f.audio||[]).map(a=>'<h3>'+esc(a.title)+'</h3><audio controls src="'+esc(a.src)+'"></audio>').join('')+(r.links||[]).filter(id=>data[id]).map(id=>'<h3>'+esc(data[id].title)+' ↗</h3>').join('')
+ $('#formatted').append(...renderBody(r,k=>{if(!data[k])return;const el=document.createElement('u');el.title=data[k].title;return el}))
+ }else $('#preview').replaceChildren()
+ resize();scrollTo(0,0)
+}
+let range='week',requestNumber=0
+function audiencePanel(d){
+ const percent=n=>n===null?'—':n.toLocaleString('uk-UA',{style:'percent',maximumFractionDigits:1})
+ const metric=(label,value)=>'<div class="metric"><span>'+label+'</span><b>'+value+'</b></div>'
+ const summary=metric('Нові',d.newVisitors)+metric('Повторні',d.returningVisitors)+metric('Частка повторних',percent(d.returnRate))+metric('Сеансів на відвідувача',d.sessionsPerVisitor?.toLocaleString('uk-UA',{maximumFractionDigits:2})??'—')
+ const chart=d.retention.map(({days,eligible,returned})=>{
+  const ratio=eligible?returned/eligible:null
+  const label=days===1?'За 1 день':'За '+days+' днів'
+  return '<div class="retention"><div><span>'+label+'</span>'+(eligible?'<span>'+returned+' із '+eligible+' · <b>'+percent(ratio)+'</b></span>':'<small>Ще немає даних</small>')+'</div>'+(eligible?'<div class="meter"><i style="width:'+ratio*100+'%"></i></div>':'')+'</div>'
+ }).join('')
+ return '<div class="ranks audience"><section><h2>Аудиторія за період</h2>'+summary+'<small>Повторні — ті, хто вже заходив до початку вибраного періоду. Кожен браузер враховано один раз.</small></section><section><h2>Повернення за весь час</h2>'+chart+'<small>Скільки нових відвідувачів зайшли знову протягом наступних 1, 7 або 30 днів. Враховано лише повні дні після першого візиту.</small></section></div>'
+}
+
+let customFrom='',customTo='',chartResize
+async function fetchStats(value,seq){
+ for(let i=0;i<80&&seq===requestNumber;i++){
+  const res=await fetch('/api/stats?range='+encodeURIComponent(value),{cache:'no-store'})
+  if(!res.ok)throw Error()
+  if(res.status!==202)return res.json()
+  if(seq===requestNumber&&!$('#report .trend'))$('#report').textContent='Оновлюємо історію відвідувань…'
+  await new Promise(resolve=>setTimeout(resolve,400))
+ }
+ throw Error()
+}
+function mountGraphs(d,seq){
+ const $=id=>document.getElementById(id),day=86400000,fmt=(d,year=false)=>new Date(d*day).toISOString().slice(0,10).split('-').reverse().slice(0,year?3:2).join('.'),iso=d=>new Date(d*day).toISOString().slice(0,10)
+ const names=['Унікальні','Сеанси','Перегляди'],ink=['#287348','#4867bb','#bc7210'],light=['#83d6a0','#9cb8ff','#ffbf55'],enabled=[true,true,true]
+ const first=Date.parse(d.start)/day,n=Date.parse(d.last)/day-first+1
+ const series=r=>Array.from({length:n},(_,i)=>{
+  const a=r.days.find(x=>x.day===iso(Date.parse(r.start)/day+i))
+  return a&&!a.unavailable?[a.visitors,a.sessions,a.views,a.newVisitors,a.returningVisitors]:null
+ })
+ const data=series(d),compare=$('compare')
+ let previous=null,prev=[]
+ compare.disabled=iso(first-n)<d.trackingStart
+ compare.onchange=async()=>{
+  if(!compare.checked){previous=null;return render()}
+  compare.disabled=true
+  try{
+   previous=await fetchStats(iso(first-n)+'_'+iso(first-1),seq)
+   if(seq!==requestNumber)return
+   prev=series(previous);render()
+  }catch{compare.checked=false;previous=null;if(seq===requestNumber)$('trendHint').textContent='Не вдалося порівняти періоди.'}
+  finally{compare.disabled=false}
+ }
+ function render(){
+  const total=(a,k)=>(a===data?d:previous)?.[['visitors','sessions','views'][k]]
+ $('metrics').innerHTML=names.map((name,k)=>{let v=total(data,k),dif=Math.round((v/total(prev,k)-1)*100);return '<button aria-pressed="'+enabled[k]+'" style="--c:'+light[k]+'"><i></i>'+name+'<b style="color:var(--c)">'+v+'</b>'+(!!previous&&Number.isFinite(dif)?'<small>'+(dif>0?'+':'')+dif+'% за період</small>':'')+'</button>'}).join('')
+ Array.from($('metrics').children).forEach((b,k)=>b.onclick=()=>{if(enabled[k]&&enabled.filter(Boolean).length===1)return;enabled[k]=!enabled[k];render();$('metrics').children[k].focus({preventScroll:true})})
+ $('trendHint').textContent=!!previous?'Пунктир — '+fmt(first-n,true)+' — '+fmt(first-1,true):'Натисніть на показник угорі, щоб приховати або показати його лінію.'
+ if(compare.disabled&&!previous)$('trendHint').textContent='Облік із 15.12.2026. Для порівняння потрібен повний попередній період.'
+ function plot(el,bars){
+ let W=el.clientWidth,H=bars?151:223,L=42,R=W-21,step=(R-L)/n,X=i=>L+step*(i+.5),max=Math.ceil(Math.max(1,...data.concat(!!previous&&!bars?prev:[]).filter(Boolean).map(a=>bars?a[0]:Math.max(...a.slice(0,3).filter((_,k)=>enabled[k]))))/4)*4,Y=v=>H-(H-16)*v/max
+ let s='<svg viewBox="0 0 '+W+' '+(H+39)+'">',txt=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t+'</text>'
+ for(let i=0;i<=4;i++){let v=max*i/4,y=Y(v);s+='<path stroke="#d9ddd5" d="M'+L+' '+y+'H'+R+'"/>'+txt(L-8,y+4,v,'end')}
+ let labels=Math.min(n,Math.max(2,Math.min(11,Math.floor((R-L)/34))))
+ for(let l=0;l<labels;l++){let i=Math.round(l*(n-1)/Math.max(1,labels-1)),d=first+i;s+=txt(X(i),H+18,n<=7?['Нд','Пн','Вт','Ср','Чт','Пт','Сб'][new Date(d*day).getUTCDay()]:fmt(d));if(n<=7)s+=txt(X(i),H+34,fmt(d))}
+ if(bars)data.forEach((a,i)=>{if(!a)return;let w=Math.min(55,step*.59);[3,4].forEach(k=>{let t=k===3?a[3]:a[0];s+='<rect x="'+(X(i)-w/2)+'" y="'+Y(t)+'" width="'+w+'" height="'+(Y(0)-Y(a[k]))+'" fill="'+(k===3?'#407453':'#e5a434')+'"/>'})})
+ else for(let old of (!!previous?[true,false]:[false]))names.forEach((name,k)=>{if(!enabled[k])return;let a=old?prev:data;s+='<polyline points="'+a.map((r,i)=>r?X(i)+','+Y(r[k]):'').join(' ')+'" fill="none" stroke="'+ink[k]+'" stroke-linejoin="round" '+(old?'stroke-width="1.8" stroke-dasharray="5 5" opacity=".5"':'stroke-width="2.8"')+'/>';if(n<16||a.filter(Boolean).length===1)a.forEach((r,i)=>{if(r)s+='<circle cx="'+X(i)+'" cy="'+Y(r[k])+'" r="4" stroke="'+ink[k]+'" stroke-width="2.5" fill="#f8f7f2"/>'})})
+ el.innerHTML=s+'<path class="cursor" stroke="#596557" stroke-dasharray="3 3"/></svg><div class="tip" role="status" hidden></div>'
+ let tip=el.lastChild,line=el.querySelector('.cursor'),index=n-1
+ function show(i){index=Math.max(0,Math.min(n-1,i));let x=X(index),old=!bars&&!!previous;line.setAttribute('d','M'+x+' 8V'+H);tip.hidden=false;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x>W/2?x-tip.offsetWidth-10:x+10))+'px';if(!data[index]){tip.textContent=fmt(first+index,true)+' · Немає даних';return}tip.innerHTML=fmt(first+index,true)+(old?' <small> / '+fmt(first+index-n)+'</small>':'')+(bars?['Нові','Повторні']:names).map((label,k)=>{let j=bars?k+3:k;return '<div><span>'+label+'</span><b>'+data[index][j]+(old?' <small>/ '+prev[index][j]+'</small>':'')+'</b></div>'}).join('')}
+ function hide(){tip.hidden=true;line.removeAttribute('d')}
+ el.onpointermove=el.onpointerdown=e=>show(Math.round((e.clientX-el.getBoundingClientRect().left-X(0))/step));el.onpointerleave=e=>{if(e.pointerType==='mouse')hide()};el.onblur=hide;el.onkeydown=e=>{if(e.key==='Escape')hide();if(e.key.startsWith('Arrow')){e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1))}}
+ }
+ plot($('traffic'),false);plot($('audience'),true)
+}
+ chartResize=()=>{if(seq===requestNumber&&$('traffic')?.clientWidth)render()}
+ render()
+}
+window.addEventListener('resize',()=>chartResize?.())
+
+async function stats(){
+ const seq=++requestNumber
+ $('#library').hidden=true
+ const el=$('#stats')
+ el.hidden=false
+ el.innerHTML='<div class="row">'+btn('library','back','Матеріали')+'<button data-act="stats" class="push line">Оновити</button></div><h1>Статистика</h1><div class="row">'+['today','week','days30','days90','month','custom'].map((v,i)=>btn('range:'+v,'',['Сьогодні','7 днів','30 днів','90 днів','Цей місяць','Свій період'][i],v===range?'active':'')).join('')+'</div><div id="datePick" hidden><input type="date" aria-label="Початок"><input type="date" aria-label="Кінець"> <button id="applyDates">Показати</button></div><div id="report" aria-live="polite">Завантаження…</div>'
+ const picker=$('#datePick'),[from,to]=picker.querySelectorAll('input')
+ picker.hidden=range!=='custom'
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Kyiv'}).format(new Date())
+ from.max=to.max=now
+ from.min=to.min='2026-12-15'
+ from.value=customFrom||now.slice(0,8)+'01'
+ if(from.value<from.min)from.value=from.min
+ to.value=customTo||now
+ $('#applyDates').onclick=()=>{customFrom=from.value;customTo=to.value;stats()}
+ if(!picker.hidden&&(!from.value||!to.value||!from.checkValidity()||!to.checkValidity()||from.value>to.value||Date.parse(to.value)-Date.parse(from.value)>=180*86400000)){
+  $('#report').textContent='Виберіть від 1 до 180 днів з 15.12.2026 до сьогодні.';return
+ }
+ try{
+ const d=await fetchStats(picker.hidden?range:from.value+'_'+to.value,seq)
+ if(seq!==requestNumber)return
+ const labels={index:'Головна',article:'Стаття',timeline:'Хроніка',encyclopedia:'Енциклопедія',artifacts:'Артефакти',rules:'Правила',map:'Мапа',games:'Ігри','game-4':'Гра 4',factions:'Фракції',chatgpt:'ChatGPT',claude:'Claude',about:'Про гру',gemini:'Gemini',perplexity:'Perplexity',copilot:'Copilot',direct:'Прямі або невідомі',google:'Google',telegram:'Telegram',instagram:'Instagram',facebook:'Facebook',other:'Інші',mobile:'Мобільні',desktop:'Комп’ютери'}
+ for(const x of Object.values(data)){
+  labels[x.id]=x.title
+  if(x.period)labels['event-'+x.id]=x.title
+  else if(x.id.startsWith('new-'))labels[x.artifact?'artifact-'+x.id:'entry-'+x.id+'.html']=x.title
+  if(x.period)labels[x.kind==='minor'?(x.id.startsWith('note')?x.id:'note'+x.id):'story'+x.id]=x.title
+  for(const a of x.audio||[])labels[a.src]=a.title
+ }
+ for(const key of Object.keys(d.agents||{}))labels[key]=key
+ const rank=(title,items)=>'<section><h2>'+title+'</h2>'+(Object.entries(items).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>'<div class="metric"><span>'+esc(labels[k]||'Інший матеріал')+'</span><b>'+n+'</b></div>').join('')||'<small>Немає даних</small>')+'</section>'
+ $('#report').innerHTML='<div class="trend"><p class="muted">'+[d.start,d.last].map(x=>x.split('-').reverse().join('.')).join(' — ')+' · Київ</p><div class="metrics" id="metrics"></div><section><div class="row"><h2>Відвідуваність за днями</h2><label><input type="checkbox" id="compare"> Порівняти з попереднім періодом</label></div><div class="muted" id="trendHint">Натисніть на показник угорі, щоб приховати або показати його лінію.</div><div class="graph" tabindex="0" id="traffic" aria-label="Відвідуваність. Стрілками ліворуч і праворуч виберіть день."></div></section><section><div class="row"><h2>Хто заходить на сайт</h2><div class="keys"><span><i style="--c:#407453"></i>Нові</span><span><i style="--c:#e5a434"></i>Повторні</span></div></div><div class="graph" tabindex="0" id="audience" aria-label="Нові та повторні відвідувачі за днями"></div></section></div><small>Облік із 15.12.2026. Дні без обліку залишено порожніми. Один браузер рахуємо раз за період. На графіку повторних візитів враховано всіх, хто заходив до відповідного дня. Після 30 хв без активності починається новий сеанс. Організаторів, які ввійшли в редакцію, та відвідувачів, які відмовилися від обліку, не враховано.</small>'+'<div class="ranks">'+rank('Звідки приходять відвідувачі',d.sources)+rank('Переходи з ШІ',d.referrals||{chatgpt:0,claude:0})+'</div><small>Для кожного браузера показуємо перше джерело за вибраний період. Переходи з ШІ рахуємо окремо, включно з повторними.</small>'+audiencePanel(d)+'<div class="ranks">'+rank('Сторінки за переглядами',d.page)+rank('Відкриття подій',d.event)+rank('Прослуховування',d.audio)+rank('Пристрої',d.devices)+rank('Запити пошукових роботів',d.agents||{})+'</div><p>Роботів визначаємо за назвою, яку вони повідомляють. Запит не означає, що сервіс процитував сайт.</p><a href="https://search.google.com/search-console">Google Search Console</a> · <a href="https://www.bing.com/webmasters/">Bing Webmaster Tools</a>'
+ mountGraphs(d,seq)
+ }catch{if(seq===requestNumber)$('#report').textContent='Не вдалося завантажити статистику. Спробуйте оновити.'}
+}
+
+function list(){
+ $('#tabs').innerHTML=types.map((t,i)=>btn('tab'+i,'',t,tab===i?'active':'')).join('')
+ const rows=Object.values({...data,...drafts}).filter(e=>(!tab||kind(e)===tab||tab===4&&drafts[e.id])&&(e.title+' '+e.body).toLowerCase().includes($('#search').value.toLowerCase()))
+ $('#list').innerHTML=rows.sort((a,b)=>Boolean(drafts[b.id])-Boolean(drafts[a.id])).map(e=>btn('open:'+e.id,symbols[kind(e)],'<span>'+esc(e.title||'Без назви')+'<small>'+esc(short(e))+'</small>'+editSummary(e.id)+'</span><span class="push pill '+(drafts[e.id]?'draft':'')+'">'+(drafts[e.id]?'Чернетка':'На сайті')+'</span>'+icon('next'),'option')).join('')||'<p>Нічого не знайдено</p>'
+}
+function panel(title,html){$('dialog h2').textContent=title;$('#panel').innerHTML=html;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
+function choices(items,val){return Object.entries(items).map(([key,t])=>'<option value="'+esc(key)+'" '+(val===key?'selected':'')+'>'+esc(t)+'</option>').join('')}
+function checks(items,values){return Object.entries(items).map(([key,t])=>'<label class="check"><input type="checkbox" value="'+esc(key)+'" '+(values.includes(key)?'checked':'')+'>'+esc(t)+'</label>').join('')}
+
+$('#hint').onclick=()=>$('#title').focus()
+for(const el of [$('#title'),$('#body')])el.onfocusin=()=>{$('#hint').hidden=true}
+$('#search').oninput=list
+for(const k of ['title'])$('#'+k).oninput=e=>{r[k]=e.target.value;resize();change(false)}
+window.addEventListener('resize',resize)
+document.fonts?.addEventListener('loadingdone',resize)
+document.onclick=e=>{
+ const a=e.target.closest('[data-act]')?.dataset.act
+ if(!a)return
+ if(a==='stats'||a.startsWith('range:')){if(a!=='stats')range=a.slice(6);return stats()}
+ const selected=()=>Array.from($('#panel').querySelectorAll(':checked')).filter(x=>x.tagName==='INPUT').map(x=>x.value)
+ const apply=()=>{$('dialog').close();change();resize()}
+ if(a==='close')return $('dialog').close()
+ if(a==='library')return run(async()=>{await flush();openView(a)})
+ if(['editor','preview'].includes(a))return openView(a)
+ if(a==='save')return run(async()=>{dirty=true;await flush();notify('Чернетку збережено')})
+ if(a==='discard'&&confirm('Відкинути зміни в чернетці?'))return finish('discard')
+ if(a==='period'||a==='between'||a==='rename')return periods(a==='rename',a==='between')
+ if(a.startsWith('open:'))return openView('editor',a.slice(5))
+ if(a.startsWith('tab')){tab=+a[3];return list()}
+ if(a==='create')return panel('Що створюємо?',option('new1','book','Статтю','Для енциклопедії')+option('new2','event','Подію','Для хроніки')+option('new3','gem','Артефакт','Для каталогу'))
+ if(a.startsWith('new')){
+ const id='new-'+Date.now();const fresh={id,title:'',body:'',links:[],...(a==='new2'?{period:source.periods.at(-1).id,groups:[],kind:'story'}:a==='new3'?{cat:'relics',artifact:true}:{cat:'sector'})}
+ openView('editor',id,fresh);$('#title').focus();return}
+ if(a==='settings')return $('#details').scrollIntoView({block:'start'})
+ if(a.startsWith('jump'))return $(['.sheet','#details','#cover','#sound','#links'][+a.slice(4)]).scrollIntoView({block:'start'})
+ const [op,key]=a.split(':'),i=+key
+ if(op==='choose'||op==='swap'){
+ const input=$('#'+(op==='swap'?'audio':key))
+ if(op==='swap'){input.dataset.swap=i;input.multiple=false}else{delete input.dataset.swap;input.multiple=key==='audio'}
+ input.click();return
+ }
+ if(op==='removePhoto'){delete r.photo;return change()}
+ if(op==='group'){r.groups=r.groups.includes(key)?r.groups.filter(x=>x!==key):key==='Сектор'?[key]:[...r.groups.filter(x=>x!=='Сектор'),key];return change()}
+ if(op==='unlink'){r.links=r.links.filter(k=>k!==key);return change()}
+ if(op==='addlink'){(r.links??=[]).push(key);return change()}
+ if(['drop','up','down'].includes(op)){
+ const tracks=r.audio,t=tracks.splice(i,1)[0]
+ if(op!=='drop')tracks.splice(i+(op==='up'?-1:1),0,t)
+ return change()
+ }
+
+ if(['remove','unpublish','confirm'].includes(a)){
+ const publish=a==='confirm',del=a==='remove'
+ if(publish&&(!r.title.trim()||!r.artifact&&!r.body.trim()||r.groups&&!r.groups.length))return panel('Ще один крок','<p>Додайте назву, текст і учасників події, якщо це хроніка.</p>'+btn('editor','edit','До тексту'))
+ return panel(publish?'Опублікувати зміни?':del?'Видалити матеріал?':'Зняти з публікації?','<h3>'+esc(r.title)+'</h3><p>'+(del?'Відновити матеріал буде неможливо.':publish?'Матеріал побачать відвідувачі сайту.':'Матеріал залишиться в чернетках.')+'</p><br><div class="row">'+btn('close','','Скасувати')+btn('yes'+a,'',publish?'Опублікувати':del?'Видалити':'Зняти',del?'danger line':'primary')+'</div>')}
+ if(a.startsWith('yes'))finish({yesconfirm:'publish',yesremove:'delete',yesunpublish:'unpublish'}[a])
+}
+function finish(action){run(async()=>{
+ clearTimeout(delay)
+ while(pending)await pending
+ if(action==='unpublish')await flush()
+ if(action==='publish'||data[active]||drafts[active]&&source.drafts[active])await send(action,action==='publish'?r:null)
+ dirty=false;tab=action==='unpublish'?4:0;$('#search').value='';openView('library');notify('Готово')
+})}
+$('dialog').onclose=()=>$('#panel').replaceChildren()
+openView('library')
+})().catch(e=>{document.querySelector('main').textContent=e.message})
+</script></html>

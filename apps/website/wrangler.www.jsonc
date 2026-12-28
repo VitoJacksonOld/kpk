@@ -1,0 +1,8 @@
+{
+  "name": "mars-www-redirect",
+  "main": "www.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern":"www.mars.kyiv.ua/*","zone_name":"mars.kyiv.ua"}]
+}

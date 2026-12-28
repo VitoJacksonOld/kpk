@@ -1,68 +1,15 @@
-# КПК Марс v6
+# KPK v6 and MARS services
 
-Офлайн-КПК сталкера для гри «М.А.Р.С.»: сторінка для телефона, датчик на ESP32-C3 і маячки.
+[Start here](CONTRIBUTING.md) · [KPK](apps/kpk/README.md) · [Website and CRM](apps/website/README.md) · [SQLite service](services/event-server/README.md) · [Quality audit](docs/kpk-audit.md)
 
-## Запустити
+Run npm run dev at the root for the KPK demo. Use npm run build for the production KPK files under apps/kpk. Run the original KPK commands from that directory. Keep firmware, flashing and the KPK server scripts with KPK. The SQLite service remains separate and does not automatically replace the KPK server.
 
-Потрібен Node.js 18+.
+The prior MARS PDA and Android project stay in [zonzujiro/mars](https://github.com/zonzujiro/mars). Only shared contracts used by the SQLite service are included here. Verify hosting paths, existing saves and service worker scope before changing any deployment.
 
-```
-node tools/build.mjs             # гра: index.html, app.js, app.css, sw.js у корені
-node tools/build.mjs --preview   # показова версія в preview/: та сама гра плюс смужка зі станами гравця
-python3 -m http.server 8000      # відкрити http://localhost:8000
-```
+## GitHub Pages
 
-Bluetooth, камера й робота без інтернету потребують `https://` або `localhost`.
+Before promoting this workspace to main, a repository admin must change Settings → Pages → Build and deployment → Source from the main branch root to GitHub Actions. Leave the live site on the existing source while this migration is only on v6. Never publish the workspace root or apps/kpk wholesale.
 
-## Де що лежить
+The Publish KPK workflow runs on pushes to main or a manual run on main. Pull requests and v6 do not deploy. It builds the production app and uploads only the public site at the artifact root. GitHub mounts it at [the existing /kpk/ URL](https://vitojacksonold.github.io/kpk/) with the service worker alongside index.html and the [installer under flash/](https://vitojacksonold.github.io/kpk/flash/). The website, CRM, event service and Google Apps Script have separate publishing arrangements.
 
-| Тека | Що там |
-| --- | --- |
-| `src/js/core` | налаштування, стан гравця й збереження, запис у сторінку, звук, журнал, малювання, запуск |
-| `src/js/data` | тексти, товари й ціни, завдання, досягнення, картинки й вигляд фракцій |
-| `src/js/mechanics` | **правила гри**: здоров'я, радіація, викид, костюм, бонуси, коди, оплата |
-| `src/js/link` | зв'язок: датчик, камера, QR, підписи команд, Google-таблиця |
-| `src/js/screens` | екрани: що видно й що стається після натискання |
-| `src/views` | розмітка, по файлу на екран |
-| `src/styles` | будова екранів; `src/styles/look` — вигляд: корпуси, кольори фракцій, горизонтальне положення |
-| `src/preview` | лише показова версія: смужка зі станами й доступ для автоперевірок. **У гру не потрапляє** |
-| `src/order.json` | порядок, у якому файли збираються докупи |
-| `img/frames`, `img/suits`, `img/places`, `img/modules` | корпуси, костюми, фото місць, значки модулів |
-| `fonts`, `icons`, `lib`, `media`, `pack` | шрифти, значки, бібліотека QR, звук, матеріали гри |
-| `src/js/link/history.js` | пам'ять датчика (прошивка 0.7+): дораховує сон телефона секунда за секундою |
-| `firmware`, `flash`, `server` | прошивки, сторінка прошивання, код Google-таблиці |
-| `tests` | автоперевірки правил; `tests/look` — знімки всіх екранів |
-
-`index.html`, `app.js`, `app.css`, `sw.js` у корені **збираються автоматично**. Руками їх не правити.
-
-## Як змінити
-
-1. Правити файли в `src/`.
-2. Номер версії (`KPK_VER`) не чіпати, це v6. Збірка сама рахує свій номер із вмісту, за ним телефони й бачать оновлення.
-3. Зібрати. Збірка зупиниться, якщо бракує картинки, елемента екрана чи в коді помилка.
-4. `npm install && npm run lint`.
-5. `KPK_ORG_KEY=/шлях/ключ.json python3 tests/run.py` порівнює поведінку з еталоном. У `simulator` числа `near` і `x10`, а у `finder` покази сигналу щоразу трохи інші.
-6. Змінювався вигляд — знімки до й після: `node tests/look/shots.mjs <адреса показової версії> <тека>`, потім `python3 tests/look/compare.py <до> <після>`.
-
-### Часті задачі
-
-- **Новий вигляд костюма:** покласти `img/suits/<костюм>-<фракція>.webp`, висота 440 точок, прозорий фон. Костюми: jack, stalk, sci, mil, exo. Фракції: free, ghost, chem, bandit, duty, will, msop. Хто носить чужий вигляд, вказано в `SUIT_AS` (`src/js/data/images.js`).
-- **Ціни, назви, захист костюмів:** `src/js/data/goods.js`.
-- **Точки завдань, баз, торговців на мапі:** `MAP` у `src/js/screens/map.js`. Зараз порожні.
-- **Кольори фракції:** `src/styles/look/frames.css`.
-
-## Правила
-
-- Числа гри живуть у `mechanics` і `data`, а не в екранах.
-- Усе, що малюється щосекунди, пишеться через `txt()` і `put()` з `core/dom.js`: вони чіпають сторінку лише за справжньої зміни. Інакше кнопка, створена наново під пальцем, не отримає натискання.
-- Те, що видно лише на своєму екрані, додається в `SCREENS` (`core/draw.js`).
-- Будь-який текст із QR, таблиці чи від гравця перед вставкою в HTML проходить через `esc()`.
-- Поле стану гравця `S` не перейменовувати: на телефонах воно вже збережене. Нове поле додати у `fresh()` в `core/state.js`.
-- **Ніколи не викладати відкрито:** приватний ключ організатора, справжні коди карток, ID Google-таблиці.
-
-## Перед грою
-
-- Замінити `GAME_KEY` у `config.js` та у властивостях Google-скрипта на довгий випадковий.
-- Поставити інший, довгий пароль організатора. Зараз він збігається з `GAME_KEY`, який видно в коді.
-- Видалити рядок «Тест» у таблиці.
-- Картинки з `img/places` і `img/modules` узято з КПК колеги, він погодився на публікацію.
+Run `npm run --silent build:pages` from the repository root to create a fresh local artifact and print its path. This uses tracked KPK inputs, the service worker asset list, pack manifest and firmware installer manifests. It never uploads files. Stage new public assets and rebuild KPK before packaging.

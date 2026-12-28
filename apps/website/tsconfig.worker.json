@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": false,
+    "strictNullChecks": true,
+    "types": [],
+    "incremental": true,
+    "tsBuildInfoFile": "../../.local/worker.tsbuildinfo"
+  },
+  "files": ["www.mjs", "cloudflare.mjs", "stage.mjs", "candidate.mjs", "format.js"]
+}

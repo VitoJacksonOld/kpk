@@ -1,0 +1,29 @@
+main_branch: v6
+parallel_tasks: 1
+setup_minutes: 15
+sources:
+  workflow: docs/contributor-checks.md
+  architecture: docs/contributor-checks.md
+  gameplay: apps/kpk/README.md
+  design: apps/kpk/README.md
+  acceptance: docs/contributor-checks.md
+  website: apps/website/README.md
+prototype: >-
+  Use the real screen and synthetic data. Show transient, empty and error states.
+  For PDA changes inspect overlays in both orientations and identify placeholder art.
+cleanup:
+  disposable_ignored_folders:
+    - node_modules
+    - apps/website/node_modules
+    - apps/kpk/node_modules
+    - apps/website/dist/client
+    - apps/website/dist/server/index.js
+    - .local/lint-summary.json
+    - .local/typescript/contracts.tsbuildinfo
+    - .local/worker.tsbuildinfo
+    - .local/training-*
+    - .local/verification.json
+scripts:
+  setup_worktree: .pipeline/scripts/setup.sh
+  quick_checks: bash .pipeline/scripts/check.sh check:affected
+  full_checks: bash .pipeline/scripts/check.sh check:all

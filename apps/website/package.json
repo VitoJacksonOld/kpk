@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "jose": "6.3.1",
+    "prosemirror-commands": "^1.7.2",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.4"
+  },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node www.test.mjs && node test.mjs && node cloudflare.test.mjs && node runtime.test.mjs && node migration/archive.test.mjs && node migration/copy.test.mjs && node migration/restore.test.mjs",
+    "deploy:stage": "npm run check:worker && wrangler deploy",
+    "check:candidate": "npm test && wrangler deploy --dry-run --config wrangler.candidate.jsonc",
+    "check:worker": "npm test && wrangler deploy --dry-run",
+    "check:js": "npm run build && node ../../node_modules/typescript/bin/tsc -p tsconfig.worker.json && node check-writer.mjs",
+    "writer": "esbuild format-editor.js --tsconfig-raw={} --bundle --minify --outfile=writer.bundle.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

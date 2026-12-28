@@ -1,0 +1,75 @@
+# MARS website and organizer CRM
+
+ChatGPT Sites version 47 (7b63fe3) is the import baseline. Its source history remains in zonzujiro/mars. The live bucket is external. A Git checkout cannot restore the CRM.
+
+## Independent releases
+
+Use Node 26.15.1. Keep the website and CRM together because the existing Worker serves both. KPK lives in apps/kpk. The SQLite service lives in services/event-server. Android remains in zonzujiro/mars. Each app installs from its own lockfile.
+
+| Working directory | Local verification               | Release boundary                                                                                                                                        |
+| ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository root   | `npm run setup`, `npm test`      | KPK requires its own hosting review. Never deploy the repository root.                                                                                  |
+| apps/website      | `npm ci`, `npm run check:worker` | `npm run deploy:stage` targets only `mars-web-crm-stage` on its Access-protected workers.dev URL. No production domain or version preview is configured |
+
+Only deploy through cloudflare.mjs. The generated dist/server/index.js expects trusted identity headers from Sites. The Cloudflare gateway strips those headers and authenticates [Access tokens](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) before invoking it. Keep the imported Sites metadata for provenance. Do not push this monorepo to Sites.
+
+## Independent www alias
+
+`wrangler.www.jsonc` targets only `www.mars.kyiv.ua/*`. Run `node www.test.mjs`
+and `npx wrangler deploy --dry-run --config wrangler.www.jsonc` before deploying
+that configuration. Verify the exact route before enabling the proxy on the
+www CNAME. Keep the apex and PDA DNS records unchanged. Confirm HTTPS returns
+a temporary redirect preserving the path and query. To roll back, restore
+DNS only for www before removing its route. The previous alias returned 1034.
+
+## Before any live migration
+
+1. Check the latest saved and deployed Sites revisions against the import. Reconcile subsequent edits. Leave the existing domains, Access settings, publishing and storage in place.
+2. Keep separate staging and eventual production buckets. Cloudflare administration and staging are restricted to the owner. Use the exact owner email in the Access allow rule and MARS_EDITOR_EMAIL. Do not provision a second Cloudflare identity. Set ACCESS_ISSUER to the HTTPS team origin without trailing slash and ACCESS_AUD to the application audience. Keep the staging entry point stage.mjs, worker-first asset routing and the Access policy covering the entire Worker. Verify the owner can log in and anonymous requests are challenged on every path including assets. The existing Sites organizer permissions remain independent. Before cutover verify private media, editorial permissions, logout, revoked sessions and public pages separately.
+3. Keep CRM_READY unset until the destination is verified. The original Worker initializes missing CRM state on first read and can upgrade older state. Use synthetic data for staging. Never point the test suite at live storage.
+4. Obtain an approved private export or read-only adapter for the Sites-managed R2 bucket. Neither the Sites source archive nor the public content API includes all records. No direct source bucket binding is currently available. Keep all exports, credentials and raw logs outside Git. Rehearse restore into a fresh isolated bucket.
+5. migration/copy.mjs accepts two R2-compatible bucket handles in an offline Node maintenance process. It scans every prefix, checks referenced media and compares SHA-256, size and metadata. The default mode never replaces existing objects. For a populated target use `copySnapshot(source, destination, {baseline})` only with an immutable, independent snapshot taken at the last common handoff. This is a one-way transfer from a single writer. It permits new keys, changes to traffic records and a newer CRM revision. It rejects deletions, conflicting writes and changes to existing media or backups. Keep both writers stopped for the entire operation, including analytics. Conditional writes protect individual objects. On interruption keep the target offline, retry with the same snapshot and verify the full inventory before reopening. Never bypass conflicts.
+6. Before a final copy, implement and rehearse a write fence for editorial changes and a buffered handoff of visit and bot counts. Include backup revisions, v1 and v2 state, authorship, publication history, media, visitor retention, daily shards and cached blocks. Require matching counts and hashes, test public/draft differences and audio ranges, compare stats across Kyiv midnight and exercise rollback with new writes. Do not expose a public bucket or export endpoint.
+7. Only after data verification set CRM_READY=yes in the isolated environment. Test the real Access flow, browser editor, uploads, stale revisions, rollback and PDA paths. Check DNS inventory including mail and the existing PDA record. No domain changes until every gate passes. Keep the old service intact. After new writes, reconcile reverse changes before reverting traffic.
+
+## Production candidate
+
+Run `npm run check:candidate` from this directory. The separate `wrangler.candidate.jsonc` targets the `mars-web-crm` Worker and bucket. Its workers.dev URL requires the owner's production Access policy and a separate JWT audience. Version previews and custom routes stay disabled. The candidate entry point rejects write methods and cannot persist analytics or editor changes. It is only for preflight. Do not direct the public domain at this read-only entry point. The old Sites system remains authoritative until cutover.
+
+## Snapshot checks and recovery
+
+From this directory use Node 26.15.1 and Wrangler authenticated to the owner's account. Verify the account and binding names before any transfer. Keep the encrypted exports and private key outside Git. Check the archive's provenance independently. Only use a trusted export from the organizer or authorized transfer job.
+
+```sh
+node migration/transfer.mjs verify CANDIDATE "$SNAPSHOT" "$KEY_FILE"
+node migration/transfer.mjs verify RECOVERY "$SNAPSHOT" "$KEY_FILE"
+```
+
+Verification never writes objects. To populate an empty bucket replace `verify` with `restore`. For a fenced incremental transfer into CANDIDATE only, append the path to the last common encrypted export to the restore command. Use the same key for both snapshots. Never update the recovery baseline in place. Repeat verification from a new session after copying.
+
+For rollback before writes, keep Sites active. After writes, stop both writers and preserve the newer data. Rehearse `copySnapshot` into isolated storage with the rollback handler and check media, editor state and analytics before considering a rebind. Recovery tests do not confer permission or connectivity to write to the managed Sites bucket.
+
+### Local handoff rehearsal
+
+`migration/fence.mjs` is a rehearsal adapter. Neither live deployment imports it.
+Start with a fully upgraded source and an empty handoff namespace. Drain the
+original writer before wrapping the source handler in `fence(site, run)`.
+This pauses editorial mutations while analytics update private copies of daily
+shards. Stop the wrapped handler and drain outstanding requests and bot tasks
+before passing `sealedView(bucket, run)` to `copySnapshot`. The view replaces
+whole daily shards, so replay does not add the same visits twice. Preserve
+the independent baseline and the buffered data until verification succeeds.
+Never copy the raw bucket with handoff keys or reopen the original writer
+without reconciling buffered traffic. Live export integration and request
+draining still require separate verification. The wrapper waits for the
+current handler's scheduled bot count before returning its response. This
+does not establish that requests in other isolates have completed. The local
+rehearsal checks daily totals and session continuity across Kyiv midnight.
+
+For an encrypted snapshot containing buffered shards, set `MARS_HANDOFF_RUN`
+to the exact source run for both restore and verify. The export must include
+the original objects and buffered objects with their R2 custom metadata.
+If the independent common baseline also contains buffered shards, specify its
+own `MARS_BASELINE_RUN` when passing that file. Leave both unset for ordinary
+snapshots. A snapshot without buffered objects uses the ordinary reader.
+Verify the export inventory independently before using either mode.

@@ -227,6 +227,5 @@ function draw() {
   facLook();
   simDraw();
 }
-if (S.sim && !isOrg()) simStop();
-else draw();
+draw();
 if (S.tac && S.prof.reg) tab("state");

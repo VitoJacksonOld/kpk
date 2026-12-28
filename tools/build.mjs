@@ -35,7 +35,11 @@ if (problems.length) fail();
 const note = "Зібрано автоматично з src/. Не правити тут: зміни зникнуть. Див. README.md";
 const code = order.scripts.filter(f => !PREVIEW || f !== "core/start.js").map(f => [`src/js/${f}`, read("src/js/" + f)]);
 if (PREVIEW) code.push(["src/preview/hooks.js", read("src/preview/hooks.js")]);
-const js = `// ${note}\n{\n${code.map(([f, t]) => `// ===== ${f}\n${t}`).join("\n")}}\n`;
+// Зупинити запуск до таймерів та обробників, якщо сховище недоступне.
+const stateIndex = code.findIndex(([f]) => f === "src/js/core/state.js");
+if (stateIndex !== 1) throw new Error("Перевірка збереження має йти одразу після конфігурації");
+code.splice(stateIndex + 1, 0, ["startup", "if (!readyToPlay()) break boot;"]);
+const js = `// ${note}\nboot: {\n${code.map(([f, t]) => `// ===== ${f}\n${t}`).join("\n")}}\n`;
 const css = `/* ${note} */\n${order.styles.map(f => `/* ===== src/styles/${f} */\n${read("src/styles/" + f)}`).join("\n")}`;
 // номер збірки рахується з вмісту: телефони бачать оновлення, хоча гравцям завжди показано v6. Лише цифри й крапка — так його читає sw.js
 const page = files("src/views").map(read).join("") + read("src/index.html") + read("src/sw.js");

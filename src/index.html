@@ -14,6 +14,15 @@
 <link rel="stylesheet" href="app.css?v={{version}}">
 </head>
 <body class="skin">
+<main id="saveRecovery" hidden aria-labelledby="saveTitle">
+  <section>
+    <strong>М.А.Р.С. / КПК</strong>
+    <h1 id="saveTitle">Не вдалося відкрити збереження</h1>
+    <p>Гру зупинено, щоб зберегти дані персонажа. Не очищай дані браузера.</p>
+    <p>Перевір доступ до сховища й спробуй ще раз. Якщо це не допоможе, звернися до організатора.</p>
+    <button type="button" id="retrySave">Спробувати ще раз</button>
+  </section>
+</main>
 <div class="wrap">
 <div class="dev"><div id="fr" aria-hidden="true"><i class="ft"></i><i class="fl"></i><i class="fg"></i><i class="fb"></i><span id="frN"></span></div><div class="scr" id="scr">
   <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><button type="button" id="ntBell" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></svg><i id="ntC"></i></button><span id="ver" style="font:500 11px var(--fh, Oswald),sans-serif;letter-spacing:.5px;color:var(--dim);margin-left:6px;opacity:.85"></span><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span id="batPct" style="font:500 11px var(--fh, Oswald),sans-serif;color:var(--dim);margin-right:4px"></span><span class="batt" id="batt"><i id="batI"></i></span></div>

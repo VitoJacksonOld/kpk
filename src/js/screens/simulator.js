@@ -1,10 +1,7 @@
 // ---------- симулятор полігону (лише організатор) ----------
 // Працює на окремому тестовому гравцеві: справжній стан лежить у kpk-sim-snap і повертається після завершення.
-const SIM_SNAP = "kpk-sim-snap",
-  SIM_KEEP = ["compOff", "cfg", "map", "mapD", "pubV", "sensOff", "sensAuto", "prof", "payN", "lb", "snd", "ksCfg"];
 let simB = null,
   simN = 0; // simB — уявний маяк { k, t: тип, l: рівень, r: дБм }
-const simKeep = () => Object.fromEntries(SIM_KEEP.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
 const simId = () => "SIM" + Date.now().toString(36) + ++simN;
 function simClean() {
   simB = null;
@@ -49,19 +46,16 @@ function simStart() {
   simFresh();
 }
 function simStop() {
-  let o = null;
+  if (!S.sim) return false;
   try {
-    o = JSON.parse(localStorage.getItem(SIM_SNAP));
-  } catch {}
-  S = Object.assign(fresh(), o || {}, simKeep(), { sim: false, speed: 1, place: "clear" });
-  S.t = gtime();
-  S.st = Object.assign(fresh().st, S.st || {});
+    restoreSnapshot(readSnapshot());
+  } catch {
+    alert("Не вдалося відновити персонажа. Симуляцію не завершено. Не очищай сховище КПК.");
+    return false;
+  }
   simClean();
-  try {
-    localStorage.removeItem(SIM_SNAP);
-  } catch {}
-  save();
   draw();
+  return true;
 }
 // пресети зон рахуються з чинних порогів, тож перевіряють і самі пороги
 function simPreset(k) {

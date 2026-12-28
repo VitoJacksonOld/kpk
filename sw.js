@@ -1,5 +1,5 @@
 // КПК Марс: робота без інтернету. Матеріали гри (pack/) кешує сам застосунок.
-const VERSION = "6.4229641226";
+const VERSION = "6.2112486335";
 const ASSETS = {
  "manifest.webmanifest": "e69dae1d",
  "lib/qr.js": "2a391678",

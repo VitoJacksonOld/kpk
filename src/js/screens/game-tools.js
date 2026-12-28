@@ -97,7 +97,7 @@ $("svcImp").onclick = async () => {
 };
 $("svcDel").onclick = () => {
   sure("Видалити ключ організатора з цього КПК?", () => {
-    if (S.sim) simStop();
+    if (S.sim && !simStop()) return;
     localStorage.removeItem(ORGK);
     draw();
     tab("state");

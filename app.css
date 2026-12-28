@@ -314,6 +314,39 @@ h3 {
   overflow: hidden;
 }
 
+#saveRecovery {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+#saveRecovery section {
+  max-width: 26rem;
+  border-top: 3px solid var(--or);
+  padding: 20px;
+  background: #1a1714;
+}
+#saveRecovery strong {
+  color: var(--or2);
+  letter-spacing: 2px;
+}
+#saveRecovery h1 {
+  font: 600 24px/1.25 var(--fh, Oswald), sans-serif;
+  margin: 12px 0;
+}
+#retrySave {
+  background: var(--or);
+  color: #17120c;
+  font-weight: 700;
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 4px;
+}
+
 /* ===== src/styles/detector.css */
 /* фото-теми: фон екрана звичайний, а фото лежить у блоках профілю */
 /* тема «Дуга» (Вільні): фото в шапці, великих блоках і рядках меню «Ще» */

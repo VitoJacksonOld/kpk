@@ -13,8 +13,7 @@ const B64 = {
       .replace(/=+$/, ""),
   d: s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)),
 };
-const ORGK = "kpk-org-key",
-  ECP = { name: "ECDSA", namedCurve: "P-256" },
+const ECP = { name: "ECDSA", namedCurve: "P-256" },
   ECS = { name: "ECDSA", hash: "SHA-256" };
 const ORG_ENC = {
   s: "v5v5HTlnOCfLgUCbAtqCkA",
@@ -22,14 +21,6 @@ const ORG_ENC = {
   i: 600000,
   c: "cja7d09aCqCDBhfY5P3YEW7qs_nLAMekFrS5Vr71ADYOjliVx3Pc9k3oc3Xz1N33LIXw23rB1RPc_iWlbyRQs2CpMvp_7ihnen0l3ksZIe_PQ0IYS5nDhBb7SaBf_QoSXwYtfa212N1Yt_RdSnqwijatm0C5Jo1lJnA_8VU_gy6T0ibn0gRVZTJRZMZBLen8Y8lf3zCnuIP4er9naQW7IxvoBMeQuledqJQiEL-SFsJVHa0-jCLE1PztcpCuUJX-",
 };
-const orgKeyJwk = () => {
-  try {
-    return JSON.parse(localStorage.getItem(ORGK));
-  } catch {
-    return null;
-  }
-};
-const isOrg = () => !!orgKeyJwk();
 async function cmdMake(obj) {
   const k = await crypto.subtle.importKey("jwk", orgKeyJwk(), ECP, false, ["sign"]),
     p = B64.e(new TextEncoder().encode(JSON.stringify(obj)));

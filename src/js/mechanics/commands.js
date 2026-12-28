@@ -10,12 +10,6 @@ const emAt = m => {
   return s;
 };
 const clk = c => String(Math.floor(c / 60)).padStart(2, "0") + ":" + String(c % 60).padStart(2, "0");
-const nowS = () => Math.floor(Date.now() / 1000);
-const gtime = () => {
-  const g = S.game;
-  if (!g || g.st === "wait" || !g.a) return 0;
-  return Math.max(0, (g.st === "run" ? nowS() : g.q) - g.a - g.p);
-};
 function useCmd(c) {
   if (c.t === "G") return { e: "Команди старту й паузи більше не використовуються: викиди йдуть за годинником" };
   if (c.t === "H") {

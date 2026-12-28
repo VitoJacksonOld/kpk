@@ -70,7 +70,7 @@ setInterval(async () => {
   try {
     const key = GAME_KEY,
       g = GAME,
-      r = await (await fetch(`${TABLE_URL}?top=1&game=${encodeURIComponent(g)}&id=${MY_ID}`)).json();
+      r = await tblAsk(`${TABLE_URL}?top=1&game=${encodeURIComponent(g)}&id=${MY_ID}`);
     if (r.ok && r.cmds && r.cmds.length) await cmdPull(r.cmds, key, g);
   } catch {}
   polBusy = false;

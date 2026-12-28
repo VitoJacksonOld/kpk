@@ -1,9 +1,14 @@
 // Wrap the source handler after draining the previous writer. Use a fresh
 // namespace for each handoff. The original snapshot stays immutable.
 const daily = /^traffic\/v1\/\d{4}-\d{2}-\d{2}\/(0|1|agents)$/
-function namespace(run) {
+export function namespace(run) {
   if (!/^[a-z0-9-]{8,64}$/.test(run) || typeof run !== 'string') throw Error('Invalid handoff')
   return 'handoff/' + run + '/'
+}
+export function shardName(key, prefix) {
+  const shard = key.slice(prefix.length)
+  if (!key.startsWith(prefix) || !daily.test(shard)) throw Error('Unexpected handoff object')
+  return shard
 }
 export function fence(site, run) {
   const prefix = namespace(run)
@@ -83,8 +88,7 @@ export function sealedView(bucket, run) {
         for (const item of page.objects) {
           const key = item.key
           if (key.startsWith('handoff/')) {
-            const shard = key.slice(prefix.length)
-            if (!key.startsWith(prefix) || !daily.test(shard)) throw Error('Unexpected handoff object')
+            const shard = shardName(key, prefix)
             const current = await bucket.head(shard)
             if ((current?.etag ?? 'absent') !== item.customMetadata?.base)
               throw Error('Source shard changed during handoff')

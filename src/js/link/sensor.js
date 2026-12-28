@@ -1,10 +1,12 @@
 // ---------- датчик по Bluetooth ----------
 const SENS_SVC = "4d415253-0001-4000-8000-00805f9b34fb",
   SENS_CH = "4d415253-0002-4000-8000-00805f9b34fb",
-  SENS_CFG = "4d415253-0003-4000-8000-00805f9b34fb";
+  SENS_CFG = "4d415253-0003-4000-8000-00805f9b34fb",
+  SENS_HIST = "4d415253-0004-4000-8000-00805f9b34fb"; // пам'ять зон, є з прошивки 0.7
 let sensCfgCh = null,
   sensPushBusy = false,
   sensPushAgain = false;
+const sensWrite = v => gattQ(() => sensCfgCh.writeValue(v));
 // передаємо датчику пороги зон і розклад викидів: пищалка працює сама, навіть коли телефон сів
 async function sensPush() {
   if (!sensCfgCh) return;
@@ -17,7 +19,7 @@ async function sensPush() {
     const T = TH(),
       o = +S.sensOff || 0,
       enc = x => new TextEncoder().encode(x);
-    await sensCfgCh.writeValue(enc("C|" + [T.aW, T.aM, T.aN, T.rW, T.rM, T.rS, T.bs].map(v => Math.round(v + o)).join("|")));
+    await sensWrite(enc("C|" + [T.aW, T.aM, T.aN, T.rW, T.rM, T.rS, T.bs].map(v => Math.round(v + o)).join("|")));
     const d = new Date(),
       ns = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(),
       it = [];
@@ -28,7 +30,7 @@ async function sensPush() {
         if (st + m.on < 0) st += 86400;
         if (st <= 3600 * 3) it.push(st + "," + m.on);
       });
-    await sensCfgCh.writeValue(enc("E|" + it.slice(0, 8).join(";")));
+    await sensWrite(enc("E|" + it.slice(0, 8).join(";")));
   } catch {}
   sensPushBusy = false;
   if (sensPushAgain) {
@@ -61,7 +63,7 @@ function sensMsg(txt) {
     // хвиля контролера приходить окремо від зони й саму зону не змінює
     if (!S.sim) {
       gameTick();
-      psiWave(p[2]);
+      if (!gapW) psiWave(p[2]); // хвилі, що були до пробудження, прийдуть із пам'яті датчика
     }
     return;
   }
@@ -170,12 +172,18 @@ async function sensConnect(auto) {
     } catch {
       sensCfgCh = null;
     }
+    try {
+      histCh = await svc.getCharacteristic(SENS_HIST);
+    } catch {
+      histCh = null;
+    }
+    S.sensHist = !!histCh;
     sensCh.addEventListener("characteristicvaluechanged", e => {
       if (!S.sim) sensMsg(new TextDecoder().decode(e.target.value));
     });
-    await sensCh.startNotifications();
+    await gattQ(() => sensCh.startNotifications());
     {
-      const v0 = new TextDecoder().decode(await sensCh.readValue());
+      const v0 = new TextDecoder().decode(await gattQ(() => sensCh.readValue()));
       if (!S.sim) sensMsg(v0);
     }
     sensTry = 0;
@@ -210,6 +218,7 @@ async function sensConnect(auto) {
 function sensDrop() {
   if (!S.sim) gameTick();
   sensCfgCh = null;
+  histCh = null;
   detSet(null);
   sensSeen = 0;
   sensSet("clear");

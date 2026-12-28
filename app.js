@@ -50,6 +50,7 @@ const fresh = () => ({
   why: "",
   revive: 0,
   place: "clear",
+  sensHist: false, // датчик має пам'ять зон
   speed: 1,
   sim: false,
   faction: "Вільні",
@@ -1060,7 +1061,30 @@ function gameTick(nk) {
     for (let i = m; i < gap; i++) step();
     return;
   }
-  if (!gapW) gapW = { p: bp || S.place, t: Date.now() + 15000 };
+  // датчик із пам'яттю зон: чекаємо його запис, він точніший за будь-яке правило. Не дочекались 40 с — рахуємо по-старому
+  const canH = S.sensHist && (sensWant || S.sensAuto) && cur !== "find";
+  if (!gapW) gapW = { p: bp || S.place, t: Date.now() + (canH ? 40000 : 15000) };
+  if (canH && !gapW.no) {
+    const w = gapW;
+    if (nk !== undefined) w.nk = nk;
+    if (histCh && !w.ask) {
+      w.ask = 1;
+      const at = Date.now();
+      histAsk(gap).then(h => {
+        if (gapW !== w || S.sim) return;
+        if (h) {
+          histApply(h, gtime() - Math.round((Date.now() - at) / 1000), w.p);
+          gapW = null;
+        } else if (histCh) w.no = 1;
+        else w.ask = 0; // зв'язок обірвався — спитаємо після перепідключення
+        gameTick(w.nk);
+        draw();
+        save();
+      });
+    }
+    if (Date.now() < w.t) return;
+    nk ??= w.nk;
+  }
   const p = gapW.p,
     risk = /^(anom|rad|base)/.test(p),
     em = !S.dead && p !== "shelter" && gapEmi(S.t + gap);
@@ -1846,14 +1870,85 @@ $("credit").onclick = () => {
   draw();
 };
 
+// ===== src/js/link/history.js
+// ---------- пам'ять датчика (прошивка 0.7+) ----------
+// Датчик щосекунди записує зону. Після сну телефона КПК забирає запис і проживає пропущений час секунда за секундою.
+// Коди зон ті самі, що у firmware/mars_sensor/zlog.h
+const HIST_Z = ["clear", "radWeak", "radMid", "radStrong", "anomWeak", "anomMid", "anomNear", "shelter"];
+const histPlace = z => HIST_Z[z] || (SENS_FAC[z - 8] ? "base:" + SENS_FAC[z - 8] : "clear");
+let histCh = null;
+// запити до датчика йдуть по одному: Bluetooth у браузері не вміє двох одночасно
+let gattLast = Promise.resolve();
+const gattQ = f => {
+  const p = gattLast.then(f);
+  gattLast = p.catch(() => {});
+  return p;
+};
+// останні sec секунд: [[код, секунд], …] від найдавнішого; null — не вдалося
+async function histAsk(sec) {
+  const out = [];
+  try {
+    for (let k = 0; k < 400; k++) {
+      const t = await gattQ(async () => {
+        await sensCfgCh.writeValue(new TextEncoder().encode(`H|${sec}|${k}`));
+        return new TextDecoder().decode(await histCh.readValue());
+      });
+      const [n, more, body] = t.split("|");
+      if (+n !== k || body === undefined) return null;
+      body
+        .split(";")
+        .filter(Boolean)
+        .forEach(x => out.push(x.split(":").map(Number)));
+      if (more !== "1") return out;
+    }
+  } catch {}
+  return null;
+}
+// програти запис: end — ігровий час, на який його знято, p — зона, у якій телефон заснув
+function histApply(h, end, p) {
+  const gap = end - S.t,
+    d0 = S.dead;
+  if (gap <= 0) return;
+  let extra = h.reduce((a, x) => a + x[1], 0) - gap;
+  // датчик увімкнули пізніше, ніж телефон заснув: за невідому частину діє старе правило — до 60 с у попередній зоні
+  if (extra < 0) {
+    const un = -extra,
+      n = /^(anom|rad|base)/.test(p) ? Math.min(un, 60) : p === "shelter" ? un : 0,
+      f = h.length ? histPlace(h[0][0] & 15) : "clear";
+    gapSafe = f === "shelter" || isBase(f);
+    try {
+      gapSteps(n, p);
+      gapSteps(un - n, "clear");
+    } finally {
+      gapSafe = false;
+    }
+    extra = 0;
+  }
+  let prev = p;
+  for (const [z, len] of h) {
+    const n = len - Math.min(len, extra),
+      pl = histPlace(z & 15);
+    extra -= len - n;
+    if (!n) continue;
+    if (pl.startsWith("anom") && !prev.startsWith("anom")) S.st.anomIn++;
+    prev = pl;
+    // помер уві сні — далі лише йде час: реанімація й відродження чекають, доки гравець це побачить
+    for (let i = 0; i < n; i++) gapSteps(1, S.dead && !d0 ? "clear" : pl);
+    if (z & 128 && !S.dead && S.prof.reg && pl !== "shelter" && !isBase(pl)) psiHit();
+  }
+  if (S.dead && !d0) S.deadAt = S.t;
+}
+
 // ===== src/js/link/sensor.js
 // ---------- датчик по Bluetooth ----------
 const SENS_SVC = "4d415253-0001-4000-8000-00805f9b34fb",
   SENS_CH = "4d415253-0002-4000-8000-00805f9b34fb",
-  SENS_CFG = "4d415253-0003-4000-8000-00805f9b34fb";
+  SENS_CFG = "4d415253-0003-4000-8000-00805f9b34fb",
+  SENS_HIST = "4d415253-0004-4000-8000-00805f9b34fb"; // пам'ять зон, є з прошивки 0.7
 let sensCfgCh = null,
   sensPushBusy = false,
   sensPushAgain = false;
+const sensWrite = v => gattQ(() => sensCfgCh.writeValue(v));
 // передаємо датчику пороги зон і розклад викидів: пищалка працює сама, навіть коли телефон сів
 async function sensPush() {
   if (!sensCfgCh) return;
@@ -1866,7 +1961,7 @@ async function sensPush() {
     const T = TH(),
       o = +S.sensOff || 0,
       enc = x => new TextEncoder().encode(x);
-    await sensCfgCh.writeValue(enc("C|" + [T.aW, T.aM, T.aN, T.rW, T.rM, T.rS, T.bs].map(v => Math.round(v + o)).join("|")));
+    await sensWrite(enc("C|" + [T.aW, T.aM, T.aN, T.rW, T.rM, T.rS, T.bs].map(v => Math.round(v + o)).join("|")));
     const d = new Date(),
       ns = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(),
       it = [];
@@ -1877,7 +1972,7 @@ async function sensPush() {
         if (st + m.on < 0) st += 86400;
         if (st <= 3600 * 3) it.push(st + "," + m.on);
       });
-    await sensCfgCh.writeValue(enc("E|" + it.slice(0, 8).join(";")));
+    await sensWrite(enc("E|" + it.slice(0, 8).join(";")));
   } catch {}
   sensPushBusy = false;
   if (sensPushAgain) {
@@ -1910,7 +2005,7 @@ function sensMsg(txt) {
     // хвиля контролера приходить окремо від зони й саму зону не змінює
     if (!S.sim) {
       gameTick();
-      psiWave(p[2]);
+      if (!gapW) psiWave(p[2]); // хвилі, що були до пробудження, прийдуть із пам'яті датчика
     }
     return;
   }
@@ -2019,12 +2114,18 @@ async function sensConnect(auto) {
     } catch {
       sensCfgCh = null;
     }
+    try {
+      histCh = await svc.getCharacteristic(SENS_HIST);
+    } catch {
+      histCh = null;
+    }
+    S.sensHist = !!histCh;
     sensCh.addEventListener("characteristicvaluechanged", e => {
       if (!S.sim) sensMsg(new TextDecoder().decode(e.target.value));
     });
-    await sensCh.startNotifications();
+    await gattQ(() => sensCh.startNotifications());
     {
-      const v0 = new TextDecoder().decode(await sensCh.readValue());
+      const v0 = new TextDecoder().decode(await gattQ(() => sensCh.readValue()));
       if (!S.sim) sensMsg(v0);
     }
     sensTry = 0;
@@ -2059,6 +2160,7 @@ async function sensConnect(auto) {
 function sensDrop() {
   if (!S.sim) gameTick();
   sensCfgCh = null;
+  histCh = null;
   detSet(null);
   sensSeen = 0;
   sensSet("clear");
@@ -9030,12 +9132,15 @@ function draw() {
     // згортається лише в мить переходу, щоб перемальовування не закривало відкрите гравцем
     if (d.dataset.ph !== ph) {
       d.dataset.ph = ph;
-      $("dSvc").open = ph !== "zomb";
+      $("dSvc").open = false;
     }
     d.classList.toggle("cnt", ph === "cnt");
     txt("dIc", ph === "zomb" ? "☣" : ph === "cnt" ? "↻" : "!");
     txt("dTitle", ph === "zomb" ? "ТИ ЗОМБОВАНИЙ" : ph === "cnt" ? "ВІДРОДЖЕННЯ" : "ТИ ЗАГИНУВ");
     $("zombie").hidden = ph !== "zomb";
+    const ctl = /контролер/.test(S.why || "");
+    $("zCtl").hidden = !ctl;
+    txt("zGo", ctl ? "Якщо вказівок контролера немає, іди до своєї бази:" : "Іди до своєї бази:");
     txt("zWhere", reviveWhere());
     $("revBlock").hidden = ph !== "cnt";
     txt("revT", mmss(Math.max(0, rv - S.revive)));

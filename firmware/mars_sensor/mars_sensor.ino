@@ -1,10 +1,11 @@
-// М.А.Р.С. — датчик гравця (КПК), версія 0.6: тест «залізо + ефір + Bluetooth».
+// М.А.Р.С. — датчик гравця (КПК), версія 0.7.
 // Робить три речі:
 //  1) безперервно сканує Wi-Fi (канал 1) і шукає маяки з BSSID 02:4D:41:тип:рівень:номер;
 //  2) сигналізує: світлодіод і (якщо підключена) пищалка частішають, коли маяк ближче;
 //  3) віддає знайдений маяк телефону по Bluetooth (BLE GATT), щоб КПК його бачив.
 // 4) ПИЩАЛКА (пасивна, GPIO3): звуки зон і викиду працюють без телефону, в окремій задачі (на затримку вимірів не впливає).
 // 5) КОНТРОЛЕР (тип P): його хвиля йде в телефон окремим повідомленням «P|рівень|номер|rssi» і не заступає аномалії, радіацію й бази.
+// 6) ПАМ'ЯТЬ ЗОН (0.7): щосекунди записує зону в пам'ять, до 6 годин. Якщо телефон спав, КПК забирає запис і дораховує шкоду (zlog.h).
 // Повної ігрової логіки (здоров'я, радіація, відрахунок викиду) тут ще немає — це наступний крок.
 #include <WiFi.h>
 #include <BLEDevice.h>
@@ -12,6 +13,7 @@
 #include <BLEUtils.h>
 #include <BLE2902.h>
 #include <Preferences.h>
+#include "zlog.h"
 
 // ---- налаштування ----
 const int LED_PIN    = 8;     // синій світлодіод SuperMini (світиться при LOW)
@@ -22,10 +24,12 @@ const int RSSI_NEAR  = -50;   // дуже близько
 
 #define SVC_UUID   "4d415253-0001-4000-8000-00805f9b34fb"
 #define CHR_CFG    "4d415253-0003-4000-8000-00805f9b34fb"  // запис з КПК: пороги ("C|aW|aM|aN|rW|rM|rS") і розклад викидів ("E|с,т;с,т")
+#define CHR_HIST   "4d415253-0004-4000-8000-00805f9b34fb"  // читання: пам'ять зон. Спершу КПК пише в CHR_CFG "H|секунд|частина", тоді читає звідси
 #define CHR_STATE  "4d415253-0002-4000-8000-00805f9b34fb"  // читання + сповіщення: "тип|рівень|номер|rssi"
 
 BLEServer*         srv   = nullptr;
 BLECharacteristic* chSt  = nullptr;
+BLECharacteristic* chHs  = nullptr;
 bool               conn  = false;
 Preferences        prefs;
 String             lastMsg = "-";
@@ -52,6 +56,10 @@ class CfgCb : public BLECharacteristicCallbacks {
       while (k < 7 && p <= (int)v.length()) { int q = v.indexOf('|', p); if (q < 0) q = v.length(); t[k++] = v.substring(p, q).toInt(); p = q + 1; }
       if (k >= 6) { for (int i = 0; i < 6; i++) TH[i] = t[i]; prefs.putBytes("th", t, sizeof(int) * 6); }
       if (k == 7) { BASE_TH = t[6]; prefs.putInt("bth", t[6]); }
+    } else if (v.startsWith("H|")) {
+      int q = v.indexOf('|', 2); if (q < 0 || !chHs) return;
+      static char out[220]; zlAsk(v.substring(2, q).toInt(), v.substring(q + 1).toInt(), out, sizeof out);
+      chHs->setValue(out);
     } else if (v.startsWith("E|")) {
       Emi n[8]; int k = 0, p = 2; unsigned long now = millis();
       while (k < 8 && p < (int)v.length()) {
@@ -131,6 +139,8 @@ void setup() {
   chSt->setValue("-");
   BLECharacteristic* chCfg = svc->createCharacteristic(CHR_CFG, BLECharacteristic::PROPERTY_WRITE);
   chCfg->setCallbacks(new CfgCb());
+  chHs = svc->createCharacteristic(CHR_HIST, BLECharacteristic::PROPERTY_READ);
+  chHs->setValue("");
   svc->start();
   BLEAdvertising* adv = BLEDevice::getAdvertising();
   adv->addServiceUUID(SVC_UUID);
@@ -171,7 +181,8 @@ void loop() {
       int r = WiFi.RSSI(i);
       if (b[3] == 'P') {            // хвиля контролера: годиться будь-яка сила сигналу, тому дальність максимальна
         char pb[24]; snprintf(pb, sizeof pb, "P|%u|%u|%d", b[4], b[5], r);
-        Serial.printf("пси-удар: %s\n", pb);
+        zlHit(b[5], millis());
+        Serial.printf("псі-удар: %s\n", pb);
         if (conn) { chSt->setValue(pb); chSt->notify(); delay(4); }
         continue;
       }
@@ -196,6 +207,8 @@ void loop() {
   String msg;
   if (cnt) { char buf[40]; snprintf(buf, sizeof buf, "%c|%u|%u|%d", hT, hL, hID, avg); msg = buf; }
   else msg = "-";
+
+  zlPut(cnt > 0, cnt ? zlZone(hT, hL, avg, TH, BASE_TH) : 0, millis());
 
   chSt->setValue(msg.c_str());
   if (conn) chSt->notify();

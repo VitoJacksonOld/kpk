@@ -63,7 +63,30 @@ function gameTick(nk) {
     for (let i = m; i < gap; i++) step();
     return;
   }
-  if (!gapW) gapW = { p: bp || S.place, t: Date.now() + 15000 };
+  // датчик із пам'яттю зон: чекаємо його запис, він точніший за будь-яке правило. Не дочекались 40 с — рахуємо по-старому
+  const canH = S.sensHist && (sensWant || S.sensAuto) && cur !== "find";
+  if (!gapW) gapW = { p: bp || S.place, t: Date.now() + (canH ? 40000 : 15000) };
+  if (canH && !gapW.no) {
+    const w = gapW;
+    if (nk !== undefined) w.nk = nk;
+    if (histCh && !w.ask) {
+      w.ask = 1;
+      const at = Date.now();
+      histAsk(gap).then(h => {
+        if (gapW !== w || S.sim) return;
+        if (h) {
+          histApply(h, gtime() - Math.round((Date.now() - at) / 1000), w.p);
+          gapW = null;
+        } else if (histCh) w.no = 1;
+        else w.ask = 0; // зв'язок обірвався — спитаємо після перепідключення
+        gameTick(w.nk);
+        draw();
+        save();
+      });
+    }
+    if (Date.now() < w.t) return;
+    nk ??= w.nk;
+  }
   const p = gapW.p,
     risk = /^(anom|rad|base)/.test(p),
     em = !S.dead && p !== "shelter" && gapEmi(S.t + gap);

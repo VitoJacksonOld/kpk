@@ -28,6 +28,7 @@ const fresh = () => ({
   why: "",
   revive: 0,
   place: "clear",
+  sensHist: false, // датчик має пам'ять зон
   speed: 1,
   sim: false,
   faction: "Вільні",

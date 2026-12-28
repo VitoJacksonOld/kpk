@@ -130,7 +130,8 @@
   <div id="revBlock"><div id="revT" style="font:500 44px var(--fh, Oswald),sans-serif;color:#fff;margin-top:6px"></div><div class="prog" style="margin:6px auto 0"><i id="rev"></i></div></div>
   <p id="where" style="font-size:14px;max-width:320px"></p>
   <ul class="zb" id="zombie" hidden>
-   <li>Іди до своєї бази: <b id="zWhere"></b></li>
+   <li id="zCtl" hidden><b>Слухайся вказівок контролера.</b></li>
+   <li><span id="zGo">Іди до своєї бази:</span> <b id="zWhere"></b></li>
    <li>Волочи ноги. Не бігай.</li>
    <li>Атакуй усіх, хто трапиться. Стріляй лише від стегна, не цілься.</li>
    <li>Якщо в тебе влучили — впади й полеж ~30 с, потім вставай і йди далі, забувши, у кого стріляв.</li>
@@ -139,20 +140,20 @@
    <li>Не торгуй, не підбирай речей, не користуйся рацією.</li>
   </ul>
   <p id="revHint" style="font-size:12px;opacity:.7;margin-top:8px;max-width:320px"></p>
-  <details id="dSvc" open><summary>Службове</summary><div style="margin-top:14px;padding:12px;border:1px solid #ffffff30;max-width:320px;background:#00000040">
+  <div id="reanim" style="margin-top:14px;padding:12px;border:1px solid var(--or);background:#ef8f2214;max-width:320px" hidden>
+   <div style="font:500 16px var(--fh, Oswald),sans-serif;color:var(--or2)">Напарник може підняти тебе: <span id="reT"></span></div>
+   <div style="font-size:12px;opacity:.8;margin:4px 0 8px">Синьою (армійською) або жовтою (науковою) аптечкою. Синя дає 15 % здоров'я, жовта 30 %.</div>
+   <div class="row" style="justify-content:center"><button class="btn am" id="reScan" type="button">Сканувати аптечку</button></div>
+   <div id="deadRes" style="font-size:13px;margin-top:6px;color:#ff8a76"></div>
+  </div>
+  <details id="dSvc"><summary>Службове</summary><div style="margin-top:14px;padding:12px;border:1px solid #ffffff30;max-width:320px;background:#00000040">
    <div style="font-size:12px;opacity:.8">Твій ID — покажи організатору, щоб він тебе воскресив</div>
    <div style="font:600 34px var(--fh, Oswald),sans-serif;color:#fff;letter-spacing:6px;margin:4px 0" id="dId"></div>
    <div id="dIdQr" style="display:inline-block;background:#fff;padding:6px;line-height:0"></div>
    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn am" id="dScan" type="button">Сканувати код організатора</button></div>
    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="dNet" type="button">Перевірити команди через інтернет</button></div>
    <div id="dNetSt" style="font-size:12px;opacity:.75;margin-top:6px"></div>
-  </div></details>
-  <div id="reanim" style="margin-top:14px;padding:12px;border:1px solid var(--or);background:#ef8f2214;max-width:320px" hidden>
-   <div style="font:500 16px var(--fh, Oswald),sans-serif;color:var(--or2)">Напарник може підняти тебе: <span id="reT"></span></div>
-   <div style="font-size:12px;opacity:.8;margin:4px 0 8px">Синьою (армійською) або жовтою (науковою) аптечкою. Синя дає 15 % здоров'я, жовта 30 %.</div>
-   <div class="row" style="justify-content:center"><button class="btn am" id="reScan" type="button">Сканувати аптечку</button></div>
-   <div id="deadRes" style="font-size:13px;margin-top:6px;color:#ff8a76"></div>
-  </div></div>
+  </div></details></div>
  </div></div>
 
 </div>

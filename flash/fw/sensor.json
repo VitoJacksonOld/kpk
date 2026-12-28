@@ -1,6 +1,6 @@
 {
  "name": "М.А.Р.С. — датчик гравця",
- "version": "0.6",
+ "version": "0.7",
  "new_install_prompt_erase": true,
  "builds": [
   {

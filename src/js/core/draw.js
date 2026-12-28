@@ -190,12 +190,15 @@ function draw() {
     // згортається лише в мить переходу, щоб перемальовування не закривало відкрите гравцем
     if (d.dataset.ph !== ph) {
       d.dataset.ph = ph;
-      $("dSvc").open = ph !== "zomb";
+      $("dSvc").open = false;
     }
     d.classList.toggle("cnt", ph === "cnt");
     txt("dIc", ph === "zomb" ? "☣" : ph === "cnt" ? "↻" : "!");
     txt("dTitle", ph === "zomb" ? "ТИ ЗОМБОВАНИЙ" : ph === "cnt" ? "ВІДРОДЖЕННЯ" : "ТИ ЗАГИНУВ");
     $("zombie").hidden = ph !== "zomb";
+    const ctl = /контролер/.test(S.why || "");
+    $("zCtl").hidden = !ctl;
+    txt("zGo", ctl ? "Якщо вказівок контролера немає, іди до своєї бази:" : "Іди до своєї бази:");
     txt("zWhere", reviveWhere());
     $("revBlock").hidden = ph !== "cnt";
     txt("revT", mmss(Math.max(0, rv - S.revive)));

@@ -57,6 +57,7 @@
   "screens/rating.js",
   "screens/leader-tasks.js",
     "screens/leader.js",
+    "screens/task-form.js",
   "screens/finder.js",
   "screens/simulator.js",
   "screens/self-test.js",

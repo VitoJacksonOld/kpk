@@ -39,7 +39,7 @@ function ksDraw() {
 // вікно: m — out (видати), in (внесок), rw (нагорода за завдання)
 let ksM = null;
 function ksOpen(m, o) {
-  ksM = { m, o, who: null };
+  ksM = { m, o, who: (o && o.to && sqIn().find(q => q.id === o.to)) || null };
   $("kwT").textContent = m === "in" ? "Внесок " + ksTo(S.leader) : m === "rw" ? "Видати нагороду" : "Видати " + ksFrom(S.leader);
   $("kwN").textContent = m === "rw" ? "За завдання: " + o.t : m === "in" ? "Впиши суму. Боєць відсканує рахунок і заплатить." : "";
   $("kwA").value = m === "rw" ? o.rw : "";

@@ -1,0 +1,28 @@
+body .mars-h2,
+body .mars-h3,
+body .body .mars-h2,
+body .body .mars-h3 {
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 1.48em;
+  line-height: 1.25;
+  text-transform: none;
+  letter-spacing: 0.012em;
+  margin: 1.4em 0 0.55em;
+  overflow-wrap: anywhere;
+}
+body .mars-h3,
+body .body .mars-h3 {
+  font-size: 1.18em;
+  margin-top: 1.2em;
+}
+body .mars-blockquote {
+  margin: 1.25em 0;
+  border-left: 3px solid #efb65f;
+  padding-left: 1em;
+  font-style: italic;
+}
+body .mars-h2 + p,
+body .mars-h3 + p {
+  margin-top: 0;
+}

@@ -1,0 +1,31 @@
+<section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="kicker"><span></span> Страйкбольна рольова гра</p>
+          <h1 id="hero-title">Закритий<br>сектор<span class="period">.</span></h1>
+          <p class="hero-desc">Після аварії ізольована промзона стала територією чотирьох фракцій. Тут виконують завдання, торгують знахідками й вирішують, кому довіряти.</p>
+          <section class="radio-section" id="radio" aria-labelledby="radio-title">
+            <h2 id="radio-title">Сектор FM</h2>
+            <div class="radio-playback">
+              <p id="radio-caption">Демонстраційний ефір</p>
+              <div class="radio-signal">
+                <button class="button media-toggle" id="radio-toggle" type="button" aria-label="Відтворити ефір" hidden><span aria-hidden="true"></span></button>
+                <canvas id="radio-spectrum" width="840" height="80" aria-hidden="true" hidden></canvas>
+              </div>
+              <audio id="radio-audio" aria-labelledby="radio-caption" controls preload="none" src="./assets/mars-radio-demo.mp3">
+                <a href="./assets/mars-radio-demo.mp3">Відкрити аудіо MP3</a>
+              </audio>
+              <p id="radio-error" role="status" hidden>Не вдалося відтворити ефір. Спробуй ще раз.</p>
+            </div>
+          </section>
+        </div>
+        <div class="hero-art">
+          <picture>
+            <source media="(max-width: 650px)" srcset="./assets/cover-mobile.webp">
+            <img src="./assets/cover.webp" width="1254" height="1254" fetchpriority="high" alt="Логотип М.А.Р.С. над покинутим заводом біля таблички «Закритий сектор»">
+          </picture>
+          <video id="cover-loop" data-src="./assets/cover-anomaly-loop.mp4" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+          <button class="button media-toggle cover-toggle" id="cover-toggle" type="button" aria-label="Відтворити анімацію обкладинки" hidden><span aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </section>

@@ -1,0 +1,54 @@
+{
+  "plugins": ["typescript", "react", "jsx-a11y"],
+  "categories": { "correctness": "off" },
+  "rules": {
+    "no-debugger": "error",
+    "no-duplicate-case": "error",
+    "no-dupe-keys": "error",
+    "no-unreachable": "error",
+    "no-unsafe-finally": "error",
+    "no-self-assign": "error",
+    "no-fallthrough": "error",
+    "no-invalid-regexp": "error",
+    "no-empty-pattern": "error",
+    "no-loss-of-precision": "error",
+    "no-constant-binary-expression": "error",
+    "no-async-promise-executor": "error",
+    "no-cond-assign": "error",
+    "no-dupe-else-if": "error",
+    "no-empty-character-class": "error",
+    "no-ex-assign": "error",
+    "no-obj-calls": "error",
+    "no-sparse-arrays": "error",
+    "no-unsafe-optional-chaining": "error",
+    "no-useless-catch": "error",
+    "use-isnan": "error",
+    "valid-typeof": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "jsx-a11y/aria-props": "error",
+    "jsx-a11y/aria-role": "error",
+    "jsx-a11y/aria-proptypes": "error",
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/tabindex-no-positive": "error",
+    "jsx-a11y/no-access-key": "error",
+    "jsx-a11y/role-has-required-aria-props": "error",
+    "jsx-a11y/click-events-have-key-events": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.ts", "**/*.tsx"],
+      "rules": {
+        "typescript/no-floating-promises": "error",
+        "typescript/no-misused-promises": "error",
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-member-access": "error"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "mars-private-recovery",
+  "account_id": "0c7d6b46c5f221e106b4bdcf48aae3c2",
+  "compatibility_date": "2026-01-01",
+  "r2_buckets": [
+    {"binding":"CANDIDATE","bucket_name":"mars-web-crm","remote":true},
+    {"binding":"RECOVERY","bucket_name":"mars-web-crm-recovery","remote":true}
+  ]
+}

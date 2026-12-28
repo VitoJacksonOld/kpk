@@ -1,0 +1,106 @@
+{
+  "apps/kpk/src/js/core/identity.js": {
+    "setItem": 1
+  },
+  "apps/kpk/src/js/core/state.js": {
+    "setItem": 1,
+    "removeItem": 1
+  },
+  "apps/kpk/src/js/link/camera.js": {
+    "onLine": 2
+  },
+  "apps/kpk/src/js/link/keep-alive.js": {
+    "createObjectURL": 1,
+    "setInterval": 1
+  },
+  "apps/kpk/src/js/link/pack.js": {
+    "createObjectURL": 1,
+    "fetch": 3,
+    "onLine": 1
+  },
+  "apps/kpk/src/js/link/sensor.js": {
+    "setInterval": 2
+  },
+  "apps/kpk/src/js/link/signed-commands.js": {
+    "setItem": 1
+  },
+  "apps/kpk/src/js/mechanics/clock.js": {
+    "setInterval": 1
+  },
+  "apps/kpk/src/js/mechanics/payments.js": {
+    "onLine": 1,
+    "setInterval": 1
+  },
+  "apps/kpk/src/js/screens/achievements.js": {
+    "clear": 1
+  },
+  "apps/kpk/src/js/screens/bill.js": {
+    "setInterval": 1,
+    "onLine": 1
+  },
+  "apps/kpk/src/js/screens/finder.js": {
+    "clearInterval": 1,
+    "setInterval": 1
+  },
+  "apps/kpk/src/js/screens/game-tools.js": {
+    "onLine": 1,
+    "fetch": 1,
+    "removeItem": 1
+  },
+  "apps/kpk/src/js/screens/game.js": {
+    "onLine": 2,
+    "fetch": 3,
+    "setInterval": 1
+  },
+  "apps/kpk/src/js/screens/leader.js": {
+    "onLine": 2,
+    "fetch": 2,
+    "setInterval": 1
+  },
+  "apps/kpk/src/js/screens/map-shared.js": {
+    "onLine": 2,
+    "fetch": 3,
+    "setInterval": 1
+  },
+  "apps/kpk/src/js/screens/map-view.js": {
+    "clear": 1
+  },
+  "apps/kpk/src/js/screens/notes.js": {
+    "fetch": 1
+  },
+  "apps/kpk/src/js/screens/psi-fx.js": {
+    "fetch": 1
+  },
+  "apps/kpk/src/js/screens/rating.js": {
+    "fetch": 1,
+    "onLine": 1,
+    "setInterval": 2
+  },
+  "apps/kpk/src/js/screens/registration-steps.js": {
+    "setItem": 1,
+    "removeItem": 1
+  },
+  "apps/kpk/src/js/screens/self-test.js": {
+    "fetch": 1
+  },
+  "apps/kpk/src/js/screens/settings.js": {
+    "setInterval": 1
+  },
+  "apps/kpk/src/js/screens/simulator.js": {
+    "setItem": 1,
+    "removeItem": 1
+  },
+  "apps/kpk/src/js/screens/swipe.js": {
+    "setItem": 1
+  },
+  "apps/kpk/src/js/screens/tabs.js": {
+    "clearInterval": 1
+  },
+  "apps/kpk/src/preview/strip.js": {
+    "clearInterval": 2,
+    "setInterval": 1
+  },
+  "apps/kpk/src/sw.js": {
+    "fetch": 3
+  }
+}

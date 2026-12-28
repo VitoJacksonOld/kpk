@@ -1,0 +1,14 @@
+{
+  "name": "kpk-mars",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "preview": "node tools/build.mjs --preview",
+    "lint": "eslint app.js preview/app.js",
+    "format": "prettier --write \"src/**/*.{js,css}\" tools tests",
+    "test": "python3 tests/run.py"
+  },
+  "prettier": { "printWidth": 140, "arrowParens": "avoid" },
+  "devDependencies": { "eslint": "^9.0.0", "globals": "^15.0.0", "prettier": "^3.0.0" }
+}

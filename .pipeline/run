@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+engine=$PWD/.pipeline
+version=$(cat .node-version)
+if [[ ${1:-} == setup ]]; then
+  for tool in fnm gh claude flock script; do
+    command -v "$tool" >/dev/null || { echo "Missing $tool. See CONTRIBUTING.md." >&2; exit 1; }
+  done
+  [[ -d .git ]] || { echo "Run setup in the main clone." >&2; exit 1; }
+  gh auth status --hostname github.com >/dev/null 2>&1 || { echo "Run gh auth login first." >&2; exit 1; }
+  gh api repos/VitoJacksonOld/kpk --jq .permissions.push | grep -qx true || {
+    echo "Your GitHub account needs write access to VitoJacksonOld/kpk." >&2; exit 1;
+  }
+  fnm exec --using="$version" node -v 2>/dev/null || fnm install "$version"
+  # Hold the same lock as the scheduler throughout both dependency installs.
+  mkdir -p -m 700 "$engine/state"
+  exec 8>>"$engine/state/launch.lock"
+  flock -n 8 || { echo "Pipeline is starting or setup is in progress." >&2; exit 1; }
+  exec 9>>"$engine/state/worker.lock"
+  flock -n 9 || { echo "Pipeline is running. Use a fresh clone for upgrades." >&2; exit 1; }
+  (cd "$engine/cli" && fnm exec --using="$version" npm ci --ignore-scripts --no-audit --no-fund)
+  fnm exec --using="$version" npm run setup
+  if [[ -z ${PIPELINE_CLAUDE_FILE:-} && ! -e "$engine/claude.json" ]]; then
+    fnm exec --using="$version" node -e '
+      const program = require("node:path").resolve(process.argv[1])
+      require("node:fs").writeFileSync(".pipeline/claude.json", JSON.stringify({program}) + "\n", {flag: "wx", mode: 0o600})
+    ' "$(type -P claude)"
+  fi
+  echo "For first use, run .pipeline/run login with your Claude account."
+  exit 0
+fi
+bin="$engine/cli/node_modules/.bin/pipeline"
+if [[ ! -x "$bin" ]] || ! fnm exec --using="$version" node -e '
+  const expected = require("./.pipeline/cli/package.json").dependencies["@zonzujiro/pipeline"]
+  const installed = require("./.pipeline/cli/node_modules/@zonzujiro/pipeline/package.json")
+  process.exitCode = installed.version === expected ? 0 : 1
+'; then
+  echo "Run .pipeline/run setup first. Use a fresh clone for upgrades." >&2
+  exit 1
+fi
+export PIPELINE_CLAUDE_FILE="${PIPELINE_CLAUDE_FILE:-$engine/claude.json}"
+exec fnm exec --using="$version" "$bin" "$@"

@@ -1,0 +1,48 @@
+name: Contribution checks
+on:
+  pull_request:
+    branches: [v6, main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MARS_BASE: ${{ github.event.pull_request.base.sha || 'origin/v6' }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/website/package-lock.json
+            apps/kpk/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: bash tools/contribution/python.sh
+      - run: npm ci
+      - run: npm --prefix apps/website ci
+      - run: npm --prefix apps/kpk ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - if: github.event_name == 'pull_request'
+        run: npm run check:affected
+      - if: github.event_name == 'workflow_dispatch'
+        run: npm run check:all
+      - if: always()
+        run: |
+          echo '### Verification record' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+          npm run --silent qa:report >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~' >> "$GITHUB_STEP_SUMMARY"

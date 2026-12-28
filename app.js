@@ -14,7 +14,7 @@ function polOk(n) {
 function btOk() {
   return !!navigator.bluetooth && polOk("bluetooth");
 }
-const KPK_VER = "6.00";
+const KPK_VER = "6.01";
 const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і накази
 const GAME_KEY = "MARS7777777"; // ключ гри: той самий, що у властивостях Google-скрипта. Перед грою замінити в обох місцях
 const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec";
@@ -325,7 +325,7 @@ const NOTES = {
   },
 };
 // a — аномалії, r — радіація, e — викид (%); price — ціна в торговця; rep — ремонт 1 % міцності
-// захист у %: a — аномалії, r — радіація, e — викид, p — пси-удар контролера
+// захист у %: a — аномалії, r — радіація, e — викид, p — псі-удар контролера
 const SUITS = {
   JACK: { n: "Куртка новачка", a: 10, r: 10, e: 0, p: 0, price: 3000, rep: 26 },
   STALK: { n: "Універсальний захист", a: 20, r: 20, e: 0, p: 10, price: 5000, rep: 48 },
@@ -1104,7 +1104,7 @@ setInterval(() => {
 }, 1000);
 
 // ===== src/js/mechanics/psi.js
-// ---------- контролер: пси-удар ----------
+// ---------- контролер: псі-удар ----------
 // Маячок контролера «б'є» раз на 10 с і чутний 2 с. Датчик за ці 2 с ловить хвилю кілька разів, тому повтори від того самого маячка 6 с не рахуються.
 const PSI_HIT = 30, // % здоров'я за одну хвилю без захисту
   PSI_REPEAT = 6000,
@@ -1121,8 +1121,8 @@ function psiWave(id) {
 function psiHit() {
   const dm = PSI_HIT * (1 - Math.min(PROT_CAP, suitP().p) / 100);
   S.hp = Math.max(0, S.hp - dm);
-  evt("hp", "Пси-удар контролера", -dm);
-  log("Пси-удар контролера: −" + Math.round(dm) + " %");
+  evt("hp", "Псі-удар контролера", -dm);
+  log("Псі-удар контролера: −" + Math.round(dm) + " %");
   psiFx(dm);
   if (S.hp < 0.01) {
     S.hp = 0;
@@ -1387,7 +1387,7 @@ function useCode(raw) {
     return {
       ok:
         `${d.n}
-Аномалії −${d.a} % · радіація −${d.r} %${d.e ? ` · викид −${d.e} %` : ""}${d.p ? ` · пси −${d.p} %` : ""}` +
+Аномалії −${d.a} % · радіація −${d.r} %${d.e ? ` · викид −${d.e} %` : ""}${d.p ? ` · псі −${d.p} %` : ""}` +
         (old
           ? `
 Замість: ${old}`
@@ -1631,7 +1631,7 @@ $("resAg").onclick = () => {
 };
 
 // ===== src/js/screens/psi-fx.js
-// ---------- пси-удар: крик контролера, вібрація й спалах на екрані ----------
+// ---------- псі-удар: крик контролера, вібрація й спалах на екрані ----------
 let psiBuf = null,
   psiT = 0;
 async function psiLoad() {
@@ -4176,16 +4176,28 @@ function drawSuit() {
   txt("suitDur", d ? Math.floor(su.dur) + " %" : "—");
   $("suitBar").style.width = (d ? su.dur : 0) + "%";
   $("suitBar").parentElement.classList.toggle("low", !!d && su.dur < 50);
+  $("suitPr").hidden = !d;
   if (!d) {
     txt("suitTx", "Костюми продають торговці: QR-картка під пломбою.");
     return;
   }
   const sp = suitP(),
     f = x => Math.round(x);
+  put(
+    "suitPr",
+    [
+      ["Аномальний захист", sp.a],
+      ["Радіаційний захист", sp.r],
+      ["Псі-захист", sp.p],
+    ]
+      .map(([n, v]) => `<div><span>${n}</span><b>${f(v)} %</b><i class="bar"><i style="width:${f(v)}%"></i></i></div>`)
+      .join(""),
+  );
   txt(
     "suitTx",
-    `Аномалії −${f(sp.a)} % · радіація −${f(sp.r)} %${d.e ? ` · викид −${f(sp.e)} %` : ""}${d.p ? ` · пси −${f(sp.p)} %` : ""}` +
-      (su.dur <= 0 ? " · зламаний, не захищає" : su.dur < 50 ? " · зношений, захист слабшає" : ""),
+    [su.dur <= 0 ? "Зламаний, не захищає" : su.dur < 50 ? "Зношений, захист слабшає" : "", d.e ? `Під час викиду: −${f(sp.e)} % шкоди` : ""]
+      .filter(Boolean)
+      .join(". "),
   );
 }
 
@@ -7121,7 +7133,7 @@ function simEmi(w) {
     if (S.dead) return simSay({ e: "Гравець мертвий. Спершу натисни «Оживити»." });
     const h = S.hp;
     psiHit();
-    return simSay({ ok: `Пси-удар: −${Math.round(h - S.hp)} % здоров'я` + (S.dead ? ". Гравець зомбований" : "") });
+    return simSay({ ok: `Псі-удар: −${Math.round(h - S.hp)} % здоров'я` + (S.dead ? ". Гравець зомбований" : "") });
   }
   if (!S.emiStart) return simSay({ e: "Викиду зараз немає" });
   emiMove(S.t - pre - (S.emiOn || EMI_ON) || 1);
@@ -7598,7 +7610,7 @@ async function simRun() {
       run(200);
       yes(!S.emiStart && S.st.emiSurv === 1, "Викид не зарахувався як пережитий");
     });
-    await T("Контролер: −30 % за удар, пси-захист костюма, зомбований", () => {
+    await T("Контролер: −30 % за удар, псі-захист костюма, зомбований", () => {
       psiHit();
       eq("Без костюма", S.hp, 70);
       S.suit = { k: "SCI", dur: 100 };

@@ -119,7 +119,7 @@ function simEmi(w) {
     if (S.dead) return simSay({ e: "Гравець мертвий. Спершу натисни «Оживити»." });
     const h = S.hp;
     psiHit();
-    return simSay({ ok: `Пси-удар: −${Math.round(h - S.hp)} % здоров'я` + (S.dead ? ". Гравець зомбований" : "") });
+    return simSay({ ok: `Псі-удар: −${Math.round(h - S.hp)} % здоров'я` + (S.dead ? ". Гравець зомбований" : "") });
   }
   if (!S.emiStart) return simSay({ e: "Викиду зараз немає" });
   emiMove(S.t - pre - (S.emiOn || EMI_ON) || 1);

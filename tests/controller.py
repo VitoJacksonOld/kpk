@@ -1,4 +1,4 @@
-"""Контролер: пси-хвилі від датчика, захист костюмів, крик, зомбування, база й укриття."""
+"""Контролер: псі-хвилі від датчика, захист костюмів, крик, зомбування, база й укриття."""
 from start import PRE as pre
 exec(pre+r'''
     ev=lambda g,c: g.evaluate("c=>__ev(c)",c)
@@ -21,5 +21,5 @@ exec(pre+r'''
     ev(g,"sensMsg('A|1|1|-99');S.hp=20;delete psiAt[1]"); hit(g); g.wait_for_timeout(2600)
     print('смерть:',ev(g,'S.why'),'|',g.inner_text('#dTitle'),'| правила зомбі',g.is_visible('#zombie'),'| підняття',g.is_visible('#reanim')); g.screenshot(path=OUT+'/psi_dead.png')
     s0=g.evaluate('window.__s'); ev(g,"delete psiAt[1]"); hit(g); print('мертвого не чіпає: криків',g.evaluate('window.__s')-s0)
-    print(ev(g,"useCode(mk('SCI','x1')).e")); print('костюм у профілі:',ev(g,"S.dead=false;S.suit={k:'SCI',dur:100};draw();$('suitTx').textContent")); print('errors',errs)
+    print(ev(g,"useCode(mk('SCI','x1')).e")); print('костюм у профілі:',ev(g,"S.dead=false;S.suit={k:'SCI',dur:100};draw();[...document.querySelectorAll('#suitPr > div')].map(e=>e.textContent).join(' · ')+' · '+$('suitTx').textContent")); print('errors',errs)
 ''')

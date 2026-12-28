@@ -89,15 +89,27 @@ function drawSuit() {
   txt("suitDur", d ? Math.floor(su.dur) + " %" : "—");
   $("suitBar").style.width = (d ? su.dur : 0) + "%";
   $("suitBar").parentElement.classList.toggle("low", !!d && su.dur < 50);
+  $("suitPr").hidden = !d;
   if (!d) {
     txt("suitTx", "Костюми продають торговці: QR-картка під пломбою.");
     return;
   }
   const sp = suitP(),
     f = x => Math.round(x);
+  put(
+    "suitPr",
+    [
+      ["Аномальний захист", sp.a],
+      ["Радіаційний захист", sp.r],
+      ["Псі-захист", sp.p],
+    ]
+      .map(([n, v]) => `<div><span>${n}</span><b>${f(v)} %</b><i class="bar"><i style="width:${f(v)}%"></i></i></div>`)
+      .join(""),
+  );
   txt(
     "suitTx",
-    `Аномалії −${f(sp.a)} % · радіація −${f(sp.r)} %${d.e ? ` · викид −${f(sp.e)} %` : ""}${d.p ? ` · пси −${f(sp.p)} %` : ""}` +
-      (su.dur <= 0 ? " · зламаний, не захищає" : su.dur < 50 ? " · зношений, захист слабшає" : ""),
+    [su.dur <= 0 ? "Зламаний, не захищає" : su.dur < 50 ? "Зношений, захист слабшає" : "", d.e ? `Під час викиду: −${f(sp.e)} % шкоди` : ""]
+      .filter(Boolean)
+      .join(". "),
   );
 }

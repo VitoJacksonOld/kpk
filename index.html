@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0b0a09">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="app.css?v=6.00">
+<link rel="stylesheet" href="app.css?v=6.01">
 </head>
 <body class="skin">
 <div class="wrap">
@@ -265,6 +265,7 @@
     <div id="histExtra" hidden>    <div class="suitc" id="suitCard"><img id="suitIm" alt="" hidden>
      <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><b id="suitN" style="font:500 19px var(--fh, Oswald),sans-serif"></b><b id="suitDur" style="font:600 22px var(--fh, Oswald),sans-serif"></b></div>
      <div class="bar sb" style="margin-top:6px"><i id="suitBar"></i></div>
+     <div class="sps" id="suitPr" hidden></div>
      <div class="note" id="suitTx" style="margin-top:6px;font-size:14px"></div>
      <button class="btn am" id="suitRep" type="button">Ремонт</button>
     </div>
@@ -425,7 +426,7 @@
   <div id="camScan" hidden><video id="camVid" playsinline muted></video><div class="camfr"></div><div class="camtx" id="camTx">Наведи камеру на QR</div><div class="cambt"><button class="btn" id="camL" type="button" aria-pressed="false" hidden>Ліхтарик</button><button class="btn" id="camM" type="button">Ввести код</button><button class="btn" id="camX" type="button">Закрити</button></div></div>
    <div class="kask rsk" id="codeBox" hidden><div class="kbox"><h3>Ввести код вручну</h3><input class="f" id="manual" placeholder="MARS|MED50|0001|…" autocomplete="off" style="width:100%;box-sizing:border-box"><div class="row"><button class="btn" id="codeNo" type="button">Скасувати</button><button class="btn am" id="go" type="button">Готово</button></div></div></div>
    <div class="kask rsk" id="resBox" role="alertdialog" aria-labelledby="res" hidden><div class="kbox"><div class="rsi" id="resI"></div><div id="res"></div><div class="row"><button class="btn" id="resAg" type="button">Сканувати ще</button><button class="btn" id="resCd" type="button" hidden>Ввести код</button><button class="btn am" id="resOk" type="button">Готово</button></div></div></div>
-   <div id="psiFx" hidden><b>ПСИ-УДАР</b><span id="psiTx"></span></div>
+   <div id="psiFx" hidden><b>ПСІ-УДАР</b><span id="psiTx"></span></div>
    <div id="useFx" hidden><img id="useImg" alt=""><b id="useTx"></b><span id="useSub"></span></div>
    <nav class="bnav" id="bnav" aria-label="Розділи КПК">
    <button data-v="state" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg><span>Профіль</span><i class="dot"></i></button>
@@ -532,7 +533,7 @@
 </div>
 
 <script src="lib/qr.js"></script>
-<script src="app.js?v=6.00"></script>
+<script src="app.js?v=6.01"></script>
 
 </body>
 </html>

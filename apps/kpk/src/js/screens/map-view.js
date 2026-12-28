@@ -6,11 +6,8 @@ let mCur = null,
   mLk = "",
   mapKey = "",
   mSel = null;
-// нове завдання лідера одразу стає відстежуваним (ordTake); далі гравець обирає сам
-const trackedQuest = () => {
-  const act = taskAct();
-  return act.includes(S.trk) ? S.trk : act[0];
-};
+// завдання, яке гравець сам обрав кнопкою «Відстежувати»; лише воно пульсує на мапі
+const trackedQuest = () => (taskAct().includes(S.trk) ? S.trk : "");
 // Вигляд мапи: центр екрана (mv.x + w/2, mv.y + h/2), ширина mv.w і поворот mr навколо центра.
 const rotV = (x, y, a) => {
   const r = (a * Math.PI) / 180,
@@ -276,7 +273,7 @@ function drawMap(force) {
     (S.marks || []).forEach(m => {
       if (m.ord && (S.orders || {})[m.ord] && !ordMine(m.ord)) return; // завдання колишньої фракції
       if (layers.quest && m.ord && m.ord === tq && m.n) return; // головну мітку відстежуваного вже намальовано вище
-      g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${ordPulse(m, k)}${mkIcon(m, k)}${T(m.x, m.y + (m.ord ? 42 : 30) * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#fff", 14)}</g>`;
+      g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${mkIcon(m, k)}${T(m.x, m.y + 30 * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#fff", 14)}</g>`;
     });
   (mPick || []).forEach(([t, x, y]) => {
     g += `<g ${upr({ x, y })}>${mkIcon({ x, y, t: Object.keys(MK)[t] }, k * 1.15)}${T(x, y + 33 * k, mkN(t), "#fff", 14)}</g>`;
@@ -335,6 +332,7 @@ const distTx = (x, y) => {
 };
 function drawSheet() {
   const sh = $("msheet");
+  if (String(mSel).startsWith("q:") && mSel !== "q:" + trackedQuest()) mSel = null; // завдання вже не відстежується
   if (!mSel) {
     sh.hidden = true;
     return;

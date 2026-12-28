@@ -138,7 +138,7 @@ function draw() {
   if (S.hp < 25 && !S.dead) chips.push(`<span class="chip" style="color:var(--red);border-color:var(--red)">мало здоров'я</span>`);
   put("chips", chips.join(""));
   {
-    const tq = trackedQuest(),
+    const tq = trackedQuest() || taskAct()[0], // нічого не відстежується — найсвіжіше завдання
       hq = $("homeQuest");
     hq.hidden = !tq;
     if (tq) {

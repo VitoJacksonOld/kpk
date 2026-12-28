@@ -3161,7 +3161,7 @@ let nKey = "",
   nOpen = false;
 $("jItems").onclick = e => {
   const tr = e.target.closest("[data-trk]");
-  if (tr) return questMap(tr.dataset.trk);
+  if (tr) return trkTap(tr.dataset.trk);
   const b = e.target.closest("[data-q]");
   if (b && isOrd(b.dataset.q)) return ordOpen(b.dataset.q);
   if (b) {
@@ -3182,7 +3182,7 @@ $("jDet").onclick = e => {
 function questRow(id, trk) {
   const q = QUESTS[id],
     st = S.quests[id];
-  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${st.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${st.done ? "✓" : "!"}</b></span><span><div class="tt">${q.n}</div><div class="ss">${q.who} · ${st.done ? "виконано" : `етап ${st.step + 1}/${q.steps.length}`}</div></span></button>${st.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">На мапі</button>`}</div>`;
+  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${st.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${st.done ? "✓" : "!"}</b></span><span><div class="tt">${q.n}</div><div class="ss">${q.who} · ${st.done ? "виконано" : `етап ${st.step + 1}/${q.steps.length}`}</div></span></button>${st.done ? "" : `${trkBtn(id, trk)}`}</div>`;
 }
 function questHtml(id, trk) {
   const q = QUESTS[id],
@@ -3190,7 +3190,7 @@ function questHtml(id, trk) {
   return `<div class="hero"><h2>${q.n}</h2><div class="sub">${q.who} · <em>${st.done ? "виконано" : id === trk ? "відстежується" : "у списку"}</em></div></div>
     <div class="pad"><div class="lbl" style="margin-top:0">Завдання:</div><ul class="steps">${q.steps.map((t, i) => (i < st.step || st.done ? `<li><span class="m">✓</span>${t}</li>` : i === st.step ? `<li class="cur"><span class="m">◉</span>${t}</li>` : "")).join("")}</ul>
     ${!st.done && st.step === q.steps.length - 1 ? `<div class="card" style="border-left-color:var(--or)"><div class="row" style="align-items:center"><div style="flex:1"><b style="font:500 15px var(--fh, Oswald),sans-serif;color:var(--or2)">Готово до здачі</b><div class="note">Здавати: ${TRADERS[q.to]}</div></div><button class="btn am" id="handBtn">Здати завдання</button></div><div class="idq" id="handBox" style="border:0;padding:10px 0 0;background:none" hidden><div id="handQr"></div><div class="note">Покажи цей QR торговцю. Він натисне «Видати нагороду» і покаже тобі QR нагороди — відскануй його кнопкою «Сканувати» в Профілі.</div></div></div>` : ""}
-    <div class="lbl">Опис:</div><div class="desc">${q.d}</div><span class="reward">Нагорода: ${q.reward} ₴${q.items.length ? " + " + q.items.join(", ") : ""}</span></div><div class="backbar"><button class="btn back">← До завдань</button>${st.done ? "" : `<button class="btn am" type="button" data-trk="${id}">Показати на мапі</button>`}</div>`;
+    <div class="lbl">Опис:</div><div class="desc">${q.d}</div><span class="reward">Нагорода: ${q.reward} ₴${q.items.length ? " + " + q.items.join(", ") : ""}</span></div><div class="backbar"><button class="btn back">← До завдань</button>${st.done ? "" : `${trkBig(id, trk)}`}</div>`;
 }
 function drawJ() {
   const ids = Object.keys(S.quests)
@@ -4686,11 +4686,8 @@ let mCur = null,
   mLk = "",
   mapKey = "",
   mSel = null;
-// нове завдання лідера одразу стає відстежуваним (ordTake); далі гравець обирає сам
-const trackedQuest = () => {
-  const act = taskAct();
-  return act.includes(S.trk) ? S.trk : act[0];
-};
+// завдання, яке гравець сам обрав кнопкою «Відстежувати»; лише воно пульсує на мапі
+const trackedQuest = () => (taskAct().includes(S.trk) ? S.trk : "");
 // Вигляд мапи: центр екрана (mv.x + w/2, mv.y + h/2), ширина mv.w і поворот mr навколо центра.
 const rotV = (x, y, a) => {
   const r = (a * Math.PI) / 180,
@@ -4956,7 +4953,7 @@ function drawMap(force) {
     (S.marks || []).forEach(m => {
       if (m.ord && (S.orders || {})[m.ord] && !ordMine(m.ord)) return; // завдання колишньої фракції
       if (layers.quest && m.ord && m.ord === tq && m.n) return; // головну мітку відстежуваного вже намальовано вище
-      g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${ordPulse(m, k)}${mkIcon(m, k)}${T(m.x, m.y + (m.ord ? 42 : 30) * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#fff", 14)}</g>`;
+      g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${mkIcon(m, k)}${T(m.x, m.y + 30 * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#fff", 14)}</g>`;
     });
   (mPick || []).forEach(([t, x, y]) => {
     g += `<g ${upr({ x, y })}>${mkIcon({ x, y, t: Object.keys(MK)[t] }, k * 1.15)}${T(x, y + 33 * k, mkN(t), "#fff", 14)}</g>`;
@@ -5015,6 +5012,7 @@ const distTx = (x, y) => {
 };
 function drawSheet() {
   const sh = $("msheet");
+  if (String(mSel).startsWith("q:") && mSel !== "q:" + trackedQuest()) mSel = null; // завдання вже не відстежується
   if (!mSel) {
     sh.hidden = true;
     return;
@@ -6416,8 +6414,6 @@ function taskPt(id) {
 // пульсуюче коло навколо місця завдання; q — масштаб
 const taskPulse = (x, y, q) =>
   `<circle cx="${x}" cy="${y}" r="${30 * q}" fill="none" stroke="#ffb347" stroke-width="${3 * q}"><animate attributeName="r" values="${22 * q};${38 * q};${22 * q}" dur="1.8s" repeatCount="indefinite"/></circle>`;
-// головна мітка кожного завдання лідера пульсує, навіть коли відстежується інше
-const ordPulse = (m, k) => (m.ord && m.n ? taskPulse(m.x, m.y, k * 0.75) : "");
 // середина пульсуючої мітки: у завдань лідера — значок виду, у сюжетних — крапка
 function taskDot(id, p, q) {
   const o = isOrd(id) && S.orders[id],
@@ -6479,7 +6475,6 @@ function ordTake(id) {
       ordMark(k, o);
       if (cur !== "map") mark("map");
     }
-    S.trk = k; // нове завдання лідера одразу відстежується
     log("Завдання від лідера: " + (cs || pid));
     mark("journal");
     findTone();
@@ -6503,7 +6498,7 @@ function ordOpen(k) {
 // рядок у списку завдань
 function ordRow(id, trk) {
   const o = S.orders[id];
-  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${o.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${o.done ? "✓" : "!"}</b></span><span><div class="tt">${ordName(o)}</div><div class="ss">${o.nw ? "Нове · " : ""}${o.done ? "Від лідера: " + esc(o.by) + " · виконано" : ordInfo(o)}</div></span></button>${o.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">${o.x === undefined ? "Стежити" : "На мапі"}</button>`}</div>`;
+  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${o.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${o.done ? "✓" : "!"}</b></span><span><div class="tt">${ordName(o)}</div><div class="ss">${o.nw ? "Нове · " : ""}${o.done ? "Від лідера: " + esc(o.by) + " · виконано" : ordInfo(o)}</div></span></button>${o.done ? "" : `${trkBtn(id, trk)}`}</div>`;
 }
 const ordMkHtml = o =>
   (o.mk || [[Object.keys(MK).indexOf("point"), o.x, o.y]])
@@ -6520,7 +6515,7 @@ function ordHtml(id, trk) {
     ${pt ? `<div class="lbl">На мапі:</div>${ordMkHtml(o)}` : ""}
     ${o.rw ? `<span class="reward">Винагорода: ${o.rw} ₴</span><div class="note">Виконай, покажи доказ лідеру, і він видасть гроші.</div>` : ""}
     <div class="row" style="margin-top:14px">${o.done ? `<button class="btn" type="button" data-odel style="flex:1">Видалити</button><button class="btn" type="button" data-oback style="flex:1">Повернути в роботу</button>` : `<button class="btn" type="button" data-odone style="flex:1">Виконано</button>`}</div></div>
-    <div class="backbar"><button class="btn back">← До завдань</button>${o.done ? "" : `<button class="btn am" type="button" data-trk="${id}">${pt ? "Показати на мапі" : "Відстежувати"}</button>`}</div>`;
+    <div class="backbar"><button class="btn back">← До завдань</button>${o.done ? "" : `${trkBig(id, trk)}`}</div>`;
 }
 // кнопки у вікні завдання; true — натиснуто нашу
 function ordClick(e) {
@@ -9125,7 +9120,20 @@ $("gKs").addEventListener("input", e => {
 });
 
 // ===== src/js/screens/quest-map.js
-// ---- завдання: одразу на мапу ----
+// ---- відстеження: лише одне завдання й лише те, яке гравець обрав сам (S.trk) ----
+// у списку: «Відстежувати» веде на мапу до пульсуючої мітки, повторний дотик знімає відстеження
+const trkBtn = (id, trk) =>
+  `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">${id === trk ? "Відстежується" : "Відстежувати"}</button>`;
+const trkBig = (id, trk) =>
+  `<button class="btn am" type="button" data-trk="${id}">${id !== trk ? "Відстежувати" : taskPt(id) ? "Показати на мапі" : "Відстежується"}</button>`;
+function trkTap(id) {
+  if (trackedQuest() !== id) return questMap(id);
+  S.trk = "";
+  jKey = "";
+  save();
+  draw();
+  drawJ();
+}
 function questMap(id) {
   S.trk = id;
   jKey = "";
@@ -9330,7 +9338,7 @@ function draw() {
   if (S.hp < 25 && !S.dead) chips.push(`<span class="chip" style="color:var(--red);border-color:var(--red)">мало здоров'я</span>`);
   put("chips", chips.join(""));
   {
-    const tq = trackedQuest(),
+    const tq = trackedQuest() || taskAct()[0], // нічого не відстежується — найсвіжіше завдання
       hq = $("homeQuest");
     hq.hidden = !tq;
     if (tq) {

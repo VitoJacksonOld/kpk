@@ -54,7 +54,7 @@
 .nte { padding: 22px 0 26px; text-align: center; color: var(--s-dim); font: 500 16px "Exo 2", sans-serif; }
 /* журнал: кілька завдань */
 .jrow { display: flex; gap: 6px; margin-bottom: 8px; } .jrow .item { flex: 1; min-width: 0; margin: 0; }
-.jtr { flex: none; width: 88px; border: 1px solid var(--s-line, #555); border-radius: var(--rad, 8px); background: var(--s-panel, #1b1815); color: var(--or2); font: 600 14px var(--fh, Oswald), sans-serif; }
+.jtr { flex: none; width: 106px; padding: 0 4px; border: 1px solid var(--s-line, #555); border-radius: var(--rad, 8px); background: var(--s-panel, #1b1815); color: var(--or2); font: 600 13px var(--fh, Oswald), sans-serif; }
 .jtr[aria-pressed="true"] { background: var(--or); border-color: var(--or); color: #07151a; }
 .skin .jrow.tr .item { border-color: var(--s-acc); }
 #v-journal .backbar .btn.am { flex: 1; }

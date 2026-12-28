@@ -1,4 +1,17 @@
-// ---- завдання: одразу на мапу ----
+// ---- відстеження: лише одне завдання й лише те, яке гравець обрав сам (S.trk) ----
+// у списку: «Відстежувати» веде на мапу до пульсуючої мітки, повторний дотик знімає відстеження
+const trkBtn = (id, trk) =>
+  `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">${id === trk ? "Відстежується" : "Відстежувати"}</button>`;
+const trkBig = (id, trk) =>
+  `<button class="btn am" type="button" data-trk="${id}">${id !== trk ? "Відстежувати" : taskPt(id) ? "Показати на мапі" : "Відстежується"}</button>`;
+function trkTap(id) {
+  if (trackedQuest() !== id) return questMap(id);
+  S.trk = "";
+  jKey = "";
+  save();
+  draw();
+  drawJ();
+}
 function questMap(id) {
   S.trk = id;
   jKey = "";

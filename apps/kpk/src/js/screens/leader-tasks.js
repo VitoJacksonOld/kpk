@@ -37,8 +37,6 @@ function taskPt(id) {
 // пульсуюче коло навколо місця завдання; q — масштаб
 const taskPulse = (x, y, q) =>
   `<circle cx="${x}" cy="${y}" r="${30 * q}" fill="none" stroke="#ffb347" stroke-width="${3 * q}"><animate attributeName="r" values="${22 * q};${38 * q};${22 * q}" dur="1.8s" repeatCount="indefinite"/></circle>`;
-// головна мітка кожного завдання лідера пульсує, навіть коли відстежується інше
-const ordPulse = (m, k) => (m.ord && m.n ? taskPulse(m.x, m.y, k * 0.75) : "");
 // середина пульсуючої мітки: у завдань лідера — значок виду, у сюжетних — крапка
 function taskDot(id, p, q) {
   const o = isOrd(id) && S.orders[id],
@@ -100,7 +98,6 @@ function ordTake(id) {
       ordMark(k, o);
       if (cur !== "map") mark("map");
     }
-    S.trk = k; // нове завдання лідера одразу відстежується
     log("Завдання від лідера: " + (cs || pid));
     mark("journal");
     findTone();
@@ -124,7 +121,7 @@ function ordOpen(k) {
 // рядок у списку завдань
 function ordRow(id, trk) {
   const o = S.orders[id];
-  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${o.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${o.done ? "✓" : "!"}</b></span><span><div class="tt">${ordName(o)}</div><div class="ss">${o.nw ? "Нове · " : ""}${o.done ? "Від лідера: " + esc(o.by) + " · виконано" : ordInfo(o)}</div></span></button>${o.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">${o.x === undefined ? "Стежити" : "На мапі"}</button>`}</div>`;
+  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${o.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${o.done ? "✓" : "!"}</b></span><span><div class="tt">${ordName(o)}</div><div class="ss">${o.nw ? "Нове · " : ""}${o.done ? "Від лідера: " + esc(o.by) + " · виконано" : ordInfo(o)}</div></span></button>${o.done ? "" : `${trkBtn(id, trk)}`}</div>`;
 }
 const ordMkHtml = o =>
   (o.mk || [[Object.keys(MK).indexOf("point"), o.x, o.y]])
@@ -141,7 +138,7 @@ function ordHtml(id, trk) {
     ${pt ? `<div class="lbl">На мапі:</div>${ordMkHtml(o)}` : ""}
     ${o.rw ? `<span class="reward">Винагорода: ${o.rw} ₴</span><div class="note">Виконай, покажи доказ лідеру, і він видасть гроші.</div>` : ""}
     <div class="row" style="margin-top:14px">${o.done ? `<button class="btn" type="button" data-odel style="flex:1">Видалити</button><button class="btn" type="button" data-oback style="flex:1">Повернути в роботу</button>` : `<button class="btn" type="button" data-odone style="flex:1">Виконано</button>`}</div></div>
-    <div class="backbar"><button class="btn back">← До завдань</button>${o.done ? "" : `<button class="btn am" type="button" data-trk="${id}">${pt ? "Показати на мапі" : "Відстежувати"}</button>`}</div>`;
+    <div class="backbar"><button class="btn back">← До завдань</button>${o.done ? "" : `${trkBig(id, trk)}`}</div>`;
 }
 // кнопки у вікні завдання; true — натиснуто нашу
 function ordClick(e) {

@@ -79,11 +79,7 @@ test('only KPK ships alongside website and event service', () => {
       )
         return
       if (n.type === 'ImportExpression') assert.equal(typeof n.source.value, 'string', file)
-      if (owner(file) === 'packages' && n.type === 'Identifier')
-        assert.ok(
-          !['document', 'window', 'navigator', 'localStorage', 'indexedDB'].includes(n.name),
-          'Browser dependency ' + file
-        )
+      if (owner(file) === 'packages') checkBrowser(n, file)
       if (typeof n.source?.value === 'string') {
         const dep = edge(file, n.source.value)
         if (dep) {
@@ -100,4 +96,23 @@ test('only KPK ships alongside website and event service', () => {
     walk(program)
   }
   validate(graph)
+})
+
+function checkBrowser(n, file) {
+  const name =
+    n.type === 'Identifier'
+      ? n.name
+      : n.type === 'MemberExpression' && n.computed
+        ? n.property.value
+        : undefined
+  assert.ok(
+    !['document', 'window', 'navigator', 'localStorage', 'sessionStorage', 'indexedDB'].includes(name),
+    'Browser dependency ' + file
+  )
+}
+test('shared packages reject browser storage including computed names', () => {
+  for (const source of ['sessionStorage', "globalThis['localStorage']"]) {
+    const { program } = parseSync('fixture.ts', source)
+    assert.throws(() => checkBrowser(program.body[0].expression, 'fixture.ts'), /Browser dependency/)
+  }
 })

@@ -13,7 +13,7 @@ def server(route):
         q=parse_qs(urlparse(r.url).query); res={'ok':True,'list':[],'total':0,'cmds':Q.get((q.get('id') or [''])[0],[])} if 'top' in q else {'ok':True,'cfg':CFG.get(q['game'][0])}
     route.fulfill(status=200,content_type='application/json',body=json.dumps(res),headers={'Access-Control-Allow-Origin':'*'})
 exec(pre+'''
-    ok=lambda n,c,d='':print('OK  ' if c else 'FAIL',n,d)
+    ok=lambda n,c,d='':print(('OK   ' if c else 'FAIL ')+n+(' '+str(d) if d else ''))
     net=lambda g:g.context.route(re.compile('script.google.com'),server); last=lambda g:g.evaluate("window.__last"); myid=lambda g:(g.click('#homeId'),g.evaluate('window.__last'),g.click('#mrkOk'))[1]
     L=new('Командир',faction='Воля',leader='Воля'); net(L); a=new('Кіт',faction='Воля',hp=70,rad=30,suit={'k':'MIL','dur':40}); net(a); a.screenshot(path='/tmp/kpk-tests/i1.png')
     go(L,'more'); go(L,'lead'); cam(L,'#leadScan',myid(a)); L.click('#ldOrd'); L.fill('#ordTx','Зайняти точку до 15:00 і тримати'); L.screenshot(path='/tmp/kpk-tests/i2.png'); L.click('#ordPos'); L.wait_for_timeout(600); print(L.inner_text('#mapNote'),'кнопка вимкнена',L.is_disabled('#pickOk')); L.mouse.click(220,330); L.wait_for_timeout(200); sq=L.inner_text('#mapNote'); print(sq); L.screenshot(path='/tmp/kpk-tests/i3.png'); L.click('#pickOk'); L.wait_for_timeout(200); ok('текст зберігся, місце є',L.input_value('#ordTx').startswith('Зайняти') and sq.split()[-1] in L.inner_text('#ordPosT'),L.inner_text('#ordPosT')); L.screenshot(path='/tmp/kpk-tests/i4.png')

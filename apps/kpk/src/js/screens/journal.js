@@ -37,10 +37,7 @@ function drawJ() {
     "jItems",
     [...ordAll().filter(id => !S.orders[id].done), ...ids, ...ordAll().filter(id => S.orders[id].done)]
       .map(id => {
-        if (isOrd(id)) {
-          const o = S.orders[id];
-          return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${o.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${o.done ? "✓" : "!"}</b></span><span><div class="tt">${ordName(o)}</div><div class="ss">${o.nw ? "Нове · " : ""}${o.done ? "Від лідера: " + esc(o.by) + " · виконано" : ordInfo(o)}</div></span></button>${o.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">${o.x === undefined ? "Стежити" : "На мапі"}</button>`}</div>`;
-        }
+        if (isOrd(id)) return ordRow(id, trk);
         const q = QUESTS[id],
           st = S.quests[id];
         return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${st.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${st.done ? "✓" : "!"}</b></span><span><div class="tt">${q.n}</div><div class="ss">${q.who} · ${st.done ? "виконано" : `етап ${st.step + 1}/${q.steps.length}`}</div></span></button>${st.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">На мапі</button>`}</div>`;

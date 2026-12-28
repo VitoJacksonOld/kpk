@@ -77,6 +77,11 @@ function ordOpen(k) {
   save();
   drawJ();
 }
+// рядок у списку завдань
+function ordRow(id, trk) {
+  const o = S.orders[id];
+  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${o.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${o.done ? "✓" : "!"}</b></span><span><div class="tt">${ordName(o)}</div><div class="ss">${o.nw ? "Нове · " : ""}${o.done ? "Від лідера: " + esc(o.by) + " · виконано" : ordInfo(o)}</div></span></button>${o.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">${o.x === undefined ? "Стежити" : "На мапі"}</button>`}</div>`;
+}
 function ordHtml(id, trk) {
   const o = S.orders[id],
     pt = o.x !== undefined;

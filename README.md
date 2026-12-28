@@ -13,3 +13,7 @@ Before promoting this workspace to main, a repository admin must change Settings
 The Publish KPK workflow runs on pushes to main or a manual run on main. Pull requests and v6 do not deploy. It builds the production app and uploads only the public site at the artifact root. GitHub mounts it at [the existing /kpk/ URL](https://vitojacksonold.github.io/kpk/) with the service worker alongside index.html and the [installer under flash/](https://vitojacksonold.github.io/kpk/flash/). The website, CRM, event service and Google Apps Script have separate publishing arrangements.
 
 Run `npm run --silent build:pages` from the repository root to create a fresh local artifact and print its path. This uses tracked KPK inputs, the service worker asset list, pack manifest and firmware installer manifests. It never uploads files. Stage new public assets and rebuild KPK before packaging.
+
+## Website and organizer CRM
+
+Use the [manual Cloudflare workflow and setup guide](apps/website/README.md#publish-website-and-crm-from-github). The site and CRM share a Worker and publish separately from KPK. The public domain and live data stay in place during staging and rehearsal.

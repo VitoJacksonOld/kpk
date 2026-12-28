@@ -89,18 +89,16 @@ async function doctor() {
 function verifyWorker() {
   report.versions.wrangler = readJson('apps/website/node_modules/wrangler/package.json').version
   npm('--prefix', 'apps/website', 'run', 'check:js')
-  npm('--prefix', 'apps/website', 'run', 'check:worker')
-  for (const config of ['www', 'candidate']) {
-    node(
-      'apps/website/node_modules/wrangler/bin/wrangler.js',
-      'deploy',
-      '--dry-run',
-      '--cwd',
-      'apps/website',
-      '--config',
-      'wrangler.' + config + '.jsonc'
-    )
-  }
+  npm('--prefix', 'apps/website', 'run', 'check:cloudflare')
+  node(
+    'apps/website/node_modules/wrangler/bin/wrangler.js',
+    'deploy',
+    '--dry-run',
+    '--cwd',
+    'apps/website',
+    '--config',
+    'wrangler.www.jsonc'
+  )
 }
 async function main() {
   if (mode === 'commit') {

@@ -11,7 +11,27 @@ Use Node 26.15.1. Keep the website and CRM together because the existing Worker 
 | Repository root   | `npm run setup`, `npm test`      | KPK requires its own hosting review. Never deploy the repository root.                                                                                  |
 | apps/website      | `npm ci`, `npm run check:worker` | `npm run deploy:stage` targets only `mars-web-crm-stage` on its Access-protected workers.dev URL. No production domain or version preview is configured |
 
-Only deploy through cloudflare.mjs. The generated dist/server/index.js expects trusted identity headers from Sites. The Cloudflare gateway strips those headers and authenticates [Access tokens](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) before invoking it. Keep the imported Sites metadata for provenance. Do not push this monorepo to Sites.
+All website and CRM deployments must use the gateway in cloudflare.mjs, directly or through the stage and candidate entry points. The generated dist/server/index.js expects trusted identity headers from Sites. The Cloudflare gateway strips those headers and authenticates [Access tokens](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) before invoking it. Keep the imported Sites metadata for provenance. Do not push this monorepo to Sites.
+
+## Publish website and CRM from GitHub
+
+Use the manual **Publish website and CRM** action on **main** once the workflow reaches the default branch. Merging a PR into v6 does not deploy anything. KPK and its firmware installer stay on GitHub Pages. This action never publishes the www redirect, changes DNS, attaches a domain, configures Access or transfers CRM records.
+
+| Target     | GitHub environment | WEB_CRM_MODE | Worker and R2 bucket | Behavior                                               |
+| ---------- | ------------------ | ------------ | -------------------- | ------------------------------------------------------ |
+| stage      | cloudflare-stage   | stage        | mars-web-crm-stage   | Owner-only, writable synthetic data                    |
+| candidate  | cloudflare-web     | candidate    | mars-web-crm         | Owner-only, read-only snapshot                         |
+| production | cloudflare-web     | production   | mars-web-crm         | Public site and authenticated CRM writes after cutover |
+
+### One-time setup by the repository owner
+
+1. Create both GitHub environments. Restrict deployments to main, require owner approval and disable self-approval where a separate reviewer is available. Use environment secrets only. Keep credentials out of repository-wide secrets, Git, logs and chat.
+2. In each environment set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN as secrets. Use a dedicated expiring Cloudflare API token for the intended account with Workers Scripts Edit. No DNS, route edit or R2 object credentials are needed. Worker editing can affect data through the bindings. Review the workflow, package scripts and Worker code before approving each run.
+3. Set the environment variable WEB_CRM_MODE to stage for cloudflare-stage and candidate for cloudflare-web. Keep the four runtime secrets on the Workers. The workflow checks their names without exporting their values. Verify the owner Access policies and bucket contents separately.
+4. From Actions select Publish website and CRM, main, then stage. Approve the exact commit. For a rehearsal select candidate. The action runs synthetic tests and dry runs without credentials. Wrangler uploads a tagged version with static assets, preserves variables and activates that tag only after a successful upload. Existing Worker triggers and routes remain independent.
+5. Leave cloudflare-web in candidate mode until the owner has completed the data and access steps below and authorized cutover. Before enabling writes, disable the workers.dev endpoint and previews, prepare the intended public route separately and confirm no other writer is active. Version uploads alone do not apply those settings. Switch WEB_CRM_MODE to production only for the approved transition. This disables candidate deployments to that same Worker. Never use the read-only candidate as a live website rollback.
+
+For local checks run `npm --prefix apps/website run check:cloudflare` after setup. For a failed deployment inspect the active version in Cloudflare before retrying. If a rollback is necessary, restore the last compatible Worker version for the same mode. This cannot revert database writes. Coordinate data recovery separately.
 
 ## Independent www alias
 

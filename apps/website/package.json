@@ -18,7 +18,8 @@
     "check:candidate": "npm test && wrangler deploy --dry-run --config wrangler.candidate.jsonc",
     "check:worker": "npm test && wrangler deploy --dry-run",
     "check:js": "npm run build && node ../../node_modules/typescript/bin/tsc -p tsconfig.worker.json && node check-writer.mjs",
-    "writer": "esbuild format-editor.js --tsconfig-raw={} --bundle --minify --outfile=writer.bundle.js"
+    "writer": "esbuild format-editor.js --tsconfig-raw={} --bundle --minify --outfile=writer.bundle.js",
+    "check:cloudflare": "npm test && wrangler versions upload --dry-run --keep-vars --config wrangler.jsonc && wrangler versions upload --dry-run --keep-vars --config wrangler.candidate.jsonc && wrangler versions upload --dry-run --keep-vars --config wrangler.production.jsonc"
   },
   "devDependencies": {
     "wrangler": "4.177.0"

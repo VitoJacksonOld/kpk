@@ -1,0 +1,60 @@
+name: Publish website and CRM
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Cloudflare Worker mode
+        type: choice
+        required: true
+        default: stage
+        options: [stage, candidate, production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-website-crm
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  check:
+    if: github.repository == 'VitoJacksonOld/kpk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: npm --prefix apps/website ci
+      - run: node --test tools/contribution/publish.test.mjs
+      - run: npm --prefix apps/website run check:js
+      - run: npm --prefix apps/website run check:cloudflare
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.target == 'stage' && 'cloudflare-stage' || 'cloudflare-web' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm --prefix apps/website ci --ignore-scripts
+      - run: npm --prefix apps/website run build
+      - name: Publish this revision to the existing Worker
+        run: node apps/website/publish.mjs "$TARGET"
+        env:
+          TARGET: ${{ inputs.target }}
+          WEB_CRM_MODE: ${{ vars.WEB_CRM_MODE }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -1,6 +1,13 @@
 // ---- вигляд за фракцією й плитка архіву ----
 S.marks && S.marks.forEach(m => MK[m.t] || (m.t = "point")); // мітки виду, якого вже немає
 let facKey = "";
+// позивний на корпусі: довгий зменшується рівно настільки, щоб уміститися на площадку
+function nameFit() {
+  const e = $("frN");
+  e.style.setProperty("--fit", 1);
+  if (e.clientWidth) e.style.setProperty("--fit", e.scrollWidth > e.clientWidth ? ((e.clientWidth / e.scrollWidth) * 0.98).toFixed(3) : 1);
+}
+document.fonts.ready.then(nameFit);
 function facLook() {
   const all = nAll(),
     nw = all.filter(id => !S.notes[id].read).length,
@@ -14,9 +21,9 @@ function facLook() {
   $("mdFac").textContent = S.faction || "Вільні";
   // на корпусі — позивний, у МСОП замість нього службовий ID
   const cs = S.faction === "МСОП" ? "ID " + MY_ID : (S.prof.cs || "").trim();
-  $("frN").style.setProperty("--fit", Math.min(1, 10 / (cs.length || 1)).toFixed(2));
   if (S.faction === "Бандити") $("frN").innerHTML = scratch(cs);
   else $("frN").textContent = cs;
+  requestAnimationFrame(nameFit);
   $("ntN").textContent = last ? NOTES[last].n : "Поки порожньо";
   $("ntS").textContent = last
     ? nPl(all.length, "запис", "записи", "записів") + (nw ? ` · ${nPl(nw, "новий", "нові", "нових")}` : "")

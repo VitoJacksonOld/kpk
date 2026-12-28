@@ -52,6 +52,6 @@ The first four loss scenarios were independently reproduced in headless Chromium
 
 ## Migration checks and limits
 
-The candidate removes the overwritten preview assignment. It checks both bundles with ESLint, runs Oxlint with per-file ceilings, verifies the four generated files, tests production offline reload and switches preview factions. Root TypeScript checks cover retained server contracts. They do not type-check KPK gameplay. The SQLite smoke test and seven original MARS compatibility tests passed with synthetic records. The latter ran in an isolated fixture outside the candidate file set.
+The candidate removes the overwritten preview assignment. It uses Oxlint for both bundles and checks per-file advisory ceilings, verifies the four generated files, tests production offline reload and switches preview factions. Root TypeScript checks cover retained server contracts. They do not type-check KPK gameplay. The SQLite smoke test and seven original MARS compatibility tests passed with synthetic records. The latter ran in an isolated fixture outside the candidate file set.
 
 All four upstream production files rebuilt byte for byte under Node 26.15.1. The full Python scenarios were not run. Python Playwright and Pillow were unavailable, and no organizer credential was supplied. Visual comparator findings are from source inspection. No physical BLE, camera, firmware flashing, live server, deployment, hosted CI or branch protection test was performed. These checks cannot certify field readiness.

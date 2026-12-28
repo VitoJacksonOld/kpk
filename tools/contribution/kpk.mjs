@@ -1,3 +1,4 @@
+import { lintBundles } from './lint.mjs'
 import { budget } from './budget.mjs'
 import { copyInputs } from './inputs.mjs'
 import { offline } from './offline.mjs'
@@ -23,13 +24,12 @@ try {
       file + ' differs. Run npm run kpk:build'
     )
   assert.match(readFileSync(join(cwd, 'preview/index.html'), 'utf8'), /id="probe"/)
-  for (const file of ['app.js', 'preview/app.js']) {
-    execFileSync(
-      process.execPath,
-      ['node_modules/eslint/bin/eslint.js', '--stdin', '--stdin-filename', 'app.js'],
-      { cwd: 'apps/kpk', input: readFileSync(join(cwd, file)), stdio: ['pipe', 'inherit', 'inherit'] }
-    )
-  }
+  lintBundles(cwd)
+  if (!process.argv.includes('--lint-only')) await checkBrowser(cwd)
+} finally {
+  rmSync(cwd, { recursive: true, force: true })
+}
+async function checkBrowser(cwd) {
   const browser = await chromium.launch()
   try {
     await offline(browser, cwd)
@@ -52,6 +52,4 @@ try {
   } finally {
     await browser.close()
   }
-} finally {
-  rmSync(cwd, { recursive: true, force: true })
 }

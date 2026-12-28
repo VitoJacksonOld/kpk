@@ -1,0 +1,13 @@
+{
+  "categories": { "correctness": "off" },
+  "env": { "browser": true, "builtin": true },
+  "globals": { "qrcode": "readonly", "jsQR": "readonly" },
+  "rules": {
+    "no-unused-vars": ["error", { "args": "none", "caughtErrors": "none" }],
+    "no-undef": "error",
+    "no-unreachable": "error",
+    "no-dupe-keys": "error",
+    "no-redeclare": "error",
+    "no-const-assign": "error"
+  }
+}

@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseSync } from 'vite'
-import { delimiter, resolve } from 'node:path'
+import { delimiter, resolve, isAbsolute } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 export function inventory(paths) {
@@ -25,9 +25,18 @@ export function directives(file, source) {
 }
 
 export function lint(files, audit = false) {
+  return runOxlint(files, audit ? 'oxlint.advisory.json' : 'oxlint.json', audit)
+}
+export function lintBundles(directory) {
+  return runOxlint(
+    ['app.js', 'preview/app.js'].map((file) => resolve(directory, file)),
+    'oxlint.kpk.json',
+    false
+  )
+}
+function runOxlint(files, config, audit) {
   if (!files.length) throw Error('Empty lint inventory')
   for (const file of files) directives(file, readFileSync(file, 'utf8'))
-  const config = audit ? 'oxlint.advisory.json' : 'oxlint.json'
   const args = [
     'node_modules/oxlint/bin/oxlint',
     '--format',
@@ -40,11 +49,15 @@ export function lint(files, audit = false) {
     '--report-unused-disable-directives'
   ]
   if (!audit) args.push('--max-warnings', '0')
-  const result = spawnSync(process.execPath, [...args, '--', ...files.map((f) => './' + f)], {
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, PATH: resolve('node_modules/.bin') + delimiter + process.env.PATH }
-  })
+  const result = spawnSync(
+    process.execPath,
+    [...args, '--', ...files.map((f) => (isAbsolute(f) ? f : './' + f))],
+    {
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+      env: { ...process.env, PATH: resolve('node_modules/.bin') + delimiter + process.env.PATH }
+    }
+  )
   if (result.error) throw result.error
   if (result.status !== 0) throw Error(result.stdout + result.stderr)
   const report = JSON.parse(result.stdout)

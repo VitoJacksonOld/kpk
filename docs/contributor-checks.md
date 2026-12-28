@@ -1,6 +1,6 @@
 # Checks
 
-Use Node 26.15.1. Work from origin/v6. Run npm run setup and npm run doctor in a standalone clone. npm run check runs local guardrails, KPK production offline reload and preview, Oxlint, ESLint, formatting, TypeScript contracts, package boundaries and SQLite tests. npm run check:affected adds website tests and three Worker dry runs for website, shared or unknown changes. npm test runs all these checks. Use npm run qa:report for the current tree. The Python scenarios, hardware, firmware and live services require separate evidence.
+Use Node 26.15.1. Work from origin/v6. Run npm run setup and npm run doctor in a standalone clone. npm run check runs local guardrails, KPK production offline reload and preview, Oxlint for source and both generated bundles, formatting, TypeScript contracts, package boundaries and SQLite tests. npm run check:affected adds website tests and three Worker dry runs for website, shared or unknown changes. npm test runs all these checks. Use npm run qa:report for the current tree. The Python scenarios, hardware, firmware and live services require separate evidence.
 
 Root Prettier excludes KPK because the builder parses exact JavaScript formatting. Compare generated outputs and test the preview after source edits. Review changes to CI, hooks, tests and lint ceilings independently. Require protected branches, current approvals and verify on v6 and main before broad write access. Local hooks can be bypassed.
 

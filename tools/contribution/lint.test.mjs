@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs'
-import { inventory, directives, lint, counts, limit } from './lint.mjs'
+import { mkdtempSync, writeFileSync, unlinkSync, rmdirSync, mkdirSync, rmSync } from 'node:fs'
+import { inventory, directives, lint, counts, limit, lintBundles } from './lint.mjs'
 
 test('inventory covers new code and rejects local overrides', () => {
   assert.deepEqual(inventory(['apps/kpk/src/a.tsx', 'other/new.cjs', 'apps/website/writer.bundle.js']), [
@@ -63,4 +63,28 @@ test('type information is active in the audit', () => {
 test('KPK complexity is capped by file and rule', () => {
   const entry = { filename: 'apps/kpk/src/example.js', code: 'eslint(complexity)' }
   assert.throws(() => limit(counts([entry]), {}), /New lint debt/)
+})
+
+test('Oxlint checks both generated scripts with browser and QR globals', (t) => {
+  const dir = mkdtempSync('bundle-fixtures-')
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  mkdirSync(dir + '/preview')
+  const good = 'window.result = jsQR(document.title, qrcode());'
+  const files = [dir + '/app.js', dir + '/preview/app.js']
+  for (const file of files) writeFileSync(file, good)
+  assert.deepEqual(lintBundles(dir), [])
+  for (const file of files) {
+    for (const [source, reason] of [
+      ['var unused = 1;', /no-unused-vars/],
+      ['missingName();', /no-undef/],
+      ['function f(){return;window.x=1} f();', /no-unreachable/],
+      ['window.x={a:1,a:2}', /no-dupe-keys/],
+      ['var x; var x; window.x=x;', /no-redeclare/],
+      ['const x=1; x=2; window.x=x;', /no-const-assign/]
+    ]) {
+      writeFileSync(file, source)
+      assert.throws(() => lintBundles(dir), reason)
+    }
+    writeFileSync(file, good)
+  }
 })

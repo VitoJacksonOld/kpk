@@ -64,7 +64,8 @@ async function doctor() {
       ),
     'Root dependencies': existsSync('node_modules/vite'),
     'Worker dependencies': existsSync('apps/website/node_modules/wrangler'),
-    'KPK dependencies': existsSync('apps/kpk/node_modules/eslint'),
+    'KPK dependencies':
+      existsSync('apps/kpk/node_modules/prettier') && existsSync('node_modules/oxlint/bin/oxlint'),
     'Python fixtures': async () =>
       spawnSync((await import('./inputs.mjs')).python, ['-c', 'import PIL, playwright.sync_api']).status ===
       0,

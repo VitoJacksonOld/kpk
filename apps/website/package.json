@@ -13,7 +13,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && node www.test.mjs && node test.mjs && node cloudflare.test.mjs && node runtime.test.mjs && node migration/archive.test.mjs && node migration/export.test.mjs && node migration/copy.test.mjs && node migration/restore.test.mjs",
+    "test": "npm run build && node www.test.mjs && node test.mjs && node cloudflare.test.mjs && node runtime.test.mjs && node migration/archive.test.mjs && node migration/export.test.mjs && node migration/sites-handoff.test.mjs && node migration/copy.test.mjs && node migration/restore.test.mjs",
     "deploy:stage": "npm run check:worker && wrangler deploy",
     "check:candidate": "npm test && wrangler deploy --dry-run --config wrangler.candidate.jsonc",
     "check:worker": "npm test && wrangler deploy --dry-run",
@@ -22,6 +22,7 @@
     "check:cloudflare": "npm test && wrangler versions upload --dry-run --keep-vars --config wrangler.jsonc && wrangler versions upload --dry-run --keep-vars --config wrangler.candidate.jsonc && wrangler versions upload --dry-run --keep-vars --config wrangler.production.jsonc"
   },
   "devDependencies": {
+    "miniflare": "5.20261217.1",
     "wrangler": "4.177.0"
   }
 }

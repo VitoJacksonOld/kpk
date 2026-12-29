@@ -53,7 +53,7 @@ function checkData(a, b) {
 function run(root, file) {
   return execFileSync(process.execPath, [file], { cwd: root, encoding: 'utf8', timeout: 60000 })
 }
-function compare(repo) {
+export function extractSites(repo, dir) {
   assert.ok(repo, 'Supply a local Sites Git checkout containing v53')
   assert.equal(
     git(repo, 'rev-parse', '--verify', source + '^{tree}')
@@ -61,12 +61,15 @@ function compare(repo) {
       .trim(),
     tree
   )
+  extract(repo, source, dir)
+}
+function compare(repo) {
   const head = git('.', 'rev-parse', 'HEAD').toString().trim()
   const temp = mkdtempSync(join(tmpdir(), 'sites-comparison-'))
   try {
     const a = join(temp, 'sites'),
       b = join(temp, 'kpk')
-    extract(repo, source, a)
+    extractSites(repo, a)
     extract('.', head + ':apps/website', b)
     checkData(a, b)
     for (const dir of [a, b]) run(dir, 'build.mjs')

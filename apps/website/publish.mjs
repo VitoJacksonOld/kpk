@@ -14,6 +14,11 @@ export function plan(target, env) {
   const [config, main, name] = targets.get(target)
   const cfg = JSON.parse(readFileSync(new URL(config, import.meta.url), 'utf8'))
   assert.equal(cfg.name, name)
+  const account = JSON.parse(
+    readFileSync(new URL('./migration/remote.jsonc', import.meta.url), 'utf8')
+  ).account_id
+  assert.equal(cfg.account_id, account)
+  assert.equal(env.CLOUDFLARE_ACCOUNT_ID, account, 'Expected dedicated MARS account')
   assert.equal(cfg.main, main)
   assert.deepEqual(cfg.assets, { directory: './dist/client', binding: 'ASSETS', run_worker_first: true })
   assert.deepEqual(cfg.r2_buckets, [{ binding: 'BUCKET', bucket_name: name }])

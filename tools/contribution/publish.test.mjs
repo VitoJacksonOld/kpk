@@ -10,7 +10,7 @@ const fixture = {
   GITHUB_RUN_ID: '123',
   GITHUB_RUN_ATTEMPT: '2',
   GITHUB_SHA: 'a'.repeat(40),
-  CLOUDFLARE_ACCOUNT_ID: 'fixture',
+  CLOUDFLARE_ACCOUNT_ID: '7bbfef3b7d4c76808c67d3566e725efc',
   CLOUDFLARE_API_TOKEN: 'fixture'
 }
 const names = ['CRM_READY', 'ACCESS_AUD', 'ACCESS_ISSUER', 'MARS_EDITOR_EMAIL']
@@ -52,6 +52,7 @@ test('wrong branch, event, repo, environment and missing credentials stop before
     { WEB_CRM_MODE: 'candidate' },
     { WEB_CRM_MODE: '' },
     { CLOUDFLARE_API_TOKEN: '' },
+    { CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32) },
     { CLOUDFLARE_ACCOUNT_ID: '' }
   ]) {
     let called = false

@@ -16,14 +16,23 @@ export async function reconcile(bucket, run) {
     const data = JSON.parse(new TextDecoder().decode(raw))
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid traffic shard')
     const current = await bucket.head(shard)
-    const done = current?.etag === item.etag
+    const done = current?.etag === item.etag && current?.customMetadata?.base === base
     if (!done && (current?.etag ?? 'absent') !== base) throw Error('Source changed')
-    plan.push({ item, shard, raw, done, base })
+    plan.push({
+      item,
+      shard,
+      raw,
+      done,
+      base,
+      httpMetadata: buffered.httpMetadata,
+      customMetadata: buffered.customMetadata
+    })
   }
-  for (const { shard, raw, done, base } of plan) {
+  for (const { shard, raw, done, base, httpMetadata, customMetadata } of plan) {
     if (done) continue
     const onlyIf = base === 'absent' ? { etagDoesNotMatch: '*' } : { etagMatches: base }
-    if (!(await bucket.put(shard, raw, { onlyIf }))) throw Error('Source conflict')
+    if (!(await bucket.put(shard, raw, { onlyIf, httpMetadata, customMetadata })))
+      throw Error('Source conflict')
   }
   for (const { item, shard } of plan) {
     if (

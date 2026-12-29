@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 const targets = new Map([
   ['stage', ['wrangler.jsonc', 'stage.mjs', 'mars-web-crm-stage']],
   ['candidate', ['wrangler.candidate.jsonc', 'candidate.mjs', 'mars-web-crm']],
-  ['production', ['wrangler.production.jsonc', 'cloudflare.mjs', 'mars-web-crm']]
+  ['production', ['wrangler.production.jsonc', 'production.mjs', 'mars-web-crm']]
 ])
 
 export function plan(target, env) {
@@ -46,6 +46,8 @@ export function plan(target, env) {
 export function publish(target, env, run) {
   const [list, upload, deploy] = plan(target, env)
   const names = JSON.parse(run(list)).map((s) => s.name)
+  if (target === 'production')
+    assert.ok(names.includes('PRODUCTION_ACCESS_AUD'), 'Missing production Access audience')
   for (const key of ['CRM_READY', 'ACCESS_AUD', 'ACCESS_ISSUER', 'MARS_EDITOR_EMAIL'])
     assert.ok(names.includes(key), 'Missing Worker secret ' + key)
   run(upload)

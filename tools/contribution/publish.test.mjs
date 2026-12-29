@@ -24,7 +24,7 @@ test('website deployment promotes only the uploaded version in the selected envi
     const calls = []
     publish(target, { ...fixture, WEB_CRM_MODE: target }, (args) => {
       calls.push(args)
-      return secrets(names)
+      return secrets(target === 'production' ? [...names, 'PRODUCTION_ACCESS_AUD'] : names)
     })
     const message = 'KPK ' + target + ' ' + fixture.GITHUB_SHA
     assert.deepEqual(calls, [
@@ -102,4 +102,17 @@ test('manual website workflow separates validation from Cloudflare credentials a
       release.includes('cloudflare-web')
   )
   assert.ok(release.includes('node apps/website/publish.mjs "$TARGET"'))
+})
+
+test('candidate credentials alone cannot publish production', () => {
+  const calls = []
+  assert.throws(
+    () =>
+      publish('production', { ...fixture, WEB_CRM_MODE: 'production' }, (args) => {
+        calls.push(args[1])
+        return secrets(names)
+      }),
+    /Missing production Access audience/
+  )
+  assert.deepEqual(calls, ['list'])
 })

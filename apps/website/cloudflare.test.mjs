@@ -1,3 +1,4 @@
+import { getPlatformProxy } from 'wrangler'
 import assert from 'node:assert/strict'
 import { generateKeyPair, SignJWT } from 'jose'
 import { gateway } from './cloudflare.mjs'
@@ -82,7 +83,8 @@ for (const t of [
 }
 for (const [email, status] of [
   [env.MARS_EDITOR_EMAIL, 200],
-  [env.MARS_SECOND_EDITOR_EMAIL, 403]
+  [env.MARS_SECOND_EDITOR_EMAIL, 200],
+  ['unlisted@example.test', 403]
 ]) {
   const t = await token(email)
   for (const h of [{ 'cf-access-jwt-assertion': t }, { cookie: 'CF_Authorization=' + t }]) {
@@ -96,3 +98,54 @@ for (const [email, status] of [
   }
 }
 console.log('Verified Access identities, forged headers, invalid sessions and editor allowlist')
+
+const local = await getPlatformProxy({ configPath: 'migration/test.jsonc', persist: false })
+try {
+  const bucket = local.env.SOURCE
+  const stateKey = 'organizer/state-v2.json'
+  await bucket.put(
+    stateKey,
+    JSON.stringify({
+      schema: 2,
+      readingVersion: 5,
+      rev: 7,
+      live: {},
+      drafts: {},
+      offline: {},
+      periods: [],
+      credits: {}
+    })
+  )
+  const config = { ...env, BUCKET: bucket }
+  const second = { cookie: 'CF_Authorization=' + (await token('Second@example.test')) }
+  const request = (headers, msg, settings = config, path = '/api/editor') =>
+    handler.fetch(
+      new Request('https://test.invalid' + path, {
+        headers: { ...spoof, ...headers, origin: 'https://test.invalid', 'x-mars': 'editor' },
+        ...(msg ? { method: 'POST', body: JSON.stringify(msg) } : {})
+      }),
+      settings
+    )
+  const item = { id: 'new-1234567890123', cat: 'people', title: 'Test', body: 'hidden example' }
+  const save = { action: 'save', rev: 7, item }
+  for (const value of [undefined, ' ', 'removed@example.test']) {
+    assert.equal((await request(second, save, { ...config, MARS_SECOND_EDITOR_EMAIL: value })).status, 403)
+  }
+  assert.equal((await request(second, save, { ...config, MARS_EDITOR_EMAIL: ' ' })).status, 503)
+  assert.equal((await request(second, save)).status, 200)
+  const read = await (await request(valid)).json()
+  assert.equal(read.drafts[item.id].body, item.body)
+  assert.equal(read.credits[item.id].author.email, env.MARS_SECOND_EDITOR_EMAIL)
+  assert.equal((await request(second, save)).status, 409)
+  const publicResult = await request({}, null, config, '/api/content')
+  assert.equal(publicResult.status, 200)
+  assert.doesNotMatch(await publicResult.text(), /hidden example|second@example/)
+  assert.equal(
+    (await request(second, { ...save, rev: read.rev }, { ...config, MARS_SECOND_EDITOR_EMAIL: undefined }))
+      .status,
+    403
+  )
+  assert.equal((await (await bucket.get(stateKey)).json()).rev, 8)
+} finally {
+  await local.dispose()
+}

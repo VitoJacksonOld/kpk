@@ -64,8 +64,21 @@ The maintenance module `migration/export.mjs` provides `snapshotStream(bucket, r
 
 1. Use the operator's RSA-OAEP 3072-bit SHA-256 public CryptoKey with wrapKey permission. Pin that recipient in the approved source adapter. Never accept a recipient from a downloader or provide the private key to the Worker. Keep both the encrypted file and private key outside the repository.
 2. Drain writers before the final export. For a handoff, pass the exact run identifier and the original bucket containing both layers. Omit the identifier for ordinary snapshots. If the handoff received no traffic, drain all writers and confirm the complete inventory has no buffered objects before using ordinary mode. The stream retains metadata and checks each object against the inventory. The last frame is withheld until a second inventory matches. This detects changes during copying but cannot prevent subsequent writes.
-3. Consume the entire stream using a private, authenticated channel. Each object must fit Worker memory during encryption. Confirm the largest media object, request limits and available memory before live use. A partial download is unusable. Reconcile the inventory independently and rehearse the restore into a fresh isolated local bucket before touching the candidate. For buffered snapshots use `openArchive` with the exact run and `copySnapshot` with the local restore adapter as shown in `migration/export.test.mjs`. The remote RECOVERY command below accepts ordinary snapshots only. Never point the synthetic test itself at private storage.
+3. Consume the entire stream using a private, authenticated channel. Each object must fit Worker memory during encryption. Confirm the largest media object, request limits and available memory before live use. A partial download is unusable. Reconcile the inventory independently and rehearse the restore into a fresh isolated local bucket before touching the candidate. Use the local rehearsal command below before any remote operation. The remote RECOVERY command below accepts ordinary snapshots only. Never point the synthetic test itself at private storage.
 4. No permanent export endpoint is installed. Live source authentication, write suspension, transfer and routing are separate operations. Do not point a production Worker at the synthetic test entry point.
+
+## Offline restore rehearsal
+
+From apps/website with dependencies installed, use a private workstation with enough memory for the decrypted archive and a protected temporary directory. Miniflare may use temporary disk storage. Keep both input files outside Git. No Cloudflare login is needed. Choose exactly one command according to the download type.
+
+```sh
+# mars-ordinary.bin
+MARS_HANDOFF_RUN='' node migration/rehearse.mjs "$SNAPSHOT" "$KEY_FILE"
+# mars-handoff-<run>.bin
+MARS_HANDOFF_RUN="$RUN" node migration/rehearse.mjs "$SNAPSHOT" "$KEY_FILE"
+```
+
+The command restores into a fresh local R2 emulator, verifies all objects again without writes and disposes of the runtime. A successful JSON report contains the CRM revision, logical object and byte totals and the SHA-256 of the encrypted input. Compare these with independent source evidence and keep the same archive for transfer. A failed run exits nonzero. Stop before any remote restore if verification fails or the source inventory is uncertain. Local success alone cannot establish source completeness, freshness or destination parity.
 
 ## Snapshot checks and recovery
 

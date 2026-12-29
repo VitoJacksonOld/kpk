@@ -19,7 +19,7 @@ export async function buildMaintenance(siteDir, out, run, publicPem, expires) {
   const recipient = key.export({ format: 'jwk' })
   const entry = join(siteDir, 'dist/server/index.js')
   const original = readFileSync(entry, 'utf8')
-  for (const phase of ['buffer', 'sealed']) {
+  for (const phase of ['buffer', 'sealed', 'rollback']) {
     const settings = JSON.stringify({ phase, run, recipient, expires })
     await build({
       stdin: {

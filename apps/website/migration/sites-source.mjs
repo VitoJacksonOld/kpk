@@ -1,3 +1,4 @@
+import { reconcile } from './reconcile.mjs'
 // Temporary Sites entry only. The Sites platform supplies both identity headers.
 // Never expose this handler directly on an untrusted HTTP origin.
 import { snapshotStream } from './export.mjs'
@@ -28,7 +29,8 @@ function owner(request, env) {
 export function maintenance(site, { phase, run, expires, recipient }) {
   const prefix = namespace(run)
   if (phase === 'buffer') return fence(site, run)
-  if (phase !== 'sealed' || !Number.isSafeInteger(expires)) throw Error('Invalid maintenance settings')
+  if (!['sealed', 'rollback'].includes(phase) || !Number.isSafeInteger(expires))
+    throw Error('Invalid maintenance settings')
   return {
     async fetch(request, env) {
       const url = new URL(request.url)
@@ -37,7 +39,9 @@ export function maintenance(site, { phase, run, expires, recipient }) {
       if (Date.now() >= expires || !owner(request, env) || url.search) return denied()
       if (url.pathname === '/organizer' && request.method === 'GET') {
         return new Response(
-          '<!doctype html><html lang="uk"><meta charset="utf-8"><title>Перенесення CRM</title><form method="post" action="/api/editor"><button name="download" value="1">Завантажити зашифровану копію</button></form></html>',
+          phase === 'rollback'
+            ? `<!doctype html><html lang="uk"><meta charset="utf-8"><title>Відновлення</title><form method="post" action="/api/editor"><button name="rollback" value="${run}">Відновити статистику ${run}</button></form></html>`
+            : '<!doctype html><html lang="uk"><meta charset="utf-8"><title>Перенесення CRM</title><form method="post" action="/api/editor"><button name="download" value="1">Завантажити зашифровану копію</button></form></html>',
           { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } }
         )
       }
@@ -49,6 +53,15 @@ export function maintenance(site, { phase, run, expires, recipient }) {
         request.headers.get('Content-Type') !== 'application/x-www-form-urlencoded'
       )
         return denied()
+      if (phase === 'rollback') {
+        if ((await request.text()) !== 'rollback=' + run) return denied()
+        try {
+          const restored = await reconcile(env.BUCKET, run)
+          return Response.json({ restored }, { headers })
+        } catch {
+          return new Response('Recovery incomplete', { status: 409, headers })
+        }
+      }
       const key = await crypto.subtle.importKey(
         'jwk',
         recipient,

@@ -120,10 +120,18 @@ Verify the export inventory independently before using either mode.
 
 ## Temporary Sites handoff
 
-From the repository root run `npm run prepare:handoff -- <sites-checkout> <public.pem> <unique-run> <UTC-expiry>` with a verified RSA-3072 SPKI public key and ISO timestamp within the next hour. Keep the private key offline. This builds the pinned v53 source and two alternative server entry modules under ignored `.local/`. Neither module ships in a normal release.
+From the repository root run `npm run prepare:handoff -- <sites-checkout> <public.pem> <unique-run> <UTC-expiry>` with a verified RSA-3072 SPKI public key and ISO timestamp within the next hour. Keep the private key offline. This builds the pinned v53 source and three alternative server entry modules under ignored `.local/`. Neither module ships in a normal release.
 
 Activation requires a separate approved maintenance window. Use only on Sites after verifying that the platform replaces client identity headers, forwards the authenticated owner on both routes and serves the intended server entry instead of cached assets. Never route these modules directly on Cloudflare.
 
 1. With the original client and bucket, `buffer.mjs` blocks CRM changes and buffers traffic under the run ID. Drain older requests and background writes.
 2. Switch to `sealed.mjs` and drain all remaining buffered requests including waitUntil tasks before downloading. Normal requests receive 503. The primary editor opens /organizer on https://mars.kyiv.ua and submits the download form. Expiry disables downloads without reopening writes.
 3. Verify recovery in isolation. Set `MARS_HANDOFF_RUN` to the exact run for mars-handoff files and leave it unset for mars-ordinary.bin. Reconcile buffered traffic before any rollback to the original writer. No automatic rollback or production transfer occurs.
+
+### Abort before Cloudflare accepts writes
+
+Keep the source sealed and both writers stopped. Save and rehearse the encrypted snapshot first. If Cloudflare has already accepted any changes including traffic, stop here and reconcile those changes separately.
+
+For a buffered run only, use the separately built `rollback.mjs` on trusted Sites with the same run ID. Drain all earlier requests before using the primary editor form at /organizer. The form replaces daily traffic shards conditionally with the complete buffered values, verifies them and clears only the verified overlays. R2 deletion is unconditional, so no buffer writer may be active. More than 32 shards or another run requires manual inspection. A conflict returns 409. Keep maintenance active, investigate the conflict and retry only with the same frozen data. Already copied values are safe to retry. If the window expires, rebuild for the same run.
+
+Before reopening, use the sealed module again to export an ordinary snapshot and compare its logical contents with the saved handoff. A zero result alone cannot prove that the intended run was recovered. Restore the original Sites release only after verification.

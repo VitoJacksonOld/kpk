@@ -58,6 +58,15 @@ DNS only for www before removing its route. The previous alias returned 1034.
 
 Run `npm run check:candidate` from this directory. The separate `wrangler.candidate.jsonc` targets the `mars-web-crm` Worker and bucket. Its workers.dev URL requires the owner's production Access policy and a separate JWT audience. Version previews and custom routes stay disabled. The candidate entry point rejects write methods and cannot persist analytics or editor changes. It is only for preflight. Do not direct the public domain at this read-only entry point. The old Sites system remains authoritative until cutover.
 
+## Encrypted source snapshot
+
+The maintenance module `migration/export.mjs` provides `snapshotStream(bucket, recipient, run)` for a trusted source adapter. It is separate from the website and CRM routes. The isolated runtime test uses only synthetic data. Run `node migration/export.test.mjs` from apps/website to rehearse export, restore, verification and interrupted transfers.
+
+1. Use the operator's RSA-OAEP 3072-bit SHA-256 public CryptoKey with wrapKey permission. Pin that recipient in the approved source adapter. Never accept a recipient from a downloader or provide the private key to the Worker. Keep both the encrypted file and private key outside the repository.
+2. Drain writers before the final export. For a handoff, pass the exact run identifier and the original bucket containing both layers. Omit the identifier for ordinary snapshots. If the handoff received no traffic, drain all writers and confirm the complete inventory has no buffered objects before using ordinary mode. The stream retains metadata and checks each object against the inventory. The last frame is withheld until a second inventory matches. This detects changes during copying but cannot prevent subsequent writes.
+3. Consume the entire stream using a private, authenticated channel. Each object must fit Worker memory during encryption. Confirm the largest media object, request limits and available memory before live use. A partial download is unusable. Reconcile the inventory independently and rehearse the restore into a fresh isolated local bucket before touching the candidate. For buffered snapshots use `openArchive` with the exact run and `copySnapshot` with the local restore adapter as shown in `migration/export.test.mjs`. The remote RECOVERY command below accepts ordinary snapshots only. Never point the synthetic test itself at private storage.
+4. No permanent export endpoint is installed. Live source authentication, write suspension, transfer and routing are separate operations. Do not point a production Worker at the synthetic test entry point.
+
 ## Snapshot checks and recovery
 
 From this directory use Node 26.15.1 and Wrangler authenticated to the owner's account. Verify the account and binding names before any transfer. Keep the encrypted exports and private key outside Git. Check the archive's provenance independently. Only use a trusted export from the organizer or authorized transfer job.

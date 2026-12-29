@@ -13,7 +13,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && node www.test.mjs && node test.mjs && node cloudflare.test.mjs && node runtime.test.mjs && node migration/archive.test.mjs && node migration/copy.test.mjs && node migration/restore.test.mjs",
+    "test": "npm run build && node www.test.mjs && node test.mjs && node cloudflare.test.mjs && node runtime.test.mjs && node migration/archive.test.mjs && node migration/export.test.mjs && node migration/copy.test.mjs && node migration/restore.test.mjs",
     "deploy:stage": "npm run check:worker && wrangler deploy",
     "check:candidate": "npm test && wrangler deploy --dry-run --config wrangler.candidate.jsonc",
     "check:worker": "npm test && wrangler deploy --dry-run",

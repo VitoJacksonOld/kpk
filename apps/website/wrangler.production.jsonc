@@ -1,7 +1,7 @@
 {
   "account_id": "7bbfef3b7d4c76808c67d3566e725efc",
   "name": "mars-web-crm",
-  "main": "cloudflare.mjs",
+  "main": "production.mjs",
   "compatibility_date": "2026-01-01",
   "workers_dev": false,
   "preview_urls": false,

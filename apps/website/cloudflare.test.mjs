@@ -1,3 +1,4 @@
+import { production } from './production.mjs'
 import { getPlatformProxy } from 'wrangler'
 import assert from 'node:assert/strict'
 import { generateKeyPair, SignJWT } from 'jose'
@@ -149,3 +150,30 @@ try {
 } finally {
   await local.dispose()
 }
+
+const live = production(() => publicKey)
+const liveEnv = { ...env, PRODUCTION_ACCESS_AUD: 'live' }
+const organizer = 'https://mars.kyiv.ua/organizer'
+const visit = (url, headers, settings = liveEnv) => live.fetch(new Request(url, { headers }), settings)
+for (const url of [
+  'https://mars-web-crm.mars-7bb.workers.dev/',
+  'https://www.mars.kyiv.ua/',
+  'https://pda.mars.kyiv.ua/',
+  'http://mars.kyiv.ua/',
+  'https://mars.kyiv.ua.example/api/editor'
+])
+  assert.equal((await visit(url, valid)).status, 404)
+for (const id of [undefined, '  ', env.ACCESS_AUD, ' ' + env.ACCESS_AUD + ' '])
+  assert.equal((await visit(organizer, valid, { ...liveEnv, PRODUCTION_ACCESS_AUD: id })).status, 503)
+assert.equal((await visit(organizer, valid)).status, 403)
+for (const email of [env.MARS_EDITOR_EMAIL, env.MARS_SECOND_EDITOR_EMAIL]) {
+  const cookie = 'CF_Authorization=' + (await token(email, 'live'))
+  assert.equal((await visit(organizer, { cookie })).status, 200)
+  assert.equal((await preview.fetch(new Request(organizer, { headers: { cookie } }), liveEnv)).status, 403)
+}
+assert.equal(
+  (await visit(organizer, { cookie: 'CF_Authorization=' + (await token('stranger@example.test', 'live')) }))
+    .status,
+  403
+)
+console.log('Production origin and editor audience isolation passed')

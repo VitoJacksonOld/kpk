@@ -12,8 +12,7 @@ if (
   !['CANDIDATE', 'RECOVERY'].includes(target) ||
   !keyFile ||
   extra.length ||
-  (mode === 'verify' && baseFile) ||
-  (target === 'RECOVERY' && baseFile)
+  (mode === 'verify' && baseFile)
 )
   throw Error('Expected plan|verify|restore CANDIDATE|RECOVERY archive keyfile [common-baseline]')
 

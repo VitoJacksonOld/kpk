@@ -1,3 +1,10 @@
+import { generateKeyPairSync, createHash } from 'node:crypto'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { backup } from './cloudflare-backup.mjs'
+import { openArchive } from './archive.mjs'
+import { archiveDestination } from './destination.mjs'
 import assert from 'node:assert/strict'
 import { getPlatformProxy } from 'wrangler'
 import { generateKeyPair, SignJWT } from 'jose'
@@ -138,7 +145,29 @@ try {
   assert.equal(updatedStats.visitors, 2)
   const updated = await (await after(editor)).json()
   const { RECOVERY } = proxy.env
-  await copySnapshot(TARGET, RECOVERY)
+  await copySnapshot(proxy.env.BASELINE, RECOVERY)
+  const folder = await mkdtemp(join(tmpdir(), 'mars-recovery-'))
+  try {
+    const path = join(folder, 'after.bin')
+    const pair = generateKeyPairSync('rsa', { modulusLength: 3072 })
+    const pem = pair.publicKey.export({ format: 'pem', type: 'spki' })
+    const digest = await backup(TARGET, pem, path)
+    await assert.rejects(backup(TARGET, pem, path), { code: 'EEXIST' })
+    const raw = await readFile(path)
+    assert.equal(createHash('sha256').update(raw).digest('hex'), digest)
+    const archive = openArchive(raw, pair.privateKey)
+    const options = { baseline: proxy.env.BASELINE }
+    const plan = await copySnapshot(archive, archiveDestination(RECOVERY, 'plan'), {
+      ...options,
+      planOnly: true
+    })
+    assert.ok(plan.replace > 0)
+    await copySnapshot(proxy.env.BASELINE, archiveDestination(RECOVERY, 'verify'))
+    const restored = await copySnapshot(archive, archiveDestination(RECOVERY, 'restore'), options)
+    assert.deepEqual(await copySnapshot(TARGET, archiveDestination(RECOVERY, 'verify')), restored)
+  } finally {
+    await rm(folder, { recursive: true, force: true })
+  }
   const recovered = client(
     site,
     { BUCKET: RECOVERY },

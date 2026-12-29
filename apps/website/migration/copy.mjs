@@ -41,7 +41,7 @@ async function read(bucket, key) {
 // Incremental mode requires a separate immutable copy of the last common
 // snapshot. Fence both writers and keep the target offline until verification.
 function checkMedia(state, initial) {
-  for (const collection of [state.live, state.drafts]) {
+  for (const collection of [state.live, state.drafts, state.offline ?? {}]) {
     for (const row of Object.values(collection)) {
       for (const path of [row.photo, ...(row.audio || []).map((a) => a.src)].filter(Boolean)) {
         const key = path.startsWith('/media/audio/') ? path.slice(7) : 'photos/' + path.slice(7)

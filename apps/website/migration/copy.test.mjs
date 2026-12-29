@@ -6,11 +6,26 @@ try {
   const { SOURCE: source, TARGET: target } = mf.env
   const run = () => copySnapshot(source, target)
   await assert.rejects(run, /invalid CRM/)
+  for (const entry of [{ photo: '/media/test' }, { audio: [{ src: '/media/audio/test' }] }]) {
+    await source.put(
+      'organizer/state-v2.json',
+      JSON.stringify({
+        schema: 2,
+        rev: 41,
+        live: {},
+        drafts: {},
+        offline: { prior: entry }
+      })
+    )
+    await assert.rejects(run, /Broken media/)
+    assert.equal((await target.list()).objects.length, 0)
+  }
   await source.put(
     'organizer/state-v2.json',
     JSON.stringify({
       schema: 2,
       rev: 42,
+      offline: { prior: { photo: '/media/test', audio: [{ src: '/media/audio/test' }] } },
       live: { a: { photo: '/media/test' } },
       drafts: { b: { audio: [{ src: '/media/audio/test' }] } }
     })

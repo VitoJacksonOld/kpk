@@ -1,6 +1,7 @@
+import { spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { createHash, generateKeyPairSync } from 'node:crypto'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
@@ -97,7 +98,36 @@ try {
   }
   const result = await download()
   assert.match(result.headers.get('content-disposition'), /handoff-test-2030/)
-  const snapshot = openArchive(Buffer.from(await result.arrayBuffer()), privateKey, run)
+  const raw = Buffer.from(await result.arrayBuffer())
+  const snapshot = openArchive(raw, privateKey, run)
+  const file = join(out, 'private-fixture.bin')
+  const key = join(out, 'private-fixture.pem')
+  await writeFile(key, privateKey.export({ format: 'pem', type: 'pkcs8' }), { mode: 0o600 })
+  const check = async (bytes, id, objects) => {
+    await writeFile(file, bytes)
+    const proc = spawnSync(process.execPath, ['migration/rehearse.mjs', file, key], {
+      encoding: 'utf8',
+      env: { ...process.env, MARS_HANDOFF_RUN: id },
+      timeout: 30000
+    })
+    if (!objects) {
+      assert.equal(proc.status, 1)
+      assert.equal(proc.stdout, '')
+      assert.match(proc.stderr, /Local rehearsal failed/)
+      assert.doesNotMatch(proc.stderr, /private-fixture|organizer|traffic/)
+      return
+    }
+    assert.equal(proc.status, 0, proc.stderr)
+    const report = JSON.parse(proc.stdout)
+    assert.equal(report.objects, objects)
+    assert.equal(report.revision, state.rev)
+    assert.equal(report.archiveSha256, createHash('sha256').update(bytes).digest('hex'))
+    assert.ok(report.bytes > 0)
+  }
+  await check(raw, run, 2)
+  await check(raw, 'other-run')
+  await check(raw, '')
+  await check(raw.subarray(0, -1), run)
   const target = await runtime.getR2Bucket('TARGET')
   await copySnapshot(snapshot, archiveDestination(target, 'restore'))
   assert.deepEqual(await (await target.get(stateKey)).json(), state)
@@ -106,10 +136,10 @@ try {
   await frozen.delete(bufferedKey)
   const empty = await download()
   assert.match(empty.headers.get('content-disposition'), /ordinary/)
-  assert.deepEqual(
-    await (await openArchive(Buffer.from(await empty.arrayBuffer()), privateKey).get(stateKey)).json(),
-    state
-  )
+  const ordinary = Buffer.from(await empty.arrayBuffer())
+  await check(ordinary, '', 1)
+  await check(ordinary, run)
+  assert.deepEqual(await (await openArchive(ordinary, privateKey).get(stateKey)).json(), state)
   console.log('Sites maintenance build, owner access, encrypted download and isolated recovery passed')
 } finally {
   await runtime?.dispose()

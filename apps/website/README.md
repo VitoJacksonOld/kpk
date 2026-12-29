@@ -103,7 +103,7 @@ node migration/transfer.mjs plan CANDIDATE "$SNAPSHOT" "$KEY_FILE" "$BASELINE"
 
 Omit the baseline for an empty destination. Set MARS_HANDOFF_RUN and MARS_BASELINE_RUN only for the corresponding buffered archives. If the baseline used a different recipient, set MARS_BASELINE_KEY_FILE to its private key path only for commands that take the baseline. Compare archiveSha256 to the offline rehearsal and inspect create, replace and unchanged counts. Planning checks conflicts without writing. It does not reserve the destination or establish that writes will succeed. Keep both writers stopped and repeat verification after restore.
 
-Verification never writes objects. To populate an empty bucket replace `verify` with `restore`. For a fenced incremental transfer into CANDIDATE only, append the path to the last common encrypted export to the restore command. The baseline defaults to the same key. Never update the recovery baseline in place. Repeat verification from a new session after copying.
+Verification never writes objects. To populate an empty bucket replace `verify` with `restore`. For a fenced incremental transfer into CANDIDATE or RECOVERY, append the path to the last common encrypted export to the restore command. The baseline defaults to the same key. Keep the independent baseline archive immutable. The recovery bucket itself can advance after a reviewed plan. Repeat verification from a new session after copying.
 
 For rollback before writes, keep Sites active. After writes, stop both writers and preserve the newer data. Rehearse `copySnapshot` into isolated storage with the rollback handler and check media, editor state and analytics before considering a rebind. Recovery tests do not confer permission or connectivity to write to the managed Sites bucket.
 
@@ -149,3 +149,28 @@ Keep the source sealed and both writers stopped. Save and rehearse the encrypted
 For a buffered run only, use the separately built `rollback.mjs` on trusted Sites with the same run ID. Drain all earlier requests before using the primary editor form at /organizer. The form replaces daily traffic shards conditionally with the complete buffered values, verifies them and clears only the verified overlays. R2 deletion is unconditional, so no buffer writer may be active. More than 32 shards or another run requires manual inspection. A conflict returns 409. Keep maintenance active, investigate the conflict and retry only with the same frozen data. Already copied values are safe to retry. If the window expires, rebuild for the same run.
 
 Before reopening, use the sealed module again to export an ordinary snapshot and compare its logical contents with the saved handoff. A zero result alone cannot prove that the intended run was recovered. Restore the original Sites release only after verification.
+
+### Recover writes accepted by Cloudflare
+
+Stop both writers including scheduled analytics. Keep Sites closed after a switch.
+Use a MARS-only local Wrangler profile and set CLOUDFLARE_ACCOUNT_ID to the
+reviewed account in migration/remote.jsonc. Keep a separate immutable encrypted
+baseline matching the recovery bucket and a verified RSA-3072 public key.
+Run from apps/website with absolute output paths outside the repository.
+
+```sh
+node migration/cloudflare-backup.mjs "$PUBLIC" "$NEW"
+node migration/rehearse.mjs "$NEW" "$KEY_FILE"
+node migration/transfer.mjs plan RECOVERY "$NEW" "$KEY_FILE" "$BASE"
+node migration/transfer.mjs restore RECOVERY "$NEW" "$KEY_FILE" "$BASE"
+node migration/transfer.mjs verify RECOVERY "$NEW" "$KEY_FILE"
+```
+
+Stop on any error. Never reuse an output path, including after interruption.
+Compare the reported encrypted SHA-256 across steps. Inspect the plan before
+restore. Retain the old baseline until verify passes and then keep NEW as the
+next common baseline. Set MARS_BASELINE_KEY_FILE if the old key differs and MARS_BASELINE_RUN for buffered baselines only. Scope both variables to plan and restore. Unset both before verify.
+For an empty recovery bucket omit BASE. If histories diverge, preserve both
+and reconcile offline. Rehearse the last known good application against the
+recovered data in isolation before routing. This procedure does not import
+into managed Sites, move traffic or authorize reopening an outdated writer.

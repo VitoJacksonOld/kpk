@@ -50,7 +50,7 @@ function checkMedia(state, initial) {
     }
   }
 }
-export async function copySnapshot(source, destination, { baseline } = {}) {
+export async function copySnapshot(source, destination, { baseline, planOnly = false } = {}) {
   const initial = await inventory(source)
   const stateKey = 'organizer/state-v2.json'
   const state = await (await source.get(stateKey))?.json()
@@ -120,6 +120,10 @@ export async function copySnapshot(source, destination, { baseline } = {}) {
   }
   for (const key of [...initial.keys()].filter((k) => k !== stateKey).concat(stateKey)) {
     const { data: expected } = await read(source, key)
+    if (planOnly && (!existing.has(key) || replacements.has(key))) {
+      bytes += expected.size
+      continue
+    }
     await copyObject(key)
     const actual = await read(destination, key)
     assert.deepEqual(actual.data, expected, 'Destination verification failed')
@@ -127,6 +131,17 @@ export async function copySnapshot(source, destination, { baseline } = {}) {
     bytes += expected.size
   }
   assert.deepEqual(await inventory(source), initial, 'Source changed during copy')
+  if (planOnly) {
+    assert.deepEqual(await inventory(destination), existing, 'Destination changed during planning')
+    return {
+      revision: state.rev,
+      objects: initial.size,
+      bytes,
+      create: initial.size - existing.size,
+      replace: replacements.size,
+      unchanged: existing.size - replacements.size
+    }
+  }
   assert.deepEqual(await inventory(destination), verified, 'Destination inventory changed')
   return { revision: state.rev, objects: initial.size, bytes }
 }

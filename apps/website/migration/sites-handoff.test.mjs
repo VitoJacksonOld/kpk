@@ -96,6 +96,10 @@ try {
     assert.match(response.headers.get('cache-control'), /no-store/)
     return response
   }
+  const prior = 'traffic/v1/2025-01-01/agents'
+  const before = (await frozen.put(prior, '{"bot":1}')).etag
+  const saved = 'handoff/' + run + '/' + prior
+  await frozen.put(saved, '{"bot":2}', { customMetadata: { base: before } })
   const result = await download()
   assert.match(result.headers.get('content-disposition'), /handoff-test-2030/)
   const raw = Buffer.from(await result.arrayBuffer())
@@ -124,7 +128,7 @@ try {
     assert.equal(report.archiveSha256, createHash('sha256').update(bytes).digest('hex'))
     assert.ok(report.bytes > 0)
   }
-  await check(raw, run, 2)
+  await check(raw, run, 3)
   await check(raw, 'other-run')
   await check(raw, '')
   await check(raw.subarray(0, -1), run)
@@ -133,12 +137,41 @@ try {
   assert.deepEqual(await (await target.get(stateKey)).json(), state)
   assert.deepEqual(await (await target.get(shard)).json(), { Googlebot: 1 })
   assert.equal(await target.head(bufferedKey), null)
-  await frozen.delete(bufferedKey)
+  await runtime.setOptions(options('rollback'))
+  const rollback = await runtime.getR2Bucket('BUCKET')
+  const submit = (headers = form, body = 'rollback=' + run) =>
+    runtime.dispatchFetch(origin + '/api/editor', { method: 'POST', headers, body })
+  assert.equal((await call('/')).status, 503)
+  assert.equal((await submit(form, 'download=1')).status, 403)
+  assert.equal((await submit({ ...form, 'oai-authenticated-user-email': 'other@example.test' })).status, 403)
+  await rollback.put(shard, '{"new":1}')
+  assert.equal((await submit()).status, 409)
+  assert.equal((await rollback.head(prior)).etag, before)
+  assert.ok(await rollback.head(bufferedKey))
+  await rollback.delete(shard)
+  await rollback.put('handoff/other-run/' + prior, '{}', { customMetadata: { base: 'absent' } })
+  assert.equal((await submit()).status, 409)
+  await rollback.delete('handoff/other-run/' + prior)
+  // Simulate interruption after replacing the first shard but before cleanup.
+  await rollback.put(prior, '{"bot":2}')
+  assert.equal((await submit()).status, 409)
+  await rollback.put(prior, '{"bot":2}', { customMetadata: { base: before } })
+  assert.deepEqual(await (await submit()).json(), { restored: 2 })
+  assert.deepEqual(await (await submit()).json(), { restored: 0 })
+  assert.deepEqual(await (await rollback.get(prior)).json(), { bot: 2 })
+  assert.deepEqual(await (await rollback.get(shard)).json(), { Googlebot: 1 })
+  assert.equal((await rollback.head(stateKey)).etag, original)
+  assert.equal(await rollback.head(bufferedKey), null)
+  await runtime.setOptions(options('sealed'))
   const empty = await download()
   assert.match(empty.headers.get('content-disposition'), /ordinary/)
   const ordinary = Buffer.from(await empty.arrayBuffer())
-  await check(ordinary, '', 1)
+  await check(ordinary, '', 3)
   await check(ordinary, run)
+  await copySnapshot(
+    openArchive(ordinary, privateKey),
+    archiveDestination(await runtime.getR2Bucket('TARGET'), 'verify')
+  )
   assert.deepEqual(await (await openArchive(ordinary, privateKey).get(stateKey)).json(), state)
   console.log('Sites maintenance build, owner access, encrypted download and isolated recovery passed')
 } finally {

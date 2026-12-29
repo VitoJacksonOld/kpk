@@ -95,7 +95,15 @@ node migration/transfer.mjs verify CANDIDATE "$SNAPSHOT" "$KEY_FILE"
 node migration/transfer.mjs verify RECOVERY "$SNAPSHOT" "$KEY_FILE"
 ```
 
-Verification never writes objects. To populate an empty bucket replace `verify` with `restore`. For a fenced incremental transfer into CANDIDATE only, append the path to the last common encrypted export to the restore command. Use the same key for both snapshots. Never update the recovery baseline in place. Repeat verification from a new session after copying.
+Before any restore, run the read-only plan with the same arguments you intend to use for restore. For an existing candidate and a saved common baseline, run
+
+```sh
+node migration/transfer.mjs plan CANDIDATE "$SNAPSHOT" "$KEY_FILE" "$BASELINE"
+```
+
+Omit the baseline for an empty destination. Set MARS_HANDOFF_RUN and MARS_BASELINE_RUN only for the corresponding buffered archives. If the baseline used a different recipient, set MARS_BASELINE_KEY_FILE to its private key path only for commands that take the baseline. Compare archiveSha256 to the offline rehearsal and inspect create, replace and unchanged counts. Planning checks conflicts without writing. It does not reserve the destination or establish that writes will succeed. Keep both writers stopped and repeat verification after restore.
+
+Verification never writes objects. To populate an empty bucket replace `verify` with `restore`. For a fenced incremental transfer into CANDIDATE only, append the path to the last common encrypted export to the restore command. The baseline defaults to the same key. Never update the recovery baseline in place. Repeat verification from a new session after copying.
 
 For rollback before writes, keep Sites active. After writes, stop both writers and preserve the newer data. Rehearse `copySnapshot` into isolated storage with the rollback handler and check media, editor state and analytics before considering a rebind. Recovery tests do not confer permission or connectivity to write to the managed Sites bucket.
 

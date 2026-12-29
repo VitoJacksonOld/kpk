@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
+import { buildMaintenance } from './sites-build.mjs'
+import { maintenance } from './sites-source.mjs'
+import { openArchive } from './archive.mjs'
+import { copySnapshot } from './copy.mjs'
+import { archiveDestination } from './destination.mjs'
+
+const out = await mkdtemp(join(tmpdir(), 'handoff-test-'))
+const site = resolve(process.argv[2] || '.')
+const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 3072 })
+const pem = publicKey.export({ format: 'pem', type: 'spki' })
+const run = 'test-2030'
+const origin = 'https://mars.kyiv.ua'
+const email = 'owner@example.test'
+const auth = { 'oai-authenticated-user-email': email, 'oai-authenticated-user-id': '1' }
+const form = {
+  ...auth,
+  origin,
+  'sec-fetch-site': 'same-origin',
+  'content-type': 'application/x-www-form-urlencoded'
+}
+const options = (phase) =>
+  convertV4MiniflareOptions({
+    workers: [
+      {
+        name: 'test',
+        modules: true,
+        modulesRoot: out,
+        scriptPath: join(out, phase + '.mjs'),
+        compatibilityDate: '2026-01-01',
+        r2Buckets: ['BUCKET', 'TARGET'],
+        bindings: { MARS_EDITOR_EMAIL: email, MARS_SECOND_EDITOR_EMAIL: 'other@example.test' }
+      }
+    ]
+  })
+let runtime
+try {
+  const expiry = Date.now() + 600000
+  await assert.rejects(buildMaintenance(site, out, run, pem, Date.now() - 1000), /expiry/)
+  await assert.rejects(buildMaintenance(site, out, run, 'wrong', expiry), /public SPKI/)
+  await buildMaintenance(site, out, run, pem, expiry)
+  runtime = new Miniflare(options('buffer'))
+  const source = await runtime.getR2Bucket('BUCKET')
+  const call = (path, headers = {}, method = 'GET', host = origin) =>
+    runtime.dispatchFetch(host + path, { headers, method })
+  const stateKey = 'organizer/state-v2.json'
+  const state = { schema: 2, readingVersion: 5, rev: 17, live: {}, drafts: {}, periods: [], offline: {} }
+  await source.put(stateKey, JSON.stringify(state))
+  const original = (await source.head(stateKey)).etag
+  assert.equal((await call('/api/content')).status, 200)
+  for (const path of ['/api/editor', '/api/photo', '/api/audio'])
+    assert.equal((await call(path, form, 'POST')).status, 503)
+  const bot = await call('/', { 'user-agent': 'Googlebot' })
+  assert.equal(bot.status, 200)
+  const rows = await source.list({ prefix: 'handoff/' + run + '/' })
+  assert.equal(rows.objects.length, 1)
+  const bufferedKey = rows.objects[0].key
+  const shard = bufferedKey.slice(('handoff/' + run + '/').length)
+  assert.equal(await source.head(shard), null)
+  await runtime.setOptions(options('sealed'))
+  const frozen = await runtime.getR2Bucket('BUCKET')
+  assert.equal((await frozen.head(stateKey)).etag, original)
+  assert.equal((await call('/api/visit', form, 'POST')).status, 503)
+  assert.equal((await call('/')).status, 503)
+  const page = await call('/organizer', auth)
+  assert.equal(page.status, 200)
+  assert.match(await page.text(), /method="post"/)
+  for (const changes of [
+    { 'oai-authenticated-user-email': 'other@example.test' },
+    { 'oai-authenticated-user-id': '' },
+    { origin: 'https://other.test' },
+    { 'sec-fetch-site': 'cross-site' },
+    { 'content-type': 'application/json' }
+  ]) {
+    assert.equal((await call('/api/editor', { ...form, ...changes }, 'POST')).status, 403)
+  }
+  assert.equal((await call('/api/editor', form, 'POST', 'https://other.test')).status, 403)
+  assert.equal((await call('/api/editor', form)).status, 403)
+  assert.equal((await call('/api/editor?key=other', form, 'POST')).status, 403)
+  const expired = maintenance(null, { phase: 'sealed', run, expires: 1 })
+  assert.equal((await expired.fetch(new Request(origin + '/'), {})).status, 503)
+  assert.equal(
+    (await expired.fetch(new Request(origin + '/organizer', { headers: auth }), { MARS_EDITOR_EMAIL: email }))
+      .status,
+    403
+  )
+  const download = async () => {
+    const response = await call('/api/editor', form, 'POST')
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('cache-control'), /no-store/)
+    return response
+  }
+  const result = await download()
+  assert.match(result.headers.get('content-disposition'), /handoff-test-2030/)
+  const snapshot = openArchive(Buffer.from(await result.arrayBuffer()), privateKey, run)
+  const target = await runtime.getR2Bucket('TARGET')
+  await copySnapshot(snapshot, archiveDestination(target, 'restore'))
+  assert.deepEqual(await (await target.get(stateKey)).json(), state)
+  assert.deepEqual(await (await target.get(shard)).json(), { Googlebot: 1 })
+  assert.equal(await target.head(bufferedKey), null)
+  await frozen.delete(bufferedKey)
+  const empty = await download()
+  assert.match(empty.headers.get('content-disposition'), /ordinary/)
+  assert.deepEqual(
+    await (await openArchive(Buffer.from(await empty.arrayBuffer()), privateKey).get(stateKey)).json(),
+    state
+  )
+  console.log('Sites maintenance build, owner access, encrypted download and isolated recovery passed')
+} finally {
+  await runtime?.dispose()
+  await rm(out, { recursive: true, force: true })
+}

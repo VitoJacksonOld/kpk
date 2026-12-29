@@ -104,3 +104,13 @@ If the independent common baseline also contains buffered shards, specify its
 own `MARS_BASELINE_RUN` when passing that file. Leave both unset for ordinary
 snapshots. A snapshot without buffered objects uses the ordinary reader.
 Verify the export inventory independently before using either mode.
+
+## Temporary Sites handoff
+
+From the repository root run `npm run prepare:handoff -- <sites-checkout> <public.pem> <unique-run> <UTC-expiry>` with a verified RSA-3072 SPKI public key and ISO timestamp within the next hour. Keep the private key offline. This builds the pinned v53 source and two alternative server entry modules under ignored `.local/`. Neither module ships in a normal release.
+
+Activation requires a separate approved maintenance window. Use only on Sites after verifying that the platform replaces client identity headers, forwards the authenticated owner on both routes and serves the intended server entry instead of cached assets. Never route these modules directly on Cloudflare.
+
+1. With the original client and bucket, `buffer.mjs` blocks CRM changes and buffers traffic under the run ID. Drain older requests and background writes.
+2. Switch to `sealed.mjs` and drain all remaining buffered requests including waitUntil tasks before downloading. Normal requests receive 503. The primary editor opens /organizer on https://mars.kyiv.ua and submits the download form. Expiry disables downloads without reopening writes.
+3. Verify recovery in isolation. Set `MARS_HANDOFF_RUN` to the exact run for mars-handoff files and leave it unset for mars-ordinary.bin. Reconcile buffered traffic before any rollback to the original writer. No automatic rollback or production transfer occurs.

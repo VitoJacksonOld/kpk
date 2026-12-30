@@ -341,6 +341,42 @@ const SUITS = {
   EXO: { n: "Екзоскелет", a: 40, r: 30, e: 0, p: 20, price: 15000, rep: 130 },
 };
 
+// ===== src/js/data/map-base.js
+// ---------- основна мапа полігону, вшита в КПК: видно одразу, навіть без інтернету ----------
+// Знято з мапи, яку організатор опублікував 30.12.2026 о 18:04 (v — час публікації). Новіша опублікована мапа її замінює.
+// Будинок: [x, y, ширина, висота, кут, назва]
+const MAP_BASE = {
+  v: 1798646668873,
+  b: [
+    [586, 1169, 36, 20, 0, "МСОП"],
+    [429, 1097, 77, 25, 0],
+    [433, 945, 72, 26, 0],
+    [276, 1102, 65, 21, 0],
+    [280, 943, 57, 23, 0],
+    [281, 819, 59, 19, 0, "ДОЛГ"],
+    [278, 688, 59, 19, 0],
+    [279, 548, 59, 19, 0],
+    [270, 410, 65, 20, 0],
+    [267, 278, 71, 20, 0],
+    [450, 280, 93, 18, 0, "ВОЛЯ"],
+    [449, 409, 93, 18, 0],
+    [444, 546, 79, 18, 0],
+    [435, 688, 63, 21, 0],
+    [434, 820, 63, 21, 0],
+    [583, 1081, 29, 57, 0],
+    [664, 1396, 46, 31, 0],
+    [595, 868, 21, 77, 0],
+    [598, 617, 20, 62, 0],
+    [677, 264, 67, 19, 0],
+    [668, 615, 23, 35, 0],
+    [714, 600, 45, 16, 0, "БАНДИТИ"],
+    [864, 607, 45, 16, 0],
+    [866, 727, 45, 16, 0, "СТАЛКЕРИ"],
+    [859, 884, 51, 19, 0],
+  ].map(([x, y, w, h, r, n = ""], i) => ({ id: "b" + i, x, y, w, h, r, n })),
+  k: [],
+};
+
 // ===== src/js/mechanics/suit.js
 const REVIVE_SEC = 900;
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -4467,8 +4503,9 @@ let mEd = false,
   mPick = null, // лідер ставить мітки завдання: [[вид, x, y], …]
   mRul = null,
   mapGo = () => {};
-const mapCur = () => (S.mapD && isOrg() ? S.mapD : S.map) || { v: 0, b: [], k: [] };
-const mDraft = () => S.mapD || (S.mapD = JSON.parse(JSON.stringify(S.map || { v: 0, b: [], k: [] })));
+const mapAll = () => (S.map && S.map.v >= MAP_BASE.v ? S.map : MAP_BASE); // мапа для всіх: опублікована або вшита, що новіша
+const mapCur = () => (S.mapD && isOrg() ? S.mapD : mapAll());
+const mDraft = () => S.mapD || (S.mapD = JSON.parse(JSON.stringify(mapAll())));
 const mId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 let md = null,
   mNoteT = 0,
@@ -4507,7 +4544,7 @@ function mapRaw(v) {
 }
 function mapTake(c) {
   if (!Array.isArray(c.b) || !Array.isArray(c.k) || !(c.v > 0)) return "bad";
-  if (S.map && c.v <= S.map.v) return "old";
+  if (c.v <= mapAll().v) return "old";
   const T = Object.keys(MK),
     N = q => Number(q) || 0,
     X = q => String(q || "").slice(0, 24);
@@ -4527,7 +4564,7 @@ async function mapFetch() {
   mapFt = Date.now();
   try {
     const r = await (await fetch(mapUrl())).json();
-    if (!r.ok || !r.cfg || !r.cfg.raw || (S.map && r.cfg.v <= S.map.v)) return;
+    if (!r.ok || !r.cfg || !r.cfg.raw || r.cfg.v <= mapAll().v) return;
     const c = await cmdOpen(String(r.cfg.raw));
     if (c && c.t === "M" && mapTake(c) === "ok") log("Мапу полігону оновлено");
   } catch {}

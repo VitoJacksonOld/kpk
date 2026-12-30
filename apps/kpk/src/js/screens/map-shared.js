@@ -73,7 +73,7 @@ async function mapFetch() {
   } catch {}
 }
 setTimeout(mapFetch, 3500);
-setInterval(mapFetch, 300000);
+setInterval(mapFetch, STAT_MS);
 async function mapPub() {
   const key = GAME_KEY;
   if (!navigator.onLine) return mMsg("Немає інтернету. Чернетку збережено, опублікуй пізніше або покажи QR");

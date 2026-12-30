@@ -51,3 +51,5 @@ html body .scr .bar.sb.low i {
 @media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { .pkt { grid-template-columns: repeat(7, minmax(0, 1fr)); padding-top: 4px; } .pkt button { min-height: 40px; font-size: 10.5px; } .pkt svg { width: 20px; height: 20px; } }
 .backbar.nbk { flex-wrap: wrap; } .backbar.nbk #nGive { flex: 1 0 100%; width: 100%; font: 500 17px "Exo 2", sans-serif; }
 .ldm .a .btn { flex-basis: 40%; }
+/* організатор: список досягнень для QR */
+.acq { display: block; width: 100%; margin-top: 6px; padding: 9px 12px; min-height: 48px; text-align: left; border: 1px solid var(--line2); border-radius: var(--rad, 0); background: var(--s-panel, #1b1815); color: var(--s-ink, #fff); font: 500 16px "Exo 2", sans-serif; } .acq b { display: block; font-weight: 600; } .acq small { display: block; margin-top: 2px; color: var(--dim); font-size: 13px; line-height: 1.3; }

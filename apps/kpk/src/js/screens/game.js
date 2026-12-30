@@ -23,7 +23,7 @@ async function cfgFetch() {
   } catch {}
 }
 setTimeout(cfgFetch, 2500);
-setInterval(cfgFetch, 300000);
+setInterval(cfgFetch, STAT_MS);
 
 let gCfg = null;
 function gRender() {
@@ -42,7 +42,7 @@ function gRender() {
   $("gTh").innerHTML = Object.keys(TH_DEF)
     .map(k => `<div><label>${TH_LBL[k]}</label><input class="f" type="number" step="1" data-th="${k}" value="${th[k]}"></div>`)
     .join("");
-  $("gAch").innerHTML = '<option value="">Досягнення…</option>' + ACH.map(a => `<option value="${a.id}">${a.n}</option>`).join("");
+  achQrList();
   $("gRoles").innerHTML = ROLES.map(
     (r, i) =>
       `<div class="emr" style="grid-template-columns:1fr auto auto"><div style="align-self:center">${r.n}</div><button class="btn" data-rcopy="${i}" style="min-height:40px">Копіювати</button><button class="btn" data-rqr="${i}" style="min-height:40px">QR</button></div>`,

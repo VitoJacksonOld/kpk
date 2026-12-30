@@ -58,7 +58,7 @@ function tab(v, dir) {
     gpsOn();
     compOn();
     drawMap(true);
-    if (Date.now() - mapFt > 30000) mapFetch();
+    if (Date.now() - mapFt > 600000) mapFetch();
   } else {
     gpsOff();
     compOff();

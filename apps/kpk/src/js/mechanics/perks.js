@@ -40,6 +40,7 @@ function checkAch() {
     if (!S.ach[a.id] && a.ok()) {
       S.ach[a.id] = hhmm();
       log("Досягнення: " + a.n);
+      tqAdd("ach", { name: a.n, perk: a.p });
       toastQ.push(a);
       mark("ach");
     }

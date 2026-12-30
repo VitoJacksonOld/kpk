@@ -46,6 +46,7 @@ function points_(d) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.cfg) return out(cfgGet_(p.game || ''));
+  if (p.cmd && p.id) return out({ ok: true, cmds: cmdList_(p.game || '', p.id), cv: cfgV_(p.game || ''), mv: cfgV_((p.game || '') + '#map') });
   if (p.top) { const r = top_(p.game || '', Math.min(50, Number(p.top) || 20), p.id || ''); r.cmds = p.id ? cmdList_(p.game || '', p.id) : []; return out(r); }
   return out({ ok: true, name: 'КПК Марс', keySet: !!key_() });
 }
@@ -55,8 +56,32 @@ function doGet(e) {
 // Налаштування гри (розклад викидів, пороги датчика): публікує організатор, гравці лише читають.
 // GET …/exec?cfg=1&game=МАРС-5 → { ok, cfg }
 function cfgGet_(game) {
-  const v = PropertiesService.getScriptProperties().getProperty('CFG_' + game);
+  const v = prop_('CFG_' + game);
   return { ok: true, cfg: v ? JSON.parse(v) : null };
+}
+
+function cfgV_(game) {
+  const c = cfgGet_(game).cfg;
+  return (c && c.v) || 0;
+}
+
+// ---------- пам'ять скрипта ----------
+// Google обмежує читання властивостей (Gmail: 50 000 на добу), тому часті запити беруть їх із кешу.
+// Запис оновлює і властивість, і кеш. Читання, поклавши значення в кеш, звіряє властивість ще раз:
+// якщо саме в цю мить хтось записав новіше (переказ гравцю), у кеші лишиться новіше.
+function prop_(k) {
+  const c = CacheService.getScriptCache(), hit = c.get(k);
+  if (hit !== null) return hit;
+  const p = PropertiesService.getScriptProperties(), v = p.getProperty(k) || '';
+  c.put(k, v, 1800);
+  const now = p.getProperty(k) || '';
+  if (now !== v) c.put(k, now, 1800);
+  return now;
+}
+function propSet_(k, v) {
+  const p = PropertiesService.getScriptProperties();
+  if (v) p.setProperty(k, v); else p.deleteProperty(k);
+  CacheService.getScriptCache().put(k, v, 1800);
 }
 
 function top_(game, n, id) {
@@ -77,14 +102,14 @@ function top_(game, n, id) {
 // скрипт лише передає текст, а підпис перевіряє КПК. Черга живе 12 годин, до 10 команд на гравця.
 const CMD_TTL = 12 * 3600 * 1000;
 function cmdKey_(game, pid) { return 'Q_' + game + '_' + pid; }
-function cmdLoad_(game, pid) {
-  const v = PropertiesService.getScriptProperties().getProperty(cmdKey_(game, pid));
+// fresh — читати саму властивість, а не кеш: перед записом, щоб не загубити переказ
+function cmdLoad_(game, pid, fresh) {
+  const v = fresh ? PropertiesService.getScriptProperties().getProperty(cmdKey_(game, pid)) : prop_(cmdKey_(game, pid));
   const now = Date.now();
   return (v ? JSON.parse(v) : []).filter(x => now - x.ts < CMD_TTL);
 }
 function cmdSave_(game, pid, list) {
-  const pr = PropertiesService.getScriptProperties();
-  if (list.length) pr.setProperty(cmdKey_(game, pid), JSON.stringify(list.slice(-10))); else pr.deleteProperty(cmdKey_(game, pid));
+  propSet_(cmdKey_(game, pid), list.length ? JSON.stringify(list.slice(-10)) : '');
 }
 function cmdList_(game, pid) { return cmdLoad_(game, pid).map(x => x.raw); }
 
@@ -99,7 +124,7 @@ function doPost(e) {
       const q = body.cmdq;
       if (!q || !q.game || !q.pid || !/^MARS\|(CMD|PAY)\|/.test(String(q.raw || '')) || String(q.raw).length > 900) return out({ ok: false, error: 'Некоректна команда' });
       if (!valid_({ id: 'cmdq:' + q.game + ':' + q.pid, d: q.raw, sig: body.sig }, key)) return out({ ok: false, error: 'Підпис не збігається' });
-      const list = cmdLoad_(q.game, q.pid);
+      const list = cmdLoad_(q.game, q.pid, true);
       if (!list.some(x => x.raw === q.raw)) list.push({ raw: q.raw, ts: Date.now() });
       cmdSave_(q.game, q.pid, list);
       return out({ ok: true, queued: list.length });
@@ -108,23 +133,28 @@ function doPost(e) {
       const a = body.ack;
       if (!a || !a.game || !a.pid || !Array.isArray(a.raws)) return out({ ok: false, error: 'Некоректне підтвердження' });
       if (!valid_({ id: 'ack:' + a.game + ':' + a.pid, d: a.raws, sig: body.sig }, key)) return out({ ok: false, error: 'Підпис не збігається' });
-      cmdSave_(a.game, a.pid, cmdLoad_(a.game, a.pid).filter(x => a.raws.indexOf(x.raw) < 0));
+      cmdSave_(a.game, a.pid, cmdLoad_(a.game, a.pid, true).filter(x => a.raws.indexOf(x.raw) < 0));
       return out({ ok: true });
     }
     if (body.cfg) {
       // підпис: HMAC(GAME_KEY, "cfg:<гра>|" + JSON налаштувань), як і для записів
       if (!valid_({ id: 'cfg:' + body.game, d: body.cfg, sig: body.sig }, key)) return out({ ok: false, error: 'Підпис не збігається' });
-      PropertiesService.getScriptProperties().setProperty('CFG_' + body.game, JSON.stringify(body.cfg));
+      propSet_('CFG_' + body.game, JSON.stringify(body.cfg));
       return out({ ok: true, cfg: true });
     }
     const ss = ss_();
     const res = { ok: true, added: 0, dup: 0, bad: 0, accepted: [] };
+    const by = {};
     for (const r of body.records || []) {
       if (!r || !SHEETS[r.type] || !r.id || !valid_(r, key)) { res.bad++; continue; }
-      const sh = sheet_(ss, r.type);
-      const added = r.type === 'player' ? upsertPlayer_(sh, r) : append_(sh, r);
-      added ? res.added++ : res.dup++;
-      res.accepted.push(r.id); // і нові, і повтори КПК може прибрати з черги
+      (by[r.type] = by[r.type] || []).push(r);
+    }
+    for (const type of Object.keys(by)) {
+      const sh = sheet_(ss, type);
+      const n = type === 'player' ? by[type].filter(r => upsertPlayer_(sh, r)).length : appendAll_(sh, by[type]);
+      res.added += n;
+      res.dup += by[type].length - n;
+      by[type].forEach(r => res.accepted.push(r.id)); // і нові, і повтори КПК може прибрати з черги
     }
     return out(res);
   } catch (err) {
@@ -145,10 +175,18 @@ function valid_(r, key) {
 }
 
 // ---------- запис ----------
-function append_(sh, r) {
-  if (find_(sh, r.id)) return false;
-  sh.appendRow(row_(r));
-  return true;
+// пачка записів одного виду: повтори відсіяти за rid і дописати решту одним зверненням
+function appendAll_(sh, list) {
+  const last = sh.getLastRow();
+  const seen = new Set(last < 2 ? [] : sh.getRange(2, 1, last - 1, 1).getValues().map(x => String(x[0])));
+  const rows = [];
+  for (const r of list) if (!seen.has(r.id)) { seen.add(r.id); rows.push(row_(r)); }
+  if (rows.length) {
+    const need = last + rows.length - sh.getMaxRows();
+    if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 200);
+    sh.getRange(last + 1, 1, rows.length, rows[0].length).setValues(rows);
+  }
+  return rows.length;
 }
 
 function upsertPlayer_(sh, r) {
@@ -206,7 +244,7 @@ function hm_(sec) {
 }
 
 function key_() {
-  return PropertiesService.getScriptProperties().getProperty('GAME_KEY');
+  return prop_('GAME_KEY'); // після зміни ключа скрипт побачить його щонайбільше за 30 хв
 }
 
 function out(obj) {

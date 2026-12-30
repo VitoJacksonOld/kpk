@@ -1,5 +1,5 @@
 // ---------- рейтинг ----------
-// КПК сам тихо відправляє свої показники в таблицю, коли є інтернет, і забирає топ-20.
+// Топ-20 завантажується лише кнопкою «Оновити»; показники гравця йдуть самі (link/table-sync.js).
 // Ключ гри — той самий, що GAME_KEY у властивостях скрипта таблиці.
 const PTS = { hour: 50, quest: 100, emission: 75, ach: 100, note: 20, death: -25, emiDeath: -25 };
 {
@@ -26,37 +26,27 @@ const myPts = () => {
 // запит до таблиці: 20 с без відповіді — помилка, а не вічне чекання (інакше кнопка «Оновити» мовчить до перезапуску)
 const tblAsk = async (u, o) => (await fetch(u, { ...o, signal: AbortSignal.timeout(20000) })).json();
 const inShow = /claude/.test(location.hostname + document.referrer); // показова версія на claude.ai: зв'язок з таблицею там закрито
+const LB_GAP = 20000; // після вдалого оновлення кнопка відпочиває, щоб зайвий раз не питати таблицю
 let lbBusy = false,
-  lbMan = false; // натиснули «Оновити», поки йде тиха синхронізація
-async function lbSync(manual) {
-  const say = t => {
-    if (manual || lbMan) $("rateNote").textContent = t;
-  };
-  if (!navigator.onLine) return say("Немає інтернету — рейтинг оновиться, щойно з'явиться зв'язок.");
-  if (S.sim && !manual) return;
-  if (manual) lbMan = true;
-  say("Оновлюю…");
-  if (lbBusy) return;
+  lbAt = 0;
+async function lbSync() {
+  const say = t => ($("rateNote").textContent = t);
+  if (!navigator.onLine) return say("Немає інтернету. Натисни «Оновити», коли з'явиться зв'язок.");
+  if (lbBusy) return; // повторний дотик, поки йде запит, нового не створює
   lbBusy = true;
+  say("Оновлюю…");
   const sim = S.sim;
   let bad = "";
   try {
     // у симуляторі рейтинг лише показуємо: вигадані показники в таблицю не йдуть
     if (!sim) {
-      const r = playerRec();
-      r.sig = await hmac16(GAME_KEY, r.id + "|" + JSON.stringify(r.d));
-      try {
-        const w = await tblAsk(TABLE_URL, { method: "POST", body: JSON.stringify({ records: [r] }) });
-        if (!w.ok) bad = w.error || "таблиця відмовила";
-        else if (w.bad) bad = "ключ гри в КПК і в скрипті не збігається";
-      } catch {
-        bad = "таблиця не відповіла";
-      }
+      bad = await tqSend();
     }
     const res = await tblAsk(`${TABLE_URL}?top=20&game=${encodeURIComponent(GAME)}` + (sim ? "" : `&id=${MY_ID}`));
     if (!res.ok) throw new Error(res.error || "таблиця відмовила");
     if (!sim && !S.sim && Array.isArray(res.cmds) && res.cmds.length) await cmdPull(res.cmds, GAME_KEY, GAME);
     if (S.sim === sim) {
+      lbAt = Date.now();
       S.lb = { list: res.list || [], total: res.total || 0, me: res.me || null, at: hhmm() };
       save();
       draw();
@@ -75,7 +65,7 @@ async function lbSync(manual) {
         : `Не вдалося зв'язатися з таблицею${bad ? ": " + bad : e && e.name === "Error" ? ": " + e.message : ""}. Перевір інтернет і спробуй ще раз.`,
     );
   } finally {
-    lbBusy = lbMan = false;
+    lbBusy = false;
   }
 }
 async function cmdPull(list, key, game) {
@@ -116,9 +106,6 @@ async function cmdPull(list, key, game) {
     } catch {}
   }
 }
-setInterval(() => {
-  if (S.dead) lbSync();
-}, 30000);
 function drawRate() {
   const p = myPts(),
     lb = S.lb || { list: [] },
@@ -139,11 +126,12 @@ function drawRate() {
   put(
     "rateList",
     list ||
-      `<div class="note">${inShow ? "Показова версія: зв'язку з таблицею немає. Рейтинг працює у справжньому КПК." : S.sim ? "Увімкнено симулятор. Натисни «Оновити», щоб побачити рейтинг." : "Рейтинг з'явиться, коли телефон знайде інтернет."}</div>`,
+      `<div class="note">${inShow ? "Показова версія: зв'язку з таблицею немає. Рейтинг працює у справжньому КПК." : S.sim ? "Увімкнено симулятор. Натисни «Оновити», щоб побачити рейтинг." : "Натисни «Оновити», щоб завантажити рейтинг."}</div>`,
   );
   if (lb.demo) $("rateNote").textContent = "Це приклад. Справжні гравці з'являться, коли КПК працюватиме на твоєму сайті.";
 }
-$("rateNow").onclick = () => lbSync(true);
-addEventListener("online", () => lbSync());
-setInterval(() => lbSync(), 120000);
-setTimeout(() => lbSync(), 3000);
+$("rateNow").onclick = () => {
+  const w = LB_GAP - (Date.now() - lbAt);
+  if (w > 0 && !lbBusy) return ($("rateNote").textContent = `Щойно оновлено. Ще раз можна за ${Math.ceil(w / 1000)} с.`);
+  lbSync();
+};

@@ -7,7 +7,7 @@ exec(pre+'''
     o.click('[data-acq=made]'); o.wait_for_timeout(600); print('вікно:',o.inner_text('#aqT'),'|',o.inner_text('#aqC'),'| за ID:',o.is_visible('#aqSend')); raw=o.evaluate('window.__last')
     scan(g,raw); print('гравець:',ev(g,"[!!S.ach.made,S.tq.filter(r=>r.type==='ach').map(r=>r.d.name).join()].join(' | ')")); g.wait_for_timeout(300)
     use=lambda x,c: ev(x,"cmdMake("+json.dumps(c)+").then(r=>cmdOpen(r)).then(c=>JSON.stringify(useCmd(c)))")
-    print('удруге:',ev(g,"cmdOpen("+json.dumps(raw)+").then(c=>useCmd(c).e)")); print('застарілий:',use(o,{'t':'A','x':'vet','e':1})[:60]); print('підробка:',ev(g,"cmdOpen("+json.dumps(raw.replace('|CMD|e','|CMD|f'))+").then(c=>String(c))"))
+    print('удруге:',ev(g,"cmdOpen("+json.dumps(raw)+").then(c=>useCmd(c).e)")); print('застарілий:',use(o,{'t':'A','x':'vet','e':1})[:59]); print('підробка:',ev(g,"cmdOpen("+json.dumps(raw.replace('|CMD|e','|CMD|f'))+").then(c=>String(c))"))
     o.click('#aqOk'); o.fill('#gPid','ab12'); o.click('[data-acq=vet]'); print('за ID:',o.inner_text('#aqSend')); o.click('#aqOk')
     g.evaluate(MOCK); g.wait_for_timeout(2500); ev(g,"nsBusy=false;S.tq=[];S.tqT=Date.now();0"); g.evaluate("window.__r=[]")
     ev(g,"log('☠ радіація');log('Профіль оновлено');log('Костюм відремонтовано');log('☠ радіація');0"); print('у черзі:',ev(g,"JSON.stringify(S.tq.map(r=>[r.type,r.d.text]))"))

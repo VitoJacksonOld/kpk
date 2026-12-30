@@ -6,8 +6,9 @@ let mEd = false,
   mPick = null, // лідер ставить мітки завдання: [[вид, x, y], …]
   mRul = null,
   mapGo = () => {};
-const mapCur = () => (S.mapD && isOrg() ? S.mapD : S.map) || { v: 0, b: [], k: [] };
-const mDraft = () => S.mapD || (S.mapD = JSON.parse(JSON.stringify(S.map || { v: 0, b: [], k: [] })));
+const mapAll = () => (S.map && S.map.v >= MAP_BASE.v ? S.map : MAP_BASE); // мапа для всіх: опублікована або вшита, що новіша
+const mapCur = () => (S.mapD && isOrg() ? S.mapD : mapAll());
+const mDraft = () => S.mapD || (S.mapD = JSON.parse(JSON.stringify(mapAll())));
 const mId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 let md = null,
   mNoteT = 0,
@@ -46,7 +47,7 @@ function mapRaw(v) {
 }
 function mapTake(c) {
   if (!Array.isArray(c.b) || !Array.isArray(c.k) || !(c.v > 0)) return "bad";
-  if (S.map && c.v <= S.map.v) return "old";
+  if (c.v <= mapAll().v) return "old";
   const T = Object.keys(MK),
     N = q => Number(q) || 0,
     X = q => String(q || "").slice(0, 24);
@@ -66,7 +67,7 @@ async function mapFetch() {
   mapFt = Date.now();
   try {
     const r = await (await fetch(mapUrl())).json();
-    if (!r.ok || !r.cfg || !r.cfg.raw || (S.map && r.cfg.v <= S.map.v)) return;
+    if (!r.ok || !r.cfg || !r.cfg.raw || r.cfg.v <= mapAll().v) return;
     const c = await cmdOpen(String(r.cfg.raw));
     if (c && c.t === "M" && mapTake(c) === "ok") log("Мапу полігону оновлено");
   } catch {}

@@ -7,6 +7,7 @@
   "data/images.js",
   "core/log.js",
   "data/content.js",
+  "data/map-base.js",
   "mechanics/suit.js",
   "data/goods.js",
   "data/achievements.js",

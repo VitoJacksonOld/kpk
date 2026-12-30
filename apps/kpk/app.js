@@ -15,7 +15,7 @@ function btOk() {
   return !!navigator.bluetooth && polOk("bluetooth");
 }
 const KPK_VER = "6";
-const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і накази
+const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і завдання
 const GAME_KEY = "MARS7777777"; // ключ гри: той самий, що у властивостях Google-скрипта. Перед грою замінити в обох місцях
 const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec";
 
@@ -81,7 +81,9 @@ const fresh = () => ({
   tac: 0, // тактичний режим: мапа на головному екрані
   snd: 1, // звуки кнопок
   ntf: [], // сповіщення
-  ordOut: [], // накази, які дав лідер
+  ordOut: [], // завдання, які дав лідер
+  ldId: "", // ID лідера моєї фракції (ldF): туди записи йдуть через інтернет
+  ldF: "",
   kasa: {}, // каси фракцій на цьому телефоні
   ksCfg: {}, // організатор: початкові суми кас
   payN: 0,
@@ -150,6 +152,7 @@ try {
     S.ach = s.ach || {};
     S.notes = s.notes || {};
     S.quests = s.quests || {};
+    Object.keys(S.notes).forEach(k => /^ORD/.test(k) && delete S.notes[k]); // накази переїхали з Архіву в «Завдання»
     S.prof = Object.assign(freshProf(), s.prof || {});
     ["org", "orgPlayers", "sync", "syncQ", "demoN", "theme", "simple"].forEach(k => delete S[k]);
     delete S.prof.weapon;
@@ -1168,8 +1171,8 @@ function psiHit() {
 const KINDS = {
   MRK: "Мітки гравця",
   FMP: "Мапа фракції",
-  GIVE: "Знахідка для лідера",
-  ORD: "Наказ",
+  GIVE: "Інформація для лідера",
+  ORD: "Завдання лідера",
   KICK: "Виключення з фракції",
   DEP: "Заступник лідера",
   ORG: "Режим організатора",
@@ -1316,7 +1319,7 @@ function useCode(raw) {
   }
   if (k === "FMP") return marksTake(id, true);
   if (k === "GIVE") return giveTake(id);
-  if (k === "ORD") return ordTake(id, key);
+  if (k === "ORD") return ordTake(id);
   if (k === "KICK") return kickTake(id, key);
   if (k === "DEP") return depTake(id, key);
   if (S.dead && !S.sim) gameTick("clear"); // дорахувати пропущений час, поки гравець ще мертвий: інакше база «долікує» за нього після підняття
@@ -1370,7 +1373,7 @@ function useCode(raw) {
   if (k === "ID" || k === "BILL") return { e: "Відскануй цей код кнопкою «Сканувати» в Профілі, щоб заплатити" };
   if (k === "LEAD") return { e: "Роль лідера видає організатор своїм кодом" };
   if (k === "JOIN") {
-    const [fi, pid] = id.split("."),
+    const [fi, pid, , ld] = id.split("."),
       f = FACS[+fi];
     if (S.used.includes(key)) return { e: "Цей QR прийняття вже використано" };
     if (pid !== MY_ID) return { e: "Цей QR прийняття виданий іншому гравцю" };
@@ -1381,6 +1384,7 @@ function useCode(raw) {
     const old = S.faction;
     S.faction = f;
     S.deputy = "";
+    ldKnow(ld, f);
     log(`Вступив у фракцію: ${f}`);
     const sq = STORY[f],
       nq = sq && !S.quests[sq];
@@ -2545,7 +2549,7 @@ function useCmd(c) {
       const j = $("joinCard");
       j.hidden = false;
       j.style.borderLeftColor = "var(--ok)";
-      j.innerHTML = `<b style="font:500 18px var(--fh, Oswald),sans-serif;color:var(--ok)">✓ Ти лідер фракції ${esc(S.leader)}</b><div class="note">Тепер можеш приймати новачків, роздавати мапу й накази. Цей екран завжди є внизу, у вкладці «Фракція».${S.leader === "МСОП" ? " Ти ще й торговець: поруч є вкладка «Торгівля»." : ""}</div>`;
+      j.innerHTML = `<b style="font:500 18px var(--fh, Oswald),sans-serif;color:var(--ok)">✓ Ти лідер фракції ${esc(S.leader)}</b><div class="note">Тепер можеш приймати новачків, роздавати мапу й завданняи. Цей екран завжди є внизу, у вкладці «Фракція».${S.leader === "МСОП" ? " Ти ще й торговець: поруч є вкладка «Торгівля»." : ""}</div>`;
     }
     if (c.r === "trader") {
       trTab("sell");
@@ -3157,8 +3161,9 @@ let nKey = "",
   nOpen = false;
 $("jItems").onclick = e => {
   const tr = e.target.closest("[data-trk]");
-  if (tr) return questMap(tr.dataset.trk);
+  if (tr) return trkTap(tr.dataset.trk);
   const b = e.target.closest("[data-q]");
+  if (b && isOrd(b.dataset.q)) return ordOpen(b.dataset.q);
   if (b) {
     jSel = b.dataset.q;
     jOpen = true;
@@ -3168,11 +3173,25 @@ $("jItems").onclick = e => {
 $("jDet").onclick = e => {
   const tr = e.target.closest("[data-trk]");
   if (tr) return questMap(tr.dataset.trk);
+  if (ordClick(e)) return;
   if (e.target.closest(".back")) {
     jOpen = false;
     drawJ();
   }
 };
+function questRow(id, trk) {
+  const q = QUESTS[id],
+    st = S.quests[id];
+  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${st.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${st.done ? "✓" : "!"}</b></span><span><div class="tt">${q.n}</div><div class="ss">${q.who} · ${st.done ? "виконано" : `етап ${st.step + 1}/${q.steps.length}`}</div></span></button>${st.done ? "" : `${trkBtn(id, trk)}`}</div>`;
+}
+function questHtml(id, trk) {
+  const q = QUESTS[id],
+    st = S.quests[id];
+  return `<div class="hero"><h2>${q.n}</h2><div class="sub">${q.who} · <em>${st.done ? "виконано" : id === trk ? "відстежується" : "у списку"}</em></div></div>
+    <div class="pad"><div class="lbl" style="margin-top:0">Завдання:</div><ul class="steps">${q.steps.map((t, i) => (i < st.step || st.done ? `<li><span class="m">✓</span>${t}</li>` : i === st.step ? `<li class="cur"><span class="m">◉</span>${t}</li>` : "")).join("")}</ul>
+    ${!st.done && st.step === q.steps.length - 1 ? `<div class="card" style="border-left-color:var(--or)"><div class="row" style="align-items:center"><div style="flex:1"><b style="font:500 15px var(--fh, Oswald),sans-serif;color:var(--or2)">Готово до здачі</b><div class="note">Здавати: ${TRADERS[q.to]}</div></div><button class="btn am" id="handBtn">Здати завдання</button></div><div class="idq" id="handBox" style="border:0;padding:10px 0 0;background:none" hidden><div id="handQr"></div><div class="note">Покажи цей QR торговцю. Він натисне «Видати нагороду» і покаже тобі QR нагороди — відскануй його кнопкою «Сканувати» в Профілі.</div></div></div>` : ""}
+    <div class="lbl">Опис:</div><div class="desc">${q.d}</div><span class="reward">Нагорода: ${q.reward} ₴${q.items.length ? " + " + q.items.join(", ") : ""}</span></div><div class="backbar"><button class="btn back">← До завдань</button>${st.done ? "" : `${trkBig(id, trk)}`}</div>`;
+}
 function drawJ() {
   const ids = Object.keys(S.quests)
       .filter(id => QUESTS[id])
@@ -3180,27 +3199,20 @@ function drawJ() {
     trk = trackedQuest();
   put(
     "jItems",
-    ids
-      .map(id => {
-        const q = QUESTS[id],
-          st = S.quests[id];
-        return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${st.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${st.done ? "✓" : "!"}</b></span><span><div class="tt">${q.n}</div><div class="ss">${q.who} · ${st.done ? "виконано" : `етап ${st.step + 1}/${q.steps.length}`}</div></span></button>${st.done ? "" : `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">На мапі</button>`}</div>`;
-      })
-      .join("") || `<div class="note">Завдань ще немає. Їх видає NPC або лідер QR-кодом.</div>`,
+    [...ordAll().filter(id => !S.orders[id].done), ...ids, ...ordAll().filter(id => S.orders[id].done)]
+      .map(id => (isOrd(id) ? ordRow(id, trk) : questRow(id, trk)))
+      .join("") || `<div class="note">Завдань ще немає. Їх дає лідер фракції або NPC.</div>`,
   );
-  const q = QUESTS[jSel],
-    st = S.quests[jSel];
+  const od = isOrd(jSel) && ordMine(jSel) && S.orders[jSel],
+    q = od || QUESTS[jSel],
+    st = od || S.quests[jSel];
   const key = [jOpen, jSel, trk, st && st.step, st && st.done].join("|");
   if (key === jKey && jOpen) return;
   jKey = key;
   $("jList").hidden = jOpen && !!q;
   $("jDet").hidden = !(jOpen && q);
-  if (jOpen && q)
-    $("jDet").innerHTML =
-      `<div class="hero"><h2>${q.n}</h2><div class="sub">${q.who} · <em>${st.done ? "виконано" : jSel === trk ? "відстежується" : "у списку"}</em></div></div>
-    <div class="pad"><div class="lbl" style="margin-top:0">Завдання:</div><ul class="steps">${q.steps.map((t, i) => (i < st.step || st.done ? `<li><span class="m">✓</span>${t}</li>` : i === st.step ? `<li class="cur"><span class="m">◉</span>${t}</li>` : "")).join("")}</ul>
-    ${!st.done && st.step === q.steps.length - 1 ? `<div class="card" style="border-left-color:var(--or)"><div class="row" style="align-items:center"><div style="flex:1"><b style="font:500 15px var(--fh, Oswald),sans-serif;color:var(--or2)">Готово до здачі</b><div class="note">Здавати: ${TRADERS[q.to]}</div></div><button class="btn am" id="handBtn">Здати завдання</button></div><div class="idq" id="handBox" style="border:0;padding:10px 0 0;background:none" hidden><div id="handQr"></div><div class="note">Покажи цей QR торговцю. Він натисне «Видати нагороду» і покаже тобі QR нагороди — відскануй його кнопкою «Сканувати» в Профілі.</div></div></div>` : ""}
-    <div class="lbl">Опис:</div><div class="desc">${q.d}</div><span class="reward">Нагорода: ${q.reward} ₴${q.items.length ? " + " + q.items.join(", ") : ""}</span></div><div class="backbar"><button class="btn back">← До завдань</button>${st.done ? "" : `<button class="btn am" type="button" data-trk="${jSel}">Показати на мапі</button>`}</div>`;
+  if (jOpen && od) $("jDet").innerHTML = ordHtml(jSel, trk);
+  else if (jOpen && q) $("jDet").innerHTML = questHtml(jSel, trk);
   const hb = $("handBtn");
   if (hb)
     hb.onclick = () => {
@@ -3234,9 +3246,6 @@ $("nDet").onclick = e => {
   const st = e.target.closest("[data-nid]");
   if (st) return nGo(st.dataset.nid);
   if (e.target.closest("#nGive")) return giveShow(nSel);
-  const om = e.target.closest("[data-omap]"),
-    oo = om && (S.orders || {})[om.dataset.omap];
-  if (oo) return mapGo(oo.x, oo.y);
   if (e.target.closest(".back")) {
     nOpen = false;
     drawN();
@@ -3375,14 +3384,12 @@ function audInit(a, u, id) {
   st();
 }
 const N_T = [
-    ["ord", "Накази"],
     ["msg", "Листи"],
     ["doc", "Документи"],
     ["audio", "Аудіо"],
   ],
-  nKind = id => (/^ORD/.test(id) ? "ord" : NOTES[id].t);
+  nKind = id => NOTES[id].t;
 const N_I = {
-  ord: '<path d="M4 10v4h3l9 5V5l-9 5zM19 9.500v5"/>',
   msg: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
   doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
   audio:
@@ -3401,7 +3408,6 @@ const nList = () => {
 };
 let nOrd = [];
 function drawN() {
-  ordNotes();
   const all = nAll(),
     nw = all.filter(id => !S.notes[id].read).length,
     cats = N_T.filter(([k]) => all.some(id => nKind(id) === k));
@@ -3428,7 +3434,7 @@ function drawN() {
         const n = NOTES[id],
           q = S.notes[id],
           k = nKind(id);
-        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${k === "ord" ? n.n.replace(/^Наказ: /, "") : n.n}</b><small>${n.s}${q.by ? " · передав " + esc(q.by) : ""}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at && k !== "ord" ? esc(q.at) : "") : "Нове"}</em></button>`;
+        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${n.n}</b><small>${n.s}${q.by ? " · передав " + esc(q.by) : ""}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at ? esc(q.at) : "") : "Нове"}</em></button>`;
       })
       .join("") ||
     `<div class="nemp"><svg viewBox="0 0 24 24">${N_I.doc}</svg><b>Записів ще немає</b><p>Шукай на полігоні QR на КПК загиблих, документах і касетах. Відскануй, і запис з'явиться тут.</p><button class="btn am" type="button" data-nscan>Сканувати</button></div>`;
@@ -3437,7 +3443,7 @@ function drawN() {
     $("nItems").dataset.h = h;
   }
   const n = NOTES[nSel];
-  const key = [nOpen, nSel].join("|");
+  const key = [nOpen, nSel, S.faction, S.leader].join("|");
   if (key === nKey && nOpen) return;
   nKey = key;
   $("nList").hidden = nOpen && !!n;
@@ -3453,13 +3459,13 @@ function drawN() {
         ? ""
         : `<button class="btn" type="button" ${id && nx >= 0 ? `data-nid="${id}"` : "disabled"} aria-label="${t}">${d < 0 ? "‹" : "›"}</button>`;
     },
-    who = n && n.t === "msg" && n.b.find(x => x[0]) && !/^ORD/.test(nSel) ? n.b.find(x => x[0])[0] : "";
+    who = n && n.t === "msg" && n.b.find(x => x[0]) ? n.b.find(x => x[0])[0] : "";
   if (nOpen && n)
     put(
       "nDet",
       `<div class="hero ph"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">${n.img ? `<img class="pcov" id="pCov" alt="" hidden>` : ""}
     ${n.file ? (n.t === "audio" ? `<audio preload="metadata" id="pAud" data-aid="${nSel}"></audio>` + audBar("") : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `${audBar(`data-play="${nSel}"`)}<div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
-    ${n.b.map(([w, t], i) => (who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`)).join("")}${/^ORD/.test(nSel) || S.leader || S.faction === "Вільні" ? "" : `<button class="btn" type="button" id="nGive" style="width:100%;margin-top:14px">Передати лідеру</button>`}</div><div class="backbar nbk">${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`,
+    ${n.b.map(([w, t], i) => (who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`)).join("")}${giveNote()}</div><div class="backbar nbk">${giveBtn()}${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`,
     );
   if (nOpen && n && n.img)
     packFile(n.img).then(u => {
@@ -4412,7 +4418,7 @@ function mkIcon(m, k) {
   const [x, y] = [m.x, m.y],
     c = (MK[m.t] || MK.point)[1],
     r = 14 * k;
-  if (m.ord)
+  if (m.ord && m.t === "point")
     return `<circle cx="${x}" cy="${y}" r="${16 * k}" fill="#16130f" stroke="#fff" stroke-width="${2.4 * k}"/><path d="M${x - 5 * k} ${y + 9 * k}V${y - 9 * k}" stroke="#fff" stroke-width="${2.2 * k}" stroke-linecap="round"/><path d="M${x - 5 * k} ${y - 8.5 * k}L${x + 8 * k} ${y - 4 * k}L${x - 5 * k} ${y + 0.5 * k}Z" fill="#fff"/>`;
   if (m.t === "stash")
     return `<circle cx="${x}" cy="${y}" r="${r}" fill="#1a1530" stroke="${c}" stroke-width="${2.4 * k}"/><path d="M${x} ${y - 9 * k}L${x - 4 * k} ${y - 2 * k}H${x + 4 * k}ZM${x - 4.5 * k} ${y - k}L${x - 8.5 * k} ${y + 6 * k}H${x - 0.5 * k}ZM${x + 4.5 * k} ${y - k}L${x + 0.5 * k} ${y + 6 * k}H${x + 8.5 * k}Z" fill="${c}"/>`;
@@ -4458,9 +4464,9 @@ function markAdd(x, y, t) {
 let mEd = false,
   mDrag = false,
   mapFt = 0,
-  mPick = null,
+  mPick = null, // лідер ставить мітки завдання: [[вид, x, y], …]
   mRul = null,
-  mapGo = () => {}; // mPick — лідер обирає місце наказу
+  mapGo = () => {};
 const mapCur = () => (S.mapD && isOrg() ? S.mapD : S.map) || { v: 0, b: [], k: [] };
 const mDraft = () => S.mapD || (S.mapD = JSON.parse(JSON.stringify(S.map || { v: 0, b: [], k: [] })));
 const mId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -4680,11 +4686,8 @@ let mCur = null,
   mLk = "",
   mapKey = "",
   mSel = null;
-// гравець сам обирає, яке завдання відстежувати; поки не обрав — перше з невиконаних
-const trackedQuest = () => {
-  const act = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done);
-  return act.includes(S.trk) ? S.trk : act[0];
-};
+// завдання, яке гравець сам обрав кнопкою «Відстежувати»; лише воно пульсує на мапі
+const trackedQuest = () => (taskAct().includes(S.trk) ? S.trk : "");
 // Вигляд мапи: центр екрана (mv.x + w/2, mv.y + h/2), ширина mv.w і поворот mr навколо центра.
 const rotV = (x, y, a) => {
   const r = (a * Math.PI) / 180,
@@ -4839,7 +4842,7 @@ function drawCur() {
       ? "Квадрат " + c
       : "Поза сіткою"
     : mPick
-      ? "Торкнись місця, куди йде наказ"
+      ? "Вибери вид мітки й торкнись місця"
       : mEd
         ? "Редактор: будинки й мітки побачать усі гравці"
         : "Затисни місце, щоб поставити мітку";
@@ -4859,8 +4862,7 @@ function drawMap(force) {
   $("ruBk").disabled = $("ruCl").disabled = !mRul || !mRul.length;
   $("layers").hidden = mEd || !!mPick || !!mRul;
   $("mkBar").hidden = !mEd || !!mPick || !!mRul;
-  $("pickBar").hidden = !mPick;
-  $("pickOk").disabled = !mCur;
+  $("pickBar").hidden = $("pickTy").hidden = !mPick;
   if (mPick || mRul) $("mzEd").hidden = true;
   $("mkSend").hidden = !!S.leader || !marksOwn().length;
   document.querySelector(".mapwrap").classList.toggle("ed", mEd);
@@ -4877,13 +4879,14 @@ function drawMap(force) {
       gps.err,
       gps.ok,
       tq,
-      tq && S.quests[tq].step,
+      tq && S.quests[tq] && S.quests[tq].step,
       S.faction,
       JSON.stringify(layers),
       mSel,
       mv.el,
       mv.eh,
       JSON.stringify(MC),
+      JSON.stringify(mPick),
       mEd,
       mr,
     ].join("|");
@@ -4937,12 +4940,10 @@ function drawMap(force) {
       g += `<g data-m="t:${i}" ${upr(t)}><circle cx="${t.x}" cy="${t.y}" r="${13 * k}" fill="#ef8f22" stroke="#16130f" stroke-width="${2 * k}"/>${T(t.x, t.y + 6 * k, "₴", "#16130f", 16)}</g>`;
     });
   if (layers.quest && tq) {
-    const st = S.quests[tq],
-      pts = MAP.qpts[tq] || [],
-      p = pts[Math.min(st.step, pts.length - 1)];
+    const p = taskPt(tq);
     const q = k * Math.max(0.5, Math.min(1, 0.5 + (1000 / mv.w - 1) * 0.25));
     if (p)
-      g += `<g data-m="q:${tq}" ${upr({ x: p[0], y: p[1] })}><circle cx="${p[0]}" cy="${p[1]}" r="${30 * q}" fill="none" stroke="#ffb347" stroke-width="${3 * q}"><animate attributeName="r" values="${22 * q};${38 * q};${22 * q}" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="${8 * q}" fill="#ffb347"/>${T(p[0], p[1] - 42 * q, "◆ " + p[2], "#ffb347", 18)}</g>`;
+      g += `<g data-m="q:${tq}" ${upr({ x: p[0], y: p[1] })}>${taskPulse(p[0], p[1], q)}${taskDot(tq, p, q)}${T(p[0], p[1] - 42 * q, "◆ " + p[2], "#ffb347", 18)}</g>`;
   }
   if (layers.marks || mEd)
     MC.k.forEach(m => {
@@ -4950,8 +4951,13 @@ function drawMap(force) {
     });
   if (layers.marks && !mEd)
     (S.marks || []).forEach(m => {
+      if (m.ord && (S.orders || {})[m.ord] && !ordMine(m.ord)) return; // завдання колишньої фракції
+      if (layers.quest && m.ord && m.ord === tq && m.n) return; // головну мітку відстежуваного вже намальовано вище
       g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${mkIcon(m, k)}${T(m.x, m.y + 30 * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#fff", 14)}</g>`;
     });
+  (mPick || []).forEach(([t, x, y]) => {
+    g += `<g ${upr({ x, y })}>${mkIcon({ x, y, t: Object.keys(MK)[t] }, k * 1.15)}${T(x, y + 33 * k, mkN(t), "#fff", 14)}</g>`;
+  });
   if (pp)
     g += `<g data-m="me" ${upr({ x: px, y: py })}><circle cx="${px}" cy="${py}" r="${40 * k}" fill="#4aa3ff18"/><circle cx="${px}" cy="${py}" r="${11 * k}" fill="#4aa3ff" stroke="#fff" stroke-width="${3 * k}"/>${T(px, py - 22 * k, "Ти", "#9ccfff", 16)}</g>`;
   if (mRul && mRul.length) {
@@ -5006,6 +5012,7 @@ const distTx = (x, y) => {
 };
 function drawSheet() {
   const sh = $("msheet");
+  if (String(mSel).startsWith("q:") && mSel !== "q:" + trackedQuest()) mSel = null; // завдання вже не відстежується
   if (!mSel) {
     sh.hidden = true;
     return;
@@ -5045,7 +5052,13 @@ function drawSheet() {
     y = z.y;
     d = "Позначено приблизно — точні межі невідомі";
   }
-  if (t === "q") {
+  if (t === "q" && isOrd(id)) {
+    const o = S.orders[id];
+    n = "Завдання від лідера";
+    x = o.x;
+    y = o.y;
+    d = esc(o.t);
+  } else if (t === "q") {
     const q = QUESTS[id],
       st = S.quests[id],
       p = MAP.qpts[id][Math.min(st.step, MAP.qpts[id].length - 1)];
@@ -5070,7 +5083,7 @@ function drawSheet() {
       return;
     }
     if (m.ord) {
-      sh.innerHTML = `<b>Наказ</b><span>${esc(m.txt || m.n)}<br>${at}${m.by ? " · від " + esc(m.by) : ""}${m.at ? ", " + esc(m.at) : ""}</span><div class="mkf"><button class="mkd" data-mdel="1">Видалити</button><button class="btn am" data-mok="1">Готово</button></div>`;
+      sh.innerHTML = `<b>Завдання${m.t === "point" ? "" : " · " + (MK[m.t] || MK.point)[0]}</b><span>${esc(m.txt || m.n)}<br>${at}${m.by ? " · від " + esc(m.by) : ""}${m.at ? ", " + esc(m.at) : ""}</span><div class="mkf"><button class="mkd" data-mdel="1">Видалити</button><button class="btn am" data-mok="1">Готово</button></div>`;
       sh.hidden = false;
       return;
     }
@@ -5119,7 +5132,6 @@ function drawSheet() {
   };
   const put = (x, y) => {
     mCur = [Math.max(0, Math.min(1000, x)), Math.max(0, Math.min(1500, y))];
-    $("pickOk").disabled = false;
     drawCur();
   };
   const near = (L, x, y, k) =>
@@ -5388,6 +5400,7 @@ function drawSheet() {
       mRul.push(o ? [o.x, o.y] : [Math.max(0, Math.min(1000, x)), Math.max(0, Math.min(1500, y))]);
       return drawMap(true);
     }
+    if (mPick) return pickTap(x, y, k);
     const h = hit(x, y, k);
     if (h) {
       mCur = null;
@@ -6361,10 +6374,175 @@ addEventListener("online", () => lbSync());
 setInterval(() => lbSync(), 120000);
 setTimeout(() => lbSync(), 3000);
 
+// ===== src/js/screens/leader-tasks.js
+// ---------- завдання від лідера фракції ----------
+// Приходять кодом ORD (QR або інтернет), лежать у S.orders[ORD-номер] і показуються в «Завданнях» поруч із сюжетними:
+// t — текст, by/at — від кого й коли, f — фракція, rw — винагорода, mk — мітки (див. task-form.js), x/y — перша з них, me — особисто мені, nw — нове, done — виконано.
+const isOrd = id => String(id).startsWith("ORD-");
+const ordMine = id => {
+  const o = (S.orders || {})[id];
+  return !!o && (!o.f || o.f === S.faction); // пішов із фракції — її завдання зникають зі списку
+};
+const ordAll = () =>
+  Object.keys(S.orders || {})
+    .filter(ordMine)
+    .reverse();
+// усі активні завдання: спершу свіжі від лідера, далі сюжетні
+const taskAct = () => [
+  ...ordAll().filter(id => !S.orders[id].done),
+  ...Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done),
+];
+const ordName = (o, n = 60) => esc(o.t.length > n ? o.t.slice(0, n - 1).trimEnd() + "…" : o.t);
+const ordCell = o => (o.x === undefined ? "" : cellOf(o.x, o.y) ? "квадрат " + cellOf(o.x, o.y) : "місце на мапі");
+const ordInfo = o =>
+  [
+    (o.me ? "Особисто тобі · " : "Від лідера: ") + esc(o.by),
+    ordCell(o) + (o.mk && o.mk.length > 1 ? ` і ще ${mkPl(o.mk.length - 1)}` : ""),
+    o.rw ? o.rw + " ₴" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+// куди вести на мапі: [x, y, підпис]
+function taskPt(id) {
+  if (isOrd(id)) {
+    const o = S.orders[id];
+    return o.x === undefined ? null : [o.x, o.y, ordName(o, 22)];
+  }
+  const P = MAP.qpts[id] || [];
+  return P[Math.min(S.quests[id].step, P.length - 1)] || null;
+}
+// пульсуюче коло навколо місця завдання; q — масштаб
+const taskPulse = (x, y, q) =>
+  `<circle cx="${x}" cy="${y}" r="${30 * q}" fill="none" stroke="#ffb347" stroke-width="${3 * q}"><animate attributeName="r" values="${22 * q};${38 * q};${22 * q}" dur="1.8s" repeatCount="indefinite"/></circle>`;
+// середина пульсуючої мітки: у завдань лідера — значок виду, у сюжетних — крапка
+function taskDot(id, p, q) {
+  const o = isOrd(id) && S.orders[id],
+    t = o && o.mk && Object.keys(MK)[o.mk[0][0]];
+  return t && t !== "point" ? mkIcon({ x: p[0], y: p[1], t }, q * 1.1) : `<circle cx="${p[0]}" cy="${p[1]}" r="${8 * q}" fill="#ffb347"/>`;
+}
+// «x,y,вид;x,y,вид» → [[вид, x, y], …]; у старих кодах виду немає
+function ordMkRead(ps) {
+  return (ps || "")
+    .split(";")
+    .map(q => q.split(","))
+    .filter(([x, y]) => x && y && +x >= 0 && +x <= 1000 && +y >= 0 && +y <= 1500)
+    .slice(0, ORD_MK)
+    .map(([x, y, t]) => [MK[Object.keys(MK)[t]] ? +t : Object.keys(MK).indexOf("point"), +x, +y]);
+}
+function ordMark(k, o) {
+  const L = (S.marks = S.marks || []),
+    T = Object.keys(MK);
+  if (o.x === undefined || L.some(m => m.ord === k)) return;
+  (o.mk || [[T.indexOf("point"), o.x, o.y]]).forEach(([t, x, y], i) => {
+    const m = {
+      id: mId(),
+      t: T[t] || "point",
+      ord: k,
+      x,
+      y,
+      n: i ? "" : o.t.length > 22 ? o.t.slice(0, 21) + "…" : o.t,
+      txt: o.t,
+      at: o.at,
+    };
+    if (o.by) {
+      m.by = o.by;
+      m.from = "ord";
+    }
+    L.push(m);
+  });
+}
+function ordTake(id) {
+  const [pid, f, cs, n, atp, ...tx] = id.split("~"),
+    [atr, ps] = atp.split("@"),
+    [att, rw] = atr.split("$"),
+    [at, to] = att.split(">"),
+    mks = ordMkRead(ps),
+    fac = FACS[+f],
+    text = tx.join("~").trim();
+  if (!text) return { e: "Завдання пошкоджено" };
+  if (!fac || S.faction !== fac) return { e: `Це завдання іншої фракції (${fac || "невідома"})` };
+  if (to && to !== MY_ID) return { e: "Це завдання для іншого бійця" };
+  ldKnow(pid, fac);
+  const k = "ORD-" + n;
+  S.orders = S.orders || {};
+  if (!S.orders[k]) {
+    const o = (S.orders[k] = { t: text.slice(0, 160), by: cs || pid, at, f: fac, nw: 1 });
+    if (+rw > 0) o.rw = Math.floor(+rw);
+    if (to) o.me = 1;
+    if (mks.length) {
+      o.mk = mks;
+      [, o.x, o.y] = mks[0];
+      ordMark(k, o);
+      if (cur !== "map") mark("map");
+    }
+    log("Завдання від лідера: " + (cs || pid));
+    mark("journal");
+    findTone();
+  }
+  save();
+  draw();
+  if (!ldNet) {
+    tab("journal");
+    ordOpen(k);
+  }
+  return { ok: "Завдання: " + text + (+rw > 0 ? `\nВинагорода: ${Math.floor(+rw)} ₴` : "") };
+}
+function ordOpen(k) {
+  jSel = k;
+  jOpen = true;
+  jKey = "";
+  delete S.orders[k].nw;
+  save();
+  drawJ();
+}
+// рядок у списку завдань
+function ordRow(id, trk) {
+  const o = S.orders[id];
+  return `<div class="jrow${id === trk ? " tr" : ""}"><button class="item ${o.done ? "ok" : ""}" data-q="${id}"><span class="ic"><b>${o.done ? "✓" : "!"}</b></span><span><div class="tt">${ordName(o)}</div><div class="ss">${o.nw ? "Нове · " : ""}${o.done ? "Від лідера: " + esc(o.by) + " · виконано" : ordInfo(o)}</div></span></button>${o.done ? "" : `${trkBtn(id, trk)}`}</div>`;
+}
+const ordMkHtml = o =>
+  (o.mk || [[Object.keys(MK).indexOf("point"), o.x, o.y]])
+    .map(
+      ([t, x, y]) =>
+        `<div class="omk"><svg viewBox="-16 -16 32 32">${mkIcon({ x: 0, y: 0, t: Object.keys(MK)[t] }, 1)}</svg><span>${mkN(t)}<small>${cellOf(x, y) ? "квадрат " + cellOf(x, y) : "поза сіткою"}</small></span></div>`,
+    )
+    .join("");
+function ordHtml(id, trk) {
+  const o = S.orders[id],
+    pt = o.x !== undefined;
+  return `<div class="hero"><h2>${o.me ? "Особисте завдання" : "Завдання від лідера"}</h2><div class="sub">${esc(o.by)} · ${esc(o.at)} · <em>${o.done ? "виконано" : id === trk ? "відстежується" : "у списку"}</em></div></div>
+    <div class="pad"><div class="lbl" style="margin-top:0">Що зробити:</div><div class="desc" style="overflow-wrap:anywhere">${esc(o.t)}</div>
+    ${pt ? `<div class="lbl">На мапі:</div>${ordMkHtml(o)}` : ""}
+    ${o.rw ? `<span class="reward">Винагорода: ${o.rw} ₴</span><div class="note">Виконай, покажи доказ лідеру, і він видасть гроші.</div>` : ""}
+    <div class="row" style="margin-top:14px">${o.done ? `<button class="btn" type="button" data-odel style="flex:1">Видалити</button><button class="btn" type="button" data-oback style="flex:1">Повернути в роботу</button>` : `<button class="btn" type="button" data-odone style="flex:1">Виконано</button>`}</div></div>
+    <div class="backbar"><button class="btn back">← До завдань</button>${o.done ? "" : `${trkBig(id, trk)}`}</div>`;
+}
+// кнопки у вікні завдання; true — натиснуто нашу
+function ordClick(e) {
+  const o = isOrd(jSel) && S.orders[jSel];
+  if (!o) return false;
+  if (e.target.closest("[data-odone]")) {
+    o.done = hhmm();
+    S.marks = (S.marks || []).filter(m => m.ord !== jSel);
+    if (S.trk === jSel) S.trk = "";
+    log("Завдання лідера виконано: " + ordName(o, 40));
+  } else if (e.target.closest("[data-oback]")) {
+    delete o.done;
+    ordMark(jSel, o);
+  } else if (e.target.closest("[data-odel]")) {
+    delete S.orders[jSel];
+    jOpen = false;
+  } else return false;
+  jKey = "";
+  save();
+  draw();
+  return true;
+}
+
 // ===== src/js/screens/leader.js
 // ---------- лідер фракції та заступник ----------
 // Заступник (S.deputy) уміє все, що й лідер, окрім виключення з фракції та призначення заступників. Список S.squad спільний для лідера й заступників: sqSync.
-// Коди: KICK ID~фракція~номер · DEP ID~фракція~номер~1|0 · ORD ID автора~фракція~позивний~номер~час~текст · FMP — як MRK, але від лідера бійцям.
+// Коди: KICK ID~фракція~номер · DEP ID~фракція~номер~1|0 · ORD (завдання лідера) ID автора~фракція~позивний~номер~час~текст · FMP — як MRK, але від лідера бійцям.
 // лідер МСОП водночас торговець: роль діє, доки він лідер
 function isTr() {
   return !!S.trader || S.leader === "МСОП";
@@ -6373,7 +6551,7 @@ function cmdFac() {
   return S.leader || (S.deputy && S.deputy === S.faction ? S.deputy : "");
 }
 function noteN() {
-  return Object.keys(S.notes).filter(k => !/^ORD/.test(k) && !S.notes[k].by).length;
+  return Object.keys(S.notes).filter(k => !S.notes[k].by).length;
 }
 const facN = () => Math.max(0, FACS.indexOf(cmdFac())),
   ldNo = () => {
@@ -6517,7 +6695,7 @@ function ldOpen(raw) {
   const p = String(raw).split("|");
   if (p.length !== 4 || !p[2].startsWith("L~") || sig("LDR" + p[2]) !== p[3]) return null;
   const [, k, ...r] = p[2].split("~");
-  return ["KICK", "DEP", "ORD"].includes(k) ? mk(k, r.join("~")) : null;
+  return ["KICK", "DEP", "ORD", "GIVE"].includes(k) ? mk(k, r.join("~")) : null;
 }
 async function ldSend(raw, ids, o) {
   const say = t => {
@@ -6567,83 +6745,9 @@ function depTake(id, key) {
   if (on === "1") mark("more");
   return { ok: m };
 }
-function ordMark(k, o) {
-  const L = (S.marks = S.marks || []);
-  if (!(o.x >= 0 && o.x <= 1000 && o.y >= 0 && o.y <= 1500) || L.some(m => m.ord === k)) return;
-  const m = { id: mId(), t: "point", ord: k, x: o.x, y: o.y, n: o.t.length > 22 ? o.t.slice(0, 21) + "…" : o.t, txt: o.t, at: o.at };
-  if (o.by) {
-    m.by = o.by;
-    m.from = "ord";
-  }
-  L.push(m);
-}
-function ordTake(id, key) {
-  const [pid, f, cs, n, atp, ...tx] = id.split("~"),
-    [atr, ps] = atp.split("@"),
-    [at, rw] = atr.split("$"),
-    [px, py] = (ps || "").split(",").map(Number),
-    fac = FACS[+f],
-    text = tx.join("~").trim();
-  if (!text) return { e: "Наказ пошкоджено" };
-  if (!fac || S.faction !== fac) return { e: `Це наказ іншої фракції (${fac || "невідома"})` };
-  const k = "ORD-" + n;
-  if (!S.notes[k]) {
-    S.orders = S.orders || {};
-    S.orders[k] = { t: text.slice(0, 160), by: cs || pid, at };
-    if (+rw > 0) S.orders[k].rw = Math.floor(+rw);
-    if (ps && px >= 0 && px <= 1000 && py >= 0 && py <= 1500) {
-      S.orders[k].x = px;
-      S.orders[k].y = py;
-      ordMark(k, S.orders[k]);
-      if (cur !== "map") mark("map");
-    }
-    S.notes[k] = { at: hhmm(), read: false, n: Date.now() };
-    ordNotes();
-    log("Наказ від " + (cs || pid));
-    mark("notes");
-    findTone();
-  }
-  if (!ldNet) {
-    nSel = k;
-    nOpen = true;
-    nKey = "";
-    S.notes[k].read = true;
-  }
-  save();
-  draw();
-  if (!ldNet) {
-    tab("notes");
-    drawN();
-  }
-  return { ok: "Наказ: " + text + (+rw > 0 ? `\nВинагорода: ${Math.floor(+rw)} ₴` : "") };
-}
 let ldNet = false,
   ldKey = "",
   ldSel = null;
-function ordNotes() {
-  for (const k in S.orders || {})
-    if (!NOTES[k]) {
-      const o = S.orders[k],
-        q = esc(o.t);
-      NOTES[k] = {
-        t: "msg",
-        n: "Наказ: " + (q.length > 34 && o.t.length > 34 ? esc(o.t.slice(0, 32)) + "…" : q),
-        s: `Від: ${esc(o.by)} · ${esc(o.at)}`,
-        b: [["", q]].concat(
-          o.rw ? [["Винагорода", `${o.rw} ₴. Виконай, покажи доказ лідеру, і він видасть гроші.`]] : [],
-          o.x === undefined
-            ? []
-            : [
-                [
-                  "Місце",
-                  (cellOf(o.x, o.y) ? "квадрат " + cellOf(o.x, o.y) : "поза сіткою") +
-                    `<br><button class="btn am" type="button" data-omap="${k}" style="width:100%;min-height:52px;margin-top:12px">Показати на мапі</button>`,
-                ],
-              ],
-        ),
-      };
-    }
-}
 function leaderScan(raw) {
   const p = String(raw || "")
       .trim()
@@ -6656,7 +6760,7 @@ function leaderScan(raw) {
     c.innerHTML = `<span style="color:#ff8a76">${esc(m)}</span>`;
   };
   if (!fac) return fail("Ти не лідер фракції і не заступник");
-  if (p[0] === "MARS" && p[1] === "MRK") {
+  if (p[0] === "MARS" && (p[1] === "MRK" || p[1] === "GIVE")) {
     const r = useCode(raw);
     return r.e ? fail(r.e) : (c.hidden = true);
   }
@@ -6698,7 +6802,7 @@ function leaderScan(raw) {
   $("joinBtn").onclick = () => {
     if (!code) {
       S.payN++;
-      code = mk("JOIN", `${facN()}.${pid}.${S.payN}`);
+      code = mk("JOIN", `${facN()}.${pid}.${S.payN}.${MY_ID}`);
       sqAdd(pid, cs, true);
       log(`Прийнято у фракцію: ${cs} (${pid})`);
       tone(1200, 0.1);
@@ -6722,9 +6826,11 @@ function drawLead() {
   if (!fac) return;
   ksDraw();
   const L = sqLive(),
-    key = JSON.stringify([fac, S.leader, L, ldSel, S.ordOut, (S.marks || []).length]);
+    inf = infoIds(),
+    key = JSON.stringify([fac, S.leader, L, ldSel, S.ordOut, (S.marks || []).length, inf]);
   if (key === ldKey) return;
   ldKey = key;
+  $("ldInfo").innerHTML = infoHtml(inf);
   const inN = sqIn().length;
   $("ldT").textContent = S.leader ? "Лідер фракції" : "Заступник лідера";
   $("leadSub").textContent = `${fac} · у списку: ${inN}`;
@@ -6732,14 +6838,14 @@ function drawLead() {
   $("ldList").innerHTML =
     L.map(m => {
       const on = m.id === ldSel;
-      return `<div class="ldm ${m.out ? "out" : ""}"><button type="button" class="h" data-lm="${esc(m.id)}"><span><b>${esc(m.cs || m.id)}</b><small>ID ${esc(m.id)} · ${m.out ? "виключено о" : "у списку з"} ${esc(m.at)}</small></span>${m.id === MY_ID ? "<em>ти</em>" : m.out ? "<em>виключено</em>" : m.dep ? "<em>заступник</em>" : ""}</button>${!on || m.id === MY_ID ? "" : `<div class="a">${m.out ? `${S.leader ? `<button class="btn" type="button" data-la="kqr">Показати QR</button>` : ""}<button class="btn" type="button" data-la="del">Прибрати зі списку</button>` : `<button class="btn am" type="button" data-la="pay">Заплатити</button>${S.leader ? `<button class="btn" type="button" data-la="dep">${m.dep ? "Зняти заступника" : "Зробити заступником"}</button><button class="btn rd" type="button" data-la="kick">Виключити</button>` : ""}`}</div>`}</div>`;
+      return `<div class="ldm ${m.out ? "out" : ""}"><button type="button" class="h" data-lm="${esc(m.id)}"><span><b>${esc(m.cs || m.id)}</b><small>ID ${esc(m.id)} · ${m.out ? "виключено о" : "у списку з"} ${esc(m.at)}</small></span>${m.id === MY_ID ? "<em>ти</em>" : m.out ? "<em>виключено</em>" : m.dep ? "<em>заступник</em>" : ""}</button>${!on || m.id === MY_ID ? "" : `<div class="a">${m.out ? `${S.leader ? `<button class="btn" type="button" data-la="kqr">Показати QR</button>` : ""}<button class="btn" type="button" data-la="del">Прибрати зі списку</button>` : `<button class="btn am" type="button" data-la="ord">Дати завдання</button><button class="btn" type="button" data-la="pay">Заплатити</button>${S.leader ? `<button class="btn" type="button" data-la="dep">${m.dep ? "Зняти заступника" : "Зробити заступником"}</button><button class="btn rd" type="button" data-la="kick">Виключити</button>` : ""}`}</div>`}</div>`;
     }).join("") || `<div class="note">Список порожній. Скануй ID-QR: новачків приймеш, а своїх просто додаси.</div>`;
   $("ldOrders").innerHTML = (S.ordOut || []).length
-    ? `<div class="grp">Останні накази</div>` +
+    ? `<div class="grp">Дані завдання</div>` +
       S.ordOut
         .map(
           (o, i) =>
-            `<div class="ldm"><button type="button" class="h" data-lo="${i}"><span><b style="font-size:15px">${esc(o.t)}</b><small>${esc(o.at)}${o.x === undefined ? "" : " · " + (cellOf(o.x, o.y) || "місце на мапі")} · торкнись, щоб показати QR</small></span></button>${o.rw && S.leader ? `<div class="a orw"><button class="btn${o.pd ? "" : " am"}" type="button" data-rw="${i}">${o.pd ? "Видати ще" : "Видати нагороду"} · ${o.rw} ₴</button>${o.pd ? `<small>Видано: ${esc(o.pd.join(", "))}</small>` : ""}</div>` : ""}</div>`,
+            `<div class="ldm"><button type="button" class="h" data-lo="${i}"><span><b style="font-size:15px">${esc(o.t)}</b><small>${esc(o.at)} · ${o.to ? "для: " + esc(o.toN || o.to) : "усій фракції"}${o.x === undefined ? "" : " · " + (cellOf(o.x, o.y) || "місце на мапі")} · торкнись, щоб показати QR</small></span></button>${o.rw && S.leader ? `<div class="a orw"><button class="btn${o.pd ? "" : " am"}" type="button" data-rw="${i}">${o.pd ? "Видати ще" : "Видати нагороду"} · ${o.rw} ₴</button>${o.pd ? `<small>Видано: ${esc(o.pd.join(", "))}</small>` : ""}</div>` : ""}</div>`,
         )
         .join("")
     : "";
@@ -6755,7 +6861,8 @@ $("ldList").onclick = e => {
   if (!a || !m) return;
   const nm = m.cs || m.id,
     d = a.dataset.la;
-  if (d === "pay") return payOpen({ to: m.id, name: m.cs, amt: 0, bill: 0, what: "" });
+  const go = { ord: () => ordForm(m.id), pay: () => payOpen({ to: m.id, name: m.cs, amt: 0, bill: 0, what: "" }) }[d];
+  if (go) return go();
   if (d === "del") {
     m.del = 1;
     ldSel = null;
@@ -6811,93 +6918,6 @@ $("ldMap").onclick = () => {
     C,
   );
 };
-const ordRaw = o =>
-    mk(
-      "ORD",
-      `${MY_ID}~${facN()}~${mkCln(S.prof.cs).slice(0, 20)}~${o.n}~${o.at}${o.rw ? "$" + o.rw : ""}${o.x === undefined ? "" : `@${o.x},${o.y}`}~${o.t}`,
-    ),
-  ordO = o => ({
-    h: "Наказ фракції",
-    t: o.t + (o.x === undefined ? "" : ` · ${cellOf(o.x, o.y) || "місце на мапі"}`) + (o.rw ? ` · ${o.rw} ₴` : ""),
-    n: "Боєць сканує QR кнопкою «Сканувати» в Профілі, і наказ з'являється в його Архіві.",
-  });
-let ordXY = null;
-const ordPosDraw = () => {
-  $("ordPosT").textContent = ordXY
-    ? "Місце: " + (cellOf(...ordXY) ? "квадрат " + cellOf(...ordXY) : "поза сіткою")
-    : "Вказати місце на мапі";
-  $("ordPosX").hidden = !ordXY;
-  $("ordPos").classList.toggle("am", !!ordXY);
-};
-$("ldOrd").onclick = () => {
-  ordXY = null;
-  ordPosDraw();
-  $("ordTx").value = $("ordRw").value = "";
-  $("ordRwB").hidden = !S.leader;
-  $("ordRwT").textContent = `Винагорода ${ksFrom(S.leader)}, ₴ (необов'язково)`;
-  $("ordErr").textContent = "";
-  $("ordBox").hidden = false;
-  $("ordTx").focus();
-};
-$("ordNo").onclick = () => {
-  $("ordBox").hidden = true;
-};
-$("ordPos").onclick = () => {
-  $("ordTx").blur();
-  $("ordBox").hidden = true;
-  mPick = true;
-  mRul = null;
-  mSel = null;
-  mCur = ordXY;
-  tab("map");
-};
-$("ordPosX").onclick = () => {
-  ordXY = null;
-  ordPosDraw();
-};
-{
-  const back = () => {
-    mPick = null;
-    mCur = null;
-    tab("lead");
-    ordPosDraw();
-    $("ordBox").hidden = false;
-  };
-  $("pickNo").onclick = back;
-  $("pickOk").onclick = () => {
-    if (!mCur) return;
-    ordXY = mCur.map(Math.round);
-    back();
-  };
-}
-$("ordGo").onclick = () => {
-  const t = $("ordTx").value.replace(/[|~]/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
-  if (t.length < 3) return ($("ordErr").textContent = "Напиши текст наказу");
-  if (!cmdFac()) return;
-  const rw = S.leader ? Math.floor(+$("ordRw").value) || 0 : 0;
-  if (rw < 0) return ($("ordErr").textContent = "Сума не може бути від'ємною");
-  if (rw > 0 && rw > ksGet().bal) return ($("ordErr").textContent = `Не вистачає: ${ksGet().bal} ₴`);
-  const o = { t, at: hhmm(), n: ldNo() };
-  if (rw) o.rw = rw;
-  if (ordXY) {
-    [o.x, o.y] = ordXY;
-    ordMark("ORD-" + o.n, o);
-  }
-  S.ordOut = [o, ...(S.ordOut || [])];
-  S.ordOut = S.ordOut.filter((q, i) => i < 5 || (q.rw && !q.pd && i < 15)); // невиплачені нагороди не губляться
-  log("Наказ фракції: " + t);
-  save();
-  drawLead();
-  $("ordBox").hidden = true;
-  const raw = ordRaw(o);
-  ldSend(
-    raw,
-    sqIn()
-      .map(m => m.id)
-      .filter(q => q !== MY_ID),
-    qrShow(ordO(o), [{ raw }]),
-  );
-};
 $("ldOrders").onclick = e => {
   const rw = e.target.closest("[data-rw]");
   if (rw) return ksOpen("rw", S.ordOut[+rw.dataset.rw]);
@@ -6928,6 +6948,149 @@ $("leave").onclick = () => {
   setTimeout(() => {
     if (Date.now() - leaveArm >= 2900) b.textContent = "Покинути фракцію";
   }, 3000);
+};
+
+// ===== src/js/screens/task-form.js
+// ---------- лідер дає завдання: кому, текст, мітки на мапі, винагорода ----------
+// Мітки завдання: o.mk = [[номер виду, x, y], …], до ORD_MK. Перша — головна, її місце ще й в o.x/o.y (так її розуміють і старі версії).
+const ORD_MK = 6;
+const mkN = i => (MK[Object.keys(MK)[i]] || MK.point)[0];
+let ordMks = [],
+  pickTy = 0;
+const ordRaw = o =>
+    mk(
+      "ORD",
+      `${MY_ID}~${facN()}~${mkCln(S.prof.cs).slice(0, 20)}~${o.n}~${o.at}${o.to ? ">" + o.to : ""}${o.rw ? "$" + o.rw : ""}${ordMkRaw(o)}~${o.t}`,
+    ),
+  ordMkRaw = o => (o.mk ? "@" + o.mk.map(([t, x, y]) => `${x},${y},${t}`).join(";") : o.x === undefined ? "" : `@${o.x},${o.y}`),
+  ordO = o => ({
+    h: o.to ? "Завдання для бійця" : "Завдання для фракції",
+    t:
+      (o.to ? (o.toN || o.to) + ": " : "") +
+      o.t +
+      (o.x === undefined ? "" : ` · ${cellOf(o.x, o.y) || "місце на мапі"}`) +
+      (o.rw ? ` · ${o.rw} ₴` : ""),
+    n: o.to
+      ? "Код прийме лише цей боєць: кнопка «Сканувати» в Профілі. Завдання з'явиться в його розділі «Завдання»."
+      : "Боєць сканує QR кнопкою «Сканувати» в Профілі, і завдання з'являється в його розділі «Завдання».",
+  });
+const ordPosDraw = () => {
+  $("ordPosT").textContent = ordMks.length
+    ? `Мітки (${ordMks.length}): ` + ordMks.map(([t, x, y]) => mkN(t) + (cellOf(x, y) ? " " + cellOf(x, y) : "")).join(", ")
+    : "Поставити мітки на мапі";
+  $("ordPosX").hidden = !ordMks.length;
+  $("ordPos").classList.toggle("am", !!ordMks.length);
+};
+function ordForm(to = "") {
+  ordMks = [];
+  ordPosDraw();
+  $("ordTo").innerHTML =
+    `<option value="">Уся фракція</option>` +
+    sqIn()
+      .filter(m => m.id !== MY_ID)
+      .map(m => `<option value="${esc(m.id)}">${esc(m.cs || m.id)}</option>`)
+      .join("");
+  $("ordTo").value = to;
+  $("ordTx").value = $("ordRw").value = "";
+  $("ordRwB").hidden = !S.leader;
+  $("ordRwT").textContent = `Винагорода ${ksFrom(S.leader)}, ₴ (необов'язково)`;
+  $("ordErr").textContent = "";
+  $("ordBox").hidden = false;
+  if (to) $("ordTx").focus();
+}
+$("ldOrd").onclick = () => ordForm();
+$("ordNo").onclick = () => {
+  $("ordBox").hidden = true;
+};
+// ---- вибір міток на мапі: вид → дотик по мапі; дотик по мітці прибирає її ----
+$("ordPos").onclick = () => {
+  $("ordTx").blur();
+  $("ordBox").hidden = true;
+  mPick = ordMks.map(q => [...q]);
+  pickTy = Object.keys(MK).indexOf("point");
+  mRul = null;
+  mSel = mCur = null;
+  pickDraw();
+  tab("map");
+};
+$("ordPosX").onclick = () => {
+  ordMks = [];
+  ordPosDraw();
+};
+function pickDraw() {
+  $("pickTy").innerHTML = Object.keys(MK)
+    .map(
+      (t, i) =>
+        `<button type="button" data-pt="${i}" class="${i === pickTy ? "on" : ""}" aria-pressed="${i === pickTy}"><svg viewBox="-16 -16 32 32">${mkIcon({ x: 0, y: 0, t }, 1)}</svg>${MK[t][0]}</button>`,
+    )
+    .join("");
+  $("pickOk").textContent = mPick && mPick.length ? `Готово · ${mkPl(mPick.length)}` : "Готово";
+}
+$("pickTy").onclick = e => {
+  const b = e.target.closest("[data-pt]");
+  if (!b) return;
+  pickTy = +b.dataset.pt;
+  pickDraw();
+  mMsg(mkN(pickTy) + ": торкнись місця на мапі");
+};
+function pickTap(x, y, k) {
+  const i = mPick.findIndex(q => Math.hypot(q[1] - x, q[2] - y) < 24 * k);
+  if (i >= 0) mMsg(`Прибрано: ${mkN(mPick.splice(i, 1)[0][0])}`);
+  else if (mPick.length >= ORD_MK) mMsg(`Не більше ${ORD_MK} міток на одне завдання`);
+  else {
+    const c = [Math.max(0, Math.min(1000, x)), Math.max(0, Math.min(1500, y))].map(Math.round);
+    mPick.push([pickTy, ...c]);
+    mMsg(mkN(pickTy) + (cellOf(...c) ? " · квадрат " + cellOf(...c) : ""));
+  }
+  pickDraw();
+  drawMap(true);
+}
+{
+  const back = () => {
+    mPick = null;
+    tab("lead");
+    ordPosDraw();
+    $("ordBox").hidden = false;
+  };
+  $("pickNo").onclick = back;
+  $("pickOk").onclick = () => {
+    ordMks = mPick || [];
+    back();
+  };
+}
+$("ordGo").onclick = () => {
+  const bad = t => ($("ordErr").textContent = t),
+    t = $("ordTx").value.replace(/[|~]/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+  if (t.length < 3) return bad("Напиши, що треба зробити");
+  if (!cmdFac()) return;
+  const rw = S.leader ? Math.floor(+$("ordRw").value) || 0 : 0,
+    to = sqIn().find(m => m.id === $("ordTo").value);
+  if (rw < 0) return bad("Сума не може бути від'ємною");
+  if (rw > 0 && rw > ksGet().bal) return bad(`Не вистачає: ${ksGet().bal} ₴`);
+  const o = { t, at: hhmm(), n: ldNo() };
+  if (rw) o.rw = rw;
+  if (to) {
+    o.to = to.id;
+    o.toN = to.cs;
+  }
+  if (ordMks.length) {
+    o.mk = ordMks;
+    [, o.x, o.y] = ordMks[0];
+    ordMark("ORD-" + o.n, o);
+  }
+  S.ordOut = [o, ...(S.ordOut || [])];
+  S.ordOut = S.ordOut.filter((q, i) => i < 5 || (q.rw && !q.pd && i < 15)); // невиплачені нагороди не губляться
+  log("Завдання фракції: " + t);
+  save();
+  drawLead();
+  $("ordBox").hidden = true;
+  const raw = ordRaw(o),
+    ids = to
+      ? [to.id]
+      : sqIn()
+          .map(m => m.id)
+          .filter(q => q !== MY_ID);
+  ldSend(raw, ids, qrShow(ordO(o), [{ raw }]));
 };
 
 // ===== src/js/screens/finder.js
@@ -7910,7 +8073,7 @@ async function simRun() {
       yes(S.faction === FACS[4], "Фракція не змінилась");
       yes(S.quests[STORY[FACS[4]]], "Не видано сюжетне завдання");
     });
-    await T("Заступник, наказ, виключення з фракції", () => {
+    await T("Заступник, завдання лідера, виключення з фракції", () => {
       S.faction = FACS[5];
       S.leader = "";
       no(mk("DEP", `ZZZZZ~5~${simId()}~1`), "Прийнято чужий код");
@@ -7919,15 +8082,15 @@ async function simRun() {
       const n = noteN(),
         o = simId();
       ok(mk("ORD", `ABCDE~5~Лідер~${o}~12:00~Збір, квадрат Ж12`));
-      yes(S.notes["ORD-" + o], "Наказу немає в Архіві");
-      eq("Наказ не рахується як знахідка", noteN(), n, 0);
+      yes(taskAct().includes("ORD-" + o), "Немає в «Завданнях»");
+      eq("Завдання не рахується як знахідка", noteN(), n, 0);
       const o2 = simId();
       ok(mk("ORD", `ABCDE~5~Лідер~${o2}~12:00@300,400~Зайняти точку`));
       yes(
         (S.marks || []).some(m => m.ord === "ORD-" + o2 && m.x === 300 && m.y === 400),
-        "Немає мітки наказу на мапі",
+        "Немає мітки завдання на мапі",
       );
-      no(mk("ORD", `ABCDE~4~Лідер~${simId()}~12:00~Чужий`), "Прийнято наказ іншої фракції");
+      no(mk("ORD", `ABCDE~4~Лідер~${simId()}~12:00~Чужий`), "Прийнято завдання іншої фракції");
       ok(mk("KICK", `${MY_ID}~5~${simId()}`));
       yes(S.faction === "Вільні" && !cmdFac(), "Не виключено");
     });
@@ -8235,11 +8398,12 @@ $("tacBtn").onclick = () => tacSet(!S.tac);
 // ---- сповіщення ----
 // власні дії гравця не дублюються: їхній результат він щойно бачив у вікні
 const NT_OWN =
-  /використано$|^Вколото|^Профіль оновлено|^Позивний змінено|^Реєстрація|^Симулятор|^Вдягнуто|^Наказ фракції:|^Прийнято у|^Виключено з фракції:|^Покинув|^Досягнення|^Ти — /;
+  /використано$|^Вколото|^Профіль оновлено|^Позивний змінено|^Реєстрація|^Симулятор|^Вдягнуто|^Завдання фракції:|^Завдання лідера виконано|^Прийнято у|^Виключено з фракції:|^Покинув|^Досягнення|^Ти — /;
 const NT_K = [
-  [/^Наказ від/, "notes", "ord"],
+  [/^Завдання від лідера/, "journal", "ord"],
+  [/^Інформація від/, "notes", "note"],
   [/завдання|^Виконано|: етап /i, "journal", "quest"],
-  [/запис|^Знахідка/i, "notes", "note"],
+  [/запис/i, "notes", "note"],
   [/^Отримано .*₴/, "money", "money"],
   [/мітк|мапу/i, "map", "map"],
   [/викид|контролер|^☠|мертв|убит/i, "events", "bad"],
@@ -8448,37 +8612,89 @@ document.addEventListener(
 ntDraw();
 
 // ===== src/js/screens/find-transfer.js
-// ---- знахідка лідеру ----
-// MARS|GIVE|ID~номер фракції~позивний~запис. Приймає лише лідер цієї фракції; у рейтинг і досягнення лідеру не йде.
+// ---------- інформація лідеру: запис з Архіву ----------
+// MARS|GIVE|ID~номер фракції~позивний~запис. Приймає лідер цієї фракції або заступник; у рейтинг і досягнення їм не йде.
+// Хто лідер, КПК бійця дізнається з прийняття у фракцію або з першого завдання (S.ldId) — тоді запис іде ще й через інтернет.
+function ldKnow(id, f) {
+  if (!/^[A-Z0-9]{3,8}$/.test(id || "") || id === MY_ID) return;
+  S.ldId = id;
+  S.ldF = f;
+}
 function giveTake(id) {
   const [pid, f, cs, nid] = id.split("~"),
     fac = FACS[+f],
     n = NOTES[nid];
   if (!n) return { e: packLoaded ? "Запис пошкоджено" : "Матеріали гри не завантажено. Відкрий Архів і натисни «Завантажити»." };
-  if (pid === MY_ID) return { e: "Це твоя власна знахідка. Її сканує лідер" };
-  if (!S.leader) return { e: "Знахідку може прийняти лише лідер фракції" };
-  if (S.leader !== fac) return { e: `Цей гравець не з твоєї фракції (${fac || "невідома"})` };
+  if (pid === MY_ID) return { e: "Це твій власний запис. Його сканує лідер" };
+  if (!cmdFac()) return { e: "Інформацію може прийняти лише лідер фракції або заступник" };
+  if (cmdFac() !== fac) return { e: `Цей гравець не з твоєї фракції (${fac || "невідома"})` };
   sqAdd(pid, cs);
   const had = S.notes[nid],
     who = cs || pid;
   if (!had) {
     S.notes[nid] = { at: hhmm(), read: false, by: who };
-    log(`Знахідка від ${who}: ${n.n}`);
+    log(`Інформація від ${who}: ${n.n}`);
+    mark("notes");
   }
-  nSel = nid;
-  nOpen = true;
-  nKey = "";
-  S.notes[nid].read = true;
+  if (!ldNet) {
+    nSel = nid;
+    nOpen = true;
+    nKey = "";
+    S.notes[nid].read = true;
+  }
   save();
   draw();
-  tab("notes");
-  drawN();
+  if (!ldNet) {
+    tab("notes");
+    drawN();
+  }
   return { ok: had ? `«${n.n}» вже є у твоєму архіві` : `«${n.n}»\nПередав: ${who}` };
 }
-const giveShow = nid =>
-  qrShow({ h: "Знахідка для лідера", t: NOTES[nid].n, n: `Код прийме лише лідер фракції ${S.faction}. Запис лишиться і в тебе.` }, [
-    { raw: mk("GIVE", `${MY_ID}~${FACS.indexOf(S.faction)}~${mkCln(S.prof.cs).slice(0, 20)}~${nid}`) },
-  ]);
+function giveShow(nid) {
+  const raw = mk("GIVE", `${MY_ID}~${FACS.indexOf(S.faction)}~${mkCln(S.prof.cs).slice(0, 20)}~${nid}`),
+    o = qrShow(
+      {
+        h: "Інформація для лідера",
+        t: NOTES[nid].n,
+        n: `Лідер фракції ${S.faction} або заступник відкриває «Фракція» → «Прийняти інформацію». Запис лишиться і в тебе.`,
+      },
+      [{ raw }],
+    );
+  if (S.ldId && S.ldF === S.faction) ldSend(raw, [S.ldId], o);
+}
+// кнопка внизу кожного запису, завжди на видноті; Вільним — пояснення, чому її немає
+const giveBtn = () =>
+    S.leader || S.faction === "Вільні" ? "" : `<button class="btn am" type="button" id="nGive">Поділитися з лідером</button>`,
+  giveNote = () => (S.leader || S.faction !== "Вільні" ? "" : `<p class="note">Щоб ділитися записами з лідером, вступи у фракцію.</p>`);
+// ---- лідер: прийняти інформацію ----
+const infoIds = () =>
+  Object.keys(S.notes)
+    .filter(id => S.notes[id].by && NOTES[id])
+    .reverse();
+const infoHtml = L =>
+  L.length
+    ? `<div class="grp">Отримана інформація</div>` +
+      L.map(
+        id =>
+          `<div class="ldm"><button type="button" class="h" data-inf="${esc(id)}"><span><b style="font-size:15px">${NOTES[id].n}</b><small>Від: ${esc(S.notes[id].by)} · ${esc(S.notes[id].at)}</small></span>${S.notes[id].read ? "" : "<em>нове</em>"}</button></div>`,
+      ).join("")
+    : "";
+$("ldInfo").onclick = e => {
+  const b = e.target.closest("[data-inf]");
+  if (!b) return;
+  tab("notes");
+  nGo(b.dataset.inf);
+};
+$("ldInfB").onclick = () =>
+  scanLive(d => {
+    const c = $("joinCard"),
+      ok = /^MARS\|(GIVE|MRK)\|/.test(String(d).trim()),
+      r = ok ? useCode(d) : { e: "Це не інформація. Боєць відкриває запис в «Архіві» й натискає «Поділитися з лідером»." };
+    c.hidden = !r.e;
+    if (!r.e) return;
+    c.style.borderLeftColor = "var(--red)";
+    c.innerHTML = `<span style="color:#ff8a76">${esc(r.e)}</span>`;
+  });
 
 // ===== src/js/screens/scratched-text.js
 // ---- надряпаний напис: кожна літера — кілька прямих подряпин «звідки-куди». Точка — дві цифри: x 0–4, y 0–7 ----
@@ -8793,12 +9009,12 @@ function ksDraw() {
       )
       .join("") || `<div class="note">Операцій ще немає.</div>`;
 }
-// вікно: m — out (видати), in (внесок), rw (нагорода за наказ)
+// вікно: m — out (видати), in (внесок), rw (нагорода за завдання)
 let ksM = null;
 function ksOpen(m, o) {
-  ksM = { m, o, who: null };
+  ksM = { m, o, who: (o && o.to && sqIn().find(q => q.id === o.to)) || null };
   $("kwT").textContent = m === "in" ? "Внесок " + ksTo(S.leader) : m === "rw" ? "Видати нагороду" : "Видати " + ksFrom(S.leader);
-  $("kwN").textContent = m === "rw" ? "За наказ: " + o.t : m === "in" ? "Впиши суму. Боєць відсканує рахунок і заплатить." : "";
+  $("kwN").textContent = m === "rw" ? "За завдання: " + o.t : m === "in" ? "Впиши суму. Боєць відсканує рахунок і заплатить." : "";
   $("kwA").value = m === "rw" ? o.rw : "";
   $("kwL").textContent = m === "in" ? "" : `${ksName(S.leader)}: ${ksGet().bal} ₴`;
   $("kwE").textContent = "";
@@ -8904,16 +9120,29 @@ $("gKs").addEventListener("input", e => {
 });
 
 // ===== src/js/screens/quest-map.js
-// ---- завдання: одразу на мапу ----
+// ---- відстеження: лише одне завдання й лише те, яке гравець обрав сам (S.trk) ----
+// у списку: «Відстежувати» веде на мапу до пульсуючої мітки, повторний дотик знімає відстеження
+const trkBtn = (id, trk) =>
+  `<button type="button" class="jtr" data-trk="${id}" aria-pressed="${id === trk}">${id === trk ? "Відстежується" : "Відстежувати"}</button>`;
+const trkBig = (id, trk) =>
+  `<button class="btn am" type="button" data-trk="${id}">${id !== trk ? "Відстежувати" : taskPt(id) ? "Показати на мапі" : "Відстежується"}</button>`;
+function trkTap(id) {
+  if (trackedQuest() !== id) return questMap(id);
+  S.trk = "";
+  jKey = "";
+  save();
+  draw();
+  drawJ();
+}
 function questMap(id) {
   S.trk = id;
   jKey = "";
   save();
-  const st = S.quests[id],
-    P = MAP.qpts[id] || [],
-    p = P[Math.min(st.step, P.length - 1)];
+  if (isOrd(id)) delete S.orders[id].nw;
+  const p = taskPt(id);
   draw();
   drawJ();
+  if (!p && isOrd(id)) return; // лідер не вказав місця: завдання видно на головному екрані
   if (!p) return alert("Для цього завдання точки на мапі поки немає. Воно відстежується на головному екрані.");
   layers.quest = 1;
   document.querySelector('#layers [data-l="quest"]').classList.add("on");
@@ -9021,7 +9250,7 @@ function draw() {
   detSt();
   txt("mAch", `${Object.keys(S.ach).length} з ${achTotal()} · бонуси діють до кінця гри`);
   {
-    const a = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done).length;
+    const a = taskAct().length;
     txt("mJrn", a ? "Активних завдань: " + a : "Активних завдань немає");
   }
   txt("mProf", (S.prof.cs || "Заповни профіль") + (S.prof.spec ? " · " + S.prof.spec : ""));
@@ -9109,17 +9338,19 @@ function draw() {
   if (S.hp < 25 && !S.dead) chips.push(`<span class="chip" style="color:var(--red);border-color:var(--red)">мало здоров'я</span>`);
   put("chips", chips.join(""));
   {
-    const tq = trackedQuest(),
+    const tq = trackedQuest() || taskAct()[0], // нічого не відстежується — найсвіжіше завдання
       hq = $("homeQuest");
     hq.hidden = !tq;
     if (tq) {
-      const q = QUESTS[tq],
+      const o = isOrd(tq) && S.orders[tq],
+        q = QUESTS[tq],
         st = S.quests[tq];
-      const more = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done).length - 1;
+      const more = taskAct().length - 1;
       hq.querySelector(".hql").textContent = "Завдання" + (more ? ` · у журналі ще ${more}` : "");
-      txt("hqN", q.n);
-      put("hqB", q.steps.map((_, i) => `<i class="${i < st.step ? "d" : i === st.step ? "c" : ""}"></i>`).join(""));
-      txt("hqS", "Етап " + (st.step + 1) + "/" + q.steps.length + ": " + q.steps[Math.min(st.step, q.steps.length - 1)]);
+      txt("hqN", o ? o.t : q.n);
+      put("hqB", o ? "" : q.steps.map((_, i) => `<i class="${i < st.step ? "d" : i === st.step ? "c" : ""}"></i>`).join(""));
+      if (o) put("hqS", ordInfo(o));
+      else txt("hqS", "Етап " + (st.step + 1) + "/" + q.steps.length + ": " + q.steps[Math.min(st.step, q.steps.length - 1)]);
     }
     put(
       "homeEv",

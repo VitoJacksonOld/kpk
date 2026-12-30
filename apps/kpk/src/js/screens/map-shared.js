@@ -3,9 +3,9 @@
 let mEd = false,
   mDrag = false,
   mapFt = 0,
-  mPick = null,
+  mPick = null, // лідер ставить мітки завдання: [[вид, x, y], …]
   mRul = null,
-  mapGo = () => {}; // mPick — лідер обирає місце наказу
+  mapGo = () => {};
 const mapCur = () => (S.mapD && isOrg() ? S.mapD : S.map) || { v: 0, b: [], k: [] };
 const mDraft = () => S.mapD || (S.mapD = JSON.parse(JSON.stringify(S.map || { v: 0, b: [], k: [] })));
 const mId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);

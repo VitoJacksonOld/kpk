@@ -22,9 +22,6 @@ $("nDet").onclick = e => {
   const st = e.target.closest("[data-nid]");
   if (st) return nGo(st.dataset.nid);
   if (e.target.closest("#nGive")) return giveShow(nSel);
-  const om = e.target.closest("[data-omap]"),
-    oo = om && (S.orders || {})[om.dataset.omap];
-  if (oo) return mapGo(oo.x, oo.y);
   if (e.target.closest(".back")) {
     nOpen = false;
     drawN();
@@ -163,14 +160,12 @@ function audInit(a, u, id) {
   st();
 }
 const N_T = [
-    ["ord", "Накази"],
     ["msg", "Листи"],
     ["doc", "Документи"],
     ["audio", "Аудіо"],
   ],
-  nKind = id => (/^ORD/.test(id) ? "ord" : NOTES[id].t);
+  nKind = id => NOTES[id].t;
 const N_I = {
-  ord: '<path d="M4 10v4h3l9 5V5l-9 5zM19 9.500v5"/>',
   msg: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
   doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
   audio:
@@ -189,7 +184,6 @@ const nList = () => {
 };
 let nOrd = [];
 function drawN() {
-  ordNotes();
   const all = nAll(),
     nw = all.filter(id => !S.notes[id].read).length,
     cats = N_T.filter(([k]) => all.some(id => nKind(id) === k));
@@ -216,7 +210,7 @@ function drawN() {
         const n = NOTES[id],
           q = S.notes[id],
           k = nKind(id);
-        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${k === "ord" ? n.n.replace(/^Наказ: /, "") : n.n}</b><small>${n.s}${q.by ? " · передав " + esc(q.by) : ""}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at && k !== "ord" ? esc(q.at) : "") : "Нове"}</em></button>`;
+        return `<button type="button" class="nrow ${q.read ? "" : "new"}" data-nid="${id}"><span class="nic"><svg viewBox="0 0 24 24">${N_I[k]}</svg></span><span class="t"><b>${n.n}</b><small>${n.s}${q.by ? " · передав " + esc(q.by) : ""}</small></span><em>${q.read ? (k === "audio" && !q.heard ? "не прослухано" : q.at ? esc(q.at) : "") : "Нове"}</em></button>`;
       })
       .join("") ||
     `<div class="nemp"><svg viewBox="0 0 24 24">${N_I.doc}</svg><b>Записів ще немає</b><p>Шукай на полігоні QR на КПК загиблих, документах і касетах. Відскануй, і запис з'явиться тут.</p><button class="btn am" type="button" data-nscan>Сканувати</button></div>`;
@@ -225,7 +219,7 @@ function drawN() {
     $("nItems").dataset.h = h;
   }
   const n = NOTES[nSel];
-  const key = [nOpen, nSel].join("|");
+  const key = [nOpen, nSel, S.faction, S.leader].join("|");
   if (key === nKey && nOpen) return;
   nKey = key;
   $("nList").hidden = nOpen && !!n;
@@ -241,13 +235,13 @@ function drawN() {
         ? ""
         : `<button class="btn" type="button" ${id && nx >= 0 ? `data-nid="${id}"` : "disabled"} aria-label="${t}">${d < 0 ? "‹" : "›"}</button>`;
     },
-    who = n && n.t === "msg" && n.b.find(x => x[0]) && !/^ORD/.test(nSel) ? n.b.find(x => x[0])[0] : "";
+    who = n && n.t === "msg" && n.b.find(x => x[0]) ? n.b.find(x => x[0])[0] : "";
   if (nOpen && n)
     put(
       "nDet",
       `<div class="hero ph"><h2>${n.n}</h2><div class="sub"><em>${n.s}</em></div></div><div class="pad note-body">${n.img ? `<img class="pcov" id="pCov" alt="" hidden>` : ""}
     ${n.file ? (n.t === "audio" ? `<audio preload="metadata" id="pAud" data-aid="${nSel}"></audio>` + audBar("") : `<img class="pimg" id="pImg" alt="">`) : n.t === "audio" ? `${audBar(`data-play="${nSel}"`)}<div class="lbl" style="margin-top:0">Розшифровка:</div>` : ""}
-    ${n.b.map(([w, t], i) => (who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`)).join("")}${/^ORD/.test(nSel) || S.leader || S.faction === "Вільні" ? "" : `<button class="btn" type="button" id="nGive" style="width:100%;margin-top:14px">Передати лідеру</button>`}</div><div class="backbar nbk">${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`,
+    ${n.b.map(([w, t], i) => (who && w ? `<div class="nbub ${w === who ? "" : "r"}">${i && n.b[i - 1][0] === w ? "" : `<b>${w}</b>`}${t}</div>` : `<p>${w ? `<b>${w}:</b> ` : ""}${t}</p>`)).join("")}${giveNote()}</div><div class="backbar nbk">${giveBtn()}${nb(-1, "Попередній запис")}<button class="btn back">До архіву</button>${nb(1, "Наступний запис")}</div>`,
     );
   if (nOpen && n && n.img)
     packFile(n.img).then(u => {

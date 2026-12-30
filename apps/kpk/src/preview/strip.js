@@ -9,7 +9,7 @@
   const base = () => { K.S.prof.reg = true; q("bnav").hidden = false; return Object.assign(K.S, { dead: false, zombie: false, hp: 82, rad: 12, bal: 1540, place: "clear", emiStart: 0, anabioN: 0, trader: false, leader: "", faction: "Вільні", ev: [...ev], log: [...lg], tac: 0, quests: { Q1: { step: 1, done: false, at: "12:40" }, Q2: { step: 0, done: false, at: "13:05" }, Q3: { step: 2, done: true, at: "11:20" } }, trk: "Q1", notes: { N01: { at: "13:30", read: true }, N02: { at: "13:44", read: false } }, ntf: demoN(), suit: { k: SK, dur: 71 }, lb: demoR(), kasa: { Бандити: { bal: 4200, init: 1, h: [{ a: -300, w: "Нагорода: Крук", t: "13:20" }, { a: 500, w: "Внесок: Циган", t: "12:50" }, { a: 4000, w: "Початкова сума від організатора", t: "10:00" }] } } }); };
   /* точки завдань на мапі показові: справжніх ще немає */
   Object.assign(K.MAP.qpts, { Q1: [[420, 620, "Старий пост"], [560, 760, "Міст"], [640, 900, "База Волі"]], Q2: [[300, 980, "Точка А"], [380, 1060, "Точка Б"], [460, 1000, "Точка В"]] });
-  const demoN = () => [["d1", "14:20", "Наказ від Лис", "notes", "ord"], ["d2", "14:12", "Отримано 300 ₴ від Шуруп", "money", "money"], ["d3", "13:05", "Нове завдання: Заміри фону", "journal", "quest"]].map(([id, t, x, go, k]) => ({ id, t, x, go, k, nw: 1 }));
+  const demoN = () => [["d1", "14:20", "Завдання від лідера: Лис", "journal", "ord"], ["d2", "14:12", "Отримано 300 ₴ від Шуруп", "money", "money"], ["d3", "13:05", "Нове завдання: Заміри фону", "journal", "quest"]].map(([id, t, x, go, k]) => ({ id, t, x, go, k, nw: 1 }));
   const demoR = () => { const L = [["Крук", "Бандити", 2140], ["Мельник", "Долг", 1985], ["Гонта", "Воля", 1910], ["Професор", "Х.І.М.І.К.", 1760], ["Тінь", "Привид", 1695], ["Бурлака", "Вільні", 1580], ["Сержант", "МСОП", 1525], ["Лис", "Воля", 1490], ["Скіф", "Долг", 1405], ["Мавка", "Х.І.М.І.К.", 1350], ["Циган", "Бандити", 1290], ["Вартовий", "МСОП", 1215], ["Їжак", "Воля", 1130], ["Коваль", "Вільні", 1060], ["Сич", "Привид", 985], ["Шуруп", "Вільні", 890], ["Байрак", "Долг", 760], ["Хорт", "Вільні", 645], ["Яструб", "МСОП", 520], ["Дим", "Бандити", 410]]; return { list: L.map(([cs, fac, pts], i) => ({ id: "DEMO" + i, cs, fac, pts })), total: 42, me: { place: 27, cs: K.S.prof.cs, fac: K.S.faction, pts: 140 }, at: "14:05", demo: 1 }; };
   const SUITS = [["Костюм 1", "JACK"], ["Костюм 2", "STALK"], ["Костюм 3", "SCI"], ["Костюм 4", "MIL"], ["Костюм 5", "EXO"]];
   const st = {
@@ -31,7 +31,7 @@
   bar.append(document.createElement("i"));
   for (const f of ["Вільні", "Привид", "Х.І.М.І.К.", "Бандити", "Долг", "Воля", "МСОП"]) add(f, "f", () => { K.S.faction = f; if (K.S.leader && K.S.leader !== f) K.S.leader = ""; K.draw(); });
   bar.append(document.createElement("i"));
-  add("Сповіщення", "n", () => { bar.querySelectorAll("[data-g=n]").forEach(b => b.setAttribute("aria-pressed", false)); K.log("Наказ від Лис"); });
+  add("Сповіщення", "n", () => { bar.querySelectorAll("[data-g=n]").forEach(b => b.setAttribute("aria-pressed", false)); K.log("Завдання від лідера: Лис"); });
   btn[0].click();
   /* пошук маячків на прикладі: справжній Bluetooth тут закритий */
   let dT = 0, h0 = 0, dA = 0;

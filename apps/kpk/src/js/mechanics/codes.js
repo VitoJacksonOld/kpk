@@ -42,7 +42,7 @@ function useCode(raw) {
   }
   if (k === "FMP") return marksTake(id, true);
   if (k === "GIVE") return giveTake(id);
-  if (k === "ORD") return ordTake(id, key);
+  if (k === "ORD") return ordTake(id);
   if (k === "KICK") return kickTake(id, key);
   if (k === "DEP") return depTake(id, key);
   if (S.dead && !S.sim) gameTick("clear"); // дорахувати пропущений час, поки гравець ще мертвий: інакше база «долікує» за нього після підняття
@@ -96,7 +96,7 @@ function useCode(raw) {
   if (k === "ID" || k === "BILL") return { e: "Відскануй цей код кнопкою «Сканувати» в Профілі, щоб заплатити" };
   if (k === "LEAD") return { e: "Роль лідера видає організатор своїм кодом" };
   if (k === "JOIN") {
-    const [fi, pid] = id.split("."),
+    const [fi, pid, , ld] = id.split("."),
       f = FACS[+fi];
     if (S.used.includes(key)) return { e: "Цей QR прийняття вже використано" };
     if (pid !== MY_ID) return { e: "Цей QR прийняття виданий іншому гравцю" };
@@ -107,6 +107,7 @@ function useCode(raw) {
     const old = S.faction;
     S.faction = f;
     S.deputy = "";
+    ldKnow(ld, f);
     log(`Вступив у фракцію: ${f}`);
     const sq = STORY[f],
       nq = sq && !S.quests[sq];

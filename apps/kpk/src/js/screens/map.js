@@ -99,7 +99,7 @@ function mkIcon(m, k) {
   const [x, y] = [m.x, m.y],
     c = (MK[m.t] || MK.point)[1],
     r = 14 * k;
-  if (m.ord)
+  if (m.ord && m.t === "point")
     return `<circle cx="${x}" cy="${y}" r="${16 * k}" fill="#16130f" stroke="#fff" stroke-width="${2.4 * k}"/><path d="M${x - 5 * k} ${y + 9 * k}V${y - 9 * k}" stroke="#fff" stroke-width="${2.2 * k}" stroke-linecap="round"/><path d="M${x - 5 * k} ${y - 8.5 * k}L${x + 8 * k} ${y - 4 * k}L${x - 5 * k} ${y + 0.5 * k}Z" fill="#fff"/>`;
   if (m.t === "stash")
     return `<circle cx="${x}" cy="${y}" r="${r}" fill="#1a1530" stroke="${c}" stroke-width="${2.4 * k}"/><path d="M${x} ${y - 9 * k}L${x - 4 * k} ${y - 2 * k}H${x + 4 * k}ZM${x - 4.5 * k} ${y - k}L${x - 8.5 * k} ${y + 6 * k}H${x - 0.5 * k}ZM${x + 4.5 * k} ${y - k}L${x + 0.5 * k} ${y + 6 * k}H${x + 8.5 * k}Z" fill="${c}"/>`;

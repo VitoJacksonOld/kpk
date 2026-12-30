@@ -1,4 +1,4 @@
-/* v1.57: місце наказу; смужки стану всі білі */
+/* v1.57: місце завдання; смужки стану всі білі */
 .ordp {
   display: flex;
   gap: 8px;
@@ -39,3 +39,15 @@ html body .scr .bar.sb.low i {
   background: var(--xe9e4da, #e9e4da) !important;
   box-shadow: none !important;
 }
+/* мітки завдання: вибір виду під мапою й список у вікні завдання */
+.pkt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 8px 10px 0; }
+.pkt[hidden] { display: none; }
+.pkt button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 3px 2px; border: 1px solid var(--line2); border-radius: var(--rad, 0); background: var(--s-panel, #1b1815); color: var(--dim); font: 500 12px "Exo 2", sans-serif; }
+.pkt button.on { border-color: var(--s-acc, #ef8f22); color: var(--s-ink, #fff); background: color-mix(in srgb, var(--s-acc, #ef8f22) 16%, transparent); }
+.pkt svg { width: 26px; height: 26px; }
+.omk { display: flex; align-items: center; gap: 10px; min-height: 42px; font-size: 15px; } .omk svg { width: 30px; height: 30px; flex: none; } .omk small { display: block; color: var(--dim); font-size: 13px; }
+.ordp #ordPosT { min-width: 0; line-height: 1.25; font-size: 14px; }
+.ld2 #ldInfB { grid-column: 1 / -1; }
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 520px) { .pkt { grid-template-columns: repeat(7, minmax(0, 1fr)); padding-top: 4px; } .pkt button { min-height: 40px; font-size: 10.5px; } .pkt svg { width: 20px; height: 20px; } }
+.backbar.nbk { flex-wrap: wrap; } .backbar.nbk #nGive { flex: 1 0 100%; width: 100%; font: 500 17px "Exo 2", sans-serif; }
+.ldm .a .btn { flex-basis: 40%; }

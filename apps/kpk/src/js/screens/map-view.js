@@ -6,11 +6,8 @@ let mCur = null,
   mLk = "",
   mapKey = "",
   mSel = null;
-// гравець сам обирає, яке завдання відстежувати; поки не обрав — перше з невиконаних
-const trackedQuest = () => {
-  const act = Object.keys(S.quests).filter(id => QUESTS[id] && !S.quests[id].done);
-  return act.includes(S.trk) ? S.trk : act[0];
-};
+// завдання, яке гравець сам обрав кнопкою «Відстежувати»; лише воно пульсує на мапі
+const trackedQuest = () => (taskAct().includes(S.trk) ? S.trk : "");
 // Вигляд мапи: центр екрана (mv.x + w/2, mv.y + h/2), ширина mv.w і поворот mr навколо центра.
 const rotV = (x, y, a) => {
   const r = (a * Math.PI) / 180,
@@ -165,7 +162,7 @@ function drawCur() {
       ? "Квадрат " + c
       : "Поза сіткою"
     : mPick
-      ? "Торкнись місця, куди йде наказ"
+      ? "Вибери вид мітки й торкнись місця"
       : mEd
         ? "Редактор: будинки й мітки побачать усі гравці"
         : "Затисни місце, щоб поставити мітку";
@@ -185,8 +182,7 @@ function drawMap(force) {
   $("ruBk").disabled = $("ruCl").disabled = !mRul || !mRul.length;
   $("layers").hidden = mEd || !!mPick || !!mRul;
   $("mkBar").hidden = !mEd || !!mPick || !!mRul;
-  $("pickBar").hidden = !mPick;
-  $("pickOk").disabled = !mCur;
+  $("pickBar").hidden = $("pickTy").hidden = !mPick;
   if (mPick || mRul) $("mzEd").hidden = true;
   $("mkSend").hidden = !!S.leader || !marksOwn().length;
   document.querySelector(".mapwrap").classList.toggle("ed", mEd);
@@ -203,13 +199,14 @@ function drawMap(force) {
       gps.err,
       gps.ok,
       tq,
-      tq && S.quests[tq].step,
+      tq && S.quests[tq] && S.quests[tq].step,
       S.faction,
       JSON.stringify(layers),
       mSel,
       mv.el,
       mv.eh,
       JSON.stringify(MC),
+      JSON.stringify(mPick),
       mEd,
       mr,
     ].join("|");
@@ -263,12 +260,10 @@ function drawMap(force) {
       g += `<g data-m="t:${i}" ${upr(t)}><circle cx="${t.x}" cy="${t.y}" r="${13 * k}" fill="#ef8f22" stroke="#16130f" stroke-width="${2 * k}"/>${T(t.x, t.y + 6 * k, "₴", "#16130f", 16)}</g>`;
     });
   if (layers.quest && tq) {
-    const st = S.quests[tq],
-      pts = MAP.qpts[tq] || [],
-      p = pts[Math.min(st.step, pts.length - 1)];
+    const p = taskPt(tq);
     const q = k * Math.max(0.5, Math.min(1, 0.5 + (1000 / mv.w - 1) * 0.25));
     if (p)
-      g += `<g data-m="q:${tq}" ${upr({ x: p[0], y: p[1] })}><circle cx="${p[0]}" cy="${p[1]}" r="${30 * q}" fill="none" stroke="#ffb347" stroke-width="${3 * q}"><animate attributeName="r" values="${22 * q};${38 * q};${22 * q}" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="${p[0]}" cy="${p[1]}" r="${8 * q}" fill="#ffb347"/>${T(p[0], p[1] - 42 * q, "◆ " + p[2], "#ffb347", 18)}</g>`;
+      g += `<g data-m="q:${tq}" ${upr({ x: p[0], y: p[1] })}>${taskPulse(p[0], p[1], q)}${taskDot(tq, p, q)}${T(p[0], p[1] - 42 * q, "◆ " + p[2], "#ffb347", 18)}</g>`;
   }
   if (layers.marks || mEd)
     MC.k.forEach(m => {
@@ -276,8 +271,13 @@ function drawMap(force) {
     });
   if (layers.marks && !mEd)
     (S.marks || []).forEach(m => {
+      if (m.ord && (S.orders || {})[m.ord] && !ordMine(m.ord)) return; // завдання колишньої фракції
+      if (layers.quest && m.ord && m.ord === tq && m.n) return; // головну мітку відстежуваного вже намальовано вище
       g += `<g ${upr(m)}>${ring("k:" + m.id, m)}${mkIcon(m, k)}${T(m.x, m.y + 30 * k, esc(m.n || (MK[m.t] || MK.point)[0]), "#fff", 14)}</g>`;
     });
+  (mPick || []).forEach(([t, x, y]) => {
+    g += `<g ${upr({ x, y })}>${mkIcon({ x, y, t: Object.keys(MK)[t] }, k * 1.15)}${T(x, y + 33 * k, mkN(t), "#fff", 14)}</g>`;
+  });
   if (pp)
     g += `<g data-m="me" ${upr({ x: px, y: py })}><circle cx="${px}" cy="${py}" r="${40 * k}" fill="#4aa3ff18"/><circle cx="${px}" cy="${py}" r="${11 * k}" fill="#4aa3ff" stroke="#fff" stroke-width="${3 * k}"/>${T(px, py - 22 * k, "Ти", "#9ccfff", 16)}</g>`;
   if (mRul && mRul.length) {
@@ -332,6 +332,7 @@ const distTx = (x, y) => {
 };
 function drawSheet() {
   const sh = $("msheet");
+  if (String(mSel).startsWith("q:") && mSel !== "q:" + trackedQuest()) mSel = null; // завдання вже не відстежується
   if (!mSel) {
     sh.hidden = true;
     return;
@@ -371,7 +372,13 @@ function drawSheet() {
     y = z.y;
     d = "Позначено приблизно — точні межі невідомі";
   }
-  if (t === "q") {
+  if (t === "q" && isOrd(id)) {
+    const o = S.orders[id];
+    n = "Завдання від лідера";
+    x = o.x;
+    y = o.y;
+    d = esc(o.t);
+  } else if (t === "q") {
     const q = QUESTS[id],
       st = S.quests[id],
       p = MAP.qpts[id][Math.min(st.step, MAP.qpts[id].length - 1)];
@@ -396,7 +403,7 @@ function drawSheet() {
       return;
     }
     if (m.ord) {
-      sh.innerHTML = `<b>Наказ</b><span>${esc(m.txt || m.n)}<br>${at}${m.by ? " · від " + esc(m.by) : ""}${m.at ? ", " + esc(m.at) : ""}</span><div class="mkf"><button class="mkd" data-mdel="1">Видалити</button><button class="btn am" data-mok="1">Готово</button></div>`;
+      sh.innerHTML = `<b>Завдання${m.t === "point" ? "" : " · " + (MK[m.t] || MK.point)[0]}</b><span>${esc(m.txt || m.n)}<br>${at}${m.by ? " · від " + esc(m.by) : ""}${m.at ? ", " + esc(m.at) : ""}</span><div class="mkf"><button class="mkd" data-mdel="1">Видалити</button><button class="btn am" data-mok="1">Готово</button></div>`;
       sh.hidden = false;
       return;
     }
@@ -445,7 +452,6 @@ function drawSheet() {
   };
   const put = (x, y) => {
     mCur = [Math.max(0, Math.min(1000, x)), Math.max(0, Math.min(1500, y))];
-    $("pickOk").disabled = false;
     drawCur();
   };
   const near = (L, x, y, k) =>
@@ -714,6 +720,7 @@ function drawSheet() {
       mRul.push(o ? [o.x, o.y] : [Math.max(0, Math.min(1000, x)), Math.max(0, Math.min(1500, y))]);
       return drawMap(true);
     }
+    if (mPick) return pickTap(x, y, k);
     const h = hit(x, y, k);
     if (h) {
       mCur = null;

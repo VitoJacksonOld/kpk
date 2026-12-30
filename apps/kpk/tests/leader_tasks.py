@@ -1,0 +1,30 @@
+# Завдання від лідера: отримання, місце в «Завданнях», відстеження на мапі, виконання, чужа фракція, перехід зі старих наказів
+from start import PRE as pre
+exec(pre+'''
+    ev=lambda g,c: g.evaluate("c=>{window.__c=c;return __ev(window.__c)}",c)
+    W="FACS.indexOf('Воля')"
+    g=new('Кіт'); ev(g,"S.faction='Воля';S.quests={Q1:{step:0,done:false,at:'12:00'}};S.orders={};S.marks=[];S.trk='';save();draw();0")
+    ev(g,f"useCode(mk('ORD',`ABCDE~${{{W}}}~Лис~a1~12:00$300@600,700~Зайняти <b>водокачку</b>`));0"); g.wait_for_timeout(300)
+    print('відкрито завдання:',ev(g,"cur+' '+jSel"),'| на головному:',ev(g,"hqN.textContent+' / '+hqS.textContent"),'| у списку:',ev(g,"JSON.stringify(taskAct())"),'| в архіві:',ev(g,"Object.keys(S.notes).length"))
+    print('до вибору не відстежується:',ev(g,"JSON.stringify(trackedQuest())")); g.click('#jDet [data-trk]'); g.wait_for_timeout(500); print('на мапі:',ev(g,"cur+' '+mSel+' '+!!document.querySelector('#mapSvg [data-m=\\"q:ORD-a1\\"]')"))
+    ev(g,f"ldNet=true;useCode(mk('ORD',`ABCDE~${{{W}}}~Лис~a2~12:10~Без місця`));ldNet=false;0"); print('відстежуване не перемкнулося:',ev(g,"trackedQuest()"),'| повтор не дублює:',ev(g,f"(ldNet=true,useCode(mk('ORD',`ABCDE~${{{W}}}~Лис~a2~12:10~Без місця`)),ldNet=false,taskAct().length)"))
+    cnt="(tab('map'),drawMap(true),document.querySelectorAll('#mapSvg animate').length+' '+(S.trk||'-'))"
+    ev(g,"ldNet=true;ordTake(`ABCDE~${FACS.indexOf('Воля')}~Лис~a4~12:20@300,400~Друге місце`);ldNet=false;0"); print('нове не перехоплює, пульсує одна:',ev(g,cnt))
+    ev(g,"tab('journal');jOpen=false;drawJ();0"); print('кнопки:',g.locator('#jItems .jrow').all_inner_texts()); g.click('#jItems [data-trk=ORD-a4]'); g.wait_for_timeout(400); print('обрано інше:',ev(g,cnt)); ev(g,"tab('journal');0"); g.click('#jItems [data-trk=ORD-a4]'); print('знято:',ev(g,cnt)); ev(g,"delete S.orders['ORD-a4'];S.marks=S.marks.filter(m=>m.ord!=='ORD-a4');0")
+    print('чужа фракція:',ev(g,"JSON.stringify(useCode(mk('ORD',`ABCDE~0~Лис~a3~12:10~Чуже`)))"))
+    p0=ev(g,"myPts().total"); ev(g,"tab('journal');ordOpen('ORD-a1');0"); g.click('[data-odone]'); print('виконано:',ev(g,"JSON.stringify([taskAct(),S.marks.length])"),'| рейтинг не змінився:',ev(g,"myPts().total")==p0)
+    g.click('[data-oback]'); print('повернуто:',ev(g,"JSON.stringify([taskAct(),S.marks.length])")); g.click('[data-odone]'); g.click('[data-odel]'); print('видалено:',ev(g,"JSON.stringify(Object.keys(S.orders))"))
+    print('пішов із фракції:',ev(g,"S.faction='Вільні';draw();JSON.stringify(taskAct())"))
+    s=json.loads(ev(g,"JSON.stringify(S)")); s.update(faction='Воля',notes={'ORD-old':{'at':'10:00','read':True}},orders={'ORD-old':{'t':'Старий наказ','by':'Лис','at':'10:00'}},trk=''); g.add_init_script("localStorage.setItem('kpk-mars-demo',"+json.dumps(json.dumps(s))+")"); g.reload(); g.wait_for_timeout(700); print('старий наказ:',ev(g,"JSON.stringify([taskAct(),Object.keys(S.notes)])"))
+    L=new('Лис'); P=new('Кіт'); Q=new('Жук')
+    for x in (L,P,Q): ev(x,"S.faction='Воля';S.quests={};S.orders={};S.marks=[];S.notes={};save();draw();0")
+    pid=ev(P,"MY_ID"); ev(L,f"S.leader=S.squadF='Воля';S.squad=[];sqAdd('{pid}','Кіт');sqAdd('{ev(Q,'MY_ID')}','Жук');tab('lead');0"); L.wait_for_timeout(300)
+    L.click(f'[data-lm="{pid}"]'); L.click('[data-la=ord]'); L.fill('#ordTx','Забрати сховок'); L.click('#ordPos'); L.wait_for_timeout(500); bx=L.locator('#mapSvg').bounding_box()
+    tp=lambda i,x,y:(L.click(f'[data-pt="{i}"]'),L.mouse.click(bx['x']+bx['width']*x,bx['y']+bx['height']*y),L.wait_for_timeout(400))
+    tp(0,.5,.4); tp(4,.7,.55); tp(6,.3,.6); tp(6,.3,.6); print('види:',L.locator('#pickTy button').all_inner_texts(),'| кнопка:',L.inner_text('#pickOk')); L.click('#pickOk'); print(L.inner_text('#ordPosT')); L.click('#ordGo'); L.wait_for_timeout(500)
+    raw=ev(L,"ordRaw(S.ordOut[0])"); sc=lambda g,r:ev(g,f"JSON.stringify(useCode({json.dumps(r)}))")
+    print('не той боєць:',sc(Q,raw),'| той:',sc(P,raw),'| мітки:',ev(P,"JSON.stringify(S.marks.map(m=>m.t))"),'| заголовок:',P.inner_text('#jDet h2'))
+    n=ev(P,"(()=>{const n=Object.keys(NOTES)[0];S.notes[n]={at:'12:00',read:true};tab('notes');nGo(n);return n})()"); P.wait_for_timeout(300); print('кнопку видно без гортання:',ev(P,"(()=>{const r=nGive.getBoundingClientRect();return r.height>30&&r.bottom<innerHeight})()"))
+    gv=ev(P,f"mk('GIVE',`${{MY_ID}}~${{{W}}}~Кіт~{n}`)"); print('боєць:',sc(Q,gv)); ev(Q,"S.deputy='Воля';0"); print('заступник:',sc(Q,gv),'| лідер:',sc(L,gv)); ev(L,"tab('lead');0"); L.wait_for_timeout(300); print(L.inner_text('#ldInfo').replace(chr(10),' / '),'| через інтернет:',ev(L,f"ldOpen(ldWrap({json.dumps(gv)}))==={json.dumps(gv)}"))
+    print('errors',errs)
+''')

@@ -59,7 +59,9 @@ const fresh = () => ({
   tac: 0, // тактичний режим: мапа на головному екрані
   snd: 1, // звуки кнопок
   ntf: [], // сповіщення
-  ordOut: [], // накази, які дав лідер
+  ordOut: [], // завдання, які дав лідер
+  ldId: "", // ID лідера моєї фракції (ldF): туди записи йдуть через інтернет
+  ldF: "",
   kasa: {}, // каси фракцій на цьому телефоні
   ksCfg: {}, // організатор: початкові суми кас
   payN: 0,
@@ -128,6 +130,7 @@ try {
     S.ach = s.ach || {};
     S.notes = s.notes || {};
     S.quests = s.quests || {};
+    Object.keys(S.notes).forEach(k => /^ORD/.test(k) && delete S.notes[k]); // накази переїхали з Архіву в «Завдання»
     S.prof = Object.assign(freshProf(), s.prof || {});
     ["org", "orgPlayers", "sync", "syncQ", "demoN", "theme", "simple"].forEach(k => delete S[k]);
     delete S.prof.weapon;

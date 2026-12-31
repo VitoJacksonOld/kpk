@@ -22,12 +22,15 @@ function billDraw() {
   $("blScan").hidden = pd;
   $("blNo").textContent = pd ? "Готово" : "Закрити";
   $("blNo").classList.toggle("am", pd);
-  if (!pd) qrInto($("blQr"), b.amt ? mk("BILL", `${MY_ID}.${b.amt}.${b.n}.${pTx(myRole(), 24)}.${b.what}`) : idCode());
+  const raw = b.amt ? mk("BILL", `${MY_ID}.${b.amt}.${b.n}.${pTx(myRole(), 24)}.${b.what}`) : idCode();
+  if (!pd) qrInto($("blQr"), raw);
+  $("blCodeB").hidden = pd;
+  $("blCode").textContent = shortMake(raw);
   $("blNote").textContent = pd
     ? b.kasa
       ? "Гроші зараховано " + ksTo(b.kasa) + "."
       : "Гроші зараховано на твій рахунок."
-    : "Платник сканує цей QR і тисне «Заплатити». З інтернетом оплата прийде сама. Без інтернету натисни «Сканувати підтвердження» й наведи на QR на його екрані.";
+    : "Платник сканує QR або вводить код. Немає інтернету: натисни «Сканувати підтвердження», код з його екрана теж можна ввести.";
 }
 function billPaid(a, who) {
   if (simQuiet || !S.bill || $("bill").hidden) return;

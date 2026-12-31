@@ -9,7 +9,7 @@
    <div class="pad" id="tp-cash" hidden>
     <div class="card" style="margin-top:0"><div class="perks" id="tKasa" style="margin-top:0"></div></div>
     <button class="btn" id="tOut" type="button" style="width:100%;min-height:52px;margin-top:8px">Виплатити гравцю</button>
-    <div class="note">Скануєш ID-QR гравця, вводиш суму. Гроші підуть із твоєї каси.</div>
+    <div class="note">Скануєш QR гравця або вводиш його код вручну, вказуєш суму. Гроші підуть із твоєї каси.</div>
     <div class="grp">Останні оплати</div><div id="tSales"></div>
     <details class="more"><summary>Поповнити або зняти з каси</summary><div class="row" style="margin-top:8px"><input class="f" id="kAmt" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴" style="flex:1"><button class="btn" id="credit" type="button">Поповнити</button><button class="btn" id="pay" type="button">Зняти</button></div><div class="ok" id="tOk"></div></details>
    </div>
@@ -21,6 +21,7 @@
    </div>
    <div class="backbar tbar" id="tBar">
     <div class="ti"><span id="tItems"></span><b id="tTot">0 ₴</b><button class="btn" id="tClr" type="button" aria-label="Скинути">×</button></div>
-    <div class="row"><button class="btn" id="trScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg>Сканувати гравця</button><button class="btn am" id="tBill" type="button">Взяти оплату</button></div>
+    <div class="row"><button class="btn" id="trScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg>Сканувати гравця</button><button class="btn" id="tPay" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg>Заплатити гравцю</button></div>
+    <button class="btn am" id="tBill" type="button">Взяти оплату</button>
    </div>
   </section>

@@ -27,14 +27,14 @@ function trCard(raw) {
     drawGoods();
     return;
   }
-  if (p[0] === "MARS" && p.length === 4 && p[1] === "ID") {
+  if (p[0] === "MARS" && p.length === 4 && (p[1] === "ID" || p[1] === "BILL")) {
     const r = payRead(p);
     if (r.e) return fail(r.e);
     hc.hidden = true;
     return payOpen(r);
   }
   if (p[0] !== "MARS" || !["HAND", "REPR"].includes(p[1]) || p.length !== 4)
-    return fail("Цей QR не для торговця. Підходять: підтвердження оплати, здача завдання, костюм на ремонт, ID гравця.");
+    return fail("Цей QR не для торговця. Підходять: ID чи рахунок гравця, підтвердження оплати, здача завдання, костюм на ремонт.");
   if (sig(p[1] + p[2]) !== p[3]) return fail("ПІДРОБКА: підпис не збігається");
   if (p[1] === "REPR") {
     const [pid, t, dur, disc, ...nm] = p[2].split("."),

@@ -29,14 +29,15 @@ function showRes(r) {
 let codeCb = null;
 const codeOpen = () => {
   $("resBox").hidden = true;
-  $("manual").value = "";
+  $("manual").value = $("codeErr").textContent = "";
   $("codeBox").hidden = false;
   $("manual").focus({ preventScroll: true });
 };
 $("go").onclick = () => {
-  const v = $("manual").value.trim(),
+  const v = shortOpen($("manual").value),
     f = codeCb || scanIn;
   if (!v) return;
+  if (v.e) return ($("codeErr").textContent = v.e);
   camStop();
   f(v);
 };

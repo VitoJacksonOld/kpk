@@ -9,6 +9,11 @@ const sig = s => {
   return (h >>> 0).toString(36).toUpperCase().slice(0, 5);
 };
 const mk = (kind, id) => `MARS|${kind}|${id}|${sig(kind + id)}`;
+// той самий переказ може прийти через QR, інтернет або короткий код (у ньому немає імені): зараховується один раз
+const payUsed = id => {
+  const k = "PAY:" + id.split(".").slice(0, 4).join(".");
+  return S.used.some(u => u === k || u.startsWith(k + "."));
+};
 function useCode(raw) {
   const p = String(raw).trim().split("|");
   if (p[0] !== "MARS" || p.length !== 4 || !KINDS[p[1]]) return { e: "Це не код КПК Марс" };
@@ -215,7 +220,8 @@ function useCode(raw) {
           : ""),
     };
   }
-  if (S.used.includes(key)) return { e: k === "PAY" ? "Цей переказ уже зараховано" : `${name} №${id}: вже використано` };
+  if (S.used.includes(key) || (k === "PAY" && payUsed(id)))
+    return { e: k === "PAY" ? "Цей переказ уже зараховано" : `${name} №${id}: вже використано` };
   if (k === "PAY") {
     const [from, , amt, to, bill, ...nm] = id.split("."),
       who = (nm.join(".") || "гравець") + " (" + from + ")";

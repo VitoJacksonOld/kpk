@@ -2168,7 +2168,8 @@ button.bigscan {
   font-size: 22px;
   flex: none;
 }
-.tbar #trScan {
+.tbar #trScan,
+.tbar #tPay {
   flex: 1;
   font-size: 14px;
   line-height: 1.15;
@@ -2178,7 +2179,8 @@ button.bigscan {
   gap: 6px;
   padding: 4px 8px;
 }
-.tbar #trScan svg {
+.tbar #trScan svg,
+.tbar #tPay svg {
   width: 24px;
   height: 24px;
   fill: none;
@@ -2187,7 +2189,8 @@ button.bigscan {
   flex: none;
 }
 .tbar #tBill {
-  flex: 1.5;
+  width: 100%;
+  margin-top: 6px;
   font-size: 17px;
 }
 #blWhat {
@@ -2327,6 +2330,12 @@ button.bigscan {
     font-size: 30px;
   }
 }
+/* короткий код під QR: продиктувати або набрати вручну */
+.shc { width: 100%; max-width: 330px; padding: 6px 10px 8px; text-align: center; border: 1px solid var(--line2); border-radius: var(--rad, 0); user-select: text; -webkit-user-select: text; } .shc[hidden] { display: none; }
+.shc span { display: block; color: var(--dim); font-size: 13px; } .shc b { display: block; margin-top: 2px; font: 600 23px/1.2 ui-monospace, "Roboto Mono", monospace; letter-spacing: .02em; color: var(--s-ink, #fff); overflow-wrap: anywhere; }
+/* кнопки вікон оплати завжди на видноті */
+.sale:is(#bill, #payDone) > .sab { position: sticky; bottom: 0; z-index: 2; width: 100%; padding: 8px 0; background: var(--s-bg, #0b0f0c); }
+@media (max-height: 700px) and (orientation: portrait) { .sale:is(#bill, #payDone) .sqr img { width: min(52vw, 200px) !important; height: auto !important; } .tbar .btn { min-height: 46px; } }
 
 /* ===== src/styles/simulator.css */
 /* v1.37: симулятор */

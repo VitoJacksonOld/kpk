@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0b0a09">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="app.css?v=6.1043558968">
+<link rel="stylesheet" href="app.css?v=6.820733718">
 </head>
 <body class="skin">
 <div class="wrap">
@@ -353,9 +353,9 @@
     <div class="bcard" id="mCard"><svg class="nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a7 7 0 0 1 0 7M10 6a11 11 0 0 1 0 12M14 3.5a15.500 15.500 0 0 1 0 17"/></svg>
      <div class="money" id="bal">0 ₴</div><div class="cnum"><i>••••</i><i>••••</i><b data-cid></b></div><div class="cft"><span data-ccs></span><span id="cFac"></span></div></div>
     <div class="gbtns"><button class="btn am" id="mPay" type="button">Заплатити</button><button class="btn" id="mGet" type="button">Отримати</button></div>
-    <p class="note" style="text-align:center">Платиш: скануєш QR людини чи торговця. Отримуєш: показуєш свій QR.</p>
+    <p class="note" style="text-align:center">Платиш: скануєш QR людини чи торговця. Отримуєш: показуєш свій QR або диктуєш код під ним.</p>
     <div id="mPpl"></div>
-    <details class="more"><summary>Ввести ID отримувача вручну</summary><div class="row"><input class="f" id="mId" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="Наприклад: K7F2A" style="flex:1;text-transform:uppercase"><button class="btn" id="mIdGo" type="button">Далі</button></div><div class="err" id="mIdErr"></div></details>
+    <details class="more"><summary>Ввести код або ID вручну</summary><div class="row"><input class="f" id="mId" maxlength="40" autocapitalize="characters" autocomplete="off" placeholder="K7F2A або K7F2A-300-12-Q4T" style="flex:1;text-transform:uppercase"><button class="btn" id="mIdGo" type="button">Далі</button></div><div class="err" id="mIdErr"></div></details>
     <div id="mOut"></div>
     <div class="grp">Історія операцій</div><div id="hist"></div>
    </div>
@@ -373,7 +373,7 @@
    <div class="pad" id="tp-cash" hidden>
     <div class="card" style="margin-top:0"><div class="perks" id="tKasa" style="margin-top:0"></div></div>
     <button class="btn" id="tOut" type="button" style="width:100%;min-height:52px;margin-top:8px">Виплатити гравцю</button>
-    <div class="note">Скануєш ID-QR гравця, вводиш суму. Гроші підуть із твоєї каси.</div>
+    <div class="note">Скануєш QR гравця або вводиш його код вручну, вказуєш суму. Гроші підуть із твоєї каси.</div>
     <div class="grp">Останні оплати</div><div id="tSales"></div>
     <details class="more"><summary>Поповнити або зняти з каси</summary><div class="row" style="margin-top:8px"><input class="f" id="kAmt" type="number" inputmode="numeric" min="1" placeholder="Сума, ₴" style="flex:1"><button class="btn" id="credit" type="button">Поповнити</button><button class="btn" id="pay" type="button">Зняти</button></div><div class="ok" id="tOk"></div></details>
    </div>
@@ -385,7 +385,8 @@
    </div>
    <div class="backbar tbar" id="tBar">
     <div class="ti"><span id="tItems"></span><b id="tTot">0 ₴</b><button class="btn" id="tClr" type="button" aria-label="Скинути">×</button></div>
-    <div class="row"><button class="btn" id="trScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg>Сканувати гравця</button><button class="btn am" id="tBill" type="button">Взяти оплату</button></div>
+    <div class="row"><button class="btn" id="trScan" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M7 12h10"/></svg>Сканувати гравця</button><button class="btn" id="tPay" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg>Заплатити гравцю</button></div>
+    <button class="btn am" id="tBill" type="button">Взяти оплату</button>
    </div>
   </section>
 
@@ -427,7 +428,7 @@
 
   <div id="killAsk" class="kask" hidden><div class="kbox"><h3>Підтвердити смерть?</h3><p>КПК покаже, що ти загинув. Це можна скасувати лише воскресінням.</p><div class="row"><button class="btn rd" id="killYes" type="button" style="flex:1">Так</button><button class="btn" id="killNo" type="button" style="flex:1">Ні</button></div></div></div>
   <div id="camScan" hidden><video id="camVid" playsinline muted></video><div class="camfr"></div><div class="camtx" id="camTx">Наведи камеру на QR</div><div class="cambt"><button class="btn" id="camL" type="button" aria-pressed="false" hidden>Ліхтарик</button><button class="btn" id="camM" type="button">Ввести код</button><button class="btn" id="camX" type="button">Закрити</button></div></div>
-   <div class="kask rsk" id="codeBox" hidden><div class="kbox"><h3>Ввести код вручну</h3><input class="f" id="manual" placeholder="MARS|MED50|0001|…" autocomplete="off" style="width:100%;box-sizing:border-box"><div class="row"><button class="btn" id="codeNo" type="button">Скасувати</button><button class="btn am" id="go" type="button">Готово</button></div></div></div>
+   <div class="kask rsk" id="codeBox" hidden><div class="kbox"><h3>Ввести код вручну</h3><input class="f" id="manual" placeholder="Код з-під QR" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;box-sizing:border-box"><div class="err" id="codeErr"></div><div class="row"><button class="btn" id="codeNo" type="button">Скасувати</button><button class="btn am" id="go" type="button">Готово</button></div></div></div>
    <div class="kask rsk" id="resBox" role="alertdialog" aria-labelledby="res" hidden><div class="kbox"><div class="rsi" id="resI"></div><div id="res"></div><div class="row"><button class="btn" id="resAg" type="button">Сканувати ще</button><button class="btn" id="resCd" type="button" hidden>Ввести код</button><button class="btn am" id="resOk" type="button">Готово</button></div></div></div>
    <div id="psiFx" hidden><b>ПСІ-УДАР</b><span id="psiTx"></span></div>
    <div id="useFx" hidden><img id="useImg" alt=""><b id="useTx"></b><span id="useSub"></span></div>
@@ -492,12 +493,14 @@
   <div class="sale" id="payDone" hidden>
    <div class="okm">✓ Сплачено</div><div class="paa" id="pdAmt"></div><div class="note" id="pdWho" style="text-align:center"></div>
    <div id="payQr" class="sqr"></div>
+   <div class="shc"><span>Код для введення вручну</span><b id="pdCode"></b></div>
    <div class="note" id="paySt" style="text-align:center;max-width:320px"></div>
    <div class="row sab"><button class="btn am" id="pdOk" type="button" style="flex:1">Готово</button></div>
   </div>
   <div class="sale" id="bill" hidden>
    <div class="sk2" id="blT"></div><div class="paa" id="blAmt"></div><div class="note" id="blWhat" style="text-align:center"></div>
    <div id="blQr" class="sqr"></div>
+   <div class="shc" id="blCodeB"><span>Код для введення вручну</span><b id="blCode"></b></div>
    <div id="blEd" class="row" style="width:100%;max-width:320px"><input class="f" id="blIn" type="number" inputmode="numeric" min="1" placeholder="Сума (необов'язково)" style="flex:1"><button class="btn" id="blSet" type="button">Вказати</button></div>
    <div class="note" id="blNote" style="text-align:center;max-width:330px"></div>
    <div class="row sab"><button class="btn" id="blNo" type="button" style="flex:1">Закрити</button><button class="btn am" id="blScan" type="button" style="flex:2">Сканувати підтвердження</button></div>
@@ -546,7 +549,7 @@
 </div>
 
 <script src="lib/qr.js"></script>
-<script src="app.js?v=6.1043558968"></script>
+<script src="app.js?v=6.820733718"></script>
 
 </body>
 </html>

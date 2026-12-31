@@ -49,7 +49,7 @@
 
   <div id="killAsk" class="kask" hidden><div class="kbox"><h3>Підтвердити смерть?</h3><p>КПК покаже, що ти загинув. Це можна скасувати лише воскресінням.</p><div class="row"><button class="btn rd" id="killYes" type="button" style="flex:1">Так</button><button class="btn" id="killNo" type="button" style="flex:1">Ні</button></div></div></div>
   <div id="camScan" hidden><video id="camVid" playsinline muted></video><div class="camfr"></div><div class="camtx" id="camTx">Наведи камеру на QR</div><div class="cambt"><button class="btn" id="camL" type="button" aria-pressed="false" hidden>Ліхтарик</button><button class="btn" id="camM" type="button">Ввести код</button><button class="btn" id="camX" type="button">Закрити</button></div></div>
-   <div class="kask rsk" id="codeBox" hidden><div class="kbox"><h3>Ввести код вручну</h3><input class="f" id="manual" placeholder="MARS|MED50|0001|…" autocomplete="off" style="width:100%;box-sizing:border-box"><div class="row"><button class="btn" id="codeNo" type="button">Скасувати</button><button class="btn am" id="go" type="button">Готово</button></div></div></div>
+   <div class="kask rsk" id="codeBox" hidden><div class="kbox"><h3>Ввести код вручну</h3><input class="f" id="manual" placeholder="Код з-під QR" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;box-sizing:border-box"><div class="err" id="codeErr"></div><div class="row"><button class="btn" id="codeNo" type="button">Скасувати</button><button class="btn am" id="go" type="button">Готово</button></div></div></div>
    <div class="kask rsk" id="resBox" role="alertdialog" aria-labelledby="res" hidden><div class="kbox"><div class="rsi" id="resI"></div><div id="res"></div><div class="row"><button class="btn" id="resAg" type="button">Сканувати ще</button><button class="btn" id="resCd" type="button" hidden>Ввести код</button><button class="btn am" id="resOk" type="button">Готово</button></div></div></div>
    <div id="psiFx" hidden><b>ПСІ-УДАР</b><span id="psiTx"></span></div>
    <div id="useFx" hidden><img id="useImg" alt=""><b id="useTx"></b><span id="useSub"></span></div>
@@ -114,12 +114,14 @@
   <div class="sale" id="payDone" hidden>
    <div class="okm">✓ Сплачено</div><div class="paa" id="pdAmt"></div><div class="note" id="pdWho" style="text-align:center"></div>
    <div id="payQr" class="sqr"></div>
+   <div class="shc"><span>Код для введення вручну</span><b id="pdCode"></b></div>
    <div class="note" id="paySt" style="text-align:center;max-width:320px"></div>
    <div class="row sab"><button class="btn am" id="pdOk" type="button" style="flex:1">Готово</button></div>
   </div>
   <div class="sale" id="bill" hidden>
    <div class="sk2" id="blT"></div><div class="paa" id="blAmt"></div><div class="note" id="blWhat" style="text-align:center"></div>
    <div id="blQr" class="sqr"></div>
+   <div class="shc" id="blCodeB"><span>Код для введення вручну</span><b id="blCode"></b></div>
    <div id="blEd" class="row" style="width:100%;max-width:320px"><input class="f" id="blIn" type="number" inputmode="numeric" min="1" placeholder="Сума (необов'язково)" style="flex:1"><button class="btn" id="blSet" type="button">Вказати</button></div>
    <div class="note" id="blNote" style="text-align:center;max-width:330px"></div>
    <div class="row sab"><button class="btn" id="blNo" type="button" style="flex:1">Закрити</button><button class="btn am" id="blScan" type="button" style="flex:2">Сканувати підтвердження</button></div>

@@ -46,10 +46,12 @@ function payMake(r, a) {
   return o;
 }
 let payReq = null,
-  payShown = 0;
+  payShown = 0,
+  payFrom = ""; // звідки платили: торговець повертається до торгівлі
 function payOpen(r) {
   if (S.dead) return showRes({ e: "Мертві не платять" });
   payReq = r;
+  payFrom = cur;
   $("paT").textContent = r.bill ? "Рахунок на оплату" : "Переказ";
   $("paWho").textContent = r.name ? r.name + " · " + r.to : "Гравець " + r.to;
   $("paWhat").textContent = r.what || "";
@@ -99,6 +101,7 @@ function payShow(o) {
   $("pdAmt").textContent = o.amt + " ₴";
   $("pdWho").textContent = (o.name ? o.name + " · " : "") + o.to + (o.what ? " · " + o.what : "") + " · " + o.t;
   qrInto($("payQr"), o.code);
+  $("pdCode").textContent = shortMake(o.code);
   payStat();
   $("payDone").hidden = false;
 }
@@ -106,12 +109,12 @@ function payStat() {
   const o = (S.outs || []).find(x => x.n === payShown);
   if (o)
     $("paySt").textContent = o.sent
-      ? "Надіслано через інтернет ✓ Отримувач побачить гроші сам. Якщо в нього немає зв'язку, хай відсканує цей QR."
-      : "Покажи цей QR отримувачу: він сканує його, і гроші зараховано. З'явиться інтернет, КПК надішле їх сам.";
+      ? "Надіслано через інтернет ✓ Отримувач побачить гроші сам. Якщо в нього немає зв'язку, хай відсканує цей QR або введе код."
+      : "Покажи цей QR отримувачу: він сканує його або вводить код вручну, і гроші зараховано. З'явиться інтернет, КПК надішле їх сам.";
 }
 $("pdOk").onclick = () => {
   $("payDone").hidden = true;
-  tab((S.outs || []).find(x => x.n === payShown)?.kasa ? "lead" : "money");
+  tab((S.outs || []).find(x => x.n === payShown)?.kasa ? "lead" : payFrom === "trade" ? "trade" : "money");
 };
 // неотримані платежі КПК досилає сам, щойно є інтернет
 let outBusy = false;

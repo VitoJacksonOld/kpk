@@ -1353,6 +1353,11 @@ const sig = s => {
   return (h >>> 0).toString(36).toUpperCase().slice(0, 5);
 };
 const mk = (kind, id) => `MARS|${kind}|${id}|${sig(kind + id)}`;
+// той самий переказ може прийти через QR, інтернет або короткий код (у ньому немає імені): зараховується один раз
+const payUsed = id => {
+  const k = "PAY:" + id.split(".").slice(0, 4).join(".");
+  return S.used.some(u => u === k || u.startsWith(k + "."));
+};
 function useCode(raw) {
   const p = String(raw).trim().split("|");
   if (p[0] !== "MARS" || p.length !== 4 || !KINDS[p[1]]) return { e: "Це не код КПК Марс" };
@@ -1559,7 +1564,8 @@ function useCode(raw) {
           : ""),
     };
   }
-  if (S.used.includes(key)) return { e: k === "PAY" ? "Цей переказ уже зараховано" : `${name} №${id}: вже використано` };
+  if (S.used.includes(key) || (k === "PAY" && payUsed(id)))
+    return { e: k === "PAY" ? "Цей переказ уже зараховано" : `${name} №${id}: вже використано` };
   if (k === "PAY") {
     const [from, , amt, to, bill, ...nm] = id.split("."),
       who = (nm.join(".") || "гравець") + " (" + from + ")";
@@ -1674,6 +1680,52 @@ function useCode(raw) {
   };
 }
 
+// ===== src/js/mechanics/short-code.js
+// ---------- короткий код оплати: замість QR його можна продиктувати й набрати вручну ----------
+// просто ID         K7F2A                    — кому платити
+// рахунок           K7F2A-300-12-Q4T         — кому-сума-номер-перевірка
+// підтвердження     K7F2A-300-7-12-Q4TX      — від кого-сума-номер-рахунок-перевірка; підходить лише отримувачу
+// Перевірка ловить помилку набору. O й 0, I й 1 у ній не розрізняються.
+const scChk = (s, n) => sig(s).slice(0, n).replace(/O/g, "0").replace(/I/g, "1"),
+  scName = id => [...(S.ppl || []), ...(S.squad || [])].find(x => x.id === id)?.cs || "";
+// повний код із QR → короткий
+function shortMake(raw) {
+  const p = String(raw).split("|"),
+    a = (p[2] || "").split(".");
+  if (p[1] === "ID") return a[0];
+  if (p[1] === "BILL") return [a[0], a[1], a[2], scChk("B" + a.slice(0, 3).join("."), 3)].join("-");
+  if (p[1] === "PAY") return [a[0], a[2], a[1], a[4] || 0, scChk("P" + [a[0], a[1], a[2], a[3], a[4] || 0].join("."), 4)].join("-");
+  return "";
+}
+// набране вручну → повний код; не короткий код повертається як є, з помилкою — { e }
+function shortOpen(v) {
+  v = String(v).trim();
+  if (/^MARS\|/i.test(v)) return v;
+  const a = v
+      .toUpperCase()
+      .split(/[\s\-–—._]+/)
+      .filter(Boolean),
+    bad = { e: "У коді помилка. Перевір букви й цифри." };
+  if (!/^[A-Z2-9]{4,5}$/.test(a[0] || "")) return v;
+  const id = a[0],
+    nm = pTx(scName(id), 20);
+  if (a.length === 1) return mk("ID", `${id}.${nm}`);
+  if (!a.slice(1, -1).every(x => /^\d{1,9}$/.test(x))) return bad;
+  const k = a[a.length - 1].replace(/O/g, "0").replace(/I/g, "1"),
+    n = a.slice(1, -1).map(Number);
+  if (a.length === 4) {
+    const b = `${id}.${n[0]}.${n[1]}`;
+    return scChk("B" + b, 3) === k ? mk("BILL", `${b}.${nm}.`) : bad;
+  }
+  if (a.length === 5) {
+    const b = `${id}.${n[1]}.${n[0]}.${MY_ID}.${n[2]}`;
+    return scChk("P" + b, 4) === k
+      ? mk("PAY", `${b}.${nm}`)
+      : { e: "Код не підходить: у ньому помилка або переказ призначено іншому гравцю." };
+  }
+  return bad;
+}
+
 // ===== src/js/screens/scan-result.js
 let fxT = 0;
 function useFx(ic, tx, sub) {
@@ -1706,14 +1758,15 @@ function showRes(r) {
 let codeCb = null;
 const codeOpen = () => {
   $("resBox").hidden = true;
-  $("manual").value = "";
+  $("manual").value = $("codeErr").textContent = "";
   $("codeBox").hidden = false;
   $("manual").focus({ preventScroll: true });
 };
 $("go").onclick = () => {
-  const v = $("manual").value.trim(),
+  const v = shortOpen($("manual").value),
     f = codeCb || scanIn;
   if (!v) return;
+  if (v.e) return ($("codeErr").textContent = v.e);
   camStop();
   f(v);
 };
@@ -3777,10 +3830,12 @@ function payMake(r, a) {
   return o;
 }
 let payReq = null,
-  payShown = 0;
+  payShown = 0,
+  payFrom = ""; // звідки платили: торговець повертається до торгівлі
 function payOpen(r) {
   if (S.dead) return showRes({ e: "Мертві не платять" });
   payReq = r;
+  payFrom = cur;
   $("paT").textContent = r.bill ? "Рахунок на оплату" : "Переказ";
   $("paWho").textContent = r.name ? r.name + " · " + r.to : "Гравець " + r.to;
   $("paWhat").textContent = r.what || "";
@@ -3830,6 +3885,7 @@ function payShow(o) {
   $("pdAmt").textContent = o.amt + " ₴";
   $("pdWho").textContent = (o.name ? o.name + " · " : "") + o.to + (o.what ? " · " + o.what : "") + " · " + o.t;
   qrInto($("payQr"), o.code);
+  $("pdCode").textContent = shortMake(o.code);
   payStat();
   $("payDone").hidden = false;
 }
@@ -3837,12 +3893,12 @@ function payStat() {
   const o = (S.outs || []).find(x => x.n === payShown);
   if (o)
     $("paySt").textContent = o.sent
-      ? "Надіслано через інтернет ✓ Отримувач побачить гроші сам. Якщо в нього немає зв'язку, хай відсканує цей QR."
-      : "Покажи цей QR отримувачу: він сканує його, і гроші зараховано. З'явиться інтернет, КПК надішле їх сам.";
+      ? "Надіслано через інтернет ✓ Отримувач побачить гроші сам. Якщо в нього немає зв'язку, хай відсканує цей QR або введе код."
+      : "Покажи цей QR отримувачу: він сканує його або вводить код вручну, і гроші зараховано. З'явиться інтернет, КПК надішле їх сам.";
 }
 $("pdOk").onclick = () => {
   $("payDone").hidden = true;
-  tab((S.outs || []).find(x => x.n === payShown)?.kasa ? "lead" : "money");
+  tab((S.outs || []).find(x => x.n === payShown)?.kasa ? "lead" : payFrom === "trade" ? "trade" : "money");
 };
 // неотримані платежі КПК досилає сам, щойно є інтернет
 let outBusy = false;
@@ -3898,12 +3954,15 @@ function billDraw() {
   $("blScan").hidden = pd;
   $("blNo").textContent = pd ? "Готово" : "Закрити";
   $("blNo").classList.toggle("am", pd);
-  if (!pd) qrInto($("blQr"), b.amt ? mk("BILL", `${MY_ID}.${b.amt}.${b.n}.${pTx(myRole(), 24)}.${b.what}`) : idCode());
+  const raw = b.amt ? mk("BILL", `${MY_ID}.${b.amt}.${b.n}.${pTx(myRole(), 24)}.${b.what}`) : idCode();
+  if (!pd) qrInto($("blQr"), raw);
+  $("blCodeB").hidden = pd;
+  $("blCode").textContent = shortMake(raw);
   $("blNote").textContent = pd
     ? b.kasa
       ? "Гроші зараховано " + ksTo(b.kasa) + "."
       : "Гроші зараховано на твій рахунок."
-    : "Платник сканує цей QR і тисне «Заплатити». З інтернетом оплата прийде сама. Без інтернету натисни «Сканувати підтвердження» й наведи на QR на його екрані.";
+    : "Платник сканує QR або вводить код. Немає інтернету: натисни «Сканувати підтвердження», код з його екрана теж можна ввести.";
 }
 function billPaid(a, who) {
   if (simQuiet || !S.bill || $("bill").hidden) return;
@@ -3957,12 +4016,12 @@ setInterval(async () => {
 $("mPay").onclick = () => scanLive(d => scanIn(d));
 $("mGet").onclick = () => billOpen(0, "");
 $("mIdGo").onclick = () => {
-  const id = $("mId").value.trim().toUpperCase();
+  const v = shortOpen($("mId").value);
   $("mIdErr").textContent = "";
-  if (!/^[A-Z2-9]{4,5}$/.test(id)) return ($("mIdErr").textContent = "ID має 5 латинських літер і цифр");
-  if (id === MY_ID) return ($("mIdErr").textContent = "Це твій власний ID");
+  if (v.e || !/^MARS\|/.test(v))
+    return ($("mIdErr").textContent = v.e || "Введи ID (5 латинських літер і цифр) або код із екрана отримувача");
   $("mId").value = "";
-  payOpen({ to: id, name: (S.ppl || []).find(x => x.id === id)?.cs || "", amt: 0, bill: 0, what: "" });
+  scanIn(v);
 };
 $("mPpl").onclick = e => {
   const b = e.target.closest("[data-pp]"),
@@ -4069,14 +4128,14 @@ function trCard(raw) {
     drawGoods();
     return;
   }
-  if (p[0] === "MARS" && p.length === 4 && p[1] === "ID") {
+  if (p[0] === "MARS" && p.length === 4 && (p[1] === "ID" || p[1] === "BILL")) {
     const r = payRead(p);
     if (r.e) return fail(r.e);
     hc.hidden = true;
     return payOpen(r);
   }
   if (p[0] !== "MARS" || !["HAND", "REPR"].includes(p[1]) || p.length !== 4)
-    return fail("Цей QR не для торговця. Підходять: підтвердження оплати, здача завдання, костюм на ремонт, ID гравця.");
+    return fail("Цей QR не для торговця. Підходять: ID чи рахунок гравця, підтвердження оплати, здача завдання, костюм на ремонт.");
   if (sig(p[1] + p[2]) !== p[3]) return fail("ПІДРОБКА: підпис не збігається");
   if (p[1] === "REPR") {
     const [pid, t, dur, disc, ...nm] = p[2].split("."),
@@ -6019,9 +6078,9 @@ $("tBill").onclick = () => {
   const t = cartSum();
   if (t) billOpen(t, cartTx(), cart.map(c => c.n + (c.q > 1 ? " ×" + c.q : "")).join("\n"));
 };
-$("tOut").onclick = () =>
+$("tOut").onclick = $("tPay").onclick = () =>
   scanLive(d => {
-    if (/^MARS\|ID\|/.test(d)) return scanIn(d);
+    if (/^MARS\|(ID|BILL)\|/.test(d)) return scanIn(d);
     traderScan(d);
   });
 const TRT = ["sell", "cash", "price"];

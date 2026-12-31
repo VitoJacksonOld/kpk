@@ -18,6 +18,7 @@ const KPK_VER = "6";
 const GAME = "МАРС-5"; // назва гри: під нею таблиця тримає розклад, мапу, рейтинг і завдання
 const GAME_KEY = "MARS7777777"; // ключ гри: той самий, що у властивостях Google-скрипта. Перед грою замінити в обох місцях
 const TABLE_URL = "https://script.google.com/macros/s/AKfycbyzL8pq6CIOJjKpr98LSiNX_8GhqPNnffdYkYtRRy6mVFrFJGx6e94zkjbi3uoTMTRFgA/exec";
+const STAT_MS = 1800000; // показники, розклад викидів і мапа йдуть раз на 30 хв (link/table-sync.js)
 
 // ===== src/js/core/state.js
 const $ = id => document.getElementById(id);
@@ -56,6 +57,9 @@ const fresh = () => ({
   faction: "Вільні",
   bal: 0,
   used: [],
+  tq: [], // записи, що чекають відправки в таблицю
+  tqN: 0,
+  tqT: 0, // коли востаннє надіслано показники
   vodkaUntil: 0,
   anabio: 0,
   poured: 0,
@@ -268,14 +272,40 @@ const flushAcc = () => {
 };
 const log = m => {
   ntAdd(m);
+  tqEvent(m);
   S.log.unshift(`${hhmm()} ${m}`);
   S.log = S.log.slice(0, 8);
 };
 const hist = (amt, what) => {
   if (amt > 0) S.st.earned += amt;
   S.hist.unshift({ amt, what, t: hhmm() });
+  tqAdd("money", { what, sum: amt });
   S.hist = S.hist.slice(0, 20);
 };
+
+// ===== src/js/link/table-queue.js
+// ---------- черга записів для таблиці: «Досягнення», «Гроші», «Події» ----------
+// Записи чекають у S.tq і йдуть пачкою (table-sync.js). Повтори таблиця відкидає за номером запису.
+const TQ_MAX = 400;
+// лише події, за якими видно хід гри; дрібниці (аптечки, знос, мітки, профіль) у таблицю не йдуть
+const TQ_EV =
+  /^(☠|Відродився|Напарник підняв|Організатор |Вступив|Покинув|Тебе |Виключено з|Прийнято у|Ти — |Ти знову|Нове завдання|Завдання|Виконано|Новий запис|Інформація від|Вдягнуто|Костюм «|Псі-удар|Позивний змінено|Реєстрація)/;
+const tqLast = {};
+function tqAdd(type, d) {
+  if (S.sim || simQuiet) return;
+  S.tqN = (S.tqN || 0) + 1;
+  S.tq = [
+    ...(S.tq || []),
+    { type, id: `${type}:${GAME}:${MY_ID}:${S.tqN}`, game: GAME, pid: MY_ID, ts: Date.now(), d: { cs: S.prof.cs || "", at: hhmm(), ...d } },
+  ].slice(-TQ_MAX);
+}
+function tqEvent(m) {
+  if (!TQ_EV.test(m)) return;
+  const k = m.replace(/\d+/g, "");
+  if (Date.now() - (tqLast[k] || 0) < 300000) return; // та сама подія поспіль — один рядок на 5 хв
+  tqLast[k] = Date.now();
+  tqAdd("event", { text: m.slice(0, 160) });
+}
 
 // ===== src/js/data/content.js
 // ---------- контент (приклади; на грі — свій) ----------
@@ -821,6 +851,7 @@ function checkAch() {
     if (!S.ach[a.id] && a.ok()) {
       S.ach[a.id] = hhmm();
       log("Досягнення: " + a.n);
+      tqAdd("ach", { name: a.n, perk: a.p });
       toastQ.push(a);
       mark("ach");
     }
@@ -865,7 +896,7 @@ function die(why) {
   S.deadAt = S.t;
   setTimeout(() => {
     try {
-      lbSync();
+      netSync();
     } catch {}
   }, 1500);
   const st = S.st;
@@ -1863,7 +1894,7 @@ $("reScan").onclick = () => scanLive(d => scanIn(d));
 $("dNet").onclick = async () => {
   $("dNetSt").textContent = navigator.onLine ? "Перевіряю…" : "Немає інтернету";
   if (!navigator.onLine) return;
-  await lbSync(true);
+  await netSync();
   $("dNetSt").textContent = S.dead ? "Команд поки немає. КПК перевіряє сам кожні 30 с." : "Команду отримано";
 };
 let dIdKey = "";
@@ -2503,7 +2534,29 @@ const gtime = () => {
   if (!g || g.st === "wait" || !g.a) return 0;
   return Math.max(0, (g.st === "run" ? nowS() : g.q) - g.a - g.p);
 };
+function achGive(id) {
+  const a = ACH.find(x => x.id === id);
+  if (!a) return { e: "Невідоме досягнення" };
+  if (S.ach[a.id]) return { e: "Це досягнення в тебе вже є" };
+  S.ach[a.id] = hhmm();
+  toastQ.push(a);
+  mark("ach");
+  tqAdd("ach", { name: a.n + " (від організатора)", perk: a.p });
+  return { ok: "Досягнення від організатора: «" + a.n + "»" };
+}
+// QR досягнення: отримає кожен, хто відсканує, поки код діє (c.e — до якого часу, с)
+function achQr(c) {
+  if (!(c.e > nowS())) return { e: "Код застарів: він діє 10 хвилин. Попроси організатора показати новий і перевір час на телефоні" };
+  const r = achGive(c.x);
+  if (r.e) return r;
+  log(r.ok);
+  findTone();
+  save();
+  draw();
+  return r;
+}
 function useCmd(c) {
+  if (c.t === "A") return achQr(c);
   if (c.t === "G") return { e: "Команди старту й паузи більше не використовуються: викиди йдуть за годинником" };
   if (c.t === "H") {
     if (c.i !== MY_ID) return { e: "Цей код виданий іншому гравцю" };
@@ -2525,13 +2578,9 @@ function useCmd(c) {
       S.reviveStart = 0;
       m = "Організатор воскресив тебе";
     } else if (c.w === "ach") {
-      const a = ACH.find(x => x.id === c.x);
-      if (!a) return { e: "Невідоме досягнення" };
-      if (S.ach[a.id]) return { e: "Це досягнення в тебе вже є" };
-      S.ach[a.id] = hhmm();
-      toastQ.push(a);
-      mark("ach");
-      m = "Досягнення від організатора: «" + a.n + "»";
+      const r = achGive(c.x);
+      if (r.e) return r;
+      m = r.ok;
     } else return { e: "Невідома команда" };
     S.used.push(key);
     log(m);
@@ -2622,7 +2671,7 @@ async function cfgFetch() {
   } catch {}
 }
 setTimeout(cfgFetch, 2500);
-setInterval(cfgFetch, 300000);
+setInterval(cfgFetch, STAT_MS);
 
 let gCfg = null;
 function gRender() {
@@ -2641,7 +2690,7 @@ function gRender() {
   $("gTh").innerHTML = Object.keys(TH_DEF)
     .map(k => `<div><label>${TH_LBL[k]}</label><input class="f" type="number" step="1" data-th="${k}" value="${th[k]}"></div>`)
     .join("");
-  $("gAch").innerHTML = '<option value="">Досягнення…</option>' + ACH.map(a => `<option value="${a.id}">${a.n}</option>`).join("");
+  achQrList();
   $("gRoles").innerHTML = ROLES.map(
     (r, i) =>
       `<div class="emr" style="grid-template-columns:1fr auto auto"><div style="align-self:center">${r.n}</div><button class="btn" data-rcopy="${i}" style="min-height:40px">Копіювати</button><button class="btn" data-rqr="${i}" style="min-height:40px">QR</button></div>`,
@@ -2739,6 +2788,7 @@ $("gPub").onclick = async () => {
 };
 
 function drawGame() {
+  acqTick();
   const org = isOrg();
   $("navGame").hidden = !org;
   {
@@ -2841,11 +2891,6 @@ $("gScanP").onclick = () =>
   });
 $("gHeal").onclick = () => gGive("heal", 0, "Лікування");
 $("gRev").onclick = () => gGive("rev", 0, "Воскресіння");
-$("gAchGo").onclick = () => {
-  const x = $("gAch").value;
-  if (!x) return alert("Обери досягнення");
-  gGive("ach", { x }, "Досягнення «" + (ACH.find(a => a.id === x) || {}).n + "»");
-};
 const ROLES = [
   { n: "Торговець", c: { t: "R", r: "trader" } },
   { n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } },
@@ -2910,6 +2955,57 @@ $("svcDel").onclick = () => {
     draw();
     tab("state");
   });
+};
+
+// ===== src/js/screens/ach-qr.js
+// ---------- організатор: досягнення за QR ----------
+// Гравець виконав умову, а КПК не зарахував (сів датчик тощо): організатор вибирає досягнення й показує код.
+// Код підписано, діє 10 хв і сам оновлюється, поки вікно відкрите; фото старого коду не спрацює.
+const ACQ_SEC = 600;
+let acqId = "",
+  acqAt = 0;
+function achQrList() {
+  let g = "";
+  $("gAchL").innerHTML = ACH.map(a => {
+    const h = a.g === g ? "" : `<div class="lbl">${a.g}</div>`;
+    g = a.g;
+    return `${h}<button type="button" class="acq" data-acq="${a.id}"><b>${a.n}</b><small>За що: ${a.c}</small></button>`;
+  }).join("");
+}
+async function acqDraw() {
+  acqAt = nowS();
+  const id = acqId,
+    raw = await cmdMake({ t: "A", x: id, e: nowS() + ACQ_SEC });
+  if (id === acqId) qrInto($("aqQr"), raw);
+}
+$("gAchL").onclick = e => {
+  const b = e.target.closest("[data-acq]"),
+    a = b && ACH.find(x => x.id === b.dataset.acq);
+  if (!a) return;
+  acqId = a.id;
+  $("aqT").textContent = a.n;
+  $("aqC").textContent = "За що: " + a.c;
+  $("aqP").textContent = "Бонус: " + a.p;
+  const pid = ($("gPid").value || "").trim().toUpperCase();
+  $("aqSend").hidden = !pid;
+  $("aqSend").textContent = "Надіслати гравцю " + pid;
+  $("achBox").hidden = false;
+  acqDraw();
+};
+// раз на секунду з drawGame: код, показаний понад 5 хв, підписується заново
+function acqTick() {
+  if (acqId && nowS() - acqAt > ACQ_SEC / 2) acqDraw();
+}
+const acqHide = () => {
+  acqId = "";
+  $("achBox").hidden = true;
+};
+$("aqOk").onclick = acqHide;
+$("aqSend").onclick = async () => {
+  const x = acqId;
+  acqHide();
+  await gGive("ach", { x }, "Досягнення «" + ACH.find(a => a.id === x).n + "»");
+  $("gOutBox").scrollIntoView({ block: "center" });
 };
 
 // ===== src/js/screens/browser-check.js
@@ -3127,7 +3223,7 @@ function tab(v, dir) {
     gpsOn();
     compOn();
     drawMap(true);
-    if (Date.now() - mapFt > 30000) mapFetch();
+    if (Date.now() - mapFt > 600000) mapFetch();
   } else {
     gpsOff();
     compOff();
@@ -3850,7 +3946,7 @@ setInterval(async () => {
   try {
     const key = GAME_KEY,
       g = GAME,
-      r = await tblAsk(`${TABLE_URL}?top=1&game=${encodeURIComponent(g)}&id=${MY_ID}`);
+      r = await tblAsk(`${TABLE_URL}?top=1&cmd=1&game=${encodeURIComponent(g)}&id=${MY_ID}`);
     if (r.ok && r.cmds && r.cmds.length) await cmdPull(r.cmds, key, g);
   } catch {}
   polBusy = false;
@@ -4122,7 +4218,7 @@ $("pfSave").onclick = () => {
       });
       if (S.lb.me) S.lb.me.cs = cs;
     }
-    setTimeout(() => lbSync(), 300);
+    setTimeout(() => netSync(true), 300);
   }
   p.locked = true;
   p.spec = $("pfSpec").value;
@@ -4570,7 +4666,7 @@ async function mapFetch() {
   } catch {}
 }
 setTimeout(mapFetch, 3500);
-setInterval(mapFetch, 300000);
+setInterval(mapFetch, STAT_MS);
 async function mapPub() {
   const key = GAME_KEY;
   if (!navigator.onLine) return mMsg("Немає інтернету. Чернетку збережено, опублікуй пізніше або покажи QR");
@@ -6262,7 +6358,7 @@ function showHint() {
 
 // ===== src/js/screens/rating.js
 // ---------- рейтинг ----------
-// КПК сам тихо відправляє свої показники в таблицю, коли є інтернет, і забирає топ-20.
+// Топ-20 завантажується лише кнопкою «Оновити»; показники гравця йдуть самі (link/table-sync.js).
 // Ключ гри — той самий, що GAME_KEY у властивостях скрипта таблиці.
 const PTS = { hour: 50, quest: 100, emission: 75, ach: 100, note: 20, death: -25, emiDeath: -25 };
 {
@@ -6289,37 +6385,28 @@ const myPts = () => {
 // запит до таблиці: 20 с без відповіді — помилка, а не вічне чекання (інакше кнопка «Оновити» мовчить до перезапуску)
 const tblAsk = async (u, o) => (await fetch(u, { ...o, signal: AbortSignal.timeout(20000) })).json();
 const inShow = /claude/.test(location.hostname + document.referrer); // показова версія на claude.ai: зв'язок з таблицею там закрито
+const isNet = () => navigator.onLine;
+const LB_GAP = 20000; // після вдалого оновлення кнопка відпочиває, щоб зайвий раз не питати таблицю
 let lbBusy = false,
-  lbMan = false; // натиснули «Оновити», поки йде тиха синхронізація
-async function lbSync(manual) {
-  const say = t => {
-    if (manual || lbMan) $("rateNote").textContent = t;
-  };
-  if (!navigator.onLine) return say("Немає інтернету — рейтинг оновиться, щойно з'явиться зв'язок.");
-  if (S.sim && !manual) return;
-  if (manual) lbMan = true;
-  say("Оновлюю…");
-  if (lbBusy) return;
+  lbAt = 0;
+async function lbSync() {
+  const say = t => ($("rateNote").textContent = t);
+  if (!isNet()) return say("Немає інтернету. Натисни «Оновити», коли з'явиться зв'язок.");
+  if (lbBusy) return; // повторний дотик, поки йде запит, нового не створює
   lbBusy = true;
+  say("Оновлюю…");
   const sim = S.sim;
   let bad = "";
   try {
     // у симуляторі рейтинг лише показуємо: вигадані показники в таблицю не йдуть
     if (!sim) {
-      const r = playerRec();
-      r.sig = await hmac16(GAME_KEY, r.id + "|" + JSON.stringify(r.d));
-      try {
-        const w = await tblAsk(TABLE_URL, { method: "POST", body: JSON.stringify({ records: [r] }) });
-        if (!w.ok) bad = w.error || "таблиця відмовила";
-        else if (w.bad) bad = "ключ гри в КПК і в скрипті не збігається";
-      } catch {
-        bad = "таблиця не відповіла";
-      }
+      bad = await tqSend();
     }
     const res = await tblAsk(`${TABLE_URL}?top=20&game=${encodeURIComponent(GAME)}` + (sim ? "" : `&id=${MY_ID}`));
     if (!res.ok) throw new Error(res.error || "таблиця відмовила");
     if (!sim && !S.sim && Array.isArray(res.cmds) && res.cmds.length) await cmdPull(res.cmds, GAME_KEY, GAME);
     if (S.sim === sim) {
+      lbAt = Date.now();
       S.lb = { list: res.list || [], total: res.total || 0, me: res.me || null, at: hhmm() };
       save();
       draw();
@@ -6338,7 +6425,7 @@ async function lbSync(manual) {
         : `Не вдалося зв'язатися з таблицею${bad ? ": " + bad : e && e.name === "Error" ? ": " + e.message : ""}. Перевір інтернет і спробуй ще раз.`,
     );
   } finally {
-    lbBusy = lbMan = false;
+    lbBusy = false;
   }
 }
 async function cmdPull(list, key, game) {
@@ -6379,9 +6466,6 @@ async function cmdPull(list, key, game) {
     } catch {}
   }
 }
-setInterval(() => {
-  if (S.dead) lbSync();
-}, 30000);
 function drawRate() {
   const p = myPts(),
     lb = S.lb || { list: [] },
@@ -6402,14 +6486,66 @@ function drawRate() {
   put(
     "rateList",
     list ||
-      `<div class="note">${inShow ? "Показова версія: зв'язку з таблицею немає. Рейтинг працює у справжньому КПК." : S.sim ? "Увімкнено симулятор. Натисни «Оновити», щоб побачити рейтинг." : "Рейтинг з'явиться, коли телефон знайде інтернет."}</div>`,
+      `<div class="note">${inShow ? "Показова версія: зв'язку з таблицею немає. Рейтинг працює у справжньому КПК." : S.sim ? "Увімкнено симулятор. Натисни «Оновити», щоб побачити рейтинг." : "Натисни «Оновити», щоб завантажити рейтинг."}</div>`,
   );
   if (lb.demo) $("rateNote").textContent = "Це приклад. Справжні гравці з'являться, коли КПК працюватиме на твоєму сайті.";
 }
-$("rateNow").onclick = () => lbSync(true);
-addEventListener("online", () => lbSync());
-setInterval(() => lbSync(), 120000);
-setTimeout(() => lbSync(), 3000);
+$("rateNow").onclick = () => {
+  const w = LB_GAP - (Date.now() - lbAt);
+  if (w > 0 && !lbBusy) return ($("rateNote").textContent = `Щойно оновлено. Ще раз можна за ${Math.ceil(w / 1000)} с.`);
+  lbSync();
+};
+// коли саме питати таблицю; що питати — link/table-sync.js
+addEventListener("online", () => netSync());
+setInterval(() => netSync(), 120000);
+setInterval(() => S.dead && netSync(), 30000);
+setTimeout(() => netSync(), 3000);
+
+// ===== src/js/link/table-sync.js
+// ---------- зв'язок із таблицею: що й як часто ----------
+// Google дає скрипту обмежену кількість звернень на добу, тому питаємо рідко й пачками.
+// • раз на 2 хв — перекази, завдання лідера й команди організатора; гроші з черги йдуть тим самим кроком;
+// • раз на 30 хв — показники гравця, досягнення й події, а також розклад викидів і мапа;
+// • рейтинг — лише кнопкою «Оновити».
+const TQ_PACK = 30;
+async function tqSend() {
+  const key = GAME_KEY,
+    money = r => (r.type === "money" ? 0 : 1),
+    recs = [playerRec(), ...[...(S.tq || [])].sort((a, b) => money(a) - money(b)).slice(0, TQ_PACK)]; // гроші першими
+  for (const r of recs) r.sig = await hmac16(key, r.id + "|" + JSON.stringify(r.d));
+  try {
+    const w = await tblAsk(TABLE_URL, { method: "POST", body: JSON.stringify({ records: recs }) });
+    S.tqT = Date.now();
+    if (!w.ok) return w.error || "таблиця відмовила";
+    const ok = w.accepted || [];
+    S.tq = (S.tq || []).filter(r => !ok.includes(r.id));
+    save();
+    return w.bad ? "ключ гри в КПК і в скрипті не збігається" : "";
+  } catch {
+    return "таблиця не відповіла";
+  }
+}
+const tqDue = () => {
+  const q = S.tq || [];
+  return Date.now() - (S.tqT || 0) > STAT_MS || q.length >= TQ_PACK || q.some(r => r.type === "money");
+};
+let nsBusy = false;
+async function netSync(all) {
+  if (!isNet() || S.sim || nsBusy || lbBusy) return;
+  nsBusy = true;
+  try {
+    if (all || tqDue()) await tqSend();
+    const r = await tblAsk(`${TABLE_URL}?top=1&cmd=1&game=${encodeURIComponent(GAME)}&id=${MY_ID}`);
+    if (!r.ok || S.sim) return;
+    if (Array.isArray(r.cmds) && r.cmds.length) await cmdPull(r.cmds, GAME_KEY, GAME);
+    // новий скрипт каже, які версії розкладу й мапи опубліковано: завантажуємо, щойно з'явилась новіша
+    if (r.cv > ((S.cfg && S.cfg.v) || 0)) cfgFetch();
+    if (r.mv > mapAll().v) mapFetch();
+  } catch {
+  } finally {
+    nsBusy = false;
+  }
+}
 
 // ===== src/js/screens/leader-tasks.js
 // ---------- завдання від лідера фракції ----------

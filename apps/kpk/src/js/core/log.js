@@ -19,11 +19,13 @@ const flushAcc = () => {
 };
 const log = m => {
   ntAdd(m);
+  tqEvent(m);
   S.log.unshift(`${hhmm()} ${m}`);
   S.log = S.log.slice(0, 8);
 };
 const hist = (amt, what) => {
   if (amt > 0) S.st.earned += amt;
   S.hist.unshift({ amt, what, t: hhmm() });
+  tqAdd("money", { what, sum: amt });
   S.hist = S.hist.slice(0, 20);
 };

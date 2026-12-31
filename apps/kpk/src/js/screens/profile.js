@@ -82,7 +82,7 @@ $("pfSave").onclick = () => {
       });
       if (S.lb.me) S.lb.me.cs = cs;
     }
-    setTimeout(() => lbSync(), 300);
+    setTimeout(() => netSync(true), 300);
   }
   p.locked = true;
   p.spec = $("pfSpec").value;

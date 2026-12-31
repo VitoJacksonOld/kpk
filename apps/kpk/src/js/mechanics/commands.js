@@ -16,7 +16,29 @@ const gtime = () => {
   if (!g || g.st === "wait" || !g.a) return 0;
   return Math.max(0, (g.st === "run" ? nowS() : g.q) - g.a - g.p);
 };
+function achGive(id) {
+  const a = ACH.find(x => x.id === id);
+  if (!a) return { e: "Невідоме досягнення" };
+  if (S.ach[a.id]) return { e: "Це досягнення в тебе вже є" };
+  S.ach[a.id] = hhmm();
+  toastQ.push(a);
+  mark("ach");
+  tqAdd("ach", { name: a.n + " (від організатора)", perk: a.p });
+  return { ok: "Досягнення від організатора: «" + a.n + "»" };
+}
+// QR досягнення: отримає кожен, хто відсканує, поки код діє (c.e — до якого часу, с)
+function achQr(c) {
+  if (!(c.e > nowS())) return { e: "Код застарів: він діє 10 хвилин. Попроси організатора показати новий і перевір час на телефоні" };
+  const r = achGive(c.x);
+  if (r.e) return r;
+  log(r.ok);
+  findTone();
+  save();
+  draw();
+  return r;
+}
 function useCmd(c) {
+  if (c.t === "A") return achQr(c);
   if (c.t === "G") return { e: "Команди старту й паузи більше не використовуються: викиди йдуть за годинником" };
   if (c.t === "H") {
     if (c.i !== MY_ID) return { e: "Цей код виданий іншому гравцю" };
@@ -38,13 +60,9 @@ function useCmd(c) {
       S.reviveStart = 0;
       m = "Організатор воскресив тебе";
     } else if (c.w === "ach") {
-      const a = ACH.find(x => x.id === c.x);
-      if (!a) return { e: "Невідоме досягнення" };
-      if (S.ach[a.id]) return { e: "Це досягнення в тебе вже є" };
-      S.ach[a.id] = hhmm();
-      toastQ.push(a);
-      mark("ach");
-      m = "Досягнення від організатора: «" + a.n + "»";
+      const r = achGive(c.x);
+      if (r.e) return r;
+      m = r.ok;
     } else return { e: "Невідома команда" };
     S.used.push(key);
     log(m);

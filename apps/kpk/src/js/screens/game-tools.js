@@ -33,11 +33,6 @@ $("gScanP").onclick = () =>
   });
 $("gHeal").onclick = () => gGive("heal", 0, "Лікування");
 $("gRev").onclick = () => gGive("rev", 0, "Воскресіння");
-$("gAchGo").onclick = () => {
-  const x = $("gAch").value;
-  if (!x) return alert("Обери досягнення");
-  gGive("ach", { x }, "Досягнення «" + (ACH.find(a => a.id === x) || {}).n + "»");
-};
 const ROLES = [
   { n: "Торговець", c: { t: "R", r: "trader" } },
   { n: "Звичайний гравець (зняти роль)", c: { t: "R", r: "plain", n: "R-plain" } },

@@ -21,8 +21,9 @@
     <div class="row"><button class="btn am" id="gScanP" style="flex:1">Сканувати ID гравця</button></div>
     <input class="f" id="gPid" maxlength="8" placeholder="або введи ID вручну" autocomplete="off" style="margin-top:6px;text-transform:uppercase">
     <div class="gbtns" style="margin-top:8px"><button class="btn" id="gHeal">Лікувати</button><button class="btn" id="gRev">Воскресити</button></div>
-    <select class="f" id="gAch" style="margin-top:8px"></select>
-    <button class="btn" id="gAchGo" style="width:100%;margin-top:6px">Видати досягнення</button>
+    <div class="grp">Досягнення за QR</div>
+    <div class="note" style="margin-top:0">Якщо гравець виконав умову, а КПК не зарахував: вибери досягнення й покажи QR.</div>
+    <details class="more"><summary>Вибрати досягнення</summary><div id="gAchL"></div></details>
     <div class="grp">Гроші в касах фракцій, ₴</div>
     <div class="note" style="margin-top:0">Впиши суми до того, як показуєш QR лідера. Лідер сканує його й одразу отримує гроші в касу. Якщо лідер змінився під час гри, впиши, скільки лишилось.</div>
     <div class="thf" id="gKs"></div>

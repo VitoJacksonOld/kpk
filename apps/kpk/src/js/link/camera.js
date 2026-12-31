@@ -127,7 +127,7 @@ $("reScan").onclick = () => scanLive(d => scanIn(d));
 $("dNet").onclick = async () => {
   $("dNetSt").textContent = navigator.onLine ? "Перевіряю…" : "Немає інтернету";
   if (!navigator.onLine) return;
-  await lbSync(true);
+  await netSync();
   $("dNetSt").textContent = S.dead ? "Команд поки немає. КПК перевіряє сам кожні 30 с." : "Команду отримано";
 };
 let dIdKey = "";

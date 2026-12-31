@@ -20,6 +20,7 @@
   "screens/battery.js",
   "screens/avatars.js",
   "mechanics/codes.js",
+  "mechanics/short-code.js",
   "screens/scan-result.js",
   "screens/psi-fx.js",
   "link/camera.js",

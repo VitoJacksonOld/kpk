@@ -2,12 +2,12 @@
 $("mPay").onclick = () => scanLive(d => scanIn(d));
 $("mGet").onclick = () => billOpen(0, "");
 $("mIdGo").onclick = () => {
-  const id = $("mId").value.trim().toUpperCase();
+  const v = shortOpen($("mId").value);
   $("mIdErr").textContent = "";
-  if (!/^[A-Z2-9]{4,5}$/.test(id)) return ($("mIdErr").textContent = "ID має 5 латинських літер і цифр");
-  if (id === MY_ID) return ($("mIdErr").textContent = "Це твій власний ID");
+  if (v.e || !/^MARS\|/.test(v))
+    return ($("mIdErr").textContent = v.e || "Введи ID (5 латинських літер і цифр) або код із екрана отримувача");
   $("mId").value = "";
-  payOpen({ to: id, name: (S.ppl || []).find(x => x.id === id)?.cs || "", amt: 0, bill: 0, what: "" });
+  scanIn(v);
 };
 $("mPpl").onclick = e => {
   const b = e.target.closest("[data-pp]"),

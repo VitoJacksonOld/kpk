@@ -76,9 +76,9 @@ $("tBill").onclick = () => {
   const t = cartSum();
   if (t) billOpen(t, cartTx(), cart.map(c => c.n + (c.q > 1 ? " ×" + c.q : "")).join("\n"));
 };
-$("tOut").onclick = () =>
+$("tOut").onclick = $("tPay").onclick = () =>
   scanLive(d => {
-    if (/^MARS\|ID\|/.test(d)) return scanIn(d);
+    if (/^MARS\|(ID|BILL)\|/.test(d)) return scanIn(d);
     traderScan(d);
   });
 const TRT = ["sell", "cash", "price"];

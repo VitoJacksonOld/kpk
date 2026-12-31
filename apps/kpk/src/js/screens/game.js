@@ -140,6 +140,7 @@ $("gPub").onclick = async () => {
 };
 
 function drawGame() {
+  acqTick();
   const org = isOrg();
   $("navGame").hidden = !org;
   {

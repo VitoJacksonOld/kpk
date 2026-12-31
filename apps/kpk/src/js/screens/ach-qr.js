@@ -3,7 +3,7 @@
 // Код підписано, діє 10 хв і сам оновлюється, поки вікно відкрите; фото старого коду не спрацює.
 const ACQ_SEC = 600;
 let acqId = "",
-  acqTm = 0;
+  acqAt = 0;
 function achQrList() {
   let g = "";
   $("gAchL").innerHTML = ACH.map(a => {
@@ -13,6 +13,7 @@ function achQrList() {
   }).join("");
 }
 async function acqDraw() {
+  acqAt = nowS();
   const id = acqId,
     raw = await cmdMake({ t: "A", x: id, e: nowS() + ACQ_SEC });
   if (id === acqId) qrInto($("aqQr"), raw);
@@ -30,11 +31,12 @@ $("gAchL").onclick = e => {
   $("aqSend").textContent = "Надіслати гравцю " + pid;
   $("achBox").hidden = false;
   acqDraw();
-  clearInterval(acqTm);
-  acqTm = setInterval(acqDraw, (ACQ_SEC * 1000) / 2);
 };
+// раз на секунду з drawGame: код, показаний понад 5 хв, підписується заново
+function acqTick() {
+  if (acqId && nowS() - acqAt > ACQ_SEC / 2) acqDraw();
+}
 const acqHide = () => {
-  clearInterval(acqTm);
   acqId = "";
   $("achBox").hidden = true;
 };

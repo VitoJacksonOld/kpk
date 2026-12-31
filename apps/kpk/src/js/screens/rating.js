@@ -26,12 +26,13 @@ const myPts = () => {
 // запит до таблиці: 20 с без відповіді — помилка, а не вічне чекання (інакше кнопка «Оновити» мовчить до перезапуску)
 const tblAsk = async (u, o) => (await fetch(u, { ...o, signal: AbortSignal.timeout(20000) })).json();
 const inShow = /claude/.test(location.hostname + document.referrer); // показова версія на claude.ai: зв'язок з таблицею там закрито
+const isNet = () => navigator.onLine;
 const LB_GAP = 20000; // після вдалого оновлення кнопка відпочиває, щоб зайвий раз не питати таблицю
 let lbBusy = false,
   lbAt = 0;
 async function lbSync() {
   const say = t => ($("rateNote").textContent = t);
-  if (!navigator.onLine) return say("Немає інтернету. Натисни «Оновити», коли з'явиться зв'язок.");
+  if (!isNet()) return say("Немає інтернету. Натисни «Оновити», коли з'явиться зв'язок.");
   if (lbBusy) return; // повторний дотик, поки йде запит, нового не створює
   lbBusy = true;
   say("Оновлюю…");
@@ -135,3 +136,8 @@ $("rateNow").onclick = () => {
   if (w > 0 && !lbBusy) return ($("rateNote").textContent = `Щойно оновлено. Ще раз можна за ${Math.ceil(w / 1000)} с.`);
   lbSync();
 };
+// коли саме питати таблицю; що питати — link/table-sync.js
+addEventListener("online", () => netSync());
+setInterval(() => netSync(), 120000);
+setInterval(() => S.dead && netSync(), 30000);
+setTimeout(() => netSync(), 3000);

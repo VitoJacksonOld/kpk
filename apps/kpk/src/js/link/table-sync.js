@@ -27,7 +27,7 @@ const tqDue = () => {
 };
 let nsBusy = false;
 async function netSync(all) {
-  if (!navigator.onLine || S.sim || nsBusy || lbBusy) return;
+  if (!isNet() || S.sim || nsBusy || lbBusy) return;
   nsBusy = true;
   try {
     if (all || tqDue()) await tqSend();
@@ -42,7 +42,3 @@ async function netSync(all) {
     nsBusy = false;
   }
 }
-addEventListener("online", () => netSync());
-setInterval(() => netSync(), 120000);
-setInterval(() => S.dead && netSync(), 30000);
-setTimeout(() => netSync(), 3000);

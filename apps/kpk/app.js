@@ -2788,6 +2788,7 @@ $("gPub").onclick = async () => {
 };
 
 function drawGame() {
+  acqTick();
   const org = isOrg();
   $("navGame").hidden = !org;
   {
@@ -2962,7 +2963,7 @@ $("svcDel").onclick = () => {
 // Код підписано, діє 10 хв і сам оновлюється, поки вікно відкрите; фото старого коду не спрацює.
 const ACQ_SEC = 600;
 let acqId = "",
-  acqTm = 0;
+  acqAt = 0;
 function achQrList() {
   let g = "";
   $("gAchL").innerHTML = ACH.map(a => {
@@ -2972,6 +2973,7 @@ function achQrList() {
   }).join("");
 }
 async function acqDraw() {
+  acqAt = nowS();
   const id = acqId,
     raw = await cmdMake({ t: "A", x: id, e: nowS() + ACQ_SEC });
   if (id === acqId) qrInto($("aqQr"), raw);
@@ -2989,11 +2991,12 @@ $("gAchL").onclick = e => {
   $("aqSend").textContent = "Надіслати гравцю " + pid;
   $("achBox").hidden = false;
   acqDraw();
-  clearInterval(acqTm);
-  acqTm = setInterval(acqDraw, (ACQ_SEC * 1000) / 2);
 };
+// раз на секунду з drawGame: код, показаний понад 5 хв, підписується заново
+function acqTick() {
+  if (acqId && nowS() - acqAt > ACQ_SEC / 2) acqDraw();
+}
 const acqHide = () => {
-  clearInterval(acqTm);
   acqId = "";
   $("achBox").hidden = true;
 };
@@ -6382,12 +6385,13 @@ const myPts = () => {
 // запит до таблиці: 20 с без відповіді — помилка, а не вічне чекання (інакше кнопка «Оновити» мовчить до перезапуску)
 const tblAsk = async (u, o) => (await fetch(u, { ...o, signal: AbortSignal.timeout(20000) })).json();
 const inShow = /claude/.test(location.hostname + document.referrer); // показова версія на claude.ai: зв'язок з таблицею там закрито
+const isNet = () => navigator.onLine;
 const LB_GAP = 20000; // після вдалого оновлення кнопка відпочиває, щоб зайвий раз не питати таблицю
 let lbBusy = false,
   lbAt = 0;
 async function lbSync() {
   const say = t => ($("rateNote").textContent = t);
-  if (!navigator.onLine) return say("Немає інтернету. Натисни «Оновити», коли з'явиться зв'язок.");
+  if (!isNet()) return say("Немає інтернету. Натисни «Оновити», коли з'явиться зв'язок.");
   if (lbBusy) return; // повторний дотик, поки йде запит, нового не створює
   lbBusy = true;
   say("Оновлюю…");
@@ -6491,6 +6495,11 @@ $("rateNow").onclick = () => {
   if (w > 0 && !lbBusy) return ($("rateNote").textContent = `Щойно оновлено. Ще раз можна за ${Math.ceil(w / 1000)} с.`);
   lbSync();
 };
+// коли саме питати таблицю; що питати — link/table-sync.js
+addEventListener("online", () => netSync());
+setInterval(() => netSync(), 120000);
+setInterval(() => S.dead && netSync(), 30000);
+setTimeout(() => netSync(), 3000);
 
 // ===== src/js/link/table-sync.js
 // ---------- зв'язок із таблицею: що й як часто ----------
@@ -6522,7 +6531,7 @@ const tqDue = () => {
 };
 let nsBusy = false;
 async function netSync(all) {
-  if (!navigator.onLine || S.sim || nsBusy || lbBusy) return;
+  if (!isNet() || S.sim || nsBusy || lbBusy) return;
   nsBusy = true;
   try {
     if (all || tqDue()) await tqSend();
@@ -6537,10 +6546,6 @@ async function netSync(all) {
     nsBusy = false;
   }
 }
-addEventListener("online", () => netSync());
-setInterval(() => netSync(), 120000);
-setInterval(() => S.dead && netSync(), 30000);
-setTimeout(() => netSync(), 3000);
 
 // ===== src/js/screens/leader-tasks.js
 // ---------- завдання від лідера фракції ----------

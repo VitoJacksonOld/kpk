@@ -35,7 +35,7 @@ function die(why) {
   S.deadAt = S.t;
   setTimeout(() => {
     try {
-      lbSync();
+      netSync();
     } catch {}
   }, 1500);
   const st = S.st;

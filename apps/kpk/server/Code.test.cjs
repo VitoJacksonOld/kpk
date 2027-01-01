@@ -49,7 +49,11 @@ const G = {
   },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put: (k, v) => (cache[k] = v) }) },
   SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null, insertSheet: n => (sheets[n] = mkSheet(n)) }) },
-  Utilities: { Charset: {}, computeHmacSha256Signature: (m, k) => [...crypto.createHmac("sha256", k).update(m).digest()] },
+  Utilities: {
+    Charset: {},
+    newBlob: s => ({ getBytes: () => Buffer.from(s) }),
+    computeHmacSha256Signature: (m, k) => [...crypto.createHmac("sha256", k).update(m).digest()],
+  },
   ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => JSON.parse(t) }) },
   Date,
 };
@@ -95,4 +99,15 @@ assert.equal(reads, 0);
 // велика пачка понад розмір аркуша
 r = post({ records: Array.from({ length: 1500 }, (_, i) => rec("event", 100 + i, { cs: "Кіт", at: "11:00", text: "п" + i })) });
 assert.equal(r.added, 1500);
+// гравець довго без інтернету: перекази чекають усі, а коли місця нема — відмова, а не втрата
+let full = null;
+const sent = [];
+for (let i = 1; i <= 200 && !full; i++) {
+  const x = `MARS|PAY|AAAAA.${i}.50.C.0.Кіт|x`;
+  r = post({ cmdq: { game: "Г", pid: "C", raw: x }, sig: sign("cmdq:Г:C", x) });
+  r.ok ? sent.push(x) : (full = r.error);
+}
+assert(sent.length > 40, String(sent.length));
+assert.match(full, /повна/);
+assert.deepEqual([...get({ cmd: 1, game: "Г", id: "C" }).cmds], sent);
 console.log("Code.gs: усе гаразд");

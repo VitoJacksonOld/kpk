@@ -19,18 +19,20 @@ $("mOut").onclick = e => {
     o = b && (S.outs || []).find(x => x.n === +b.dataset.ot);
   if (o) payShow(o);
 };
+// п'ять останніх і всі, що ще не дійшли
+const outsList = () => (S.outs || []).filter((o, i) => i < 5 || !o.sent);
 let mKey = "";
 function drawMoney() {
-  const k = JSON.stringify([S.ppl, (S.outs || []).slice(0, 5).map(o => [o.n, o.sent])]);
+  const k = JSON.stringify([S.ppl, outsList().map(o => [o.n, o.sent])]);
   if (k === mKey) return;
   mKey = k;
+  const wait = (S.outs || []).filter(o => !o.sent).length;
   $("mPpl").innerHTML = (S.ppl || []).length
     ? `<div class="grp">Заплатити ще раз</div><div class="ppl">${S.ppl.map(p => `<button class="btn" type="button" data-pp="${esc(p.id)}">${esc(p.cs || p.id)}</button>`).join("")}</div>`
     : "";
   $("mOut").innerHTML = (S.outs || []).length
-    ? `<div class="grp">Останні платежі</div>` +
-      S.outs
-        .slice(0, 5)
+    ? `<div class="grp">Останні платежі${wait ? ` · чекають інтернету: ${wait}` : ""}</div>` +
+      outsList()
         .map(
           o =>
             `<div class="tx" style="align-items:center"><span>${o.t} · ${o.amt} ₴ · ${esc(o.name || o.to)}<br><small style="color:${o.sent ? "var(--ok)" : "var(--or2)"}">${o.sent ? "надіслано через інтернет ✓" : "покажи QR отримувачу або дочекайся інтернету"}</small></span><button class="btn" type="button" data-ot="${o.n}" style="min-height:40px;padding:4px 12px">QR</button></div>`,

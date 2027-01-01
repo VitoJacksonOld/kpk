@@ -18,6 +18,7 @@
 <div class="dev"><div id="fr" aria-hidden="true"><i class="ft"></i><i class="fl"></i><i class="fg"></i><i class="fb"></i><span id="frN"></span></div><div class="scr" id="scr">
   <div class="top"><span class="sig" id="link"><i></i><i></i><i></i><i></i></span><b id="zone">М.А.Р.С.</b><button type="button" id="ntBell" aria-label="Сповіщення"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></svg><i id="ntC"></i></button><span id="ver" style="font:500 11px var(--fh, Oswald),sans-serif;letter-spacing:.5px;color:var(--dim);margin-left:6px;opacity:.85"></span><span class="sp"></span><span id="who">Шуруп · Вільні</span><span id="clock">--:--</span><span id="batPct" style="font:500 11px var(--fh, Oswald),sans-serif;color:var(--dim);margin-right:4px"></span><span class="batt" id="batt"><i id="batI"></i></span></div>
   <div class="gbar" id="gbar" hidden></div>
+  <div id="saveWarn" hidden role="alert">⚠ ДАНІ НЕ ЗБЕРІГАЮТЬСЯ: звільни пам'ять телефона й не закривай КПК</div>
   <div id="sensWarn" hidden role="button">⚠ ДАТЧИК НЕ ПІДКЛЮЧЕНО — натисни, щоб підключити</div>
 
 
@@ -169,6 +170,7 @@
 
 </div>
 
+<div id="bootBox" hidden></div>
 <script src="lib/qr.js"></script>
 <script src="app.js?v={{version}}"></script>
 

@@ -99,8 +99,8 @@ function top_(game, n, id) {
 // ---------- команди організатора через інтернет ----------
 // Організатор кладе в чергу підписану ним команду (лікувати / воскресити / досягнення) для гравця.
 // КПК гравця забирає її разом із рейтингом і виконує; підробити команду без ключа організатора неможливо —
-// скрипт лише передає текст, а підпис перевіряє КПК. Черга живе 12 годин, до 10 команд на гравця.
-const CMD_TTL = 12 * 3600 * 1000;
+// скрипт лише передає текст, а підпис перевіряє КПК. Черга живе 72 години, скільки вміщує властивість (близько 50 переказів на гравця).
+const CMD_TTL = 72 * 3600 * 1000; // довше за гру: хтось може дві доби бути без інтернету
 function cmdKey_(game, pid) { return 'Q_' + game + '_' + pid; }
 // fresh — читати саму властивість, а не кеш: перед записом, щоб не загубити переказ
 function cmdLoad_(game, pid, fresh) {
@@ -109,7 +109,7 @@ function cmdLoad_(game, pid, fresh) {
   return (v ? JSON.parse(v) : []).filter(x => now - x.ts < CMD_TTL);
 }
 function cmdSave_(game, pid, list) {
-  propSet_(cmdKey_(game, pid), list.length ? JSON.stringify(list.slice(-10)) : '');
+  propSet_(cmdKey_(game, pid), list.length ? JSON.stringify(list) : '');
 }
 function cmdList_(game, pid) { return cmdLoad_(game, pid).map(x => x.raw); }
 
@@ -126,6 +126,8 @@ function doPost(e) {
       if (!valid_({ id: 'cmdq:' + q.game + ':' + q.pid, d: q.raw, sig: body.sig }, key)) return out({ ok: false, error: 'Підпис не збігається' });
       const list = cmdLoad_(q.game, q.pid, true);
       if (!list.some(x => x.raw === q.raw)) list.push({ raw: q.raw, ts: Date.now() });
+      // властивість вміщує 9 КБ. Не влізло — відмовляємо, а не викидаємо старі перекази: КПК платника спробує ще
+      if (Utilities.newBlob(JSON.stringify(list)).getBytes().length > 8800) return out({ ok: false, error: 'Черга гравця повна, хай він відкриє КПК з інтернетом' });
       cmdSave_(q.game, q.pid, list);
       return out({ ok: true, queued: list.length });
     }

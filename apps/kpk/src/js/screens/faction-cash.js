@@ -102,8 +102,17 @@ $("kwGo").onclick = () => {
   }
   if (!who) return bad("Обери бійця або відскануй його QR");
   if (a > ksGet().bal) return bad(`Не вистачає: ${ksGet().bal} ₴`);
+  const nm = who.cs || who.id,
+    p = commit(() => ksPay(a, m, o, who, nm));
   $("kwBox").hidden = true;
-  const nm = who.cs || who.id;
+  if (!p) return showRes({ e: SAVE_ERR });
+  tone(1200, 0.1);
+  draw();
+  drawLead();
+  payShow(p);
+  outsFlush();
+};
+function ksPay(a, m, o, who, nm) {
   S.payN++;
   ksAdd(-a, (m === "rw" ? "Нагорода: " : "Видано: ") + nm);
   const p = {
@@ -117,15 +126,10 @@ $("kwGo").onclick = () => {
     sent: 0,
     kasa: 1,
   };
-  S.outs = [p, ...(S.outs || [])].slice(0, 20);
+  outsAdd(p);
   if (m === "rw") (o.pd = o.pd || []).push(nm);
-  tone(1200, 0.1);
-  save();
-  draw();
-  drawLead();
-  payShow(p);
-  outsFlush();
-};
+  return p;
+}
 $("ksOut").onclick = () => ksOpen("out");
 $("ksIn").onclick = () => ksOpen("in");
 // ---- організатор: скільки грошей отримає кожна фракція ----

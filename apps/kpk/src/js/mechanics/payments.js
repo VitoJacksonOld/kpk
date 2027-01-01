@@ -25,6 +25,11 @@ function payRead(p) {
   return r;
 }
 const payErr = a => (S.dead ? "Мертві не платять" : !(a > 0) ? "Вкажи суму" : S.bal < a ? `Не вистачає грошей: на рахунку ${S.bal} ₴` : "");
+// недоставлені платежі не забуваємо, скільки б їх не було; доставлених тримаємо 20 для списку
+const outsAdd = o => {
+  let n = 0;
+  S.outs = [o, ...(S.outs || [])].filter(x => !x.sent || ++n <= 20);
+};
 function payMake(r, a) {
   S.payN++;
   S.bal -= a;
@@ -41,7 +46,7 @@ function payMake(r, a) {
     sent: 0,
   };
   hist(-a, (r.what ? r.what + " · " : "Кому: ") + (r.name ? r.name + " (" + r.to + ")" : r.to));
-  S.outs = [o, ...(S.outs || [])].slice(0, 20);
+  outsAdd(o);
   ppl(r.to, r.name);
   return o;
 }
@@ -87,12 +92,12 @@ $("payMk").onclick = () => {
   const a = Math.floor(+$("payAmt").value),
     e = payErr(a);
   if (e || !payReq) return ($("payErr").textContent = e);
-  const o = payMake(payReq, a);
+  const o = commit(() => payMake(payReq, a));
+  if (!o) return ($("payErr").textContent = SAVE_ERR);
   payReq = null;
   $("payAsk").hidden = true;
   tone(1200, 0.1);
   payShow(o);
-  save();
   draw();
   outsFlush();
 };
@@ -121,9 +126,12 @@ let outBusy = false;
 async function outsFlush() {
   if (outBusy || S.sim || !navigator.onLine) return;
   outBusy = true;
+  let bad = 0;
   try {
     for (const o of (S.outs || []).filter(x => !x.sent)) {
-      if (!/^Надіслано/.test(await cmdSend(o.to, o.code))) break;
+      const r = await cmdSend(o.to, o.code);
+      if (/^Не надіслано/.test(r) && ++bad < 3) continue; // скрипт відмовив саме цьому отримувачу: решта не чекає
+      if (!/^Надіслано/.test(r)) break;
       const q = (S.outs || []).find(x => x.code === o.code);
       if (q) q.sent = 1;
       save();

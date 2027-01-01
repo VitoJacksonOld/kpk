@@ -17,7 +17,7 @@ function winMine() {
   } catch {}
   if (raw !== bootRaw) return location.reload(); // поки чекали, інше вікно щось записало: читаємо свіже
   winOwn = true;
-  if (savePend) save();
+  save();
 }
 function winTake(n) {
   navigator.locks

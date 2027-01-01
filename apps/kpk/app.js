@@ -138,14 +138,13 @@ const stPut = (k, v) => localStorage.setItem(k, v),
 // зберігає лише одне вікно КПК (one-window.js): winOwn — це воно; winOff — керування забрало інше вікно
 let winOwn = true,
   winOff = false,
-  savePend = false,
   bakAt = 0,
   bootRaw = null; // збереження, з якого стартували
 // true — дані справді в пам'яті телефона. Гроші й квитанції показуємо лише після цього.
 const save = () => {
   if (simQuiet) return true;
   if (winOff) return false;
-  if (!winOwn) return (savePend = true); // перші миті запуску: вікно ще не підтверджено, запис піде одразу після цього
+  if (!winOwn) return true; // перші миті запуску: вікно ще не підтверджено, запис піде одразу після цього
   let ok = true;
   const v = JSON.stringify(S);
   try {
@@ -354,7 +353,7 @@ function winMine() {
   } catch {}
   if (raw !== bootRaw) return location.reload(); // поки чекали, інше вікно щось записало: читаємо свіже
   winOwn = true;
-  if (savePend) save();
+  save();
 }
 function winTake(n) {
   navigator.locks

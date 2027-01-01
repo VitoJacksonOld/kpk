@@ -2,7 +2,7 @@
 from start import PRE as pre
 exec(pre+'''
     ev=lambda g,c: g.evaluate("c=>{window.__c=c;return __ev(window.__c)}",c)
-    pay=lambda g,to,a: ev(g,"(()=>{payOpen({to:'"+to+"',name:'',amt:"+str(a)+",bill:0,what:''});$('payMk').onclick();return S.bal+' | квитанція '+!$('payDone').hidden+' | '+$('payErr').textContent})()")
+    pay=lambda g,to,a: ev(g,"(()=>{payOpen({to:'"+to+"',name:'',amt:"+str(a)+",bill:0,what:''});$('payMk').onclick();return S.bal+' | квитанція '+!$('payDone').hidden+($('payErr').textContent&&' | '+$('payErr').textContent)})()")
     FULL="()=>{window.__si=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('q','QuotaExceededError')}}"
     a=new('Кіт',bal=500); a.evaluate(FULL); print('1 нема місця:',pay(a,'ABCDE',100),'| переказів',ev(a,'(S.outs||[]).length'),'| попередження видно',a.is_visible('#saveWarn'))
     ev(a,"tab('money');0"); a.evaluate("()=>{Storage.prototype.setItem=window.__si}"); ev(a,"$('payAsk').hidden=false;0"); a.click('#payMk'); print('  місце з’явилось:',ev(a,'S.bal'),st(a)['bal'],'| попередження',a.is_visible('#saveWarn'))

@@ -51,16 +51,15 @@ function simStart() {
 function simStop() {
   let o = null;
   try {
-    o = JSON.parse(localStorage.getItem(SIM_SNAP));
-  } catch {}
+    o = readPlayer(JSON.parse(localStorage.getItem(SIM_SNAP))).p;
+  } catch {
+    o = readBak()?.p; // копія персонажа, зроблена до симулятора
+  }
   S = Object.assign(fresh(), o || {}, simKeep(), { sim: false, speed: 1, place: "clear" });
   S.t = gtime();
   S.st = Object.assign(fresh().st, S.st || {});
   simClean();
-  try {
-    localStorage.removeItem(SIM_SNAP);
-  } catch {}
-  save();
+  if (save() && winOwn) localStorage.removeItem(SIM_SNAP); // копію прибираємо, лише коли персонаж уже збережений
   draw();
 }
 // пресети зон рахуються з чинних порогів, тож перевіряють і самі пороги

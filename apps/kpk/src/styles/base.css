@@ -149,3 +149,9 @@ h3 {
   position: relative;
   overflow: hidden;
 }
+
+/* дані не зберігаються; екран замість КПК */
+#saveWarn { position: fixed; z-index: 9999; left: 0; right: 0; top: 0; padding: 10px 14px; background: #a3200f; color: #fff; font: 600 15px/1.3 "Exo 2", sans-serif; text-align: center; } #saveWarn[hidden] { display: none; }
+#bootBox { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 24px; overflow-y: auto; background: #0b0a09; color: #eee; font: 400 17px/1.45 "Exo 2", sans-serif; text-align: center; } #bootBox[hidden] { display: none; }
+#bootBox h2 { margin: 0; font: 600 26px/1.2 "Exo 2", sans-serif; color: #ffb347; } #bootBox p { margin: 0 0 8px; max-width: 420px; }
+#bootBox button { width: 100%; max-width: 340px; min-height: 52px; border: 1px solid #6b6257; border-radius: 8px; background: #1b1815; color: #fff; font: 600 17px "Exo 2", sans-serif; } #bootBox button:first-of-type { background: #e5a413; border-color: #e5a413; color: #1a1200; }

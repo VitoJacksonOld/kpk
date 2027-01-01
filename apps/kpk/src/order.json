@@ -2,6 +2,7 @@
  "scripts": [
   "core/config.js",
   "core/state.js",
+  "core/one-window.js",
   "core/dom.js",
   "core/sound.js",
   "data/images.js",

@@ -71,7 +71,7 @@ async function lbSync() {
 }
 async function cmdPull(list, key, game) {
   const done = [];
-  for (const raw of list.slice(0, 10)) {
+  for (const raw of list.slice(0, 30)) {
     try {
       if (/^MARS\|PAY\|/.test(String(raw))) {
         done.push(raw);
@@ -100,7 +100,8 @@ async function cmdPull(list, key, game) {
       }
     } catch {}
   }
-  if (done.length) {
+  if (done.length && save()) {
+    // не збереглося — не підтверджуємо: скрипт віддасть те саме ще раз
     try {
       const sg = await hmac16(key, "ack:" + game + ":" + MY_ID + "|" + JSON.stringify(done));
       await tblAsk(TABLE_URL, { method: "POST", body: JSON.stringify({ ack: { game, pid: MY_ID, raws: done }, sig: sg }) });
